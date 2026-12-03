@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Música y sonidos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+/* VOICE  occasion: a listening room for the game's new sound; playful, warm, uncluttered
+   IDEA   a wagashi tray of little speakers: each style is a lacquer box with a big round play button and the five restaurants as tabs
+   PICTURE the three music boxes with an animated equaliser of mochi dots that bounce to the beat
+   COLOUR rice-cream ground, cocoa ink, coral accent, matcha and sakura supports (same as the game)
+   TYPE   Mochiy Pop One + Zen Maru Gothic (the game's own lettering)
+   LAYOUT laptop: header, three music cards in a row, then a grid of sound pads; phone: everything in one column */
+:root{color-scheme:light;--bg:#fff6ec;--tray:#ffe9d8;--card:#fffdf9;--ink:#5a3f37;--soft:#8a7066;--line:#f0d8c6;--coral:#ff7a6b;--matcha:#8cc58a;--sky:#8fd0f0;--yes:#3f8f5a;--no:#c4503f}
+:root[data-theme=dark],:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3.5vw,44px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--tray);border-bottom:3px solid var(--ink)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 32px;align-items:end}
+h1{font-family:"Mochiy Pop One",system-ui,sans-serif;font-weight:400;font-size:clamp(32px,4.6vw,48px);line-height:1.08;margin:0 0 8px}
+h2{font-family:"Mochiy Pop One",sans-serif;font-weight:400;font-size:clamp(22px,2.6vw,28px);line-height:1.15;margin:0 0 6px}
+h3{font-family:"Mochiy Pop One",sans-serif;font-weight:400;font-size:21px;line-height:1.15;margin:0}
+.lead{margin:0;color:var(--soft);max-width:62ch;font-weight:500}
+.status{font-size:13px;color:var(--soft);display:inline-flex;gap:8px;align-items:center}
+.status::before{content:"";width:8px;height:8px;border-radius:50%;background:#c9b6aa}
+.status.ok::before{background:var(--yes)}.status.warn::before{background:#e0ad45}
+.vol{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px;color:var(--soft)}
+input[type=range]{accent-color:var(--coral);width:150px;height:44px}
+.music{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px;margin:18px 0 8px}
+.mcard{background:var(--card);border:3px solid var(--ink);border-radius:28px;padding:20px;display:grid;gap:14px;box-shadow:0 6px 0 #5a3f3722;align-content:start}
+.mcard.on{background:#fff1d6;box-shadow:0 0 0 4px #ffd36a,0 6px 0 #5a3f3722}
+.mhead{display:flex;gap:16px;align-items:center}
+.play{flex:none;width:76px;height:76px;border-radius:50%;border:3px solid var(--ink);background:var(--coral);color:#fff;font-size:28px;cursor:pointer;box-shadow:0 5px 0 #d65a4c;display:grid;place-items:center}
+.play:active{transform:translateY(3px);box-shadow:0 2px 0 #d65a4c}
+.play svg{width:30px;height:30px}
+.desc{margin:4px 0 0;color:var(--soft);font-size:15px}
+.eq{height:54px;display:flex;align-items:flex-end;gap:6px;padding:0 4px}
+.eq span{flex:1;border-radius:999px 999px 8px 8px;background:var(--line);border:2px solid var(--ink);height:12px;transition:height .12s ease-out,background .2s}
+.mcard.on .eq span{background:var(--c,#ffd36a)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs button{font:inherit;font-size:14px;font-weight:700;min-height:44px;padding:0 12px;border-radius:999px;border:2px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+.vote{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.yn{display:inline-flex;border:2px solid var(--ink);border-radius:14px;overflow:hidden;background:#fff}
+.yn button{font:inherit;font-size:15px;font-weight:700;min-width:84px;min-height:44px;border:0;background:none;color:var(--ink);cursor:pointer}
+.yn button+button{border-left:2px solid var(--ink)}
+.yn .y[aria-pressed=true]{background:var(--yes);color:#fff}
+.yn .n[aria-pressed=true]{background:var(--no);color:#fff}
+.pick{font:inherit;font-weight:700;border:2px solid var(--ink);border-radius:14px;min-height:46px;padding:0 16px;cursor:pointer;background:#fff;color:var(--ink)}
+.pick[aria-pressed=true]{background:var(--coral);color:#fff}
+textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 12px;min-height:46px;resize:vertical}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #5b8fd9;outline-offset:2px}
+.pads{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px;margin-top:16px}
+.pad{background:var(--card);border:3px solid var(--ink);border-radius:24px;padding:14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 14px;align-items:center}
+.pad .tap{width:64px;height:64px;border-radius:20px;border:3px solid var(--ink);background:var(--bg-pad,#fff1d6);cursor:pointer;display:grid;place-items:center;box-shadow:0 4px 0 #5a3f3733;transition:transform .08s}
+.pad .tap:active,.pad .tap.hit{transform:scale(.9)}
+.pad .tap svg{width:38px;height:38px}
+.pad b{display:block;font-size:17px}
+.pad small{display:block;color:var(--soft);font-size:14px;line-height:1.35}
+.pad .vote{grid-column:1/-1}
+.pad .yn button{min-width:72px}
+.sum{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.rows{display:grid;gap:8px;margin-top:10px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 12px;font-size:15px}
+.row b{white-space:nowrap}
+label.big{display:block;font-weight:700;margin-bottom:6px}
+.sum textarea{min-height:130px}
+@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}.sum{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.eq span{transition:none}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap top">
+    <div>
+      <h1>Música y sonidos</h1>
+      <p class="lead">Tres estilos de música, cada uno con su versión para los cinco restaurantes, y los sonidos nuevos del juego. Todo está hecho con código: gratis y sin derechos de autor. Pon el volumen a tu gusto y pulsa para escuchar.</p>
+    </div>
+    <div style="display:grid;gap:8px;justify-items:end">
+      <label class="vol" for="vol">Volumen <input id="vol" type="range" min="0" max="100" value="70"></label>
+      <span class="status" id="status">Conectando…</span>
+    </div>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap">
+    <h2>Música de fondo</h2>
+    <p class="desc">Elige un estilo. Cada restaurante usa el mismo estilo con otro tono y otro ritmo: más alegre de día, más tranquilo de noche.</p>
+    <div class="music" id="music"></div>
+
+    <h2 style="margin-top:36px">Sonidos del juego</h2>
+    <p class="desc">Toca cada cuadrado para oírlo. Los clientes son mochis blanditos: sus sonidos son redondos y suaves.</p>
+    <div class="pads" id="pads"></div>
+  </div>
+</main>
+
+<section class="band" style="background:var(--tray);border-top:3px solid var(--ink)">
+  <div class="wrap sum">
+    <div><h2>Tu elección</h2><div class="rows" id="tally"></div></div>
+    <div><label class="big" for="general">Notas generales</label><textarea id="general" placeholder="Por ejemplo: el estilo B, pero más lento en la izakaya"></textarea></div>
+  </div>
+</section>
+
+<script>
+{
+/* ======================= Motor de sonido (Web Audio) ======================= */
+let ctx = null, master = null, musicBus = null, sfxBus = null, verb = null;
+function boot() {
+  if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  master = ctx.createGain();
+  master.gain.value = vol();
+  const comp = ctx.createDynamicsCompressor();
+  comp.threshold.value = -18; comp.ratio.value = 3;
+  master.connect(comp).connect(ctx.destination);
+  // Reverberación suave (un cuarto de madera).
+  verb = ctx.createConvolver();
+  const len = ctx.sampleRate * 1.8, ir = ctx.createBuffer(2, len, ctx.sampleRate);
+  for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
+  verb.buffer = ir;
+  const wet = ctx.createGain(); wet.gain.value = .28;
+  verb.connect(wet).connect(master);
+  musicBus = ctx.createGain(); musicBus.gain.value = .55; musicBus.connect(master); musicBus.connect(verb);
+  sfxBus = ctx.createGain(); sfxBus.gain.value = .9; sfxBus.connect(master);
+  const sv = ctx.createGain(); sv.gain.value = .25; sfxBus.connect(sv).connect(verb);
+}
+const volEl = document.getElementById('vol');
+const vol = () => Math.pow(volEl.value / 100, 1.5) * .9;
+volEl.addEventListener('input', () => { if (master) master.gain.setTargetAtTime(vol(), ctx.currentTime, .05); });
+
+const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+
+/* Cuerda pulsada (Karplus-Strong): koto y shamisen. Se precalcula y se guarda. */
+const pluckCache = new Map();
+function pluckBuffer(midi, kind) {
+  const key = kind + midi;
+  if (pluckCache.has(key)) return pluckCache.get(key);
+  const sr = ctx.sampleRate, f = hz(midi), N = Math.max(2, Math.round(sr / f));
+  const dur = kind === 'shamisen' ? 1.1 : 2.6, len = Math.floor(sr * dur);
+  const buf = ctx.createBuffer(1, len, sr), out = buf.getChannelData(0);
+  const ring = new Float32Array(N);
+  for (let i = 0; i < N; i++) ring[i] = (Math.random() * 2 - 1) * (kind === 'shamisen' ? 1 : .8);
+  // Filtro del ataque: el koto se pulsa con uña (brillante), el shamisen con plectro (más seco).
+  const damp = kind === 'shamisen' ? .984 : .9965, bright = kind === 'shamisen' ? .62 : .5;
+  let p = 0;
+  for (let i = 0; i < len; i++) {
+    const a = ring[p], b = ring[(p + 1) % N];
+    const v = (a * bright + b * (1 - bright)) * damp;
+    out[i] = a;
+    ring[p] = v;
+    p = (p + 1) % N;
+  }
+  // Pequeño «zumbido» (sawari) del shamisen.
+  if (kind === 'shamisen') for (let i = 0; i < len; i++) out[i] = Math.tanh(out[i] * 1.8) * .7;
+  pluckCache.set(key, buf);
+  return buf;
+}
+function pluck(t, midi, vel, kind, dest, pan = 0) {
+  const src = ctx.createBufferSource();
+  src.buffer = pluckBuffer(midi, kind);
+  const g = ctx.createGain(); g.gain.value = vel;
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = kind === 'shamisen' ? 3800 : 5200;
+  const pn = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+  src.connect(lp).connect(g);
+  if (pn) { pn.pan.value = pan; g.connect(pn).connect(dest); } else g.connect(dest);
+  src.start(t);
+}
+
+/* Tono con envolvente (para piano eléctrico, flauta, campanas y efectos). */
+function tone(t, f, dur, o = {}) {
+  const osc = ctx.createOscillator(), g = ctx.createGain();
+  osc.type = o.type || 'sine';
+  osc.frequency.setValueAtTime(f, t);
+  if (o.to) osc.frequency.exponentialRampToValueAtTime(Math.max(20, o.to), t + (o.glide || dur));
+  if (o.vib) { const l = ctx.createOscillator(), lg = ctx.createGain(); l.frequency.value = o.vib; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(f * .012, t + dur * .5); l.connect(lg).connect(osc.frequency); l.start(t); l.stop(t + dur + .1); }
+  const a = o.a ?? .008, v = o.vol ?? .2;
+  g.gain.setValueAtTime(.0001, t);
+  g.gain.exponentialRampToValueAtTime(v, t + a);
+  if (o.hold) g.gain.setValueAtTime(v, t + a + o.hold);
+  g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  let node = osc;
+  if (o.lp) { const f2 = ctx.createBiquadFilter(); f2.type = 'lowpass'; f2.frequency.value = o.lp; osc.connect(f2); node = f2; }
+  node.connect(g).connect(o.dest || sfxBus);
+  osc.start(t); osc.stop(t + dur + .05);
+}
+function noise(t, dur, o = {}) {
+  const len = Math.max(1, Math.floor(ctx.sampleRate * dur)), buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  const src = ctx.createBufferSource(); src.buffer = buf;
+  const f = ctx.createBiquadFilter(); f.type = o.type || 'lowpass'; f.frequency.setValueAtTime(o.f || 1200, t); if (o.to) f.frequency.exponentialRampToValueAtTime(o.to, t + dur); f.Q.value = o.q || .8;
+  const g = ctx.createGain(); g.gain.setValueAtTime(o.vol ?? .2, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  src.connect(f).connect(g).connect(o.dest || sfxBus); src.start(t);
+}
+/* Instrumentos de la música. */
+const INST = {
+  koto: (t, m, v, d, pan) => pluck(t, m, v * .9, 'koto', musicBus, pan),
+  shamisen: (t, m, v, d, pan) => pluck(t, m, v * .7, 'shamisen', musicBus, pan),
+  ep: (t, m, v, d) => { tone(t, hz(m), d, {vol: v * .16, a: .01, dest: musicBus, lp: 2200}); tone(t, hz(m) * 2, d * .5, {vol: v * .05, dest: musicBus}); tone(t, hz(m) * 3.01, .3, {vol: v * .02, dest: musicBus}); },
+  pad: (t, m, v, d) => { tone(t, hz(m), d, {type: 'triangle', vol: v * .05, a: d * .35, hold: d * .2, dest: musicBus, lp: 900}); tone(t, hz(m) * 1.003, d, {type: 'sine', vol: v * .04, a: d * .35, dest: musicBus}); },
+  flute: (t, m, v, d) => { tone(t, hz(m), d, {type: 'sine', vol: v * .11, a: .08, hold: d * .4, vib: 5.2, dest: musicBus}); noise(t, .12, {type: 'bandpass', f: hz(m) * 2, q: 3, vol: v * .05, dest: musicBus}); },
+  bell: (t, m, v, d) => { [1, 2.76, 5.4].forEach((r, i) => tone(t, hz(m) * r, d / (i + 1), {vol: v * [.08, .03, .015][i], dest: musicBus})); },
+  bass: (t, m, v, d) => tone(t, hz(m), d, {type: 'triangle', vol: v * .16, a: .01, dest: musicBus, lp: 500}),
+  taiko: (t, m, v) => { tone(t, 95, .45, {vol: v * .45, to: 52, glide: .3, dest: musicBus}); noise(t, .08, {f: 600, vol: v * .1, dest: musicBus}); },
+  kick: (t, m, v) => tone(t, 110, .3, {vol: v * .35, to: 45, glide: .2, dest: musicBus}),
+  snap: (t, m, v) => noise(t, .12, {type: 'bandpass', f: 1800, q: 1.2, vol: v * .12, dest: musicBus}),
+  shaker: (t, m, v) => noise(t, .05, {type: 'highpass', f: 6000, vol: v * .06, dest: musicBus}),
+  wood: (t, m, v) => { tone(t, 900, .06, {vol: v * .12, to: 700, dest: musicBus}); },
+};
+
+/* ======================= Composición ======================= */
+// Escalas japonesas: yo (alegre, pentatónica mayor sin semitonos) e in/miyako-bushi (melancólica).
+const YO = [0, 2, 5, 7, 9];
+const IN = [0, 1, 5, 7, 8];
+function seeded(seed) { let s = seed >>> 0; return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const deg = (scale, root, d) => root + scale[((d % 5) + 5) % 5] + 12 * Math.floor(d / 5);
+
+// Restaurantes: tono, escala, tempo y color de las barras.
+const PLACES = [
+  {k: 'mercado', name: 'El mercado', root: 62, scale: YO, tempo: 1, c: '#ffd36a'},
+  {k: 'barrio', name: 'Barra del barrio', root: 60, scale: YO, tempo: .96, c: '#ff9a86'},
+  {k: 'jardin', name: 'Casa de té', root: 65, scale: YO, tempo: .86, c: '#8cc58a'},
+  {k: 'noche', name: 'Izakaya de noche', root: 57, scale: IN, tempo: .82, c: '#9a8fd8'},
+  {k: 'nieve', name: 'Onsen nevado', root: 64, scale: YO, tempo: .78, c: '#8fd0f0'},
+];
+
+// Cada estilo: BPM y qué toca en cada compás (16 semicorcheas).
+const STYLES = [
+  {key: 'A', name: 'A · Koto tranquilo', desc: 'Un koto que puntea melodías sueltas sobre un colchón suave y una flauta que entra de vez en cuando. Muy relajado, ideal para pensar los puzles.', bpm: 76,
+    bar(b, P, r, s) {
+      const chord = [0, 3, 1, 4][b % 4];
+      s('pad', 0, deg(P.scale, P.root - 12, chord), .9, 16); s('pad', 0, deg(P.scale, P.root - 12, chord + 2), .7, 16);
+      s('bass', 0, deg(P.scale, P.root - 24, chord), .8, 4);
+      // Koto: arpegio corto al empezar y notas sueltas después.
+      [0, 2, 4].forEach((d, i) => s('koto', i * 1.5, deg(P.scale, P.root, chord + d), .5 - i * .08, 0, -.3 + i * .3));
+      for (let st = 6; st < 16; st += 2) if (r() < .42) s('koto', st, deg(P.scale, P.root + 12, Math.floor(r() * 6) - 1), .45, 0, r() * .6 - .3);
+      if (b % 4 === 2) { let d = Math.floor(r() * 4); [0, 3, 6].forEach(st => { s('flute', st, deg(P.scale, P.root + 12, d), .7, 3); d += r() < .5 ? 1 : -1; }); }
+      if (P.k === 'nieve' && r() < .6) s('bell', 12, deg(P.scale, P.root + 24, Math.floor(r() * 5)), .8, 3);
+    }},
+  {key: 'B', name: 'B · Café lo-fi', desc: 'Acordes de piano eléctrico, un ritmo suave de fondo y un koto que adorna. Más moderno y pegadizo, como la música para estudiar.', bpm: 82,
+    bar(b, P, r, s) {
+      const chord = [0, 3, 2, 4][b % 4];
+      [0, 2, 4, 6].forEach(d => s('ep', 0, deg(P.scale, P.root - 12, chord + d), .8, 8));
+      [0, 2, 4, 6].forEach(d => s('ep', 10, deg(P.scale, P.root - 12, chord + d), .5, 5));
+      s('bass', 0, deg(P.scale, P.root - 24, chord), .9, 3); s('bass', 7, deg(P.scale, P.root - 24, chord + 2), .6, 2);
+      s('kick', 0, 0, .8); s('kick', 7, 0, .5); s('kick', 10, 0, .6); s('snap', 4, 0, .8); s('snap', 12, 0, .8);
+      for (let st = 0; st < 16; st += 2) s('shaker', st, 0, st % 4 ? .5 : .9);
+      for (let st = 2; st < 16; st += 3) if (r() < .5) s('koto', st, deg(P.scale, P.root + 12, Math.floor(r() * 7)), .35, 0, .25);
+      if (P.k === 'nieve' && b % 2) s('bell', 14, deg(P.scale, P.root + 24, 2), .7, 3);
+    }},
+  {key: 'C', name: 'C · Fiesta matsuri', desc: 'Shamisen alegre, tambor taiko y flauta, como una feria de verano. Con más energía: anima, pero puede cansar en partidas largas.', bpm: 104,
+    bar(b, P, r, s) {
+      const chord = [0, 2, 3, 4][b % 4];
+      s('taiko', 0, 0, .9); s('taiko', 6, 0, .5); s('taiko', 8, 0, .8); if (b % 2) s('taiko', 14, 0, .6);
+      for (let st = 0; st < 16; st += 4) s('wood', st + 2, 0, .6);
+      s('bass', 0, deg(P.scale, P.root - 24, chord), .8, 2); s('bass', 8, deg(P.scale, P.root - 24, chord + 2), .7, 2);
+      let d = chord + 2;
+      for (let st = 0; st < 16; st += 2) { if (r() < .75) s('shamisen', st, deg(P.scale, P.root, d), st % 4 ? .45 : .6, 0, -.25); d += r() < .5 ? 1 : -1; d = Math.max(0, Math.min(7, d)); }
+      if (b % 2 === 0) { let f = chord + 3; [0, 4, 6, 8, 12].forEach(st => { s('flute', st, deg(P.scale, P.root + 12, f), .55, st === 12 ? 4 : 2); f += r() < .5 ? 1 : -1; }); }
+    }},
+];
+
+let playing = null; // {style, place, timer, next, bar}
+function startMusic(si, pi) {
+  boot(); stopMusic();
+  const st = STYLES[si], P = PLACES[pi];
+  const spb = 60 / (st.bpm * P.tempo) / 4; // duración de una semicorchea
+  const p = {si, pi, next: ctx.currentTime + .08, bar: 0, spb, levels: new Array(10).fill(0)};
+  const schedule = () => {
+    while (p.next < ctx.currentTime + .25) {
+      const r = seeded(p.bar * 7919 + si * 101 + pi * 13);
+      const t0 = p.next;
+      st.bar(p.bar, P, r, (inst, step, midi, vel, len = 2, pan = 0) => {
+        const t = t0 + step * spb;
+        INST[inst](t, midi, vel, len * spb, pan);
+        const delay = Math.max(0, (t - ctx.currentTime) * 1000);
+        setTimeout(() => { if (playing === p) bump(inst, midi); }, delay);
+      });
+      p.next += 16 * spb; p.bar++;
+    }
+  };
+  schedule();
+  p.timer = setInterval(schedule, 60);
+  playing = p;
+  paintMusic();
+}
+function stopMusic() { if (playing) { clearInterval(playing.timer); playing = null; } paintMusic(); }
+
+/* Ecualizador de mochis: cada nota hace saltar una barra. */
+function bump(inst, midi) {
+  const card = document.querySelector('.mcard.on'); if (!card) return;
+  const bars = card.querySelectorAll('.eq span');
+  const i = inst === 'kick' || inst === 'taiko' || inst === 'bass' ? 0 : Math.min(bars.length - 1, 1 + Math.floor(((midi || 60) - 48) / 4));
+  const el = bars[Math.max(0, i)]; if (!el) return;
+  el.style.height = (26 + Math.random() * 26) + 'px';
+  clearTimeout(el._t); el._t = setTimeout(() => el.style.height = '12px', 160);
+}
+
+/* ======================= Sonidos del juego ======================= */
+const S = (fn) => () => { boot(); fn(ctx.currentTime + .01); };
+const SFX = [
+  {key: 'boton', name: 'Botón', when: 'Al tocar cualquier botón', icon: 'pista', play: S(t => { tone(t, 620, .09, {vol: .22, to: 420, glide: .06}); noise(t, .02, {type: 'bandpass', f: 2500, vol: .05}); })},
+  {key: 'plato', name: 'Girar un plato', when: 'Al tocar un plato giratorio', icon: 'plato', play: S(t => { tone(t, 1760, .25, {vol: .07}); tone(t, 2637, .18, {vol: .04}); noise(t, .12, {type: 'bandpass', f: 3000, to: 1200, vol: .06}); tone(t + .04, 880, .12, {vol: .06, to: 1100}); })},
+  {key: 'sale', name: 'Sale una pieza', when: 'Cuando el noren suelta un plato', icon: 'pop', play: S(t => { tone(t, 380, .12, {vol: .25, to: 760, glide: .07}); tone(t + .05, 1200, .06, {vol: .05}); })},
+  {key: 'boing', name: 'Mochi que rebota', when: 'Cuando un cliente salta o se aplasta', icon: 'mochi', play: S(t => { tone(t, 240, .16, {vol: .26, to: 120, glide: .08}); tone(t + .12, 150, .28, {vol: .22, to: 330, glide: .22}); })},
+  {key: 'nam', name: '¡Ñam!', when: 'Cuando un cliente se come su pieza', icon: 'nam', play: S(t => { [0, .13, .26].forEach((d, i) => { noise(t + d, .07, {type: 'bandpass', f: 700 - i * 60, q: 2, vol: .22}); tone(t + d, 210 - i * 15, .07, {vol: .12, to: 150}); }); tone(t + .4, 700, .16, {vol: .1, to: 1050, glide: .1}); })},
+  {key: 'puaj', name: '¡Puaj!', when: 'Cuando le llega lo que no ha pedido', icon: 'puaj', play: S(t => { tone(t, 330, .5, {type: 'triangle', vol: .2, to: 140, glide: .45, vib: 9, lp: 1400}); noise(t + .05, .3, {f: 400, vol: .08}); })},
+  {key: 'cocina', name: 'A la cocina', when: 'Cuando una pieza vuelve a la cocina', icon: 'cocina', play: S(t => { tone(t, 520, .06, {vol: .18, to: 380}); tone(t + .08, 2100, .3, {vol: .06}); tone(t + .08, 3150, .22, {vol: .03}); })},
+  {key: 'wasabi', name: 'Wasabi', when: 'Cuando una pieza se queda pegada un momento', icon: 'wasabi', play: S(t => { noise(t, .22, {type: 'lowpass', f: 900, to: 250, vol: .25}); tone(t, 180, .22, {vol: .12, to: 110}); })},
+  {key: 'furin', name: 'Campanilla', when: 'Cuando la campanilla mueve un plato lejano', icon: 'campana', play: S(t => { [1, 2.76, 5.4, 8.93].forEach((r, i) => tone(t, 1318 * r / 2, 2.2 / (i + 1), {vol: [.12, .05, .03, .015][i]})); tone(t + .18, 1568, 1.4, {vol: .05}); })},
+  {key: 'tabla', name: 'Tabla del itamae', when: 'Cuando el salmón se cambia por atún', icon: 'cuchillo', play: S(t => { noise(t, .18, {type: 'highpass', f: 3500, vol: .12}); tone(t, 2400, .35, {vol: .05, to: 3200}); [0, .07, .14].forEach((d, i) => tone(t + .15 + d, [1568, 1976, 2637][i], .2, {vol: .06})); })},
+  {key: 'gota', name: 'Gotas', when: 'Al ganar o recoger gotas', icon: 'gota', play: S(t => { [0, .09, .18].forEach((d, i) => tone(t + d, 900 + i * 300, .14, {vol: .14, to: 1800 + i * 300, glide: .05})); })},
+  {key: 'estrella', name: 'Estrella', when: 'Cada estrella al acabar la mesa', icon: 'estrella', play: S(t => { [74, 79, 83, 86].forEach((m, i) => pluck(t + i * .06, m, .5, 'koto', sfxBus, .2)); tone(t + .2, hz(98), .5, {vol: .04}); })},
+  {key: 'victoria', name: 'Mesa completada', when: 'La fanfarria al ganar', icon: 'victoria', play: S(t => { [62, 66, 69, 74].forEach((m, i) => pluck(t + i * .1, m, .55, 'koto', sfxBus, -.2 + i * .13)); [74, 78, 81].forEach(m => tone(t + .45, hz(m), 1.2, {type: 'triangle', vol: .05, a: .02, lp: 3000})); tone(t + .45, hz(86), 1, {vol: .06, vib: 5}); noise(t + .45, .5, {type: 'highpass', f: 7000, vol: .04}); })},
+  {key: 'fallo', name: 'Otra vez', when: 'Cuando la mesa sale mal', icon: 'fallo', play: S(t => { pluck(t, 67, .5, 'koto', sfxBus); pluck(t + .18, 63, .5, 'koto', sfxBus); tone(t + .36, hz(60), .6, {type: 'triangle', vol: .08, lp: 900}); })},
+  {key: 'compra', name: 'Compra en la tienda', when: 'Al comprar algo con gotas', icon: 'tienda', play: S(t => { tone(t, 1046, .1, {vol: .12}); tone(t + .08, 1568, .5, {vol: .1}); [1, 2.76].forEach((r, i) => tone(t + .08, 2093 * r, .5, {vol: .03 / (i + 1)})); [0, .05, .1].forEach(d => noise(t + .1 + d, .04, {type: 'highpass', f: 6000, vol: .06})); })},
+  {key: 'propinas', name: 'Bote de propinas', when: 'Al recoger el tarro', icon: 'tarro', play: S(t => { for (let i = 0; i < 6; i++) tone(t + i * .055, 1400 + Math.random() * 900, .09, {vol: .07, to: 2600}); tone(t + .38, hz(84), .5, {vol: .05}); })},
+];
+
+/* Dibujitos de los botones. */
+const INK = '#5a3f37';
+const ICONS = {
+  play: '<svg viewBox="0 0 24 24"><path d="M7 4 L20 12 L7 20Z" fill="#fff" stroke="#5a3f37" stroke-width="2" stroke-linejoin="round"/></svg>',
+  stop: '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="3" fill="#fff" stroke="#5a3f37" stroke-width="2"/></svg>',
+  pista: `<path d="M20 6 C10 6 7 13 7 17 C7 22 12 25 13 29 H27 C28 25 33 22 33 17 C33 13 30 6 20 6Z" fill="#ffe27a" stroke="${INK}" stroke-width="2.6"/><rect x="14" y="29" width="12" height="5" rx="2" fill="#cdbfb6" stroke="${INK}" stroke-width="2"/>`,
+  plato: `<circle cx="20" cy="20" r="15" fill="#ffd2dc" stroke="${INK}" stroke-width="2.6"/><path d="M11 17 H21 V12 L30 20 L21 28 V23 H11Z" fill="#fff" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>`,
+  pop: `<ellipse cx="20" cy="28" rx="16" ry="6" fill="#ff8a7a" stroke="${INK}" stroke-width="2.4"/><path d="M8 24 C8 14 18 12 22 12 C30 12 33 16 32 22 C26 26 14 26 8 24Z" fill="#ffa070" stroke="${INK}" stroke-width="2.4"/>`,
+  mochi: `<path d="M6 34 C2 20 10 6 20 6 C30 6 38 20 34 34 C26 37 14 37 6 34Z" fill="#fff1e4" stroke="${INK}" stroke-width="2.6"/><circle cx="15" cy="20" r="2.4" fill="${INK}"/><circle cx="25" cy="20" r="2.4" fill="${INK}"/><path d="M17 26 Q20 29 23 26" stroke="${INK}" stroke-width="2" fill="none"/>`,
+  nam: `<path d="M6 34 C2 20 10 6 20 6 C30 6 38 20 34 34 C26 37 14 37 6 34Z" fill="#f6d0a8" stroke="${INK}" stroke-width="2.6"/><path d="M12 20 Q15 16 18 20 M22 20 Q25 16 28 20" stroke="${INK}" stroke-width="2.4" fill="none"/><ellipse cx="11" cy="25" rx="4" ry="2.4" fill="#ffa4b0"/><ellipse cx="29" cy="25" rx="4" ry="2.4" fill="#ffa4b0"/><path d="M16 27 Q20 31 24 27" stroke="${INK}" stroke-width="2" fill="none"/>`,
+  puaj: `<path d="M6 34 C2 20 10 6 20 6 C30 6 38 20 34 34 C26 37 14 37 6 34Z" fill="#d6ecbf" stroke="${INK}" stroke-width="2.6"/><path d="M12 17 L17 20 L12 23 M28 17 L23 20 L28 23" stroke="${INK}" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M13 29 Q16 26 19 29 Q22 32 25 29 Q27 27 28 29" stroke="${INK}" stroke-width="2" fill="none"/>`,
+  cocina: `<rect x="6" y="8" width="28" height="26" rx="6" fill="#d9a873" stroke="${INK}" stroke-width="2.6"/><rect x="10" y="12" width="20" height="12" rx="4" fill="#fff6ec" stroke="${INK}" stroke-width="2"/>`,
+  wasabi: `<path d="M8 32 C5 22 12 10 20 9 C24 6 27 11 26 13 C33 15 35 26 32 32 C24 35 16 35 8 32Z" fill="#9bd36f" stroke="${INK}" stroke-width="2.6"/><path d="M14 21 L18 23 M26 21 L22 23" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/><path d="M18 29 Q20 27 22 29" stroke="${INK}" stroke-width="2" fill="none"/>`,
+  campana: `<path d="M20 3 V9" stroke="${INK}" stroke-width="2"/><path d="M9 24 Q8 9 20 9 Q32 9 31 24Z" fill="#d8efff" stroke="${INK}" stroke-width="2.6"/><path d="M20 24 V30" stroke="${INK}" stroke-width="2"/><rect x="15" y="30" width="10" height="8" rx="2" fill="#fffaf4" stroke="${INK}" stroke-width="2"/>`,
+  cuchillo: `<rect x="5" y="22" width="30" height="13" rx="4" fill="#f0cfa0" stroke="${INK}" stroke-width="2.6"/><path d="M10 18 L32 6 L34 10 L14 21Z" fill="#e8eef2" stroke="${INK}" stroke-width="2.4"/>`,
+  gota: `<path d="M20 4 C14 14 9 20 9 26 A11 11 0 0 0 31 26 C31 20 26 14 20 4Z" fill="#8fd0f0" stroke="${INK}" stroke-width="2.6"/><path d="M15 25 Q15 20 18 17" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/>`,
+  estrella: `<path d="M20 4 L24.5 14.5 L36 15.5 L27 23 L30 34 L20 28 L10 34 L13 23 L4 15.5 L15.5 14.5Z" fill="#ffd36a" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/><circle cx="16" cy="21" r="1.8" fill="${INK}"/><circle cx="24" cy="21" r="1.8" fill="${INK}"/>`,
+  victoria: `<path d="M8 10 H32 L35 16 L32 22 H8 L5 16Z" fill="#ff7a6b" stroke="${INK}" stroke-width="2.4"/><path d="M20 24 L22.5 29 L28 29.5 L24 33 L25 38 L20 35 L15 38 L16 33 L12 29.5 L17.5 29Z" fill="#ffd36a" stroke="${INK}" stroke-width="2"/>`,
+  fallo: `<path d="M28 10 A12 12 0 1 0 28 28" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M30 2 L30 13 L19 11Z" fill="${INK}"/>`,
+  tienda: `<path d="M8 34 C4 20 10 10 20 10 C30 10 36 20 32 34Z" fill="#fffaf4" stroke="${INK}" stroke-width="2.6"/><path d="M10 14 L12 4 L19 10Z M30 14 L28 4 L21 10Z" fill="#fffaf4" stroke="${INK}" stroke-width="2.4"/><circle cx="20" cy="28" r="4" fill="#ffd36a" stroke="${INK}" stroke-width="2"/>`,
+  tarro: `<path d="M9 12 C5 16 5 34 11 36 C16 38 24 38 29 36 C35 34 35 16 31 12Z" fill="#bfe6ff" stroke="${INK}" stroke-width="2.6"/><rect x="7" y="6" width="26" height="7" rx="3" fill="#c9925a" stroke="${INK}" stroke-width="2.2"/>`,
+};
+const svgIcon = k => `<svg viewBox="0 0 40 40" aria-hidden="true">${ICONS[k]}</svg>`;
+
+/* ======================= Página, votos y guardado ======================= */
+const state = {music: null, place: {}, votes: {}, notes: {}, general: ''};
+let ref = null, saveT = null;
+const esc = t => String(t).replace(/[&<>"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[ch]));
+const statusEl = document.getElementById('status');
+const setStatus = (t, k) => { statusEl.textContent = t; statusEl.className = 'status ' + (k || ''); };
+function save() {
+  try { localStorage.setItem('antojitos-sonido', JSON.stringify(state)); } catch (e) {}
+  clearTimeout(saveT);
+  saveT = setTimeout(async () => {
+    if (!ref) return;
+    try { await ref.set({...state, at: new Date().toISOString()}); setStatus('Guardado', 'ok'); }
+    catch (e) { setStatus('No se ha podido guardar en línea; queda en este navegador', 'warn'); }
+  }, 500);
+}
+function apply(d) {
+  if (!d || typeof d !== 'object') return;
+  state.music = typeof d.music === 'string' ? d.music : null;
+  for (const k of ['place', 'votes', 'notes']) state[k] = d[k] && typeof d[k] === 'object' ? d[k] : {};
+  state.general = typeof d.general === 'string' ? d.general : '';
+}
+const placeOf = si => state.place[STYLES[si].key] ?? 0;
+
+function paintMusic() {
+  document.querySelectorAll('.mcard').forEach((card, si) => {
+    const on = playing && playing.si === si;
+    card.classList.toggle('on', !!on);
+    card.style.setProperty('--c', PLACES[placeOf(si)].c);
+    const b = card.querySelector('.play');
+    b.innerHTML = on ? ICONS.stop : ICONS.play;
+    b.setAttribute('aria-label', on ? 'Parar' : 'Escuchar ' + STYLES[si].name);
+    card.querySelectorAll('.tabs button').forEach((x, pi) => x.setAttribute('aria-pressed', String(pi === placeOf(si))));
+    card.querySelector('.pick').setAttribute('aria-pressed', String(state.music === STYLES[si].key));
+    card.querySelector('.pick').textContent = state.music === STYLES[si].key ? 'Mi elegido' : 'Elegir este';
+  });
+}
+function tally() {
+  const liked = SFX.filter(s => state.votes[s.key] === 'si').length, nope = SFX.filter(s => state.votes[s.key] === 'no');
+  const rows = [['Estilo de música', state.music ? STYLES.find(s => s.key === state.music).name : 'sin elegir'], ['Sonidos que te gustan', `${liked} de ${SFX.length}`], ['Sonidos que cambiar', nope.length ? nope.map(s => s.name).join(', ') : 'ninguno']];
+  document.getElementById('tally').innerHTML = rows.map(([a, b]) => `<div class="row"><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('');
+}
+function render() {
+  document.getElementById('music').innerHTML = STYLES.map((st, si) => `<article class="mcard"><div class="mhead"><button type="button" class="play"></button><div><h3>${st.name}</h3><p class="desc">${st.desc}</p></div></div>
+    <div class="eq" aria-hidden="true">${'<span></span>'.repeat(10)}</div>
+    <div class="tabs" role="group" aria-label="Restaurante">${PLACES.map(p => `<button type="button">${p.name}</button>`).join('')}</div>
+    <div class="vote"><button type="button" class="pick"></button></div>
+    <textarea aria-label="Notas sobre ${st.name}" placeholder="Qué cambiarías: más lento, sin tambor…"></textarea></article>`).join('');
+  document.querySelectorAll('.mcard').forEach((card, si) => {
+    card.querySelector('.play').addEventListener('click', () => playing && playing.si === si ? stopMusic() : startMusic(si, placeOf(si)));
+    card.querySelectorAll('.tabs button').forEach((b, pi) => b.addEventListener('click', () => { state.place[STYLES[si].key] = pi; save(); startMusic(si, pi); }));
+    card.querySelector('.pick').addEventListener('click', () => { state.music = state.music === STYLES[si].key ? null : STYLES[si].key; paintMusic(); tally(); save(); });
+    const ta = card.querySelector('textarea'); ta.value = state.notes['m' + STYLES[si].key] || ''; ta.addEventListener('input', () => { state.notes['m' + STYLES[si].key] = ta.value; save(); });
+  });
+  document.getElementById('pads').innerHTML = SFX.map(s => `<div class="pad"><button type="button" class="tap" aria-label="Escuchar ${esc(s.name)}">${svgIcon(s.icon)}</button><div><b>${s.name}</b><small>${s.when}</small></div>
+    <div class="vote"><span class="yn" role="group" aria-label="${esc(s.name)}"><button type="button" class="y" data-v="si" aria-pressed="${state.votes[s.key] === 'si'}">Me gusta</button><button type="button" class="n" data-v="no" aria-pressed="${state.votes[s.key] === 'no'}">Cambiar</button></span></div></div>`).join('');
+  document.querySelectorAll('.pad').forEach((pad, i) => {
+    const s = SFX[i], tap = pad.querySelector('.tap');
+    tap.addEventListener('click', () => { s.play(); tap.classList.add('hit'); setTimeout(() => tap.classList.remove('hit'), 120); });
+    pad.querySelector('.yn').addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      state.votes[s.key] = state.votes[s.key] === b.dataset.v ? null : b.dataset.v;
+      pad.querySelectorAll('.yn button').forEach(x => x.setAttribute('aria-pressed', String(state.votes[s.key] === x.dataset.v)));
+      tally(); save();
+    });
+  });
+  const g = document.getElementById('general'); g.value = state.general; g.oninput = () => { state.general = g.value; save(); };
+  paintMusic(); tally();
+}
+try { apply(JSON.parse(localStorage.getItem('antojitos-sonido') || 'null')); } catch (e) {}
+render();
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopMusic(); });
+(async () => {
+  const timer = setTimeout(() => setStatus('Sin conexión: lo que marques se guarda en este navegador', 'warn'), 10000);
+  let db = null;
+  try { db = window.claude?.use ? await window.claude.use('db') : null; } catch (e) { db = null; }
+  if (!db) { clearTimeout(timer); setStatus('Lo que marques se guarda solo en este navegador', 'warn'); return; }
+  ref = db.doc('decisiones/sonido');
+  try {
+    const snap = await ref.get();
+    clearTimeout(timer);
+    if (snap.exists) { apply(snap.data()); render(); }
+    setStatus('Conectado: lo que marques se guarda solo', 'ok');
+  } catch (e) { clearTimeout(timer); setStatus('No se ha podido leer lo guardado; sigue en este navegador', 'warn'); }
+})();
+}
+</script>
+</body>
+</html>

@@ -44,6 +44,7 @@
 - **Juego en estilo mochi** (https://claude.ai/artifact/8RNV3YDB2uA4DCk62Z54M5): elegido **pastel con línea y sushi con cara**; Nacho aprobó todo lo demás. **Hecho (3 dic):** todo el juego pasado a ese estilo (clientes, sushi, tablero, cintas, platos giratorios, comandas, botones, ventanas, menú, fondos y letras). Código de la maqueta en `maquetas/mochi.html`.
 - **Tienda** (https://claude.ai/artifact/HHHouhZqJ7yBWR91aSNH3F): **hecha (3 dic)** con el diseño B (barra en vivo y carrusel), 20 gotas por anuncio (3 al día) y todo el catálogo menos la pinza de cerezas: 21 complementos, 14 decoraciones, 9 noren y 2 packs de pistas. Se gestiona con `src/data/tienda.json` (ver `docs/TIENDA.md`). Maqueta en `maquetas/tienda.html`.
 - **Volver cada día** (https://claude.ai/artifact/ULZADDkjGV9MPmn6z527cT): **hecho (3 dic)** con lo elegido: misiones en baldosa y ventana (opción B), bote de propinas en tarro de cristal (opción A) y oferta del día en la tienda. Reglas en `src/logic/missions.ts` (con pruebas), ventana en `src/game/missionsUI.ts`. Maqueta en `maquetas/retencion.html`.
+- **Música y sonidos** (https://claude.ai/artifact/CGhPZ1U5SzkvBtK7RKxYt8): 3 estilos de música (A koto tranquilo, B café lo-fi, C fiesta matsuri), cada uno con variante por restaurante (escala yo; la izakaya en escala in), y 16 sonidos nuevos. Todo sintetizado con Web Audio (koto y shamisen con cuerda pulsada Karplus-Strong). Código en `maquetas/sonido.html`, votos en `decisiones/sonido`. **Pendiente:** que elija; después, pasarlo a `src/game/audio.ts`.
 - Estética de la rana (https://claude.ai/artifact/GaVyUU1wWo7RVgja3FiabT): ya descartada.
 - Seis temas (https://claude.ai/artifact/HCeRxGSh46LVwkufW92FFE): sin votos; se eligió el sushi por conversación.
 
@@ -58,18 +59,18 @@
 
 ## Siguientes pasos (en este orden)
 
-1. **Hecho (3 dic):** Nacho revisó el móvil: comandas legibles, velocidad perfecta, nada cortado. Se separaron las comandas del borde de arriba y se agrandaron los iconos de las comandas, las colas y las piezas. **Mika se queda**: se harán gráficos nuevos para todo el juego (ver la página de estilos).
-2. **Hecho (3 dic): niveles más difíciles y sin cintas de sobra.** Los compañeros de Nacho decían que a veces era demasiado fácil y que había cintas sin sentido. Ahora: tableros recortados a la medida del puzle, ninguna cinta por la que no pase nada, ningún noren que vaya directo a la cocina, más platos giratorios (2–3 en el restaurante 1, 3–4 en el 2, 3–5 en el 3, 4–5 en el 4 y 4–6 en el 5), una sola solución desde el restaurante 2, al menos un cruce de cintas y hay que cambiar 2 platos o más (3 desde el restaurante 4). El guardado pasa a la versión 4: el progreso empieza de nuevo y se conservan gotas, racha y ajustes. **Pendiente:** que Nacho y sus compañeros digan si ahora la dificultad está bien o se pasa.
-3. **Hecho (3 dic): arte nuevo en estilo mochi** en todo el juego, también el mapa de mesas, las tarjetas de restaurantes, la pantalla de carga y el icono. **Clientes animados:** parpadean, miran la pieza que llega, se agachan y se estiran para comérsela, mastican con dos fotogramas y mofletes hinchados, rebotan como gominolas, el moño se balancea con retraso, tiemblan y se ponen verdes con el ¡puaj! y saltan al ganar. Se descartó generar fotogramas con IA (Pollinations): cada imagen saldría distinta y no casaría con el dibujo hecho con código. **Pendiente:** que Nacho lo revise en el móvil.
-4. **Hecho (3 dic): tienda con gotas** (ver arriba). **Pendiente:** que Nacho la pruebe y diga si los precios están bien.
-5. **Hecho (3 dic): misiones del día, bote de propinas y oferta del día** (ver arriba). **Pendiente:** que Nacho lo pruebe unos días y diga si las misiones son fáciles o difíciles.
-6. **Música y sonidos nuevos y más efectos** (siguen siendo los de la rana).
-7. **Segunda prueba con 3–5 personas** sin explicarles nada (la hace el usuario). Fijarse en si entienden el juego en los primeros minutos, hasta qué mesa llegan, dónde se atascan y si piden «una más». Los cambios de tema y de ritmo no se han probado todavía con nadie.
-8. **Ajustar según la prueba:** dificultad, tutoriales que no se entiendan (vigilar el **wasabi**, que es el más sutil) y equilibrio de gotas y pistas.
-9. **Analítica básica** (GameAnalytics, gratis): en qué mesa abandona la gente y cuántos vuelven al día siguiente.
-10. **Pulido para publicar:** icono del juego, pantalla de carga, vídeo de 15 segundos para la ficha y ajustes finos de sonido y música, que siguen siendo los de la rana.
-11. **Publicar en CrazyGames** (gratis): el usuario crea la cuenta de desarrollador y envía el juego; se integra su código, lo que activa los anuncios con recompensa que ya están preparados. Empezar con su lanzamiento de prueba (unas 2 semanas) para medir.
-12. **Más adelante**, según los datos: mecánicas nuevas para los restaurantes 3 a 5 (ahora no traen novedades propias), más clientes, decoración de la barra y, si va bien, Google Play.
+Lista acordada con Nacho el 3 de diciembre. Lo ya hecho este día: revisión en el móvil, niveles más difíciles sin cintas de sobra, arte mochi con clientes animados, tienda con gotas, misiones del día, bote de propinas, oferta del día y el arreglo de la mesa 7 (los clientes tapaban las cocinas).
+
+1. **Música y sonidos nuevos** (en curso). Siguen siendo los de la rana. Música tranquila de estilo japonés distinta para cada restaurante y sonidos con estilo mochi (rebote blandito, ñam, plato giratorio, fanfarria). Hechos con código: gratis y sin licencias.
+2. **Analítica (GameAnalytics, gratis):** en qué mesa abandona la gente, cuántos vuelven al día siguiente y qué compran en la tienda. Antes de publicar, para medir desde el primer día.
+3. **Publicar en CrazyGames:** Nacho crea la cuenta de desarrollador (gratis) y sube el juego; Claude prepara el paquete, el código de su SDK (activa los anuncios ya preparados) y las imágenes de la ficha. Empezar con su lanzamiento de prueba (unas 2 semanas).
+4. **Vídeo de 15 segundos para la ficha**, grabado del propio juego.
+5. **Prueba con 3–5 personas** sin explicarles nada (la hace Nacho): si entienden el juego, hasta qué mesa llegan, si las misiones y precios de la tienda están bien.
+6. **Más adelante, según los datos:**
+   - Cliente visitante del día con álbum de clientes.
+   - Mecánicas nuevas para los restaurantes 3 a 5 (ahora no estrenan ninguna).
+   - Temporadas que vuelven cada año (Navidad, cerezos en flor).
+   - Versión de Google Play con compras de verdad (necesita servidor).
 
 ## Cosas que conviene saber al tocar el código
 
