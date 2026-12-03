@@ -59,10 +59,10 @@ export class Simulation {
 
   constructor(level: Level, switchState: number[], opts: { record?: boolean } = {}) {
     this.level = level;
-    this.recorded = opts.record ? new Map(level.frogs.map((f) => [f.id, []])) : null;
+    this.recorded = opts.record ? new Map(level.customers.map((f) => [f.id, []])) : null;
     this.switchState = [...switchState];
     this.queues = new Map(level.dispensers.map((d) => [d.id, [...d.queue]]));
-    this.progress = new Map(level.frogs.map((f) => [f.id, 0]));
+    this.progress = new Map(level.customers.map((f) => [f.id, 0]));
   }
 
   /** Avanza un paso y devuelve lo que ha pasado (para animarlo). */
@@ -93,14 +93,14 @@ export class Simulation {
           this.remove(item);
           events.push({ type: 'fall', item: item.id, from: item.pos, to: target.to });
           this.fail('fell', events);
-        } else if (cell.kind === 'frog') {
+        } else if (cell.kind === 'customer') {
           this.applySwitch(target, events);
           this.remove(item);
           this.feedFrog(item, cell.id, events);
         } else if (cell.kind === 'basket') {
           this.applySwitch(target, events);
           this.remove(item);
-          if (item.kind !== 'dorada') this.basketCount++;
+          if (item.kind !== 'toro') this.basketCount++;
           events.push({ type: 'basket', item: item.id, from: item.pos, count: this.basketCount });
           if (this.basketCount > this.level.basket) this.fail('overflow', events);
         } else if (this.occupied(target.to)) {
@@ -159,7 +159,7 @@ export class Simulation {
     if (!this.done) {
       const empty = this.items.length === 0 && [...this.queues.values()].every((q) => q.length === 0);
       if (empty) {
-        const fed = this.recorded !== null || this.level.frogs.every((f) => this.progress.get(f.id) === f.craving.length);
+        const fed = this.recorded !== null || this.level.customers.every((f) => this.progress.get(f.id) === f.craving.length);
         if (fed) this.win(events);
         else this.fail('hungry', events);
       } else if (this.tick >= MAX_TICKS) {
@@ -203,28 +203,28 @@ export class Simulation {
     }
   }
 
-  private feedFrog(item: Item, frogId: string, events: SimEvent[]) {
-    const frog = this.level.frogs.find((f) => f.id === frogId)!;
-    const p = this.progress.get(frogId)!;
+  private feedFrog(item: Item, customerId: string, events: SimEvent[]) {
+    const customer = this.level.customers.find((f) => f.id === customerId)!;
+    const p = this.progress.get(customerId)!;
     if (this.recorded) {
-      if (item.kind === 'dorada') this.golden = true;
-      else this.recorded.get(frogId)!.push(item.kind);
-      events.push({ type: 'eat', item: item.id, frog: frogId, from: item.pos, progress: p, golden: item.kind === 'dorada' });
+      if (item.kind === 'toro') this.golden = true;
+      else this.recorded.get(customerId)!.push(item.kind);
+      events.push({ type: 'eat', item: item.id, customer: customerId, from: item.pos, progress: p, golden: item.kind === 'toro' });
       return;
     }
-    if (item.kind === 'dorada') {
+    if (item.kind === 'toro') {
       this.golden = true;
-      events.push({ type: 'eat', item: item.id, frog: frogId, from: item.pos, progress: p, golden: true });
+      events.push({ type: 'eat', item: item.id, customer: customerId, from: item.pos, progress: p, golden: true });
       return;
     }
-    if (p >= frog.craving.length) {
-      events.push({ type: 'yuck', item: item.id, frog: frogId, from: item.pos });
+    if (p >= customer.craving.length) {
+      events.push({ type: 'yuck', item: item.id, customer: customerId, from: item.pos });
       this.fail('full', events);
-    } else if (frog.craving[p] === item.kind) {
-      this.progress.set(frogId, p + 1);
-      events.push({ type: 'eat', item: item.id, frog: frogId, from: item.pos, progress: p + 1, golden: false });
+    } else if (customer.craving[p] === item.kind) {
+      this.progress.set(customerId, p + 1);
+      events.push({ type: 'eat', item: item.id, customer: customerId, from: item.pos, progress: p + 1, golden: false });
     } else {
-      events.push({ type: 'yuck', item: item.id, frog: frogId, from: item.pos });
+      events.push({ type: 'yuck', item: item.id, customer: customerId, from: item.pos });
       this.fail('wrong', events);
     }
   }

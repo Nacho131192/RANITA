@@ -12,7 +12,7 @@ export interface World {
   intros: { level: number; mechanic: Mechanic }[];
 }
 
-export type Mechanic = 'desvio' | 'alterno' | 'dosranas' | 'dorada' | 'caja' | 'filtro' | 'barro' | 'seta' | 'campanilla';
+export type Mechanic = 'desvio' | 'alterno' | 'dosranas' | 'toro' | 'caja' | 'filtro' | 'barro' | 'seta' | 'campanilla';
 
 export const WORLDS: World[] = [
   {
@@ -24,7 +24,7 @@ export const WORLDS: World[] = [
       { level: 1, mechanic: 'desvio' },
       { level: 5, mechanic: 'alterno' },
       { level: 10, mechanic: 'dosranas' },
-      { level: 15, mechanic: 'dorada' },
+      { level: 15, mechanic: 'toro' },
       { level: 20, mechanic: 'caja' },
     ],
   },

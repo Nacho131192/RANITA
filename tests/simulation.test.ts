@@ -9,8 +9,8 @@ const oneSwitch: LevelData = {
   id: 0,
   map: ['..A..', '..v..', '.vsv.', '.v.v.', '.X.F.'],
   switches: [{ outs: ['L', 'R'] }],
-  dispensers: { A: ['mosca', 'mosca'] },
-  cravings: { F: ['mosca', 'mosca'] },
+  dispensers: { A: ['salmon', 'salmon'] },
+  cravings: { F: ['salmon', 'salmon'] },
   basket: 3,
 };
 
@@ -31,12 +31,12 @@ describe('simulación', () => {
   });
 
   it('la rana rechaza lo que no toca', () => {
-    const lvl = parseLevel({ ...oneSwitch, dispensers: { A: ['caracol', 'mosca'] } });
+    const lvl = parseLevel({ ...oneSwitch, dispensers: { A: ['tamago', 'salmon'] } });
     expect(simulate(lvl, [1])).toMatchObject({ win: false, reason: 'wrong' });
   });
 
   it('la rana llena no quiere más', () => {
-    const lvl = parseLevel({ ...oneSwitch, cravings: { F: ['mosca'] } });
+    const lvl = parseLevel({ ...oneSwitch, cravings: { F: ['salmon'] } });
     expect(simulate(lvl, [1])).toMatchObject({ win: false, reason: 'full' });
   });
 
@@ -44,14 +44,14 @@ describe('simulación', () => {
     const lvl = parseLevel({
       ...oneSwitch,
       map: ['..A..', '..v..', '.vav.', '.v.v.', '.X.F.'],
-      dispensers: { A: ['caracol', 'mosca', 'caracol', 'mosca'] },
+      dispensers: { A: ['tamago', 'salmon', 'tamago', 'salmon'] },
     });
     expect(simulate(lvl, [0]).win).toBe(true);
     expect(simulate(lvl, [1]).win).toBe(false);
   });
 
   it('la mosca dorada no rompe el antojo y cuenta como extra', () => {
-    const lvl = parseLevel({ ...oneSwitch, dispensers: { A: ['mosca', 'dorada', 'mosca'] } });
+    const lvl = parseLevel({ ...oneSwitch, dispensers: { A: ['salmon', 'toro', 'salmon'] } });
     expect(simulate(lvl, [1])).toMatchObject({ win: true, golden: true });
   });
 
@@ -77,8 +77,8 @@ describe('simulación', () => {
       id: 0,
       map: ['A.B', 'v.v', '>v<', '.F.'],
       switches: [],
-      dispensers: { A: ['mosca'], B: ['mariquita'] },
-      cravings: { F: ['mosca', 'mariquita'] },
+      dispensers: { A: ['salmon'], B: ['atun'] },
+      cravings: { F: ['salmon', 'atun'] },
       basket: 0,
     });
     // A y B llegan a la vez al cruce: pasa primero el más antiguo (A).
@@ -91,8 +91,8 @@ const boxLevel: LevelData = {
   id: 0,
   map: ['...A...', '...v...', '..vsv..', '..c.v..', '..>v<..', '...F...'],
   switches: [{ outs: ['L', 'R'] }],
-  dispensers: { A: ['mariquita', 'mosca', 'mariquita', 'mosca'] },
-  cravings: { F: ['mosca', 'mariquita', 'mosca', 'mariquita'] },
+  dispensers: { A: ['atun', 'salmon', 'atun', 'salmon'] },
+  cravings: { F: ['salmon', 'atun', 'salmon', 'atun'] },
   basket: 0,
 };
 
@@ -112,7 +112,7 @@ describe('caja de espera', () => {
   });
 
   it('si no llega nadie más, suelta lo que guarda al final', () => {
-    const lvl = parseLevel({ ...boxLevel, dispensers: { A: ['mariquita', 'mosca', 'mariquita'] }, cravings: { F: ['mosca', 'mariquita', 'mariquita'] } });
+    const lvl = parseLevel({ ...boxLevel, dispensers: { A: ['atun', 'salmon', 'atun'] }, cravings: { F: ['salmon', 'atun', 'atun'] } });
     expect(simulate(lvl, [0]).win).toBe(true);
   });
 
@@ -128,8 +128,8 @@ const filterLevel: LevelData = {
   id: 0,
   map: ['..A..', '..v..', '.vfv.', '.v.v.', '.F.X.'],
   switches: [{ outs: ['L', 'R'] }],
-  dispensers: { A: ['mosca', 'caracol', 'mariquita', 'hoja', 'dorada'] },
-  cravings: { F: ['mosca', 'mariquita'] },
+  dispensers: { A: ['salmon', 'tamago', 'atun', 'pepino', 'toro'] },
+  cravings: { F: ['salmon', 'atun'] },
   basket: 2,
 };
 
@@ -158,8 +158,8 @@ describe('barro', () => {
     id: 0,
     map: ['A.B', 'v.v', '>v<', '.F.'],
     switches: [],
-    dispensers: { A: ['mosca'], B: ['mariquita'] },
-    cravings: { F: ['mariquita', 'mosca'] },
+    dispensers: { A: ['salmon'], B: ['atun'] },
+    cravings: { F: ['atun', 'salmon'] },
     basket: 0,
   };
   it('retrasa un paso al que lo cruza y cambia quién llega antes al cruce', () => {
@@ -173,8 +173,8 @@ describe('seta mágica', () => {
     const lvl = parseLevel({
       ...oneSwitch,
       map: ['..A..', '..v..', '.vsv.', '.v.h.', '.X.F.'],
-      dispensers: { A: ['mosca', 'caracol', 'mosca'] },
-      cravings: { F: ['mariquita', 'caracol', 'mariquita'] },
+      dispensers: { A: ['salmon', 'tamago', 'salmon'] },
+      cravings: { F: ['atun', 'tamago', 'atun'] },
     });
     expect(simulate(lvl, [1]).win).toBe(true);
     const sim = new Simulation(lvl, [1]);
@@ -190,8 +190,8 @@ describe('campanilla', () => {
     map: ['..A..', '..b..', '.vsv.', '.v.v.', '.F.G.'],
     switches: [{ outs: ['L', 'R'] }],
     bells: [0],
-    dispensers: { A: ['mosca', 'mariquita', 'mosca', 'mariquita'] },
-    cravings: { F: ['mariquita', 'mariquita'], G: ['mosca', 'mosca'] },
+    dispensers: { A: ['salmon', 'atun', 'salmon', 'atun'] },
+    cravings: { F: ['atun', 'atun'], G: ['salmon', 'salmon'] },
     basket: 0,
   };
   it('cada ingrediente que pasa cambia de lado el desvío enlazado', () => {

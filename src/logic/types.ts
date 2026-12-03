@@ -3,13 +3,13 @@
 
 export type Dir = 'U' | 'D' | 'L' | 'R';
 
-export type Ingredient = 'mosca' | 'mariquita' | 'caracol' | 'hoja' | 'dorada';
+export type Ingredient = 'salmon' | 'atun' | 'tamago' | 'pepino' | 'toro';
 
 /** Ingredientes "normales" (todos menos la mosca dorada, que es un extra). */
-export const NORMAL_INGREDIENTS: Ingredient[] = ['mosca', 'mariquita', 'caracol', 'hoja'];
+export const NORMAL_INGREDIENTS: Ingredient[] = ['salmon', 'atun', 'tamago', 'pepino'];
 
 /** Bichos que vuelan: el filtro los manda a un lado y todo lo demás (caracol, hoja) al otro. */
-export const FLYERS: Ingredient[] = ['mosca', 'mariquita', 'dorada'];
+export const FLYERS: Ingredient[] = ['salmon', 'atun', 'toro'];
 
 export function flies(i: Ingredient): boolean {
   return FLYERS.includes(i);
@@ -17,7 +17,7 @@ export function flies(i: Ingredient): boolean {
 
 /** Lo que hace la seta mágica con cada ingrediente. */
 export function transformed(i: Ingredient): Ingredient {
-  return i === 'mosca' ? 'mariquita' : i === 'mariquita' ? 'mosca' : i;
+  return i === 'salmon' ? 'atun' : i === 'atun' ? 'salmon' : i;
 }
 
 export interface Pos {
@@ -43,7 +43,7 @@ export type Cell =
   /** Campanilla: cada ingrediente que pasa por ella cambia de lado el desvío enlazado (`link`). */
   | { kind: 'bell'; dir: Dir; link: number }
   | { kind: 'dispenser'; id: string; dir: Dir }
-  | { kind: 'frog'; id: string }
+  | { kind: 'customer'; id: string }
   | { kind: 'basket' };
 
 /** Nivel tal y como se escribe en JSON. */
@@ -67,6 +67,8 @@ export interface LevelData {
   start?: number[];
   /** Desvío enlazado a cada campanilla (`b` del mapa), en orden de lectura. */
   bells?: number[];
+  /** Hacia dónde salen las casillas especiales (caja, barro, seta, campanilla). Por defecto, abajo. */
+  flow?: 'down' | 'right';
 }
 
 export interface Level {
@@ -77,7 +79,7 @@ export interface Level {
   switchCount: number;
   switchPositions: Pos[];
   dispensers: { id: string; pos: Pos; dir: Dir; queue: Ingredient[] }[];
-  frogs: { id: string; pos: Pos; craving: Ingredient[] }[];
+  customers: { id: string; pos: Pos; craving: Ingredient[] }[];
   basket: number;
   every: number;
   start: number[];
@@ -94,8 +96,8 @@ export type SimEvent =
   | { type: 'transform'; item: number; kind: Ingredient; at: Pos }
   | { type: 'ring'; at: Pos; switchId: number }
   | { type: 'release'; item: number; at: Pos }
-  | { type: 'eat'; item: number; frog: string; from: Pos; progress: number; golden: boolean }
-  | { type: 'yuck'; item: number; frog: string; from: Pos }
+  | { type: 'eat'; item: number; customer: string; from: Pos; progress: number; golden: boolean }
+  | { type: 'yuck'; item: number; customer: string; from: Pos }
   | { type: 'basket'; item: number; from: Pos; count: number }
   | { type: 'fall'; item: number; from: Pos; to: Pos }
   | { type: 'win' }

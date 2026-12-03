@@ -10,9 +10,9 @@ const params: GenParams = {
   dispensers: [1, 3],
   switches: [2, 4],
   altChance: 0.4,
-  twoFrogsChance: 0.3,
+  twoCustomersChance: 0.3,
   goldenChance: 0.3,
-  kinds: ['mosca', 'mariquita', 'caracol'],
+  kinds: ['salmon', 'atun', 'tamago'],
   items: [3, 5],
   maxSolutions: 2,
 };

@@ -8,7 +8,7 @@ import type { Level } from '../src/logic/types';
 const FIRST: Record<string, number> = {
   alterno: 5,
   dosranas: 10,
-  dorada: 15,
+  toro: 15,
   caja: 20,
   filtro: 25,
   barro: 30,
@@ -27,8 +27,8 @@ function mechanicsOf(level: Level): string[] {
     if (cell.kind === 'switch' && cell.filter) out.add('filtro');
     if (cell.kind === 'switch' && cell.alt) out.add('alterno');
   }
-  if (level.frogs.length > 1) out.add('dosranas');
-  if (level.hasGolden) out.add('dorada');
+  if (level.customers.length > 1) out.add('dosranas');
+  if (level.hasGolden) out.add('toro');
   return [...out];
 }
 
@@ -62,7 +62,9 @@ describe('niveles', () => {
       const a = analyze(level);
       expect(a.problems).toEqual([]);
       expect(a.solutions.length).toBeGreaterThan(0);
-      expect(level.cols).toBeLessThanOrEqual(7);
+      // En horizontal: como mucho 8 columnas y 7 filas.
+      expect(level.cols).toBeLessThanOrEqual(8);
+      expect(level.rows).toBeLessThanOrEqual(7);
     });
   }
 });

@@ -9,7 +9,7 @@ export const DELTA: Record<Dir, Pos> = {
 
 const BELT: Record<string, Dir> = { v: 'D', '^': 'U', '<': 'L', '>': 'R' };
 const DISPENSER_IDS = 'ABCDE';
-const FROG_IDS = 'FGHIJK';
+const CUSTOMER_IDS = 'FGHIJK';
 
 export function step(p: Pos, d: Dir): Pos {
   return { r: p.r + DELTA[d].r, c: p.c + DELTA[d].c };
@@ -36,8 +36,9 @@ export function parseLevel(data: LevelData): Level {
   const grid: Cell[][] = [];
   const switchPositions: Pos[] = [];
   const dispensers: Level['dispensers'] = [];
-  const frogs: Level['frogs'] = [];
+  const customers: Level['customers'] = [];
   let bellCount = 0;
+  const flow: Dir = data.flow === 'right' ? 'R' : 'D';
 
   for (let r = 0; r < rows; r++) {
     const row: Cell[] = [];
@@ -46,13 +47,13 @@ export function parseLevel(data: LevelData): Level {
       const pos = { r, c };
       if (ch === '.' || ch === ' ') row.push({ kind: 'empty' });
       else if (BELT[ch]) row.push({ kind: 'belt', dir: BELT[ch] });
-      else if (ch === 'c') row.push({ kind: 'box', dir: 'D' });
-      else if (ch === 'm') row.push({ kind: 'mud', dir: 'D' });
-      else if (ch === 'h') row.push({ kind: 'mushroom', dir: 'D' });
+      else if (ch === 'c') row.push({ kind: 'box', dir: flow });
+      else if (ch === 'm') row.push({ kind: 'mud', dir: flow });
+      else if (ch === 'h') row.push({ kind: 'mushroom', dir: flow });
       else if (ch === 'b') {
         const link = data.bells?.[bellCount++];
         if (link === undefined) throw new Error(`Nivel ${data.id}: falta el desvío enlazado a la campanilla ${bellCount - 1}`);
-        row.push({ kind: 'bell', dir: 'D', link });
+        row.push({ kind: 'bell', dir: flow, link });
       }
       else if (ch === 's' || ch === 'a' || ch === 'f') {
         const id = switchPositions.length;
@@ -67,11 +68,11 @@ export function parseLevel(data: LevelData): Level {
         const dir = data.dispenserDirs?.[ch] ?? 'D';
         row.push({ kind: 'dispenser', id: ch, dir });
         dispensers.push({ id: ch, pos, dir, queue: [...queue] });
-      } else if (FROG_IDS.includes(ch)) {
+      } else if (CUSTOMER_IDS.includes(ch)) {
         const craving = data.cravings[ch];
         if (!craving) throw new Error(`Nivel ${data.id}: falta el antojo de la rana ${ch}`);
-        row.push({ kind: 'frog', id: ch });
-        frogs.push({ id: ch, pos, craving: [...craving] });
+        row.push({ kind: 'customer', id: ch });
+        customers.push({ id: ch, pos, craving: [...craving] });
       } else if (ch === 'X') row.push({ kind: 'basket' });
       else throw new Error(`Nivel ${data.id}: carácter desconocido "${ch}" en ${r},${c}`);
     }
@@ -86,10 +87,10 @@ export function parseLevel(data: LevelData): Level {
       if (cell.kind === 'bell' && (cell.link < 0 || cell.link >= switchPositions.length))
         throw new Error(`Nivel ${data.id}: una campanilla apunta a un desvío que no existe (${cell.link})`);
   dispensers.sort((a, b) => a.id.localeCompare(b.id));
-  frogs.sort((a, b) => a.id.localeCompare(b.id));
+  customers.sort((a, b) => a.id.localeCompare(b.id));
 
   const start = data.start ?? switchPositions.map(() => 0);
-  const hasGolden = dispensers.some((d) => d.queue.includes('dorada'));
+  const hasGolden = dispensers.some((d) => d.queue.includes('toro'));
 
   return {
     id: data.id,
@@ -99,7 +100,7 @@ export function parseLevel(data: LevelData): Level {
     switchCount: switchPositions.length,
     switchPositions,
     dispensers,
-    frogs,
+    customers,
     basket: data.basket,
     every: data.every ?? 2,
     start,

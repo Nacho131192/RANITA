@@ -2,6 +2,7 @@
 // La fecha es la semilla del generador, así que el mismo día siempre sale el mismo nivel.
 import { generateLevel, Rng, type GenParams } from './generator';
 import { parseLevel } from './level';
+import { toHorizontal } from './orientation';
 import type { Level, LevelData } from './types';
 
 /** Número de "nivel" del reto (no choca con los niveles normales). */
@@ -38,7 +39,7 @@ const LEARNED_AT = { caja: 20, filtro: 25, barro: 30, seta: 35, campanilla: 40, 
 export function dailyParams(level: number): GenParams {
   const on = (m: keyof typeof LEARNED_AT): [number, number] => (level > LEARNED_AT[m] ? [0, 1] : [0, 0]);
   return {
-    kinds: level > LEARNED_AT.hoja ? ['mosca', 'mariquita', 'caracol', 'hoja'] : ['mosca', 'mariquita', 'caracol'],
+    kinds: level > LEARNED_AT.hoja ? ['salmon', 'atun', 'tamago', 'pepino'] : ['salmon', 'atun', 'tamago'],
     items: [3, 5],
     maxSolutions: 1,
     cols: [5, 7],
@@ -46,7 +47,7 @@ export function dailyParams(level: number): GenParams {
     dispensers: [1, 3],
     switches: [3, 4],
     altChance: level > 5 ? 0.3 : 0,
-    twoFrogsChance: level > 10 ? 0.35 : 0,
+    twoCustomersChance: level > 10 ? 0.35 : 0,
     goldenChance: level > 15 ? 0.5 : 0,
     boxes: on('caja'),
     filters: on('filtro'),
@@ -72,5 +73,5 @@ export function dailyLevelData(key: string, level: number): LevelData {
 }
 
 export function dailyLevel(key: string, level: number): Level {
-  return parseLevel(dailyLevelData(key, level));
+  return parseLevel(toHorizontal(dailyLevelData(key, level)));
 }

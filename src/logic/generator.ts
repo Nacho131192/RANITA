@@ -48,7 +48,11 @@ export interface GenParams {
   switches: [number, number];
   /** Probabilidad de que un desvío sea alterno. */
   altChance: number;
-  twoFrogsChance: number;
+  twoCustomersChance: number;
+  /** Probabilidad de que haya 3 clientes (si caben). Por defecto 0. */
+  threeCustomersChance?: number;
+  /** Número de clientes exigido (mínimo y máximo). Por defecto, cualquiera. */
+  customers?: [number, number];
   goldenChance: number;
   kinds: Ingredient[];
   /** Ingredientes por dispensador. */
@@ -102,7 +106,7 @@ export interface Candidate {
     bells: number;
     solutions: number;
     items: number;
-    frogs: number;
+    customers: number;
     merges: number;
     golden: boolean;
   };
@@ -211,9 +215,11 @@ export function generateLevel(rng: Rng, p: GenParams): Candidate | null {
   const ends: number[] = [];
   for (let c = 0; c < cols; c++) if (grid[rows - 1][c] === 'E') ends.push(c);
   if (ends.length < 2) return null;
-  const frogCount = ends.length >= 3 && rng.chance(p.twoFrogsChance) ? 2 : 1;
-  const frogCols = rng.shuffle([...ends]).slice(0, frogCount).sort((a, b) => a - b);
-  frogCols.forEach((c, i) => (grid[rows - 1][c] = 'FG'[i]));
+  const customerCount =
+    ends.length >= 4 && rng.chance(p.threeCustomersChance ?? 0) ? 3 : ends.length >= 3 && rng.chance(p.twoCustomersChance) ? 2 : 1;
+  if (p.customers && (customerCount < p.customers[0] || customerCount > p.customers[1])) return null;
+  const customerCols = rng.shuffle([...ends]).slice(0, customerCount).sort((a, b) => a - b);
+  customerCols.forEach((c, i) => (grid[rows - 1][c] = 'FGH'[i]));
   for (const c of ends) if (grid[rows - 1][c] === 'E') grid[rows - 1][c] = 'X';
 
   // Desvíos en orden de lectura.
@@ -246,7 +252,7 @@ export function generateLevel(rng: Rng, p: GenParams): Candidate | null {
   const golden = rng.chance(p.goldenChance);
   if (golden) {
     const q = dispensers[letters[rng.int(0, chosen.length - 1)]];
-    q.splice(rng.int(1, q.length), 0, 'dorada');
+    q.splice(rng.int(1, q.length), 0, 'toro');
   }
 
   const draft: LevelData = {
@@ -254,7 +260,7 @@ export function generateLevel(rng: Rng, p: GenParams): Candidate | null {
     map: grid.map((row) => row.join('')),
     switches,
     dispensers,
-    cravings: Object.fromEntries(frogCols.map((_, i) => ['FG'[i], [] as Ingredient[]])),
+    cravings: Object.fromEntries(customerCols.map((_, i) => ['FGH'[i], [] as Ingredient[]])),
     basket: 99,
   };
   if (bells.length) draft.bells = bells;
@@ -265,14 +271,14 @@ export function generateLevel(rng: Rng, p: GenParams): Candidate | null {
   const out = sim.run();
   if (!out.win || !sim.recorded) return null;
   if (golden && !sim.golden) return null;
-  const maxCraving = frogCount === 2 ? 5 : 8;
+  const maxCraving = customerCount === 3 ? 4 : customerCount === 2 ? 5 : 8;
   const cravings: Record<string, Ingredient[]> = {};
   for (const [id, list] of sim.recorded) {
     if (list.length < 2 || list.length > maxCraving) return null;
     cravings[id] = list;
   }
   const basket = sim.basketCount;
-  if (basket === 0 && frogCount === 1) return null; // sin nada que separar no hay puzle
+  if (basket === 0 && customerCount === 1) return null; // sin nada que separar no hay puzle
 
   // Cada casilla especial tiene que cambiar algo: con una cinta normal en su lugar las ranas recibirían otra cosa.
   {
@@ -324,12 +330,12 @@ export function generateLevel(rng: Rng, p: GenParams): Candidate | null {
     specialCount.m * 0.7 +
     specialCount.h * 0.6 +
     specialCount.b * 0.9 +
-    items * 0.08 + (frogCount - 1) * 0.6 + merges * 0.25 + (golden ? 0.2 : 0);
+    items * 0.08 + (customerCount - 1) * 0.6 + merges * 0.25 + (golden ? 0.2 : 0);
 
   return {
     data,
     score,
-    metrics: { switches: cfg.length, alts: altCount, filters: filterCount, boxes: boxCount, muds: specialCount.m, mushrooms: specialCount.h, bells: specialCount.b, solutions: analysis.solutions.length, items, frogs: frogCount, merges, golden },
+    metrics: { switches: cfg.length, alts: altCount, filters: filterCount, boxes: boxCount, muds: specialCount.m, mushrooms: specialCount.h, bells: specialCount.b, solutions: analysis.solutions.length, items, customers: customerCount, merges, golden },
   };
 }
 
@@ -354,7 +360,7 @@ function countMerges(level: ReturnType<typeof parseLevel>): number {
   for (const [k, n] of inputs) {
     const [r, c] = k.split(',').map(Number);
     const kind = level.grid[r]?.[c]?.kind;
-    if (n > 1 && kind !== 'basket' && kind !== 'frog') merges++;
+    if (n > 1 && kind !== 'basket' && kind !== 'customer') merges++;
   }
   return merges;
 }
@@ -364,7 +370,15 @@ function countMerges(level: ReturnType<typeof parseLevel>): number {
  * repartidos de más fácil a más difícil, con un pico cada 4 niveles
  * (curva en dientes de sierra: tres asequibles, uno retador).
  */
-export function generateTier(seed: number, p: GenParams, count: number, poolSize = 160, maxAttempts = 200000): Candidate[] {
+export function generateTier(
+  seed: number,
+  p: GenParams,
+  count: number,
+  poolSize = 160,
+  maxAttempts = 200000,
+  /** Último nivel de la fase anterior (para no repetir su combinación al empezar esta). */
+  previous?: Candidate,
+): Candidate[] {
   const rng = new Rng(seed);
   const pool: Candidate[] = [];
   const seen = new Set<string>();
@@ -389,11 +403,12 @@ export function generateTier(seed: number, p: GenParams, count: number, poolSize
     if (i % 4 === 3) q += 0.1;
     const target = Math.min(pool.length - 1, Math.round(q * (pool.length - 1)));
     let idx = target;
-    if (p.vary && picked.length) {
+    const before = previous ? [previous, ...picked] : picked;
+    if (p.vary && before.length) {
       // Entre los de dificultad parecida, el que menos se repita con los dos niveles anteriores
       // y con lo que ya ha salido en la fase (así se reparten todas las mecánicas).
-      const prev = new Set(mechanicsOf(picked[picked.length - 1]));
-      const prev2 = new Set(picked.length > 1 ? mechanicsOf(picked[picked.length - 2]) : []);
+      const prev = new Set(mechanicsOf(before[before.length - 1]));
+      const prev2 = new Set(before.length > 1 ? mechanicsOf(before[before.length - 2]) : []);
       let best = Infinity;
       for (let k = Math.max(0, target - window); k <= Math.min(pool.length - 1, target + window); k++) {
         if (used.has(k)) continue;
