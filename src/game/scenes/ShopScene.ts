@@ -12,6 +12,8 @@ import { CATALOG, itemName, itemsOf } from '../catalog';
 import { Customer } from '../Customer';
 import { t, type StringKey } from '../i18n';
 import { AD_DROPS } from '../../logic/economy';
+import { dateKey } from '../../logic/daily';
+import { offerOf, offerPrice } from '../../logic/missions';
 import type { ShopCat, ShopItem } from '../../logic/shop';
 import { SHOP_CATS } from '../../logic/shop';
 import {
@@ -247,12 +249,24 @@ export class ShopScene extends Phaser.Scene {
     this.strip.x = CAR_X + this.stripX;
   }
 
+  /** La oferta de hoy: algo que aún no tienes (ni pistas ni premios), con descuento. */
+  private offer(): ShopItem | null {
+    const owned = CATALOG.filter((i) => owns(i.id)).map((i) => i.id);
+    return offerOf(dateKey(), CATALOG.filter((i) => i.cat !== 'pistas' && !i.prize), owned);
+  }
+
+  private priceOf(it: ShopItem) {
+    return this.offer()?.id === it.id ? offerPrice(it.price) : it.price;
+  }
+
   private cards() {
     this.strip.removeAll(true);
-    const list: (ShopItem | 'ad')[] = [...itemsOf(this.cat)];
+    const offer = this.offer();
+    const list: (ShopItem | 'ad' | 'offer')[] = itemsOf(this.cat).filter((i) => i.id !== offer?.id);
+    if (offer) list.unshift('offer');
     if (ads.available()) list.unshift('ad');
     list.forEach((it, i) => {
-      const card = it === 'ad' ? this.adCard() : this.itemCard(it);
+      const card = it === 'ad' ? this.adCard() : it === 'offer' ? this.itemCard(offer!, true) : this.itemCard(it);
       card.setPosition(i * (CARD_W + CARD_GAP) + CARD_W / 2, CARD_H / 2);
       this.strip.add(card);
     });
@@ -275,7 +289,8 @@ export class ShopScene extends Phaser.Scene {
   }
 
   /** Estado de una cosa: sin comprar, comprada o puesta. */
-  private status(it: ShopItem): 'price' | 'equip' | 'equipped' {
+  private status(it: ShopItem): 'price' | 'prize' | 'equip' | 'equipped' {
+    if (it.prize && !owns(it.id)) return 'prize';
     if (it.cat === 'pistas' || !owns(it.id)) return 'price';
     let on = false;
     if (it.cat === 'complementos') on = wornBy(CUSTOMER_KEYS[this.seat]) === it.id;
@@ -286,10 +301,16 @@ export class ShopScene extends Phaser.Scene {
     return on ? 'equipped' : 'equip';
   }
 
-  private itemCard(it: ShopItem) {
+  private itemCard(it: ShopItem, offer = false) {
     const sel = this.selected === it.id;
     const c = this.add.container(0, 0);
-    c.add(this.cardBase(sel ? 0xfff1d6 : 0xfffaf4, sel));
+    c.add(this.cardBase(sel || offer ? 0xfff1d6 : 0xfffaf4, sel));
+    if (offer) {
+      const frame = this.add.graphics();
+      frame.lineStyle(4, COLORS.primary, 1);
+      frame.strokeRoundedRect(-CARD_W / 2 + 6, -CARD_H / 2 + 6, CARD_W - 12, CARD_H - 12, 17);
+      c.add(frame);
+    }
     const top = -CARD_H / 2;
     if (it.cat === 'complementos') c.add(this.add.image(0, top + 76, `thumb-${it.id}`).setScale(0.62));
     else if (it.cat === 'decoracion') c.add(this.add.image(0, top + 76, `decor-${it.id}`).setScale(118 / 160));
@@ -300,18 +321,30 @@ export class ShopScene extends Phaser.Scene {
       b.add([this.add.circle(0, 0, 22, COLORS.primary).setStrokeStyle(3, COLORS.ink), this.add.text(0, 0, `x${it.amount}`, { ...displayStyle(17, TEXT.white), stroke: '#d65a4c', strokeThickness: 4 }).setOrigin(0.5)]);
       c.add(b);
     }
-    if (it.special) {
+    if (offer) {
+      const r = this.add.container(0, top + 22);
+      const rg = this.add.graphics();
+      rg.fillStyle(COLORS.primary, 1);
+      rg.fillRoundedRect(-72, -15, 144, 30, 15);
+      rg.lineStyle(2.6, COLORS.ink, 1);
+      rg.strokeRoundedRect(-72, -15, 144, 30, 15);
+      r.add([rg, this.add.text(0, 0, t('offerDay'), { ...displayStyle(14, TEXT.white), stroke: '#d65a4c', strokeThickness: 4 }).setOrigin(0.5)]);
+      const pct = this.add.container(CARD_W / 2 - 28, top + 62).setAngle(14);
+      pct.add([this.add.circle(0, 0, 23, 0xffd36a).setStrokeStyle(2.6, COLORS.ink), this.add.text(0, 0, '-30%', displayStyle(13)).setOrigin(0.5)]);
+      c.add([r, pct]);
+      c.add(this.add.text(0, CARD_H / 2 - 50, t('offerLeft', { h: 24 - new Date().getHours() }), textStyle(12, TEXT.soft)).setOrigin(0.5));
+    } else if (it.special || it.prize) {
       const r = this.add.container(CARD_W / 2 - 40, top + 20).setAngle(10);
       const rg = this.add.graphics();
       rg.fillStyle(0xffd36a, 1);
       rg.fillRoundedRect(-40, -13, 80, 26, 13);
       rg.lineStyle(2.4, COLORS.ink, 1);
       rg.strokeRoundedRect(-40, -13, 80, 26, 13);
-      r.add([rg, this.add.text(0, 0, t('special'), displayStyle(12)).setOrigin(0.5)]);
+      r.add([rg, this.add.text(0, 0, t(it.prize ? 'prizeTag' : 'special'), displayStyle(12)).setOrigin(0.5)]);
       c.add(r);
     }
-    c.add(this.add.text(0, CARD_H / 2 - 58, itemName(it), { ...textStyle(14), wordWrap: { width: CARD_W - 16 } }).setOrigin(0.5));
-    c.add(this.tag(it, sel));
+    c.add(this.add.text(0, CARD_H / 2 - (offer ? 70 : 58), itemName(it), { ...textStyle(14), wordWrap: { width: CARD_W - 16 } }).setOrigin(0.5));
+    c.add(this.tag(it, sel, offer));
     c.setSize(CARD_W, CARD_H).setInteractive({ useHandCursor: true });
     c.on('pointerup', () => {
       if (this.drag.moved > 10) return;
@@ -321,7 +354,7 @@ export class ShopScene extends Phaser.Scene {
   }
 
   /** Etiqueta de abajo: precio, «Ponerlo» o «Puesto». */
-  private tag(it: ShopItem, sel: boolean) {
+  private tag(it: ShopItem, sel: boolean, offer = false) {
     const st = this.status(it);
     const c = this.add.container(0, CARD_H / 2 - 24);
     const g = this.add.graphics();
@@ -332,10 +365,19 @@ export class ShopScene extends Phaser.Scene {
     g.lineStyle(2.6, COLORS.ink, 1);
     g.strokeRoundedRect(-w / 2, -18, w, 36, 18);
     c.add(g);
-    if (st === 'price') {
+    if (st === 'prize') {
+      c.add(this.add.text(0, 1, t('prizeHow'), { ...textStyle(11), wordWrap: { width: w - 10 } }).setOrigin(0.5));
+    } else if (st === 'price') {
       const white = sel;
-      c.add(this.add.image(-30, 0, 'drop').setScale(0.3));
-      c.add(this.add.text(-14, 1, String(it.price), { ...displayStyle(19, white ? TEXT.white : TEXT.dark), stroke: '#d65a4c', strokeThickness: white ? 4 : 0 }).setOrigin(0, 0.5));
+      if (offer) c.add(this.add.text(-40, 1, String(it.price), textStyle(15, sel ? TEXT.white : TEXT.soft)).setOrigin(0.5));
+      if (offer) {
+        const strike = this.add.graphics();
+        strike.lineStyle(2, sel ? 0xffffff : 0xa08578, 1);
+        strike.lineBetween(-52, 1, -28, 1);
+        c.add(strike);
+      }
+      c.add(this.add.image(offer ? -14 : -30, 0, 'drop').setScale(0.3));
+      c.add(this.add.text(offer ? 0 : -14, 1, String(this.priceOf(it)), { ...displayStyle(19, white ? TEXT.white : TEXT.dark), stroke: '#d65a4c', strokeThickness: white ? 4 : 0 }).setOrigin(0, 0.5));
     } else {
       const on = st === 'equipped';
       c.add(this.add.text(0, 1, t(on ? 'shopEquipped' : 'shopEquip'), { ...displayStyle(16, on ? TEXT.white : TEXT.dark), stroke: '#5f9e5c', strokeThickness: on ? 4 : 0 }).setOrigin(0.5));
@@ -378,7 +420,8 @@ export class ShopScene extends Phaser.Scene {
       return;
     }
     const st = this.status(it);
-    if (st === 'price') this.askBuy(it);
+    if (st === 'prize') this.toast(t('prizeHow'));
+    else if (st === 'price') this.askBuy(it);
     else this.toggleEquip(it, st === 'equipped');
   }
 
@@ -396,8 +439,9 @@ export class ShopScene extends Phaser.Scene {
 
   private askBuy(it: ShopItem) {
     const have = drops();
-    if (have < it.price) {
-      this.toast(`${t('shopMissing', { n: it.price - have })}${ads.available() && adDropsLeft() ? '' : `\n${t('shopEarn')}`}`);
+    const price = this.priceOf(it);
+    if (have < price) {
+      this.toast(`${t('shopMissing', { n: price - have })}${ads.available() && adDropsLeft() ? '' : `\n${t('shopEarn')}`}`);
       audio.yuck();
       return;
     }
@@ -406,8 +450,8 @@ export class ShopScene extends Phaser.Scene {
     const img = it.cat === 'complementos' ? `thumb-${it.id}` : it.cat === 'decoracion' ? `decor-${it.id}` : it.cat === 'noren' ? `noren-${it.id}` : 'icon-pista';
     box.add(this.add.image(-90, -20, img).setScale(it.cat === 'complementos' ? 0.6 : it.cat === 'noren' ? 0.95 : 0.8));
     box.add(this.add.image(40, -20, 'drop').setScale(0.55));
-    box.add(this.add.text(70, -20, String(it.price), displayStyle(44)).setOrigin(0, 0.5));
-    box.add(new Button(this, 130, 110, t('shopBuy'), { width: 240, height: 80, size: 32, onClick: () => { close(); this.buy(it); } }));
+    box.add(this.add.text(70, -20, String(price), displayStyle(44)).setOrigin(0, 0.5));
+    box.add(new Button(this, 130, 110, t('shopBuy'), { width: 240, height: 80, size: 32, onClick: () => { close(); this.buy({ ...it, price }); } }));
     box.add(secondaryButton(this, -140, 110, t('shopCancel'), () => close(), 220));
   }
 

@@ -10,6 +10,8 @@ export interface ShopItem {
   cat: ShopCat;
   price: number;
   special: boolean;
+  /** Premio de las misiones semanales: no se vende. */
+  prize: boolean;
   kind?: DecorKind;
   /** Pistas que da (solo packs de pistas). */
   amount?: number;
@@ -18,7 +20,8 @@ export interface ShopItem {
 
 interface RawItem {
   id: string;
-  precio: number;
+  precio?: number;
+  premio?: boolean;
   especial?: boolean;
   tipo?: DecorKind;
   cantidad?: number;
@@ -35,20 +38,21 @@ export function parseCatalog(raw: RawCatalog): ShopItem[] {
   for (const cat of SHOP_CATS) {
     for (const r of raw[cat] ?? []) {
       if (seen.has(r.id)) throw new Error(`La tienda tiene dos cosas con el mismo id: ${r.id}`);
-      if (!(r.precio > 0)) throw new Error(`Precio no válido en ${r.id}`);
+      if (!r.premio && !((r.precio ?? 0) > 0)) throw new Error(`Precio no válido en ${r.id}`);
       if (cat === 'decoracion' && !r.tipo) throw new Error(`Falta el tipo (adorno, cintas o tablero) en ${r.id}`);
       if (cat === 'pistas' && !(r.cantidad && r.cantidad > 0)) throw new Error(`Falta la cantidad de pistas en ${r.id}`);
       seen.add(r.id);
-      out.push({ id: r.id, cat, price: r.precio, special: !!r.especial, kind: r.tipo, amount: r.cantidad, name: r.nombre });
+      out.push({ id: r.id, cat, price: r.precio ?? 0, special: !!r.especial, prize: !!r.premio, kind: r.tipo, amount: r.cantidad, name: r.nombre });
     }
   }
   return out;
 }
 
-export type BuyResult = { ok: true; drops: number; owned: string[]; hints: number } | { ok: false; reason: 'owned' | 'poor'; missing?: number };
+export type BuyResult = { ok: true; drops: number; owned: string[]; hints: number } | { ok: false; reason: 'owned' | 'poor' | 'prize'; missing?: number };
 
 /** Compra con gotas. Las pistas se gastan (no se «tienen»); lo demás se compra una sola vez. */
 export function buy(wallet: { drops: number; owned: string[]; hints: number }, item: ShopItem): BuyResult {
+  if (item.prize) return { ok: false, reason: 'prize' };
   if (item.cat !== 'pistas' && wallet.owned.includes(item.id)) return { ok: false, reason: 'owned' };
   if (wallet.drops < item.price) return { ok: false, reason: 'poor', missing: item.price - wallet.drops };
   return {

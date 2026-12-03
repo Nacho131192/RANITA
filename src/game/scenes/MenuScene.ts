@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
 import { TOTAL_LEVELS, worldOf } from '../../levels/mundos';
-import { audio } from '../audio';
+import { audio, vibrate } from '../audio';
+import { openMissions } from '../missionsUI';
+import { TIPS_MAX } from '../../logic/missions';
 import { CUSTOMER_KEYS } from '../art';
 import { newNoren } from '../collection';
 import { Customer } from '../Customer';
@@ -8,6 +10,10 @@ import { t } from '../i18n';
 import { CALENDAR, LEAF_COST, MAX_LEAVES, checkStreak } from '../../logic/economy';
 import { dateKey } from '../../logic/daily';
 import {
+  collectTips,
+  missions,
+  missionsDone,
+  tipsNow,
   buyLeaf,
   claimToday,
   currentNoren,
@@ -22,7 +28,7 @@ import {
   worldSeen,
 } from '../storage';
 import { drawStar } from '../textures';
-import { COLORS, DISPLAY, H, TEXT, W, textStyle } from '../theme';
+import { COLORS, DISPLAY, H, TEXT, W, displayStyle, textStyle } from '../theme';
 import { Button, chip, goTo, iconButton, openModal, secondaryButton, Tile } from '../ui';
 import { ambient, hex, themeOf, worldBackground } from '../worlds';
 
@@ -54,6 +60,94 @@ export class MenuScene extends Phaser.Scene {
   private setChip(c: Phaser.GameObjects.Container, text: string) {
     (c.list[2] as Phaser.GameObjects.Text).setText(text);
     this.tweens.add({ targets: c, scale: { from: 1.25, to: 1 }, duration: 300, ease: 'Back.easeOut' });
+  }
+
+  // ---------------------------------------------------------------- Misiones y bote de propinas
+
+  private drawMissionsIcon(c: Phaser.GameObjects.Container) {
+    const g = this.add.graphics();
+    g.fillStyle(0xfffaf4, 1);
+    g.fillRoundedRect(-22, -28, 44, 54, 8);
+    g.lineStyle(2.6, COLORS.ink, 1);
+    g.strokeRoundedRect(-22, -28, 44, 54, 8);
+    const st = missions();
+    [-14, 0, 14].forEach((yy, i) => {
+      const done = st.progress[i] >= (st.list[i]?.of ?? 1);
+      g.fillStyle(done ? COLORS.green : 0xf3e6d8, 1);
+      g.fillCircle(-10, yy, 5);
+      g.lineStyle(1.8, COLORS.ink, 1);
+      g.strokeCircle(-10, yy, 5);
+      g.lineStyle(3, COLORS.ink, 0.45);
+      g.lineBetween(-1, yy, 14, yy);
+    });
+    c.add(g);
+  }
+
+  /** Aviso de la baldosa: misiones hechas hoy (o nada si están todas). */
+  private markMissions(tile: Tile) {
+    const done = missionsDone();
+    tile.setBadge(done < 3 ? `${done}/3` : null);
+  }
+
+  /** Tarro de cristal en la barra: se llena de propinas mientras no juegas; al tocarlo, se recogen. */
+  private drawTipsJar() {
+    const x = 596;
+    const y = 472;
+    const jar = this.add.image(x, y, 'jar-0').setScale(0.62).setDepth(6);
+    const label = this.add.text(x, y + 5, t('tipsJar'), textStyle(13)).setOrigin(0.5).setDepth(7);
+    const bubble = this.add.container(x + 34, y - 100).setDepth(8);
+    const bg = this.add.graphics();
+    bg.fillStyle(0xfffaf4, 1);
+    bg.fillRoundedRect(-82, -34, 164, 62, 22);
+    bg.lineStyle(3, COLORS.ink, 1);
+    bg.strokeRoundedRect(-82, -34, 164, 62, 22);
+    bg.fillStyle(0xfffaf4, 1);
+    bg.fillTriangle(-10, 26, 10, 26, 0, 42);
+    bg.lineStyle(3, COLORS.ink, 1);
+    bg.lineBetween(-10, 28, 0, 42);
+    bg.lineBetween(10, 28, 0, 42);
+    const title = this.add.text(0, -16, t('tipsFull'), displayStyle(16)).setOrigin(0.5);
+    const amount = this.add.text(8, 10, '', displayStyle(18, '#3f86bf')).setOrigin(0, 0.5);
+    bubble.add([bg, title, this.add.image(-8, 10, 'drop').setScale(0.24), amount]);
+    this.tweens.add({ targets: bubble, y: bubble.y - 6, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    const paint = () => {
+      const n = tipsNow();
+      jar.setTexture(`jar-${Math.min(4, Math.ceil((n / TIPS_MAX) * 4))}`);
+      amount.setText(`+${n}`);
+      title.setText(n >= TIPS_MAX ? t('tipsFull') : t('tipsJar'));
+      bubble.setVisible(n >= 5);
+    };
+    paint();
+    this.time.addEvent({ delay: 30000, loop: true, callback: paint });
+    jar.setInteractive({ useHandCursor: true });
+    bubble.setSize(164, 62).setInteractive({ useHandCursor: true });
+    const collect = () => {
+      const n = collectTips();
+      if (!n) {
+        this.tweens.add({ targets: jar, angle: { from: -6, to: 6 }, duration: 70, yoyo: true, repeat: 2, onComplete: () => jar.setAngle(0) });
+        return;
+      }
+      audio.golden();
+      vibrate(12);
+      for (let i = 0; i < Math.min(10, n); i++) {
+        const d = this.add.image(x, y - 20, 'drop').setScale(0.36).setDepth(300);
+        this.tweens.add({
+          targets: d,
+          x: this.dropsChip.x - 2,
+          y: this.dropsChip.y,
+          delay: i * 60,
+          duration: 520,
+          ease: 'Quad.easeIn',
+          onComplete: () => d.destroy(),
+        });
+      }
+      this.time.delayedCall(600 + Math.min(10, n) * 60, () => this.setChip(this.dropsChip, `${drops()}`));
+      this.tweens.add({ targets: jar, scaleY: 0.56, scaleX: 0.68, duration: 90, yoyo: true });
+      paint();
+    };
+    jar.on('pointerup', collect);
+    bubble.on('pointerup', collect);
+    void label;
   }
 
   // ---------------------------------------------------------------- Regalo diario y racha
@@ -236,24 +330,27 @@ export class MenuScene extends Phaser.Scene {
       .setShadow(0, 2, th.dark ? '#000000' : '#ffffff', 4, false, true);
 
     // Baldosas: restaurantes, plato del día y noren.
-    const y = 612;
-    const size = 140;
-    const gap = 152;
-    new Tile(this, LX - gap * 1.5, y, t('worlds'), (c) => this.drawWorldsIcon(c), () => goTo(this, 'Worlds'), size);
-    const daily = new Tile(this, LX - gap * 0.5, y, t('daily'), (c) => {
+    const y = 616;
+    const size = 108;
+    const gap = 126;
+    new Tile(this, LX - gap * 2, y, t('worlds'), (c) => this.drawWorldsIcon(c), () => goTo(this, 'Worlds'), size);
+    const daily = new Tile(this, LX - gap, y, t('daily'), (c) => {
       const g = this.add.graphics();
       this.drawCalendar(g, 0, 0, 0.8);
       c.add(g);
     }, () => goTo(this, 'Game', { daily: true }), size);
     if (!dailyDoneToday()) daily.setBadge(t('dailyNew'));
-    const wardrobe = new Tile(this, LX + gap * 0.5, y, t('wardrobe'), (c) => {
-      c.add(this.add.image(0, 4, `noren-${currentNoren()}`).setScale(0.62));
+    const tasks = new Tile(this, LX, y, t('missions'), (c) => this.drawMissionsIcon(c), () => openMissions(this, () => this.time.delayedCall(200, () => this.markMissions(tasks))), size);
+    this.markMissions(tasks);
+    const wardrobe = new Tile(this, LX + gap, y, t('wardrobe'), (c) => {
+      c.add(this.add.image(0, 4, `noren-${currentNoren()}`).setScale(0.8));
     }, () => goTo(this, 'Wardrobe'), size);
     const fresh = newNoren().length;
     if (fresh) wardrobe.setBadge(String(fresh));
-    new Tile(this, LX + gap * 1.5, y, t('shop'), (c) => {
-      c.add(this.add.image(0, 2, 'decor-neko').setScale(0.6));
+    new Tile(this, LX + gap * 2, y, t('shop'), (c) => {
+      c.add(this.add.image(0, 2, 'decor-neko').setScale(0.72));
     }, () => goTo(this, 'Shop'), size);
+    this.drawTipsJar();
 
     this.cameras.main.fadeIn(250, 243, 239, 231);
 

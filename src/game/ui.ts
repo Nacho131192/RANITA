@@ -181,7 +181,11 @@ export class Tile extends Phaser.GameObjects.Container {
     g.fillRoundedRect(-size / 2 + 18, -size / 2 + 12, size * 0.4, size * 0.07, 8);
     const art = scene.add.container(0, -size * 0.1);
     draw(art);
-    const text = scene.add.text(0, size * 0.32, label, { ...displayStyle(label.length > 9 ? 18 : 22), wordWrap: { width: size - 20 } }).setOrigin(0.5);
+    // Los dibujos están pensados para una baldosa de 150: se ajustan al tamaño real.
+    art.setScale(Math.min(1.1, size / 150));
+    const fs = Math.round(size * (label.length > 11 ? 0.12 : label.length > 8 ? 0.135 : 0.15));
+    const text = scene.add.text(0, size * 0.33, label, displayStyle(fs)).setOrigin(0.5);
+    if (text.width > size - 14) text.setScale((size - 14) / text.width);
     this.add([g, art, text]);
     this.setSize(size, size);
     this.setInteractive({ useHandCursor: true });

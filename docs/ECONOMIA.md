@@ -12,6 +12,9 @@ Todo lo que se gana y se gasta en el juego. Las cifras están en `src/logic/econ
 | Regalo diario (calendario de 7 días) | 10, 15, 20, 25, 30, 40 y 80 |
 | Ver un anuncio al ganar (si hay anuncios) | el doble de lo ganado |
 | Ver un anuncio en la tienda (hasta 3 al día) | 20 |
+| Misiones del día (una fácil, una media y una difícil) | 20, 30 y 40 |
+| Bote de propinas (se llena en 8 horas) | hasta 36 |
+| Premio semanal: 15 misiones en una semana (de lunes a domingo) | gorro de nigiri |
 | Partida nueva | 30 de bienvenida |
 
 Repetir un nivel sin mejorar no da gotas, para que no compense repetir siempre el mismo.
@@ -40,3 +43,12 @@ Cuando se publique en una de esas plataformas, basta con añadir su SDK a `index
 ## Dinero real
 
 Todavía no. Exige una pasarela de pago (por ejemplo, Google Play al publicar en Android) y guardar las compras en un servidor: en el navegador cualquiera puede modificar sus gotas.
+
+## Misiones, bote y oferta del día
+
+Reglas en `src/logic/missions.ts` (con tests en `tests/missions.test.ts`).
+
+- **Misiones:** tres al día, iguales para todos ese día (salen de la fecha). No piden cosas que el jugador no ha visto (toro desde la mesa 15, pepino desde la 81). Cuentan las piezas servidas, los toros, las mesas ganadas (sin pistas, a la primera), las estrellas y el plato del día.
+- **Premio semanal:** 15 misiones de lunes a domingo dan el gorro de nigiri, que no se vende.
+- **Bote de propinas:** una gota cada 13 minutos y pico, hasta 36 (`TIPS_MAX`, `TIPS_HOURS`). Empieza a llenarse la primera vez que se abre el juego.
+- **Oferta del día:** algo que el jugador aún no tiene, con un 30 % menos (`OFFER_DISCOUNT`), redondeado a 5 gotas.

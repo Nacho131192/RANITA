@@ -411,6 +411,7 @@ export const ACCESSORIES: Record<string, AccessoryArt> = {
   kimono: { box: [22, 166, 156, 54], front: `<path d="M30 206 C26 192 25 182 27 172 Q100 188 173 172 C175 182 174 192 170 206 C136 216 64 216 30 206Z" fill="#ff8fab" ${OL(3)}/>${[[50, 188], [80, 200], [124, 198], [152, 186]].map(([x, y]) => FLOWER(x, y, '#fffaf4', 3)).join('')}<path d="M76 176 L100 198 L124 176" stroke="#fffaf4" stroke-width="7" fill="none" stroke-linejoin="round"/><path d="M28 196 Q100 210 172 196 L171 206 Q100 220 29 206Z" fill="#ffd36a" ${OL(2.6)}/>` },
   mago: { box: [40, 0, 120, 86], front: `<ellipse cx="100" cy="72" rx="58" ry="12" fill="#5d74c4" ${OL(3)}/><path d="M70 70 C80 40 96 18 112 4 C114 30 126 52 132 70Z" fill="#5d74c4" ${OL(3)}/><path d="M72 64 Q102 72 130 64" stroke="#ffd36a" stroke-width="5" fill="none"/>${[[96, 40, 6], [112, 26, 5], [114, 52, 4]].map(([x, y, r]) => `<path d="${sparkle(x, y, r)}" fill="#ffd36a"/>`).join('')}` },
   kabuto: { box: [30, 6, 140, 112], front: `<path d="M84 60 C72 34 66 18 72 10 C84 20 92 40 98 56Z" fill="#ffd36a" ${OL(2.6)}/><path d="M116 60 C128 34 134 18 128 10 C116 20 108 40 102 56Z" fill="#ffd36a" ${OL(2.6)}/><path d="M52 92 C50 50 150 50 148 92Z" fill="#8a6a60" ${OL(3)}/><path d="M50 88 L34 114 L60 102Z M150 88 L166 114 L140 102Z" fill="#6e5148" ${OL(2.6)}/><circle cx="100" cy="64" r="8" fill="#ff5a6e" ${OL(2.4)}/><path d="M60 84 Q100 74 140 84" stroke="#ffd36a" stroke-width="3" fill="none"/>${gloss(76, 66, 10, 4)}` },
+  nigiri: { box: [56, 20, 88, 60], front: `<g transform="translate(100 52)"><path d="M-34 6 C-36 -8 -20 -12 0 -12 C20 -12 36 -8 34 6 C34 16 20 20 0 20 C-20 20 -34 16 -34 6Z" fill="#fffaf0" ${OL(3)}/><path d="M-40 -2 C-40 -22 -12 -30 6 -28 C28 -26 42 -18 40 -4 C30 4 10 2 -10 4 C-26 6 -40 6 -40 -2Z" fill="#ffa070" ${OL(3)}/><path d="M-22 -22 Q-16 -14 -20 -4 M-4 -26 Q2 -16 -2 -2 M14 -24 Q20 -14 16 -2" stroke="#fff" stroke-width="3.6" fill="none" opacity=".85" stroke-linecap="round"/><circle cx="-10" cy="10" r="2.6" fill="${INK}"/><circle cx="10" cy="10" r="2.6" fill="${INK}"/><path d="M-4 13 Q0 17 4 13" stroke="${INK}" stroke-width="2.2" fill="none" stroke-linecap="round"/></g>` },
   kitsune: { box: [112, 46, 62, 70], front: `<g transform="translate(142 84) rotate(22)"><path d="M-20 -6 L-17 -32 L-6 -15 L6 -15 L17 -32 L20 -6 C20 12 8 24 0 26 C-8 24 -20 12 -20 -6Z" fill="#fffaf4" ${OL(2.8)}/><path d="M-14 -24 L-10 -16 M14 -24 L10 -16" stroke="#ff5a6e" stroke-width="3" stroke-linecap="round"/><path d="M-13 0 Q-7 -5 -3 0 M3 0 Q7 -5 13 0" stroke="#ff5a6e" stroke-width="3" fill="none" stroke-linecap="round"/><circle cy="14" r="3" fill="${INK}"/><path d="M-4 -10 Q0 -14 4 -10" stroke="#ff5a6e" stroke-width="2.4" fill="none"/></g>` },
 };
 /** Trozo del complemento (por delante o por detrás del cuerpo), recortado a su caja. */
@@ -459,3 +460,24 @@ export const BELT_SKINS: Record<string, { belt: number; track: number; chevron: 
 export const BOARD_SKINS: Record<string, { panel: number; panelEdge: number }> = {
   'tablero-oscuro': { panel: 0xc69a78, panelEdge: 0xa37958 },
 };
+
+// ---------------------------------------------------------------- Bote de propinas (caja de 120 × 150)
+
+/** Tarro de cristal con gotas; `fill` de 0 a 1. */
+export function jarSvg(fill: number): string {
+  const body = 'M14 34 C4 44 2 128 16 138 C30 146 90 146 104 138 C118 128 116 44 106 34Z';
+  const h = 104 * fill;
+  const drops = Array.from({ length: Math.round(16 * fill) }, (_, i) => {
+    const x = 28 + ((i * 23) % 64);
+    const y = 132 - ((i * 29) % Math.max(14, h - 8));
+    return `<g transform="translate(${x} ${y}) scale(.32)">${ICONS.gota}</g>`;
+  }).join('');
+  return svg(0, 0, 120, 150, `<ellipse cx="60" cy="144" rx="48" ry="5" fill="${INK}" opacity=".14"/>
+    <clipPath id="j"><path d="${body}"/></clipPath>
+    <path d="${body}" fill="#e6f5ff" fill-opacity=".7"/>
+    <g clip-path="url(#j)"><rect x="0" y="${142 - h}" width="120" height="${h}" fill="#bfe6ff"/>${drops}</g>
+    <path d="${body}" fill="none" ${OL(3.5)}/>
+    <rect x="8" y="18" width="104" height="22" rx="10" fill="#c9925a" ${OL(3)}/>
+    <path d="M28 54 C24 74 24 104 30 124" stroke="#fff" stroke-width="6" fill="none" opacity=".7" stroke-linecap="round"/>
+    <rect x="26" y="70" width="68" height="26" rx="8" fill="#fffaf4" ${OL(2.4)}/><path d="M38 83 H82" stroke="${INK}" stroke-width="2" opacity=".25"/>`);
+}

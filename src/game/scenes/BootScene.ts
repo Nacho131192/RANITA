@@ -12,6 +12,7 @@ import {
   accessoryThumbSvg,
   DECOR_IDS,
   decorSvg,
+  jarSvg,
   customerBodySvg,
   customerFaceSvg,
   customerShadowSvg,
@@ -84,6 +85,7 @@ export class BootScene extends Phaser.Scene {
       svg(`thumb-${id}`, accessoryThumbSvg(id), 200, 220);
     }
     for (const id of DECOR_IDS) svg(`decor-${id}`, decorSvg(id), 160, 160);
+    for (let i = 0; i <= 4; i++) svg(`jar-${i}`, jarSvg(i / 4), 180, 225);
     for (const p of PIECE_KEYS) svg(`ing-${p}`, pieceSvg(p), 128, 128);
     for (const k of ICON_KEYS) svg(`icon-${k}`, iconSvg(k), 96, 96);
     // Nombres antiguos que usan las pantallas.

@@ -10,7 +10,7 @@ describe('tienda', () => {
   it('el catálogo se lee bien: ids únicos, precios positivos y nombres en los dos idiomas', () => {
     expect(catalog.length).toBeGreaterThan(30);
     for (const i of catalog) {
-      expect(i.price).toBeGreaterThan(0);
+      if (!i.prize) expect(i.price).toBeGreaterThan(0);
       expect(i.name.es.length).toBeGreaterThan(0);
       expect(i.name.en.length).toBeGreaterThan(0);
     }
@@ -18,7 +18,7 @@ describe('tienda', () => {
 
   it('los especiales cuestan más que cualquier básico de su categoría', () => {
     for (const cat of ['complementos', 'decoracion', 'noren'] as const) {
-      const of = catalog.filter((i) => i.cat === cat);
+      const of = catalog.filter((i) => i.cat === cat && !i.prize);
       const maxBasic = Math.max(...of.filter((i) => !i.special).map((i) => i.price));
       const minSpecial = Math.min(...of.filter((i) => i.special).map((i) => i.price));
       expect(minSpecial, cat).toBeGreaterThan(maxBasic);
@@ -29,6 +29,10 @@ describe('tienda', () => {
     const r = buy({ drops: 300, owned: [], hints: 0 }, item('gorro'));
     expect(r).toEqual({ ok: true, drops: 150, owned: ['gorro'], hints: 0 });
     expect(buy({ drops: 300, owned: ['gorro'], hints: 0 }, item('gorro'))).toEqual({ ok: false, reason: 'owned' });
+  });
+
+  it('el premio de las misiones no se puede comprar', () => {
+    expect(buy({ drops: 9999, owned: [], hints: 0 }, item('nigiri'))).toEqual({ ok: false, reason: 'prize' });
   });
 
   it('sin gotas suficientes no se compra y dice cuántas faltan', () => {

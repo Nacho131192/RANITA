@@ -1,5 +1,6 @@
 // Guardado de la partida y de los ajustes en el navegador (localStorage).
 import { dateKey } from '../logic/daily';
+import { applyEvent, refreshMissions, tipsAvailable, WEEKLY_PRIZE, type GameEvent, type MissionsState } from '../logic/missions';
 import { buy, toggleAdorno as toggleAdornoRule, type ShopItem } from '../logic/shop';
 import { AD_DROPS, adDropsLeft as adLeft, DAILY_REWARD, FREE_HINTS_PER_DAY, HINT_COST, LEAF_COST, MAX_LEAVES, claimDay, newStreak, winReward, type Streak } from '../logic/economy';
 
@@ -34,6 +35,10 @@ export interface SaveData {
   bonusHints: number;
   /** Anuncios vistos hoy a cambio de gotas. */
   adDrops: { day: string; used: number };
+  /** Misiones del día y contador de la semana. */
+  missions: MissionsState | null;
+  /** Última vez que se vació el bote de propinas (milisegundos; 0 si nunca). */
+  tipsAt: number;
 }
 
 const KEY = 'antojitos.save.v4';
@@ -59,6 +64,8 @@ function defaults(): SaveData {
     tablero: null,
     bonusHints: 0,
     adDrops: { day: '', used: 0 },
+    missions: null,
+    tipsAt: 0,
   };
 }
 
@@ -288,7 +295,7 @@ export function bonusHints(): number {
 }
 
 /** Compra con gotas. Devuelve null si ha ido bien, o por qué no se ha podido. */
-export function buyItem(item: ShopItem): { reason: 'owned' | 'poor'; missing?: number } | null {
+export function buyItem(item: ShopItem): { reason: 'owned' | 'poor' | 'prize'; missing?: number } | null {
   const data = load();
   const r = buy({ drops: data.drops, owned: data.owned, hints: data.bonusHints }, item);
   if (!r.ok) return { reason: r.reason, missing: r.missing };
@@ -357,4 +364,62 @@ export function claimAdDrops(): number {
   data.drops += AD_DROPS;
   save();
   return AD_DROPS;
+}
+
+// ---------------------------------------------------------------- Misiones del día y bote de propinas
+
+/** Mesa a la que ha llegado el jugador (para no pedir misiones de cosas que aún no ha visto). */
+function reached(): number {
+  let n = 1;
+  for (const k of Object.keys(load().stars)) n = Math.max(n, Number(k) + 1);
+  return n;
+}
+
+/** Las misiones de hoy (se renuevan solas al cambiar de día). */
+export function missions(): MissionsState {
+  const data = load();
+  const st = refreshMissions(data.missions, dateKey(), reached());
+  if (st !== data.missions) {
+    data.missions = st;
+    save();
+  }
+  return st;
+}
+
+/** Misiones cumplidas hoy (para el aviso de la baldosa). */
+export function missionsDone(): number {
+  const st = missions();
+  return st.progress.filter((p, i) => p >= st.list[i].of).length;
+}
+
+/** Cuenta un suceso del juego para las misiones. Da las gotas y, si toca, el premio semanal. */
+export function recordEvent(e: GameEvent): { drops: number; completed: number[]; prize: boolean } {
+  const data = load();
+  const r = applyEvent(missions(), e);
+  data.missions = r.state;
+  data.drops += r.drops;
+  if (r.prize && !data.owned.includes(WEEKLY_PRIZE)) data.owned.push(WEEKLY_PRIZE);
+  save();
+  return { drops: r.drops, completed: r.completed, prize: r.prize };
+}
+
+/** Gotas que hay ahora en el bote de propinas. La primera vez se empieza a llenar desde ahora. */
+export function tipsNow(): number {
+  const data = load();
+  if (!data.tipsAt) {
+    data.tipsAt = Date.now();
+    save();
+  }
+  return tipsAvailable(data.tipsAt, Date.now());
+}
+
+/** Vacía el bote: suma sus gotas y vuelve a empezar a llenarse. */
+export function collectTips(): number {
+  const n = tipsNow();
+  if (!n) return 0;
+  const data = load();
+  data.drops += n;
+  data.tipsAt = Date.now();
+  save();
+  return n;
 }

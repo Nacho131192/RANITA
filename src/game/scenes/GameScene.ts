@@ -4,6 +4,7 @@ import { introAt, TOTAL_LEVELS, WORLDS, worldOf, type Mechanic } from '../../lev
 import { dailyLevel, dateKey } from '../../logic/daily';
 import { HINT_COST } from '../../logic/economy';
 import { cellAt, exitsOf, step as stepPos } from '../../logic/level';
+import type { GameEvent } from '../../logic/missions';
 import { Simulation } from '../../logic/simulation';
 import { hint } from '../../logic/solver';
 import type { Dir, FailReason, Ingredient, Level, Pos, SimEvent } from '../../logic/types';
@@ -13,7 +14,7 @@ import { audio, vibrate } from '../audio';
 import { newNoren } from '../collection';
 import { Customer } from '../Customer';
 import { t, type StringKey } from '../i18n';
-import { addDrops, adornos, bonusHints, currentNoren, dailyCount, freeHintsLeft, isDone, nextLevel, payHint, recordDaily, recordStars } from '../storage';
+import { addDrops, adornos, bonusHints, missions, recordEvent, currentNoren, dailyCount, freeHintsLeft, isDone, nextLevel, payHint, recordDaily, recordStars } from '../storage';
 import { ING_SIZE } from '../textures';
 import { COLORS, H, TEXT, W, displayStyle, textStyle } from '../theme';
 import { Button, goTo, iconButton, panel, secondaryButton } from '../ui';
@@ -657,7 +658,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   private toast(text: string) {
-    const c = this.add.container(430 + (W - 440 - DECOR_ROOM) / 2, CONTROLS_Y + 10).setDepth(70);
+    const c = this.add.container(430 + (W - 440 - DECOR_ROOM) / 2, CONTROLS_Y + 10).setDepth(150);
     const label = this.add.text(0, 0, text, { ...textStyle(28), wordWrap: { width: 560 } }).setOrigin(0.5);
     const h = label.height + 30;
     const bg = this.add.graphics();
@@ -1020,6 +1021,19 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
+  /** Apunta un suceso para las misiones del día y avisa si se cumple alguna (o el premio semanal). */
+  private mission(e: GameEvent) {
+    const r = recordEvent(e);
+    r.completed.forEach((i, k) => {
+      const m = missions().list[i];
+      this.time.delayedCall(400 + k * 1200, () => {
+        this.toast(t('missionDone', { n: m.reward }));
+        audio.star(2);
+      });
+    });
+    if (r.prize) this.time.delayedCall(800 + r.completed.length * 1200, () => this.toast(t('prizeWon')));
+  }
+
   /** Color de la pareja campanilla–desvío (según el desvío enlazado). */
   private linkColor(switchId: number) {
     const linkedIds = [...new Set(this.level.grid.flat().flatMap((c) => (c.kind === 'bell' ? [c.link] : [])))].sort((a, b) => a - b);
@@ -1040,6 +1054,9 @@ export class GameScene extends Phaser.Scene {
     this.items.delete(itemId);
     const cu = sv.customer;
     const final = !golden && progress === sv.craving.length;
+    // Cuenta para las misiones del día.
+    const kind = sprite?.texture.key.replace('ing-', '') ?? '';
+    this.mission(golden ? { type: 'toro', customer: sv.key } : { type: 'serve', kind, customer: sv.key });
     cu.open(dur * 1.4, () => {
       const m = cu.mouth();
       if (sprite) this.tweens.add({ targets: sprite, x: m.x, y: m.y, scale: 0, duration: 140, onComplete: () => sprite.destroy() });
@@ -1119,6 +1136,7 @@ export class GameScene extends Phaser.Scene {
     const worldWasDone = !this.daily && isDone(WORLDS[this.worldIndex].last);
     this.reward = this.daily ? recordDaily() : recordStars(this.level.id, stars);
     this.unlockedNow = newNoren().filter((h) => !before.has(h));
+    this.mission({ type: 'win', noHint: !this.usedHint, firstTry: this.attempts === 0, stars, daily: this.daily });
     this.worldJustDone = !this.daily && !worldWasDone && this.level.id === WORLDS[this.worldIndex].last;
     this.time.delayedCall(500, () => {
       this.seats.forEach((sv) => sv.customer.celebrate());
