@@ -6,7 +6,7 @@ import { Customer } from '../Customer';
 import { t } from '../i18n';
 import { isDone, isUnlocked, markWorldSeen, starsBetween, starsOf, worldSeen } from '../storage';
 import { drawStar } from '../textures';
-import { COLORS, DISPLAY, H, TEXT, W, textStyle } from '../theme';
+import { COLORS, DISPLAY, H, TEXT, W, displayStyle, textStyle } from '../theme';
 import { Button, chip, fixScroll, goTo, iconButton, openModal } from '../ui';
 import { ambient, hex, mechanicIcon, themeOf, worldBackground } from '../worlds';
 
@@ -51,8 +51,12 @@ export class WorldMapScene extends Phaser.Scene {
         const tt = s2 / n;
         const x = Phaser.Math.Linear(a.x, b.x, tt);
         const y = Phaser.Math.Linear(a.y, b.y, tt) + Math.sin(tt * Math.PI) * 20 * (k % 2 ? 1 : -1);
-        path.fillStyle(doneSeg ? th.accentDark : 0x5a3f37, doneSeg ? 0.9 : 0.35);
+        path.fillStyle(doneSeg ? th.accent : 0x5a3f37, doneSeg ? 1 : 0.22);
         path.fillCircle(x, y, 6);
+        if (doneSeg) {
+          path.lineStyle(2, 0x5a3f37, 1);
+          path.strokeCircle(x, y, 6);
+        }
       }
     }
 
@@ -70,39 +74,44 @@ export class WorldMapScene extends Phaser.Scene {
       const current = unlocked && stars === 0;
       if (current) currentX = x;
 
-      if (last) drawStar(g, 0, -4, r + 34, r * 0.7, unlocked ? COLORS.star : 0xd8d2c4);
-      // Cada mesa es un plato visto desde arriba.
-      const fill = !unlocked ? 0xcfcac0 : stars > 0 ? th.accent : 0xfffdf6;
-      g.fillStyle(0x000000, 0.15);
+      if (last) node.add(this.add.image(0, -4, unlocked ? 'star-on' : 'star-off').setScale(((r + 40) * 2) / 128).setAlpha(unlocked ? 1 : 0.8));
+      // Cada mesa es un platito visto desde arriba: borde de color y centro de porcelana.
+      const rim = !unlocked ? 0xe6d8cc : th.accent;
+      const inner = !unlocked ? 0xf3ebe3 : stars > 0 ? th.accent : 0xfffaf4;
+      g.fillStyle(0x5a3f37, 0.16);
       g.fillCircle(3, 7, r);
-      g.fillStyle(fill, 1);
+      g.fillStyle(rim, 1);
       g.fillCircle(0, 0, r);
       g.lineStyle(3, 0x5a3f37, 1);
       g.strokeCircle(0, 0, r);
-      g.lineStyle(2, 0x5a3f37, 0.35);
-      g.strokeCircle(0, 0, r - 9);
+      g.fillStyle(inner, 1);
+      g.fillCircle(0, 0, r - 10);
+      g.lineStyle(2.5, 0x5a3f37, stars > 0 ? 0.35 : 0.6);
+      g.strokeCircle(0, 0, r - 10);
+      g.fillStyle(0xffffff, 0.5);
+      g.fillEllipse(-r * 0.38, -r * 0.45, r * 0.42, r * 0.18);
       if (current) {
-        g.lineStyle(6, th.accent, 1);
-        g.strokeCircle(0, 0, r + 6);
+        g.lineStyle(6, 0xffd36a, 1);
+        g.strokeCircle(0, 0, r + 8);
+        g.lineStyle(2.5, 0x5a3f37, 1);
+        g.strokeCircle(0, 0, r + 11);
       }
       node.add(g);
 
       if (unlocked) {
-        const label = this.add.text(0, -2, String(id), textStyle(last ? 40 : 34, stars > 0 ? TEXT.white : '#5a3f37')).setOrigin(0.5);
+        const label = this.add.text(0, -1, String(id), displayStyle(last ? 34 : 28, stars > 0 ? TEXT.white : '#5a3f37')).setOrigin(0.5);
         if (stars > 0) label.setStroke(hex(th.accentDark), 6);
         node.add(label);
-        const sg = this.add.graphics();
-        for (let s2 = 0; s2 < 3; s2++) drawStar(sg, (s2 - 1) * 30, r + 16 + (s2 === 1 ? 5 : 0), 14, 6, s2 < stars ? COLORS.star : COLORS.starOff);
-        node.add(sg);
+        for (let s2 = 0; s2 < 3; s2++) node.add(this.add.image((s2 - 1) * 30, r + 16 + (s2 === 1 ? 5 : 0), s2 < stars ? 'star-on' : 'star-off').setScale(30 / 128));
       } else {
-        node.add(this.add.image(0, 0, 'lock').setScale(0.5));
+        node.add(this.add.image(0, 0, 'lock').setScale(0.42).setAlpha(0.75));
       }
 
       // Novedad: dibujito de la mecánica que se presenta en esta mesa.
       const intro = w.intros.find((i) => i.level === id);
       if (intro) {
         const badge = this.add.container(r * 0.8, -r * 0.85);
-        badge.add(this.add.circle(0, 0, 26, 0xffffff).setStrokeStyle(3, COLORS.gold));
+        badge.add(this.add.circle(0, 0, 26, 0xfffaf4).setStrokeStyle(3, 0x5a3f37));
         badge.add(mechanicIcon(this, intro.mechanic, 0, 0, 40));
         node.add(badge);
         this.tweens.add({ targets: badge, angle: { from: -8, to: 8 }, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });

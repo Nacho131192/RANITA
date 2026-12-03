@@ -41,7 +41,7 @@ export class WorldsScene extends Phaser.Scene {
     const g = this.add.graphics();
     g.fillStyle(0x000000, 0.12);
     g.fillRoundedRect(-CW / 2 + 4, -CH / 2 + 10, CW, CH, 22);
-    g.fillStyle(0xfffdf6, 1);
+    g.fillStyle(0xfffaf4, 1);
     g.fillRoundedRect(-CW / 2, -CH / 2, CW, CH, 22);
     g.lineStyle(3, 0x5a3f37, 1);
     g.strokeRoundedRect(-CW / 2, -CH / 2, CW, CH, 22);
@@ -64,24 +64,29 @@ export class WorldsScene extends Phaser.Scene {
       const stars = starsBetween(w.first, w.last);
       const max = (w.last - w.first + 1) * 3;
       const bar = this.add.graphics();
-      bar.fillStyle(0xe7e1d6, 1);
+      bar.fillStyle(0xf3e6d8, 1);
       bar.fillRoundedRect(-CW / 2 + 20, CH / 2 - 70, CW - 40, 16, 8);
       bar.fillStyle(COLORS.star, 1);
       if (stars > 0) bar.fillRoundedRect(-CW / 2 + 20, CH / 2 - 70, Math.max(16, ((CW - 40) * stars) / max), 16, 8);
-      drawStar(bar, -30, CH / 2 - 32, 14, 6, COLORS.star);
+      bar.lineStyle(2.5, 0x5a3f37, 1);
+      bar.strokeRoundedRect(-CW / 2 + 20, CH / 2 - 70, CW - 40, 16, 8);
       c.add(bar);
+      c.add(this.add.image(-30, CH / 2 - 32, 'star-on').setScale(30 / 128));
       c.add(this.add.text(-12, CH / 2 - 32, `${stars}/${max}`, textStyle(18)).setOrigin(0, 0.5));
     } else {
       const veil = this.add.graphics();
-      veil.fillStyle(0x6b6b60, 0.45);
+      // Velo de nata: se ve el restaurante, pero apagado.
+      veil.fillStyle(0xfff4e8, 0.55);
       veil.fillRoundedRect(-CW / 2, -CH / 2, CW, CH, 22);
+      veil.lineStyle(3, 0x5a3f37, 1);
+      veil.strokeRoundedRect(-CW / 2, -CH / 2, CW, CH, 22);
       c.add(veil);
       c.add(this.add.image(0, CH / 2 - 92, 'lock').setScale(0.6));
-      c.add(this.add.text(0, CH / 2 - 40, t('worldLocked'), { ...textStyle(15, TEXT.white), wordWrap: { width: CW - 30 } }).setOrigin(0.5).setShadow(0, 1, '#000000', 3, false, true));
+      c.add(this.add.text(0, CH / 2 - 40, t('worldLocked'), { ...textStyle(15, TEXT.soft), wordWrap: { width: CW - 30 } }).setOrigin(0.5));
     }
     if (done) {
       const ok = this.add.graphics();
-      ok.fillStyle(0x4f8a5a, 1);
+      ok.fillStyle(COLORS.greenDark, 1);
       ok.fillCircle(CW / 2 - 26, -CH / 2 + 26, 20);
       ok.lineStyle(5, 0xffffff, 1);
       ok.beginPath();

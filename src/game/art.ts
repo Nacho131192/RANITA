@@ -20,6 +20,8 @@ export const CUSTOMER_KEYS: CustomerKey[] = ['tanaka', 'kenta', 'mika', 'haru'];
 
 interface CustomerArt {
   skin: string;
+  /** Lo que asoma por arriba (rizo, moño): va en una pieza aparte para que se mueva con retraso. */
+  top: string;
   brow?: number;
   lash?: boolean;
   glasses?: boolean;
@@ -33,28 +35,32 @@ const CUSTOMERS: Record<CustomerKey, CustomerArt> = {
   tanaka: {
     skin: '#fff1e4',
     back: '',
+    top: `<path d="M88 62 C84 44 100 34 112 42 C104 42 100 48 104 58" fill="none" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/>`,
     clothes: `<rect x="0" y="186" width="200" height="40" fill="#ffffff"/><path d="M70 186 L100 200 L130 186" fill="none" ${OL(2.4)}/><path d="M93 190 L107 190 L105 199 L95 199Z M95 199 L105 199 L110 216 L90 216Z" fill="#ff6b6b" ${OL(2.2)}/>`,
-    front: `<path d="M88 62 C84 44 100 34 112 42 C104 42 100 48 104 58" fill="none" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/><path d="M74 68 C80 56 92 54 97 60" fill="none" stroke="${INK}" stroke-width="2.8" stroke-linecap="round"/>`,
+    front: `<path d="M74 68 C80 56 92 54 97 60" fill="none" stroke="${INK}" stroke-width="2.8" stroke-linecap="round"/>`,
   },
   kenta: {
     skin: '#f6d0a8',
     brow: 6.5,
     clothes: `<rect x="0" y="182" width="200" height="44" fill="#5d74c4"/><path d="M68 182 L100 206 L132 182" fill="none" stroke="#fff8ee" stroke-width="7" stroke-linejoin="round"/><rect x="0" y="206" width="200" height="6" fill="#ff7a6b"/>`,
     back: `<path d="M34 168 C28 126 40 100 58 88 C56 116 54 140 58 168Z" fill="${HAIR}" ${OL(2.6)}/><path d="M166 168 C172 126 160 100 142 88 C144 116 146 140 142 168Z" fill="${HAIR}" ${OL(2.6)}/>`,
-    front: `<path d="M84 66 Q100 58 116 66" stroke="${INK}" stroke-width="2" fill="none" opacity=".5"/><ellipse cx="100" cy="52" rx="20" ry="10" fill="${HAIR}" ${OL(2.6)}/><rect x="93" y="55" width="14" height="7" rx="2" fill="#fff8ee" ${OL(2)}/><path d="M112 46 Q132 36 128 56" fill="${HAIR}" ${OL(2.4)}/>`,
+    top: `<ellipse cx="100" cy="52" rx="20" ry="10" fill="${HAIR}" ${OL(2.6)}/><rect x="93" y="55" width="14" height="7" rx="2" fill="#fff8ee" ${OL(2)}/><path d="M112 46 Q132 36 128 56" fill="${HAIR}" ${OL(2.4)}/>`,
+    front: `<path d="M84 66 Q100 58 116 66" stroke="${INK}" stroke-width="2" fill="none" opacity=".5"/>`,
   },
   mika: {
     skin: '#ffe9ea',
     lash: true,
     clothes: `<rect x="0" y="186" width="200" height="40" fill="#ff9fb4"/><path d="M72 186 Q86 200 100 190 Q114 200 128 186" fill="#fffaf4" ${OL(2.4)}/><circle cx="100" cy="206" r="4" fill="#ff6b6b"/>`,
-    back: `<circle cx="100" cy="46" r="20" fill="${HAIR}" ${OL(2.6)}/><rect x="86" y="58" width="28" height="7" rx="3.5" fill="#ff6b6b" ${OL(2)}/>`,
+    back: '',
+    top: `<circle cx="100" cy="46" r="20" fill="${HAIR}" ${OL(2.6)}/><rect x="86" y="58" width="28" height="7" rx="3.5" fill="#ff6b6b" ${OL(2)}/>`,
     front: `<path d="M36 152 C30 96 60 62 100 60 C140 62 170 96 164 152 C156 124 140 106 122 106 C114 96 102 94 96 104 C82 98 60 106 48 128 C42 136 38 144 36 152Z" fill="${HAIR}" ${OL(2.6)}/>`,
   },
   haru: {
     skin: '#fbe8d8',
     glasses: true,
     clothes: `<rect x="0" y="182" width="200" height="44" fill="#7fb8a4"/><path d="M70 182 L100 204 L130 182" fill="none" stroke="#fff8ee" stroke-width="7" stroke-linejoin="round"/><rect x="0" y="204" width="200" height="10" fill="#f2c14e"/>`,
-    back: `<circle cx="100" cy="46" r="19" fill="#dcd6cd" ${OL(2.6)}/><path d="M80 34 L122 58" stroke="#ff6b6b" stroke-width="4" stroke-linecap="round"/>`,
+    back: '',
+    top: `<circle cx="100" cy="46" r="19" fill="#dcd6cd" ${OL(2.6)}/><path d="M80 34 L122 58" stroke="#ff6b6b" stroke-width="4" stroke-linecap="round"/>`,
     front: `<path d="M38 140 C36 94 62 62 100 60 C138 62 164 94 162 140 C152 112 132 96 100 96 C68 96 48 112 38 140Z" fill="#dcd6cd" ${OL(2.6)}/><path d="M60 82 Q80 72 100 74 M100 74 Q120 72 140 82" stroke="${INK}" stroke-width="1.6" fill="none" opacity=".35"/>`,
   },
 };
@@ -64,45 +70,61 @@ const BLOB = (m: Mood) =>
     ? 'M24 206 C14 140 40 62 100 58 C160 62 186 140 176 206 C140 218 60 218 24 206Z'
     : 'M30 206 C20 140 46 64 100 60 C154 64 180 140 170 206 C136 216 64 216 30 206Z';
 
-function face(m: Mood, o: CustomerArt) {
+/** Fotogramas de la cara. Los cuatro primeros son los «estados» del cliente; el resto sirven para animarlo. */
+export type Expr = Mood | 'blink' | 'look' | 'chew2' | 'happy';
+export const EXPRS: Expr[] = ['idle', 'open', 'chew', 'yuck', 'blink', 'look', 'chew2', 'happy'];
+
+function face(m: Expr, o: CustomerArt) {
   const k = INK;
-  const B = {
+  const eyesShut = m === 'chew' || m === 'chew2' || m === 'happy';
+  const B: Record<Expr, string[]> = {
     idle: ['M66 82 L92 80', 'M108 80 L134 82'],
+    blink: ['M66 83 L92 81', 'M108 81 L134 83'],
+    look: ['M64 78 L90 75', 'M106 75 L132 78'],
     open: ['M66 76 Q79 66 92 76', 'M108 76 Q121 66 134 76'],
     chew: ['M66 80 Q79 75 92 80', 'M108 80 Q121 75 134 80'],
+    chew2: ['M66 79 Q79 73 92 79', 'M108 79 Q121 73 134 79'],
+    happy: ['M66 77 Q79 70 92 77', 'M108 77 Q121 70 134 77'],
     yuck: ['M66 76 L92 86', 'M108 86 L134 76'],
-  }[m];
-  let s = m === 'yuck' ? '' : [64, 136].map((x) => `<ellipse cx="${x}" cy="121" rx="12" ry="7" fill="#ffa4b0" opacity=".8"/>`).join('');
-  s += B.map((d) => `<path d="${d}" stroke="${k}" stroke-width="${o.brow ?? 4}" stroke-linecap="round" fill="none"/>`).join('');
-  if (m === 'chew') s += `<path d="M70 102 Q80 92 90 102 M110 102 Q120 92 130 102" fill="none" stroke="${k}" stroke-width="4" stroke-linecap="round"/>`;
+  };
+  // Mofletes: al masticar se hinchan.
+  const cheek = m === 'chew' ? 15 : m === 'chew2' ? 13.5 : 12;
+  let s = m === 'yuck' ? '' : [64, 136].map((x) => `<ellipse cx="${x}" cy="121" rx="${cheek}" ry="${cheek * 0.58}" fill="#ffa4b0" opacity=".8"/>`).join('');
+  s += B[m].map((d) => `<path d="${d}" stroke="${k}" stroke-width="${o.brow ?? 4}" stroke-linecap="round" fill="none"/>`).join('');
+  if (eyesShut) s += `<path d="M70 102 Q80 92 90 102 M110 102 Q120 92 130 102" fill="none" stroke="${k}" stroke-width="4" stroke-linecap="round"/>`;
+  else if (m === 'blink') s += `<path d="M71 101 Q80 105 89 101 M111 101 Q120 105 129 101" fill="none" stroke="${k}" stroke-width="4" stroke-linecap="round"/>`;
   else if (m === 'yuck') s += `<path d="M71 93 L88 101 L71 109 M129 93 L112 101 L129 109" fill="none" stroke="${k}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
   else {
-    const big = m === 'open';
+    const big = m === 'open' || m === 'look';
     const rx = big ? 10 : 8.5;
     const ry = big ? 12 : 10.5;
+    const dx = m === 'look' ? -4 : 0;
     s += [80, 120]
-      .map((x) => `<ellipse cx="${x}" cy="100" rx="${rx}" ry="${ry}" fill="${k}"/><ellipse cx="${x}" cy="${100 + ry * 0.45}" rx="${rx * 0.62}" ry="${ry * 0.3}" fill="#a0705a"/><circle cx="${x + 3}" cy="96" r="${big ? 4 : 3.4}" fill="#fff"/><circle cx="${x - 3.5}" cy="104" r="1.6" fill="#fff"/>`)
+      .map((x) => `<ellipse cx="${x}" cy="100" rx="${rx}" ry="${ry}" fill="${k}"/><ellipse cx="${x + dx * 0.4}" cy="${100 + ry * 0.45}" rx="${rx * 0.62}" ry="${ry * 0.3}" fill="#a0705a"/><circle cx="${x + 3 + dx}" cy="96" r="${big ? 4 : 3.4}" fill="#fff"/><circle cx="${x - 3.5 + dx}" cy="104" r="1.6" fill="#fff"/>`)
       .join('');
-    if (o.lash) s += `<path d="M70 94 L64 89 M130 94 L136 89" stroke="${k}" stroke-width="3" stroke-linecap="round"/>`;
   }
+  if (o.lash && !eyesShut && m !== 'yuck') s += `<path d="M70 94 L64 89 M130 94 L136 89" stroke="${k}" stroke-width="3" stroke-linecap="round"/>`;
   if (o.glasses) s += `<g fill="#ffffff" fill-opacity=".25" stroke="${k}" stroke-width="2.8"><circle cx="80" cy="100" r="15"/><circle cx="120" cy="100" r="15"/></g><path d="M95 98 Q100 94 105 98" stroke="${k}" stroke-width="2.8" fill="none"/>`;
   if (m === 'open') s += `<ellipse cx="100" cy="132" rx="15" ry="13" fill="#7a3540" stroke="${k}" stroke-width="3"/><path d="M89 139 Q100 131 111 139 Q100 146 89 139Z" fill="#ff9aa6"/>`;
+  else if (m === 'look') s += `<ellipse cx="100" cy="131" rx="6" ry="7" fill="#7a3540" stroke="${k}" stroke-width="3"/>`;
   else if (m === 'chew') s += `<path d="M86 131 Q93 125 100 131 Q107 137 114 131" fill="none" stroke="${k}" stroke-width="3" stroke-linecap="round"/><ellipse cx="121" cy="136" rx="3" ry="2" fill="#fff" stroke="${k}" stroke-width="1"/>`;
+  else if (m === 'chew2') s += `<ellipse cx="100" cy="131" rx="8" ry="5.5" fill="#7a3540" stroke="${k}" stroke-width="3"/><ellipse cx="80" cy="137" rx="3" ry="2" fill="#fff" stroke="${k}" stroke-width="1"/>`;
+  else if (m === 'happy') s += `<path d="M84 125 Q100 148 116 125 Z" fill="#7a3540" stroke="${k}" stroke-width="3" stroke-linejoin="round"/><path d="M92 137 Q100 131 108 137 Q100 143 92 137Z" fill="#ff9aa6"/>`;
   else if (m === 'yuck') s += `<path d="M80 134 Q86 125 92 134 Q98 143 104 134 Q110 125 116 134 Q120 139 122 136" fill="none" stroke="${k}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M98 138 Q101 150 108 140" fill="#ff9aa6" stroke="${k}" stroke-width="2"/>`;
   else s += `<path d="M88 128 Q100 139 112 128" fill="none" stroke="${k}" stroke-width="3" stroke-linecap="round"/>`;
+  if (m === 'yuck') s += `<g stroke="#8aa2e6" stroke-width="2.6" stroke-linecap="round" opacity=".8">${[76, 88, 100, 112, 124].map((x, i) => `<path d="M${x} ${48 + (i % 2) * 4} L${x} ${66 + (i % 2) * 4}"/>`).join('')}</g><path d="M158 60 C151 72 151 80 158 80 C165 80 165 72 158 60Z" fill="#bfe6ff" ${OL(2)}/>`;
   return s;
 }
+const FACE_T = 'translate(100 146) scale(.95) translate(-100 -108)';
 
 /** Cliente mochi de frente. Caja de dibujo: x -100..100, y -110..110 (centro en 0, 0). */
 export function customerSvg(key: CustomerKey, mood: Mood): string {
   const o = CUSTOMERS[key];
   const body = BLOB(mood);
-  const fx = 'translate(100 146) scale(.95) translate(-100 -108)';
+  const fx = FACE_T;
   let ex = '';
-  if (mood === 'yuck')
-    ex = `<g transform="${fx}"><g stroke="#8aa2e6" stroke-width="2.6" stroke-linecap="round" opacity=".8">${[76, 88, 100, 112, 124].map((x, i) => `<path d="M${x} ${48 + (i % 2) * 4} L${x} ${66 + (i % 2) * 4}"/>`).join('')}</g><path d="M158 60 C151 72 151 80 158 80 C165 80 165 72 158 60Z" fill="#bfe6ff" ${OL(2)}/></g>`;
   if (mood === 'chew') ex = `<g fill="#ffcf6b" stroke="${INK}" stroke-width="1.2">${[[178, 92, 10], [22, 88, 8], [182, 124, 6]].map(([a, b, r]) => `<path d="${sparkle(a, b, r)}"/>`).join('')}</g>`;
-  const inner = `${shadow(100, 210, 74, 7)}${o.back}
+  const inner = `${shadow(100, 210, 74, 7)}${o.top}${o.back}
     <clipPath id="b"><path d="${body}"/></clipPath>
     <path d="${body}" fill="${o.skin}"/>
     <g clip-path="url(#b)">${o.clothes}${mood === 'yuck' ? '<rect width="200" height="186" fill="#a6d98a" opacity=".35"/>' : ''}</g>
@@ -111,6 +133,26 @@ export function customerSvg(key: CustomerKey, mood: Mood): string {
     <g transform="${fx}">${face(mood, o)}</g>${ex}`;
   return svg(-100, -110, 200, 220, `<g transform="translate(-100 -110)">${inner}</g>`);
 }
+
+// Piezas sueltas de cada cliente, para animarlo (ver Customer.ts). Todas en unidades del dibujo (0..200, 0..220).
+/** Cuerpo sin cara ni la parte de arriba. Caja completa; el pie del mochi está en y = 212. */
+export function customerBodySvg(key: CustomerKey): string {
+  const o = CUSTOMERS[key];
+  const body = BLOB('idle');
+  return svg(0, 0, 200, 220, `${o.back}<clipPath id="b"><path d="${body}"/></clipPath><path d="${body}" fill="${o.skin}"/><g clip-path="url(#b)">${o.clothes}</g><path d="${body}" fill="none" ${OL(3)}/>${gloss(66, 92, 17, 8, -28)}${o.front}`);
+}
+/** Lo de arriba (rizo o moño). Caja: x 56..144, y 16..80; se cuelga por abajo, en y = 76. */
+export const TOP_BOX = { x: 56, y: 16, w: 88, h: 64, pivotY: 76 };
+export function customerTopSvg(key: CustomerKey): string {
+  return svg(TOP_BOX.x, TOP_BOX.y, TOP_BOX.w, TOP_BOX.h, CUSTOMERS[key].top);
+}
+/** Cara (un fotograma). Caja: x 44..168, y 84..196. */
+export const FACE_BOX = { x: 44, y: 84, w: 124, h: 112 };
+export function customerFaceSvg(key: CustomerKey, e: Expr): string {
+  return svg(FACE_BOX.x, FACE_BOX.y, FACE_BOX.w, FACE_BOX.h, `<g transform="${FACE_T}">${face(e, CUSTOMERS[key])}</g>`);
+}
+/** Sombra en el suelo (se encoge cuando salta). */
+export const customerShadowSvg = () => svg(0, 0, 160, 20, `<ellipse cx="80" cy="10" rx="76" ry="8" fill="${INK}" opacity=".16"/>`);
 /** Posición de la boca dentro del dibujo del cliente (unidades del dibujo, desde el centro). */
 export const MOUTH = { x: 0, y: 59 };
 /** Punto del costado izquierdo donde termina su cinta (para sentarlo al final de ella). */

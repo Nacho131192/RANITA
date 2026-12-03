@@ -7,6 +7,13 @@ import {
   clocheFrontSvg,
   CUSTOMER_KEYS,
   customerSvg,
+  customerBodySvg,
+  customerFaceSvg,
+  customerShadowSvg,
+  customerTopSvg,
+  EXPRS,
+  FACE_BOX,
+  TOP_BOX,
   furinSvg,
   iconSvg,
   ICON_KEYS,
@@ -22,7 +29,8 @@ import {
 } from '../art';
 import { NOREN } from '../collection';
 import { createTextures } from '../textures';
-import { COLORS, H, W } from '../theme';
+import { t } from '../i18n';
+import { COLORS, H, TEXT, W, displayStyle, textStyle } from '../theme';
 
 const PIECE_KEYS: PieceKey[] = ['salmon', 'atun', 'tamago', 'pepino', 'toro'];
 
@@ -33,11 +41,36 @@ export class BootScene extends Phaser.Scene {
 
   /** Convierte los dibujos SVG del juego en texturas (a doble resolución para que se vean nítidos). */
   preload() {
-    const bar = this.add.rectangle(W / 2 - 200, H / 2, 0, 12, COLORS.primary).setOrigin(0, 0.5);
-    this.add.rectangle(W / 2, H / 2, 404, 16).setStrokeStyle(3, 0x5a3f37);
-    this.load.on('progress', (v: number) => (bar.width = 400 * v));
+    // Pantalla de carga: el título y una barra redondita que se llena (las letras ya están cargadas).
+    this.cameras.main.setBackgroundColor(COLORS.bg);
+    this.add.text(W / 2, H / 2 - 70, t('title'), { ...displayStyle(96, '#ff7a6b'), stroke: '#5a3f37', strokeThickness: 14 }).setOrigin(0.5);
+    this.add.text(W / 2, H / 2 + 80, t('loading'), textStyle(22, TEXT.soft)).setOrigin(0.5);
+    const g = this.add.graphics();
+    const bw = 420;
+    const draw = (v: number) => {
+      g.clear();
+      g.fillStyle(0xfffaf4, 1);
+      g.fillRoundedRect(W / 2 - bw / 2, H / 2 + 20, bw, 30, 15);
+      if (v > 0.05) {
+        g.fillStyle(COLORS.primary, 1);
+        g.fillRoundedRect(W / 2 - bw / 2 + 5, H / 2 + 25, (bw - 10) * v, 20, 10);
+        g.fillStyle(0xffffff, 0.4);
+        g.fillRoundedRect(W / 2 - bw / 2 + 12, H / 2 + 28, Math.max(0, (bw - 30) * v * 0.6), 5, 2.5);
+      }
+      g.lineStyle(3.5, COLORS.ink, 1);
+      g.strokeRoundedRect(W / 2 - bw / 2, H / 2 + 20, bw, 30, 15);
+    };
+    draw(0);
+    this.load.on('progress', draw);
     const svg = (key: string, text: string, width: number, height: number) => this.load.svg(key, svgUrl(text), { width, height });
     for (const c of CUSTOMER_KEYS) for (const m of MOODS) svg(`cust-${c}-${m}`, customerSvg(c, m), 400, 440);
+    // Piezas para animar a cada cliente (cuerpo, parte de arriba y los fotogramas de la cara).
+    for (const c of CUSTOMER_KEYS) {
+      svg(`cust-${c}-body`, customerBodySvg(c), 400, 440);
+      svg(`cust-${c}-top`, customerTopSvg(c), TOP_BOX.w * 2, TOP_BOX.h * 2);
+      for (const e of EXPRS) svg(`cust-${c}-face-${e}`, customerFaceSvg(c, e), FACE_BOX.w * 2, FACE_BOX.h * 2);
+    }
+    svg('cust-shadow', customerShadowSvg(), 320, 40);
     for (const p of PIECE_KEYS) svg(`ing-${p}`, pieceSvg(p), 128, 128);
     for (const k of ICON_KEYS) svg(`icon-${k}`, iconSvg(k), 96, 96);
     // Nombres antiguos que usan las pantallas.

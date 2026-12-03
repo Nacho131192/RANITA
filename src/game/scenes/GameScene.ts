@@ -875,6 +875,12 @@ export class GameScene extends Phaser.Scene {
         const { x, y } = this.at(e.to);
         // Velocidad constante: cada paso dura justo lo que tarda el siguiente en llegar.
         this.tweens.add({ targets: sprite, x, y, duration: this.interval, ease: 'Linear' });
+        // Si la siguiente casilla es un cliente, la ve venir y la mira con ganas.
+        const here = cellAt(this.level, e.to);
+        if (here?.kind === 'belt') {
+          const next = cellAt(this.level, stepPos(e.to, here.dir));
+          if (next?.kind === 'customer') this.seats.get(next.id)?.customer.expect();
+        }
         if (cellAt(this.level, e.to)?.kind === 'mud') {
           // Se hunde un poquito en el barro y sale con esfuerzo.
           const base = sprite.scale;

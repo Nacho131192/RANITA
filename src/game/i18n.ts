@@ -4,6 +4,7 @@ const STRINGS = {
   es: {
     title: 'Antojitos',
     subtitle: 'la barra de sushi de los glotones',
+    loading: 'Preparando la barra…',
     play: 'Jugar',
     levels: 'Mapa',
     level: 'Mesa {n}',
@@ -139,6 +140,7 @@ const STRINGS = {
   en: {
     title: 'Antojitos',
     subtitle: 'the sushi bar for hungry guests',
+    loading: 'Setting up the bar…',
     play: 'Play',
     levels: 'Map',
     level: 'Table {n}',
