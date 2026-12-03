@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Volver cada día</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+/* VOICE  occasion: a soft, sweet shop-window for the game's new look; the screens do the talking
+   IDEA   a wagashi box: each screen sits in its own tray of a pastel sweets box, with a paper label and a tick box
+   PICTURE the full game screen in the new style, large, then cast, sushi, title, victory and the interface kit
+   COLOUR rice-cream ground, cocoa ink, salmon coral as the accent, matcha and sakura as supports
+   TYPE   Mochiy Pop One (round, sweet lettering) + Zen Maru Gothic
+   LAYOUT laptop: header with the three switches, then full-width screens stacked; phone: same order, screens scaled */
+:root{color-scheme:light;--bg:#fff6ec;--tray:#ffe9d8;--card:#fffdf9;--ink:#5a3f37;--soft:#8a7066;--line:#f0d8c6;--coral:#ff7a6b;--matcha:#8cc58a;--sakura:#ffc2cc;--yes:#3f8f5a;--no:#c4503f}
+:root[data-theme=dark],:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3.5vw,44px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1320px;margin:0 auto}
+header{background:var(--tray);border-bottom:3px solid var(--ink)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 36px;align-items:end}
+h1{font-family:"Mochiy Pop One",system-ui,sans-serif;font-weight:400;font-size:clamp(32px,4.6vw,50px);line-height:1.08;margin:0 0 8px;text-wrap:balance}
+.lead{margin:0;color:var(--soft);max-width:60ch;font-weight:500}
+.controls{display:grid;gap:10px;justify-items:end}
+.ctl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.ctl>span{font-size:14px;font-weight:700;color:var(--soft)}
+.seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:4px;border-radius:999px;background:#fff;border:2px solid var(--ink)}
+.seg button{font:inherit;font-size:15px;font-weight:700;color:var(--ink);background:none;border:0;border-radius:999px;min-height:40px;padding:0 15px;cursor:pointer}
+.seg button:hover{background:#ffeee6}
+.seg button[aria-pressed=true]{background:var(--coral);color:#fff}
+button:focus-visible,textarea:focus-visible{outline:3px solid #5b8fd9;outline-offset:2px}
+.status{font-size:13px;color:var(--soft);display:inline-flex;gap:8px;align-items:center}
+.status::before{content:"";width:8px;height:8px;border-radius:50%;background:#c9b6aa}
+.status.ok::before{background:var(--yes)}.status.warn::before{background:#e0ad45}
+.box{background:var(--tray);border:3px solid var(--ink);border-radius:28px;padding:clamp(12px,2vw,22px);display:grid;gap:16px;margin-bottom:28px;box-shadow:0 6px 0 #5a3f3722}
+.label{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+h2{font-family:"Mochiy Pop One",sans-serif;font-weight:400;font-size:clamp(22px,2.6vw,28px);line-height:1.15;margin:0}
+.label p{margin:2px 0 0;color:var(--soft);font-size:15px;max-width:70ch}
+.screen{border-radius:18px;overflow:hidden;border:3px solid var(--ink);background:#fff;line-height:0}
+.screen svg{width:100%;height:auto;display:block}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:18px}
+.pair figure{margin:0;display:grid;gap:8px}
+.pair figcaption{font-weight:700;font-size:15px}
+.sheet{background:var(--card);border-radius:18px;border:3px solid var(--ink);line-height:0}
+.sheet svg{width:100%;height:auto;display:block}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:14px}
+.it{display:grid;gap:8px;justify-items:center;transition:opacity .2s}
+.it svg{width:100%;height:auto;display:block}
+.it.out{opacity:.45}
+.yn.small button{min-width:72px;min-height:44px}
+.vote{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start}
+.yn{display:inline-flex;border:2px solid var(--ink);border-radius:14px;overflow:hidden;background:#fff}
+.yn button{font:inherit;font-size:15px;font-weight:700;min-width:96px;min-height:46px;border:0;background:none;color:var(--ink);cursor:pointer}
+.yn button+button{border-left:2px solid var(--ink)}
+.yn .y[aria-pressed=true]{background:var(--yes);color:#fff}
+.yn .n[aria-pressed=true]{background:var(--no);color:#fff}
+textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 12px;min-height:48px;resize:vertical}
+.sum{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.rows{display:grid;gap:8px;margin-top:10px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 12px;font-size:15px}
+.row b{white-space:nowrap}
+.sum label{display:block;font-weight:700;margin-bottom:6px}
+.sum textarea{min-height:130px}
+@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}.controls{justify-items:start}.ctl{justify-content:flex-start}.sum{grid-template-columns:minmax(0,1fr)}.vote{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap top">
+    <div>
+      <h1>Volver cada día</h1>
+      <p class="lead">Misiones del día con premio semanal, bote de propinas y oferta del día en la tienda. Dos opciones para las misiones y dos para el bote; elige una de cada. Nada de esto está en el juego todavía.</p>
+    </div>
+    <div class="controls"><span class="status" id="status">Conectando…</span></div>
+  </div>
+</header>
+<main class="band"><div class="wrap" id="main"></div></main>
+<section class="band" style="background:var(--tray);border-top:3px solid var(--ink)">
+  <div class="wrap sum">
+    <div><h2>Tu elección</h2><div class="rows" id="tally"></div></div>
+    <div><label for="general">Notas generales</label><textarea id="general" placeholder="Por ejemplo: misiones B, pero con el tablón siempre visible"></textarea></div>
+  </div>
+</section>
+
+<script>
+{
+const INK = '#5a3f37';
+let FIN = 'pastel', CARA = 'si', MOOD = 'idle';
+
+/* ---------- Utilidades de color y de estilo ---------- */
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, t) => '#' + hex(a).map((v, i) => Math.round(v + (hex(b)[i] - v) * t).toString(16).padStart(2, '0')).join('');
+function mk(id) {
+  const defs = [], seen = new Map();
+  const clay = FIN === 'clay';
+  return {
+    id, clay,
+    defs: () => `<defs>${defs.join('')}<filter id="${id}-bl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4"/></filter></defs>`,
+    f(color) {
+      if (!clay || !color.startsWith('#')) return color;
+      if (!seen.has(color)) {
+        const k = `${id}-g${seen.size}`;
+        seen.set(color, k);
+        defs.push(`<radialGradient id="${k}" cx=".36" cy=".28" r=".9"><stop offset="0" stop-color="${mix(color, '#ffffff', .5)}"/><stop offset=".55" stop-color="${color}"/><stop offset="1" stop-color="${mix(color, '#3a2420', .3)}"/></radialGradient>`);
+      }
+      return `url(#${seen.get(color)})`;
+    },
+    ol(w = 3) { return clay ? '' : `stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`; },
+    gloss(cx, cy, rx, ry, rot = -22, o = 1) { return `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#fff" opacity="${(clay ? .62 : .42) * o}" transform="rotate(${rot} ${cx} ${cy})"/>`; },
+    shadow(cx, cy, rx, ry = 7) { return clay ? `<ellipse cx="${cx}" cy="${cy + 3}" rx="${rx}" ry="${ry}" fill="#3a2420" opacity=".3" filter="url(#${id}-bl)"/>` : `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry * .8}" fill="${INK}" opacity=".13"/>`; },
+  };
+}
+const STAR = (x, y, r) => `M${x} ${y - r} Q${x} ${y} ${x + r} ${y} Q${x} ${y} ${x} ${y + r} Q${x} ${y} ${x - r} ${y} Q${x} ${y} ${x} ${y - r}Z`;
+const star5 = (cx, cy, R) => { let d = ''; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? R * .5 : R; d += (i ? 'L' : 'M') + (cx + Math.cos(a) * r).toFixed(1) + ' ' + (cy + Math.sin(a) * r).toFixed(1); } return d + 'Z'; };
+
+const wrap = (c, attrs, body) => `<svg ${attrs}>${c.defs()}${body}</svg>`;
+
+/* ---------- Sushi (caja local de 100 × 100) ---------- */
+const PIECES = {
+  salmon: {name: 'Salmón', rim: '#ff8a7a', top: '#ffa070'},
+  atun: {name: 'Atún', rim: '#7d9be6', top: '#e8505f'},
+  tamago: {name: 'Tamago', rim: '#f2c14e', top: '#ffd85a'},
+  pepino: {name: 'Pepino', rim: '#86c77f', top: '#86cf72'},
+  toro: {name: 'Toro (de oro)', rim: '#e0ad45', top: '#ffb6a6'},
+};
+function piece(c, k, x, y, s = 1, plate = true, face = CARA === 'si') {
+  const P = PIECES[k], ol = c.ol(2.6);
+  const rice = 'M18 60 C16 46 30 42 50 42 C70 42 84 46 82 60 C82 72 70 76 50 76 C30 76 18 72 18 60Z';
+  let top = '';
+  if (k === 'pepino') {
+    top = `<circle cx="50" cy="50" r="30" fill="${c.f('#34503f')}" ${ol}/><circle cx="50" cy="50" r="23" fill="${c.f('#fffaf0')}"/><circle cx="50" cy="47" r="10" fill="${c.f(P.top)}" ${c.ol(2)}/><circle cx="50" cy="47" r="5" fill="#d6f2c4"/>`;
+  } else if (k === 'tamago') {
+    top = `<path d="${rice}" fill="${c.f('#fffaf0')}" ${ol}/><rect x="12" y="28" width="76" height="30" rx="9" fill="${c.f(P.top)}" ${ol}/><rect x="43" y="25" width="14" height="50" rx="3" fill="${c.f('#34503f')}" ${c.ol(2)}/>`;
+  } else {
+    const slab = 'M12 52 C12 32 38 24 58 26 C80 28 92 36 90 50 C82 58 60 56 40 58 C26 60 12 60 12 52Z';
+    top = `<path d="${rice}" fill="${c.f('#fffaf0')}" ${ol}/><path d="${slab}" fill="${c.f(P.top)}" ${ol}/>`;
+    if (k === 'salmon' || k === 'toro') top += `<path d="M30 33 Q36 42 32 52 M46 29 Q52 40 48 54 M62 29 Q68 40 64 53 M77 34 Q81 42 79 50" stroke="#fff" stroke-width="3.2" fill="none" opacity=".85" stroke-linecap="round"/>`;
+    if (k === 'toro') top += `<path d="${STAR(80, 22, 9)}" fill="#ffd36a" ${c.ol(1.6)}/><path d="${STAR(20, 30, 6)}" fill="#ffd36a"/>`;
+  }
+  const fy = k === 'pepino' ? 64 : 66;
+  const fc = face ? `<circle cx="40" cy="${fy}" r="2.8" fill="${INK}"/><circle cx="60" cy="${fy}" r="2.8" fill="${INK}"/><path d="M46 ${fy + 3} Q50 ${fy + 7} 54 ${fy + 3}" stroke="${INK}" stroke-width="2.2" fill="none" stroke-linecap="round"/><ellipse cx="32" cy="${fy + 4}" rx="4.5" ry="2.6" fill="#ff9fae" opacity=".8"/><ellipse cx="68" cy="${fy + 4}" rx="4.5" ry="2.6" fill="#ff9fae" opacity=".8"/>` : '';
+  const pl = plate ? `${c.shadow(50, 84, 40, 6)}<ellipse cx="50" cy="74" rx="46" ry="17" fill="${c.f(P.rim)}" ${c.ol(2.6)}/><ellipse cx="50" cy="72" rx="36" ry="11" fill="${c.f('#fffdf8')}"/>` : c.shadow(50, 80, 36, 6);
+  return `<g transform="translate(${x} ${y}) scale(${s})">${pl}<g transform="translate(0 ${plate ? -6 : 0})">${top}${fc}${c.gloss(36, 34, 10, 4, -15, .8)}</g></g>`;
+}
+
+/* ---------- Clientes mochi (caja local de 200 × 220) ---------- */
+const CUST = {
+  tanaka: {name: 'Tanaka', who: 'Oficinista|siempre con prisa', skin: '#fff1e4'},
+  kenta: {name: 'Kenta', who: 'Cocinero de ramen|moño samurái', skin: '#f6d0a8', brow: 6.5},
+  mika: {name: 'Mika', who: 'Estudiante|flequillo y moño', skin: '#ffe9ea', lash: true},
+  haru: {name: 'Abuela Haru', who: 'La más sabia de la barra', skin: '#fbe8d8', glasses: true},
+};
+const BLOB = m => m === 'chew' ? 'M24 206 C14 140 40 62 100 58 C160 62 186 140 176 206 C140 218 60 218 24 206Z' : 'M30 206 C20 140 46 64 100 60 C154 64 180 140 170 206 C136 216 64 216 30 206Z';
+function face(c, m, o) {
+  const k = INK;
+  const B = {idle: ['M66 82 L92 80', 'M108 80 L134 82'], open: ['M66 76 Q79 66 92 76', 'M108 76 Q121 66 134 76'], chew: ['M66 80 Q79 75 92 80', 'M108 80 Q121 75 134 80'], yuck: ['M66 76 L92 86', 'M108 86 L134 76']}[m];
+  let s = m === 'yuck' ? '' : [64, 136].map(x => `<ellipse cx="${x}" cy="121" rx="12" ry="7" fill="#ffa4b0" opacity=".8"/>`).join('');
+  s += B.map(d => `<path d="${d}" stroke="${k}" stroke-width="${o.brow || 4}" stroke-linecap="round" fill="none"/>`).join('');
+  if (m === 'chew') s += `<path d="M70 102 Q80 92 90 102 M110 102 Q120 92 130 102" fill="none" stroke="${k}" stroke-width="4" stroke-linecap="round"/>`;
+  else if (m === 'yuck') s += `<path d="M71 93 L88 101 L71 109 M129 93 L112 101 L129 109" fill="none" stroke="${k}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+  else {
+    const big = m === 'open', rx = big ? 10 : 8.5, ry = big ? 12 : 10.5;
+    s += [80, 120].map(x => `<ellipse cx="${x}" cy="100" rx="${rx}" ry="${ry}" fill="${k}"/><ellipse cx="${x}" cy="${100 + ry * .45}" rx="${rx * .62}" ry="${ry * .3}" fill="#a0705a"/><circle cx="${x + 3}" cy="96" r="${big ? 4 : 3.4}" fill="#fff"/><circle cx="${x - 3.5}" cy="104" r="1.6" fill="#fff"/>`).join('');
+    if (o.lash) s += `<path d="M70 94 L64 89 M130 94 L136 89" stroke="${k}" stroke-width="3" stroke-linecap="round"/>`;
+  }
+  if (o.glasses) s += `<g fill="#ffffff" fill-opacity=".25" stroke="${k}" stroke-width="2.8"><circle cx="80" cy="100" r="15"/><circle cx="120" cy="100" r="15"/></g><path d="M95 98 Q100 94 105 98" stroke="${k}" stroke-width="2.8" fill="none"/>`;
+  if (m === 'open') s += `<ellipse cx="100" cy="132" rx="15" ry="13" fill="#7a3540" stroke="${k}" stroke-width="3"/><path d="M89 139 Q100 131 111 139 Q100 146 89 139Z" fill="#ff9aa6"/>`;
+  else if (m === 'chew') s += `<path d="M86 131 Q93 125 100 131 Q107 137 114 131" fill="none" stroke="${k}" stroke-width="3" stroke-linecap="round"/><ellipse cx="121" cy="136" rx="3" ry="2" fill="#fff" stroke="${k}" stroke-width="1"/>`;
+  else if (m === 'yuck') s += `<path d="M80 134 Q86 125 92 134 Q98 143 104 134 Q110 125 116 134 Q120 139 122 136" fill="none" stroke="${k}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M98 138 Q101 150 108 140" fill="#ff9aa6" stroke="${k}" stroke-width="2"/>`;
+  else s += `<path d="M88 128 Q100 139 112 128" fill="none" stroke="${k}" stroke-width="3" stroke-linecap="round"/>`;
+  return s;
+}
+function customer(c, key, m, x = 0, y = 0, sc = 1) {
+  const o = CUST[key], body = BLOB(m), id = `${c.id}-${key}-${Math.round(x)}-${Math.round(y)}`, ol = c.ol(3);
+  let hairBack = '', hairFront = '', clothes = '';
+  if (key === 'tanaka') {
+    clothes = `<rect x="0" y="186" width="200" height="40" fill="${c.f('#ffffff')}"/><path d="M70 186 L100 200 L130 186" fill="none" ${c.ol(2.4)}/><path d="M93 190 L107 190 L105 199 L95 199Z M95 199 L105 199 L110 216 L90 216Z" fill="${c.f('#ff6b6b')}" ${c.ol(2.2)}/>`;
+    hairFront = `<path d="M88 62 C84 44 100 34 112 42 C104 42 100 48 104 58" fill="none" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/><path d="M74 68 C80 56 92 54 97 60" fill="none" stroke="${INK}" stroke-width="2.8" stroke-linecap="round"/>`;
+  } else if (key === 'kenta') {
+    clothes = `<rect x="0" y="182" width="200" height="44" fill="${c.f('#5d74c4')}"/><path d="M68 182 L100 206 L132 182" fill="none" stroke="#fff8ee" stroke-width="7" stroke-linejoin="round"/><rect x="0" y="206" width="200" height="6" fill="#ff7a6b"/>`;
+    hairBack = `<path d="M34 168 C28 126 40 100 58 88 C56 116 54 140 58 168Z" fill="${c.f('#3b2c2a')}" ${c.ol(2.6)}/><path d="M166 168 C172 126 160 100 142 88 C144 116 146 140 142 168Z" fill="${c.f('#3b2c2a')}" ${c.ol(2.6)}/>`;
+    hairFront = `<path d="M84 66 Q100 58 116 66" stroke="${INK}" stroke-width="2" fill="none" opacity=".5"/><ellipse cx="100" cy="52" rx="20" ry="10" fill="${c.f('#3b2c2a')}" ${c.ol(2.6)}/><rect x="93" y="55" width="14" height="7" rx="2" fill="#fff8ee" ${c.ol(2)}/><path d="M112 46 Q132 36 128 56" fill="${c.f('#3b2c2a')}" ${c.ol(2.4)}/>`;
+  } else if (key === 'mika') {
+    clothes = `<rect x="0" y="186" width="200" height="40" fill="${c.f('#ff9fb4')}"/><path d="M72 186 Q86 200 100 190 Q114 200 128 186" fill="#fffaf4" ${c.ol(2.4)}/><circle cx="100" cy="206" r="4" fill="#ff6b6b"/>`;
+    hairBack = `<circle cx="100" cy="46" r="20" fill="${c.f('#3b2c2a')}" ${c.ol(2.6)}/><rect x="86" y="58" width="28" height="7" rx="3.5" fill="#ff6b6b" ${c.ol(2)}/>`;
+    hairFront = `<path d="M36 152 C30 96 60 62 100 60 C140 62 170 96 164 152 C156 124 140 106 122 106 C114 96 102 94 96 104 C82 98 60 106 48 128 C42 136 38 144 36 152Z" fill="${c.f('#3b2c2a')}" ${c.ol(2.6)}/>`;
+  } else {
+    clothes = `<rect x="0" y="182" width="200" height="44" fill="${c.f('#7fb8a4')}"/><path d="M70 182 L100 204 L130 182" fill="none" stroke="#fff8ee" stroke-width="7" stroke-linejoin="round"/><rect x="0" y="204" width="200" height="10" fill="${c.f('#f2c14e')}"/>`;
+    hairBack = `<circle cx="100" cy="46" r="19" fill="${c.f('#dcd6cd')}" ${c.ol(2.6)}/><path d="M80 34 L122 58" stroke="#ff6b6b" stroke-width="4" stroke-linecap="round"/>`;
+    hairFront = `<path d="M38 140 C36 94 62 62 100 60 C138 62 164 94 162 140 C152 112 132 96 100 96 C68 96 48 112 38 140Z" fill="${c.f('#dcd6cd')}" ${c.ol(2.6)}/><path d="M60 82 Q80 72 100 74 M100 74 Q120 72 140 82" stroke="${INK}" stroke-width="1.6" fill="none" opacity=".35"/>`;
+  }
+  const fx = `translate(100 146) scale(.95) translate(-100 -108)`;
+  let ex = '';
+  if (m === 'open') ex = `<g transform="${fx}"><path d="M204 70 L140 124 M208 82 L144 130" stroke="#c9925a" stroke-width="5" stroke-linecap="round"/></g>${piece(c, 'salmon', 108, 136, .5, false)}`;
+  if (m === 'yuck') ex = `<g transform="${fx}"><g stroke="#8aa2e6" stroke-width="2.6" stroke-linecap="round" opacity=".8">${[76, 88, 100, 112, 124].map((x, i) => `<path d="M${x} ${48 + (i % 2) * 4} L${x} ${66 + (i % 2) * 4}"/>`).join('')}</g><path d="M158 60 C151 72 151 80 158 80 C165 80 165 72 158 60Z" fill="#bfe6ff" ${c.ol(2)}/></g>`;
+  if (m === 'chew') ex = `<g fill="#ffcf6b">${[[176, 90, 9], [26, 86, 7], [180, 120, 5]].map(([a, b, r]) => `<path d="${STAR(a, b, r)}"/>`).join('')}</g>`;
+  return `<g transform="translate(${x} ${y}) scale(${sc})">${c.shadow(100, 208, 74, 8)}${hairBack}
+    <clipPath id="${id}-cp"><path d="${body}"/></clipPath>
+    <path d="${body}" fill="${c.f(o.skin)}"/>
+    <g clip-path="url(#${id}-cp)">${clothes}${m === 'yuck' ? `<rect width="200" height="186" fill="#a6d98a" opacity=".35"/>` : ''}</g>
+    ${c.clay ? '' : `<path d="${body}" fill="none" ${ol}/>`}
+    ${c.gloss(66, 92, 17, 8, -28)}${hairFront}
+    <g transform="${fx}">${face(c, m, o)}</g>${ex}</g>`;
+}
+
+/* ---------- Elementos del tablero ---------- */
+function noren(c, x, y) {
+  return `<g transform="translate(${x} ${y})">${c.shadow(0, 40, 34, 6)}<rect x="-38" y="-42" width="76" height="8" rx="4" fill="${c.f('#c9925a')}" ${c.ol(2.4)}/>
+    <path d="M-34 -36 H-2 V30 Q-18 38 -34 30Z" fill="${c.f('#7b86c9')}" ${c.ol(2.6)}/><path d="M2 -36 H34 V30 Q18 38 2 30Z" fill="${c.f('#7b86c9')}" ${c.ol(2.6)}/>
+    <circle cx="-18" cy="-2" r="10" fill="#fffaf4" ${c.ol(2)}/><circle cx="18" cy="-2" r="10" fill="#fffaf4" ${c.ol(2)}/><path d="M-22 -2 Q-18 2 -14 -2 M14 -2 Q18 2 22 -2" stroke="${INK}" stroke-width="2" fill="none" stroke-linecap="round"/></g>`;
+}
+function plateSwitch(c, x, y, dir, alt) {
+  const rot = {R: 0, D: 90, L: 180, U: -90}[dir], col = alt ? '#bcd9ff' : '#ffd2dc';
+  return `<g transform="translate(${x} ${y})">${c.shadow(0, 26, 30, 6)}<circle r="32" fill="${c.f(col)}" ${c.ol(3)}/>
+    ${alt ? `<circle r="25" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="3 7" stroke-linecap="round"/>` : `<circle r="24" fill="none" stroke="#fff" stroke-width="3" opacity=".8"/>`}
+    <path d="M-14 -7 H2 V-16 L18 0 L2 16 V7 H-14Z" transform="rotate(${rot})" fill="#fff" ${c.ol(2.8)}/>${c.gloss(-12, -14, 9, 4)}</g>`;
+}
+function campana(c, x, y) {
+  return `<g transform="translate(${x} ${y})">${c.shadow(0, 26, 30, 6)}<ellipse cx="0" cy="22" rx="32" ry="8" fill="${c.f('#e6d3c2')}" ${c.ol(2.4)}/>
+    <path d="M-26 20 C-28 -14 -12 -28 0 -28 C12 -28 28 -14 26 20Z" fill="#dff1ff" fill-opacity=".7" ${c.ol(2.6)}/><circle cy="-31" r="5" fill="${c.f('#c9925a')}" ${c.ol(2)}/>
+    <path d="M-16 8 C-18 -6 -12 -16 -4 -20" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></g>`;
+}
+function wasabi(c, x, y) {
+  return `<g transform="translate(${x} ${y})">${c.shadow(0, 24, 26, 6)}<path d="M-26 20 C-30 0 -18 -20 0 -24 C10 -30 14 -18 12 -14 C26 -10 30 8 26 20 C10 26 -10 26 -26 20Z" fill="${c.f('#9bd36f')}" ${c.ol(2.8)}/>
+    <path d="M-12 0 L-4 4 M12 0 L4 4" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/><circle cx="-8" cy="7" r="2.6" fill="${INK}"/><circle cx="8" cy="7" r="2.6" fill="${INK}"/><path d="M-4 15 Q0 12 4 15" stroke="${INK}" stroke-width="2.2" fill="none" stroke-linecap="round"/>${c.gloss(-12, -8, 6, 3)}</g>`;
+}
+function cocina(c, x, y, n) {
+  return `<g transform="translate(${x} ${y})">${c.shadow(0, 32, 34, 6)}<rect x="-32" y="-30" width="64" height="58" rx="12" fill="${c.f('#d9a873')}" ${c.ol(2.8)}/><rect x="-24" y="-22" width="48" height="26" rx="8" fill="#fff6ec" ${c.ol(2)}/>
+    <path d="M-14 -12 Q0 4 14 -12Z" fill="#fff" ${c.ol(2)}/><path d="M-6 -20 Q-4 -16 -6 -13 M2 -21 Q4 -17 2 -14" stroke="${INK}" stroke-width="1.6" fill="none" opacity=".5"/>
+    <text x="0" y="22" text-anchor="middle" font-family="Zen Maru Gothic" font-weight="900" font-size="15" fill="${INK}">${n}</text></g>`;
+}
+function bgWall(c, W, H, id) {
+  return `<defs><pattern id="${id}-wave" width="44" height="22" patternUnits="userSpaceOnUse"><path d="M0 22 A22 22 0 0 1 44 22 M8 22 A14 14 0 0 1 36 22 M16 22 A6 6 0 0 1 28 22" fill="none" stroke="#f5dcc8" stroke-width="2"/></pattern></defs>
+    <rect width="${W}" height="${H}" fill="#fff4e8"/><rect width="${W}" height="${H}" fill="url(#${id}-wave)"/>`;
+}
+function lantern(c, x, y, s = 1) {
+  return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 -40 V-26" stroke="${INK}" stroke-width="2.4"/><rect x="-12" y="-28" width="24" height="7" rx="3" fill="${c.f('#5a3f37')}"/><ellipse rx="26" ry="30" fill="${c.f('#ff9a86')}" ${c.ol(2.6)}/><path d="M-24 -8 H24 M-25 6 H25 M-20 -20 H20 M-20 20 H20" stroke="${INK}" stroke-width="1.4" opacity=".3"/><rect x="-12" y="26" width="24" height="7" rx="3" fill="${c.f('#5a3f37')}"/>${c.gloss(-10, -12, 6, 10, 0)}</g>`;
+}
+function btn(c, x, y, w, h, label, col = '#ff7a6b', size = 30, txt = '#fff') {
+  return `<g transform="translate(${x} ${y})"><rect x="${-w / 2}" y="${-h / 2 + 6}" width="${w}" height="${h}" rx="${h / 2}" fill="${mix(col, '#5a3f37', .35)}" ${c.ol(3)}/><rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="${h / 2}" fill="${c.f(col)}" ${c.ol(3)}/>
+    <rect x="${-w / 2 + 16}" y="${-h / 2 + 8}" width="${w * .45}" height="${h * .18}" rx="${h * .09}" fill="#fff" opacity="${c.clay ? .5 : .35}"/>
+    <text x="0" y="${size * .36}" text-anchor="middle" font-family="Mochiy Pop One" font-size="${size}" fill="${txt}" ${txt === '#fff' ? `stroke="${mix(col, '#5a3f37', .45)}" stroke-width="5" paint-order="stroke"` : ''}>${label}</text></g>`;
+}
+const ICONS = {
+  pista: `<path d="M0 -14 C-10 -14 -14 -6 -14 -2 C-14 4 -8 8 -7 13 H7 C8 8 14 4 14 -2 C14 -6 10 -14 0 -14Z" fill="#ffe27a" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/><rect x="-6" y="14" width="12" height="6" rx="2" fill="#cdbfb6" stroke="${INK}" stroke-width="2.2"/><path d="M-4 -4 Q0 -8 4 -4" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+  reiniciar: `<path d="M12 -6 A13 13 0 1 0 12 8" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M14 -16 L14 -4 L2 -6Z" fill="${INK}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>`,
+  velocidad: `<path d="M-14 -11 L-2 0 L-14 11 M0 -11 L12 0 L0 11" fill="none" stroke="${INK}" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>`,
+  atras: `<path d="M5 -12 L-7 0 L5 12" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`,
+  ajustes: `<circle r="8" fill="none" stroke="${INK}" stroke-width="4"/>${[0, 60, 120, 180, 240, 300].map(a => `<rect x="-3.5" y="-17" width="7" height="8" rx="2" fill="${INK}" transform="rotate(${a})"/>`).join('')}`,
+  gota: `<path d="M0 -14 C-6 -4 -11 2 -11 7 A11 11 0 0 0 11 7 C11 2 6 -4 0 -14Z" fill="#8fd0f0" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/><path d="M-5 5 Q-5 0 -2 -3" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+  hoja: `<path d="M-12 10 C-14 -6 0 -14 14 -12 C14 4 4 14 -12 10Z" fill="#8cc58a" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/><path d="M-10 8 Q2 0 10 -8" stroke="${INK}" stroke-width="2" fill="none"/>`,
+};
+function round(c, x, y, r, icon, col = '#fffaf4', badge) {
+  return `<g transform="translate(${x} ${y})"><circle cy="5" r="${r}" fill="${mix(col, '#5a3f37', .3)}" ${c.ol(3)}/><circle r="${r}" fill="${c.f(col)}" ${c.ol(3)}/>${c.gloss(-r * .35, -r * .45, r * .3, r * .14)}<g transform="scale(${r / 30})">${ICONS[icon]}</g>
+    ${badge ? `<g transform="translate(${r * .75} ${-r * .75})"><circle r="13" fill="#ff7a6b" ${c.ol(2.4)}/><text y="5" text-anchor="middle" font-family="Mochiy Pop One" font-size="14" fill="#fff">${badge}</text></g>` : ''}</g>`;
+}
+function pill(c, x, y, icon, text, w = 130) {
+  return `<g transform="translate(${x} ${y})"><rect x="${-w / 2}" y="-22" width="${w}" height="44" rx="22" fill="#fffaf4" ${c.ol(3)}/><g transform="translate(${-w / 2 + 24} 0) scale(.95)">${ICONS[icon]}</g><text x="${-w / 2 + 46}" y="7" font-family="Mochiy Pop One" font-size="19" fill="${INK}">${text}</text></g>`;
+}
+function comanda(c, x, y, w, key, list, done, seat, col) {
+  const h = 58 + Math.ceil(list.length / 4) * 58;
+  const icons = list.map((k, i) => {
+    const px = 14 + (i % 4) * 58, py = 52 + Math.floor(i / 4) * 58;
+    const isDone = i < done, next = i === done;
+    return `${next ? `<circle cx="${px + 26}" cy="${py + 26}" r="30" fill="#fff1a8" stroke="#f2c14e" stroke-width="3"/>` : ''}<g opacity="${isDone ? .4 : 1}">${piece(c, k, px, py, .52)}</g>${isDone ? `<path d="M${px + 30} ${py + 34} l8 8 l16 -18" fill="none" stroke="#3f8f5a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>` : ''}`;
+  }).join('');
+  return `<g transform="translate(${x} ${y})"><rect x="3" y="6" width="${w}" height="${h}" rx="16" fill="${INK}" opacity=".16"/><rect width="${w}" height="${h}" rx="16" fill="#fffdf8" ${c.ol(3)}/>
+    <circle cx="${w / 2}" cy="2" r="9" fill="${c.f(col)}" ${c.ol(2.4)}/>
+    <g transform="translate(10 4) scale(.2)">${customer(c, key, 'idle', 0, 0, 1)}</g>
+    <circle cx="44" cy="40" r="11" fill="${c.f(col)}" ${c.ol(2.2)}/><text x="44" y="45" text-anchor="middle" font-family="Mochiy Pop One" font-size="13" fill="#fff">${seat}</text>
+    <text x="64" y="34" font-family="Mochiy Pop One" font-size="17" fill="${INK}">Comanda</text><path d="M64 44 H${w - 14}" stroke="${INK}" stroke-width="1.6" stroke-dasharray="4 5" opacity=".35"/>${icons}</g>`;
+}
+
+/* ---------- Complementos para los clientes (caja local de 200 × 220) ---------- */
+const FX = 'translate(100 146) scale(.95) translate(-100 -108)';
+const ACC = {
+  gorro: {name: 'Gorro de cocinero', price: 150, draw: c => `<path d="M64 78 C48 72 50 46 70 46 C70 26 94 20 104 32 C116 18 142 28 136 46 C154 48 152 72 136 78Z" fill="#fff" ${c.ol(3)}/><rect x="62" y="66" width="76" height="18" rx="7" fill="#fff" ${c.ol(3)}/><path d="M88 50 Q92 60 88 66 M112 48 Q116 58 112 66" stroke="${INK}" stroke-width="2" fill="none" opacity=".35"/>`},
+  lazo: {name: 'Lazo', price: 120, draw: c => `<g transform="translate(136 74) rotate(18)"><path d="M0 0 C-10 -16 -30 -14 -28 2 C-26 16 -10 12 0 0Z M0 0 C10 -16 30 -14 28 2 C26 16 10 12 0 0Z" fill="#ff8fab" ${c.ol(2.6)}/><circle r="6" fill="#ff6b8a" ${c.ol(2.4)}/><path d="M-20 -2 Q-14 -6 -8 -2 M8 -2 Q14 -6 20 -2" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/></g>`},
+  gafas: {name: 'Gafas de sol', price: 180, draw: c => `<g transform="${FX}"><rect x="64" y="90" width="32" height="22" rx="10" fill="#3b2c2a" ${c.ol(2.6)}/><rect x="104" y="90" width="32" height="22" rx="10" fill="#3b2c2a" ${c.ol(2.6)}/><path d="M96 98 Q100 94 104 98" stroke="${INK}" stroke-width="3" fill="none"/><path d="M70 96 L78 96 M110 96 L118 96" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/></g>`},
+  bufanda: {name: 'Bufanda', price: 140, draw: c => `<path d="M30 174 Q100 192 170 174 L172 194 Q100 212 28 194Z" fill="#ff7a6b" ${c.ol(3)}/><path d="M60 184 L60 202 M100 190 L100 208 M140 184 L140 202" stroke="#fff" stroke-width="5" opacity=".75"/><path d="M134 188 L144 218 L160 214 L152 186Z" fill="#ff7a6b" ${c.ol(2.6)}/>`},
+  flores: {name: 'Corona de flores', price: 200, draw: c => [[62, 84], [76, 70], [92, 63], [108, 63], [124, 70], [138, 84]].map(([x, y], i) => `<g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map(a => `<circle cx="${Math.cos(a * Math.PI / 180) * 5}" cy="${Math.sin(a * Math.PI / 180) * 5}" r="5" fill="${['#ffb3c6', '#fff1a8', '#c7e6ff'][i % 3]}" ${c.ol(1.6)}/>`).join('')}<circle r="3" fill="#ffcf6b"/></g>`).join('')},
+  hachimaki: {name: 'Cinta hachimaki', price: 120, draw: c => `<path d="M46 92 Q100 76 154 92 L156 106 Q100 90 44 106Z" fill="#fffaf4" ${c.ol(2.6)}/><circle cx="100" cy="90" r="6" fill="#ff6b6b"/><path d="M154 96 L176 88 L172 104Z M156 100 L174 112 L164 118Z" fill="#fffaf4" ${c.ol(2.2)}/>`},
+  gato: {name: 'Orejitas de gato', price: 160, draw: c => `<path d="M54 92 L62 50 L88 70Z" fill="#fff1e4" ${c.ol(3)}/><path d="M146 92 L138 50 L112 70Z" fill="#fff1e4" ${c.ol(3)}/><path d="M62 82 L66 60 L80 72Z M138 82 L134 60 L120 72Z" fill="#ffb3c6"/>`},
+  paja: {name: 'Sombrero de paja', price: 220, draw: c => `<ellipse cx="100" cy="68" rx="72" ry="15" fill="#f2d08a" ${c.ol(3)}/><path d="M64 66 C64 30 136 30 136 66Z" fill="#f2d08a" ${c.ol(3)}/><path d="M66 58 Q100 66 134 58 L134 66 Q100 74 66 66Z" fill="#ff6b6b"/><path d="M50 70 Q100 80 150 70" stroke="#d9b066" stroke-width="2" fill="none"/>`},
+};
+
+
+/* ---------- Decoración de la barra (caja de 100 × 100) ---------- */
+const DECO = {
+  neko: {name: 'Gato de la suerte', price: 300, draw: c => `${c.shadow(50, 92, 32, 5)}<path d="M24 90 C18 50 28 30 50 30 C72 30 82 50 76 90Z" fill="#fffaf4" ${c.ol(3)}/><path d="M28 40 L32 18 L46 32Z M72 40 L68 18 L54 32Z" fill="#fffaf4" ${c.ol(3)}/><path d="M32 34 L34 24 L40 31Z M68 34 L66 24 L60 31Z" fill="#ffb3c6"/><circle cx="40" cy="50" r="3" fill="${INK}"/><circle cx="60" cy="50" r="3" fill="${INK}"/><path d="M46 58 Q50 62 54 58" stroke="${INK}" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M74 66 C84 56 86 40 80 34 C76 30 70 36 72 44" fill="#fffaf4" ${c.ol(3)}/><rect x="30" y="64" width="40" height="8" rx="4" fill="#ff6b6b" ${c.ol(2)}/><circle cx="50" cy="78" r="8" fill="#ffd36a" ${c.ol(2.4)}/>`},
+  bonsai: {name: 'Bonsái', price: 250, draw: c => `${c.shadow(50, 92, 30, 5)}<path d="M26 72 H74 L68 92 H32Z" fill="#c97b5d" ${c.ol(3)}/><path d="M50 72 C48 60 54 52 46 44" stroke="#8a6a60" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="34" cy="40" r="16" fill="#8cc58a" ${c.ol(3)}/><circle cx="60" cy="32" r="19" fill="#9bd36f" ${c.ol(3)}/><circle cx="72" cy="50" r="12" fill="#8cc58a" ${c.ol(3)}/>${c.gloss(54, 24, 7, 3)}`},
+  farolillos: {name: 'Guirnalda de farolillos', price: 220, draw: c => `<path d="M4 20 Q50 40 96 20" stroke="${INK}" stroke-width="2.4" fill="none"/>${[[20, 30, '#ff9a86'], [50, 36, '#ffd36a'], [80, 30, '#8fd0f0']].map(([x, y, col]) => `<g transform="translate(${x} ${y + 18})"><rect x="-6" y="-20" width="12" height="5" rx="2" fill="${INK}"/><ellipse rx="13" ry="16" fill="${col}" ${c.ol(2.6)}/><path d="M-12 -4 H12 M-12 5 H12" stroke="${INK}" stroke-width="1.4" opacity=".3"/></g>`).join('')}`},
+  cintas: {name: 'Cintas color menta', price: 200, draw: c => `<rect x="8" y="34" width="84" height="34" rx="17" fill="#5a3f37"/><rect x="11" y="37" width="78" height="28" rx="14" fill="#7fc4ad"/><rect x="11" y="46" width="78" height="10" fill="#9ad6c2"/>${[28, 50, 72].map(x => `<path d="M${x - 4} 44 L${x + 4} 51 L${x - 4} 58" stroke="#effaf5" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}`},
+  tablero: {name: 'Barra de madera oscura', price: 350, draw: c => `<rect x="10" y="18" width="80" height="64" rx="14" fill="#b98d6e" ${c.ol(3)}/><rect x="17" y="25" width="66" height="50" rx="9" fill="none" stroke="#a37958" stroke-width="2.4"/>${[38, 50, 62].map(y => `<path d="M18 ${y} Q50 ${y - 4} 82 ${y}" stroke="#a37958" stroke-width="1.6" fill="none"/>`).join('')}`},
+};
+
+/* ---------- Noren de tienda y pistas ---------- */
+const NOREN_SHOP = {
+  fresa: {name: 'Noren de fresas', price: 250, cloth: '#ffb3c6', em: c => `<path d="M0 -8 C8 -8 10 2 0 10 C-10 2 -8 -8 0 -8Z" fill="#ff6b6b" ${c.ol(1.6)}/><path d="M-5 -9 L0 -5 L5 -9" stroke="#5f9e5c" stroke-width="2.4" fill="none"/>`},
+  nubes: {name: 'Noren de nubes', price: 250, cloth: '#9ec3e6', em: c => `<path d="M-9 4 C-12 -2 -6 -6 -2 -3 C0 -9 8 -8 8 -2 C12 -2 12 4 8 4Z" fill="#fffaf4" ${c.ol(1.4)}/>`},
+  onigiri: {name: 'Noren de onigiri', price: 300, cloth: '#8cc58a', em: c => `<path d="M0 -9 C4 -9 10 4 8 7 C6 9 -6 9 -8 7 C-10 4 -4 -9 0 -9Z" fill="#fffaf4" ${c.ol(1.4)}/><rect x="-5" y="2" width="10" height="7" fill="#34503f"/>`},
+};
+function norenShop(c, n, x, y, s) {
+  return `<g transform="translate(${x} ${y}) scale(${s})">${c.shadow(0, 40, 34, 6)}<rect x="-38" y="-42" width="76" height="8" rx="4" fill="#c9925a" ${c.ol(2.4)}/>
+    <path d="M-34 -36 H-2 V30 Q-18 38 -34 30Z" fill="${n.cloth}" ${c.ol(2.6)}/><path d="M2 -36 H34 V30 Q18 38 2 30Z" fill="${n.cloth}" ${c.ol(2.6)}/>
+    <g transform="translate(-18 -2) scale(1.4)">${n.em(c)}</g><g transform="translate(18 -2) scale(1.4)">${n.em(c)}</g></g>`;
+}
+const HINTS = {
+  p3: {name: '3 pistas', price: 40, n: 3},
+  p10: {name: '10 pistas', price: 120, n: 10},
+};
+function hintPack(c, n, x, y, s) {
+  return `<g transform="translate(${x} ${y}) scale(${s})">${c.shadow(0, 34, 30, 5)}<g transform="scale(1.6)">${ICONS.pista}</g>
+    <g transform="translate(24 22)"><circle r="17" fill="#ff7a6b" ${c.ol(2.6)}/><text y="6" text-anchor="middle" font-family="Mochiy Pop One" font-size="15" fill="#fff">x${n}</text></g></g>`;
+}
+
+/* ---------- Catálogo ampliado: básicos y especiales ---------- */
+Object.values(ACC).forEach(v => v.tier = 'basico');
+Object.assign(ACC, {
+  gorra: {name: 'Gorra', price: 120, tier: 'basico', draw: c => `<path d="M60 78 C58 42 142 42 140 78Z" fill="#7d9be6" ${c.ol(3)}/><path d="M112 74 Q150 68 172 80 Q142 88 112 80Z" fill="#6a86d4" ${c.ol(2.8)}/><circle cx="100" cy="46" r="5" fill="#7d9be6" ${c.ol(2.4)}/><path d="M82 52 Q86 64 84 76 M118 52 Q114 64 116 76" stroke="${INK}" stroke-width="2" fill="none" opacity=".3"/>`},
+  conejo: {name: 'Orejas de conejo', price: 160, tier: 'basico', draw: c => `<path d="M78 72 C64 30 70 10 82 12 C94 14 94 40 90 70Z" fill="#fffaf4" ${c.ol(3)}/><path d="M80 62 C74 36 76 22 82 22 C88 24 88 42 86 60Z" fill="#ffc2d1"/><path d="M122 72 C136 30 130 10 118 12 C106 14 106 40 110 70Z" fill="#fffaf4" ${c.ol(3)}/><path d="M120 62 C126 36 124 22 118 22 C112 24 112 42 114 60Z" fill="#ffc2d1"/><path d="M60 84 Q100 58 140 84" stroke="#ff8fab" stroke-width="6" fill="none" stroke-linecap="round"/>`},
+  pajarita: {name: 'Pajarita', price: 120, tier: 'basico', draw: c => `<path d="M100 184 L76 172 L78 198Z M100 184 L124 172 L122 198Z" fill="#7d9be6" ${c.ol(2.8)}/><circle cx="100" cy="184" r="6" fill="#5d74c4" ${c.ol(2.4)}/><circle cx="86" cy="180" r="2" fill="#fff"/><circle cx="114" cy="190" r="2" fill="#fff"/>`},
+  boina: {name: 'Boina', price: 140, tier: 'basico', draw: c => `<path d="M56 80 C46 58 78 44 106 46 C138 48 156 62 146 78 Q100 90 56 80Z" fill="#ff7a6b" ${c.ol(3)}/><path d="M102 46 L104 36" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>${c.gloss(78, 60, 12, 4)}`},
+  auriculares: {name: 'Auriculares', price: 180, tier: 'basico', draw: c => `<path d="M46 112 C38 44 162 44 154 112" stroke="#8a6a60" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M46 112 C38 44 162 44 154 112" stroke="${INK}" stroke-width="2" fill="none" opacity=".4"/><rect x="30" y="96" width="24" height="36" rx="10" fill="#ff7a6b" ${c.ol(3)}/><rect x="146" y="96" width="24" height="36" rx="10" fill="#ff7a6b" ${c.ol(3)}/>`},
+  cerezas: {name: 'Pinza de cerezas', price: 130, tier: 'basico', draw: c => `<path d="M126 84 Q128 70 136 64 M142 82 Q140 70 136 64" stroke="#5f9e5c" stroke-width="2.6" fill="none"/><path d="M136 64 C142 56 152 58 150 64 C146 66 140 66 136 64Z" fill="#8cc58a" ${c.ol(2)}/><circle cx="125" cy="88" r="8" fill="#ff5a6e" ${c.ol(2.4)}/><circle cx="143" cy="86" r="8" fill="#ff5a6e" ${c.ol(2.4)}/><circle cx="122" cy="85" r="2.4" fill="#fff"/><circle cx="140" cy="83" r="2.4" fill="#fff"/>`},
+  pompon: {name: 'Gorro de lana', price: 150, tier: 'basico', draw: c => `<path d="M56 86 C52 44 148 44 144 86Z" fill="#8cc58a" ${c.ol(3)}/><rect x="52" y="76" width="96" height="16" rx="8" fill="#7ab378" ${c.ol(2.8)}/>${[64, 76, 88, 100, 112, 124, 136].map(x => `<path d="M${x} 78 V90" stroke="${INK}" stroke-width="1.6" opacity=".3"/>`).join('')}<circle cx="100" cy="42" r="12" fill="#fffaf4" ${c.ol(2.8)}/>`},
+  corona: {name: 'Corona de rey', price: 450, tier: 'especial', draw: c => `<path d="M62 82 L58 44 L80 62 L100 34 L120 62 L142 44 L138 82Z" fill="#ffd36a" ${c.ol(3)}/><rect x="60" y="72" width="80" height="12" rx="5" fill="#f2b23a" ${c.ol(2.6)}/><circle cx="80" cy="78" r="4" fill="#ff5a6e"/><circle cx="100" cy="78" r="4.5" fill="#7d9be6"/><circle cx="120" cy="78" r="4" fill="#8cc58a"/>${[[58, 44], [100, 34], [142, 44]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#fff1a8" ${c.ol(2)}/>`).join('')}${c.gloss(78, 58, 6, 3)}`},
+  aureola: {name: 'Aureola dorada', price: 500, tier: 'especial', draw: c => `<ellipse cx="100" cy="40" rx="38" ry="10" fill="none" stroke="#fff1a8" stroke-width="16" opacity=".6"/><ellipse cx="100" cy="40" rx="36" ry="9" fill="none" stroke="#ffd36a" stroke-width="7"/><ellipse cx="100" cy="40" rx="36" ry="9" fill="none" stroke="${INK}" stroke-width="1.6" opacity=".5"/>${[[56, 30, 6], [146, 32, 5], [100, 22, 4]].map(([x, y, r]) => `<path d="${STAR(x, y, r)}" fill="#ffd36a"/>`).join('')}`},
+  alas: {name: 'Alas de mariposa', price: 550, tier: 'especial', back: c => `<g>${[1, -1].map(s => `<g transform="translate(100 0) scale(${s} 1) translate(-100 0)"><ellipse cx="30" cy="118" rx="34" ry="28" transform="rotate(-25 30 118)" fill="#c7b3ff" ${c.ol(3)}/><ellipse cx="36" cy="164" rx="24" ry="18" transform="rotate(20 36 164)" fill="#ffc2e0" ${c.ol(3)}/><circle cx="22" cy="112" r="7" fill="#fffaf4" opacity=".8"/><circle cx="30" cy="164" r="5" fill="#fffaf4" opacity=".8"/></g>`).join('')}</g>`, draw: () => ''},
+  kimono: {name: 'Kimono de fiesta', price: 400, tier: 'especial', draw: c => `<path d="M30 206 C26 192 25 182 27 172 Q100 188 173 172 C175 182 174 192 170 206 C136 216 64 216 30 206Z" fill="#ff8fab" ${c.ol(3)}/>${[[50, 188], [80, 200], [124, 198], [152, 186]].map(([x, y]) => `<g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map(a => `<circle cx="${Math.cos(a * Math.PI / 180) * 3.4}" cy="${Math.sin(a * Math.PI / 180) * 3.4}" r="3" fill="#fffaf4"/>`).join('')}<circle r="1.8" fill="#ffd36a"/></g>`).join('')}<path d="M76 176 L100 198 L124 176" stroke="#fffaf4" stroke-width="7" fill="none" stroke-linejoin="round"/><path d="M28 196 Q100 210 172 196 L171 206 Q100 220 29 206Z" fill="#ffd36a" ${c.ol(2.6)}/>`},
+  mago: {name: 'Sombrero de mago', price: 480, tier: 'especial', draw: c => `<ellipse cx="100" cy="72" rx="58" ry="12" fill="#5d74c4" ${c.ol(3)}/><path d="M70 70 C80 40 96 18 112 4 C114 30 126 52 132 70Z" fill="#5d74c4" ${c.ol(3)}/><path d="M72 64 Q102 72 130 64" stroke="#ffd36a" stroke-width="5" fill="none"/>${[[96, 40, 6], [112, 26, 5], [114, 52, 4]].map(([x, y, r]) => `<path d="${STAR(x, y, r)}" fill="#ffd36a"/>`).join('')}`},
+  kabuto: {name: 'Casco samurái', price: 600, tier: 'especial', draw: c => `<path d="M84 60 C72 34 66 18 72 10 C84 20 92 40 98 56Z" fill="#ffd36a" ${c.ol(2.6)}/><path d="M116 60 C128 34 134 18 128 10 C116 20 108 40 102 56Z" fill="#ffd36a" ${c.ol(2.6)}/><path d="M52 92 C50 50 150 50 148 92Z" fill="#8a6a60" ${c.ol(3)}/><path d="M50 88 L34 114 L60 102Z M150 88 L166 114 L140 102Z" fill="#6e5148" ${c.ol(2.6)}/><circle cx="100" cy="64" r="8" fill="#ff5a6e" ${c.ol(2.4)}/><path d="M60 84 Q100 74 140 84" stroke="#ffd36a" stroke-width="3" fill="none"/>${c.gloss(76, 66, 10, 4)}`},
+  kitsune: {name: 'Máscara de zorro', price: 420, tier: 'especial', draw: c => `<g transform="translate(142 84) rotate(22)"><path d="M-20 -6 L-17 -32 L-6 -15 L6 -15 L17 -32 L20 -6 C20 12 8 24 0 26 C-8 24 -20 12 -20 -6Z" fill="#fffaf4" ${c.ol(2.8)}/><path d="M-14 -24 L-10 -16 M14 -24 L10 -16" stroke="#ff5a6e" stroke-width="3" stroke-linecap="round"/><path d="M-13 0 Q-7 -5 -3 0 M3 0 Q7 -5 13 0" stroke="#ff5a6e" stroke-width="3" fill="none" stroke-linecap="round"/><circle cy="14" r="3" fill="${INK}"/><path d="M-4 -10 Q0 -14 4 -10" stroke="#ff5a6e" stroke-width="2.4" fill="none"/></g>`},
+});
+function wear(c, key, acc, m, x, y, sc) {
+  const a = acc ? ACC[acc] : null;
+  let s = customer(c, key, m, x, y, sc).replace(/<\/g>$/, `${a ? a.draw(c) : ''}</g>`);
+  if (a && a.back) { const i = s.indexOf('>') + 1; s = s.slice(0, i) + a.back(c) + s.slice(i); }
+  return s;
+}
+
+Object.values(DECO).forEach(v => v.tier = 'basico');
+const belt = (main, track, chev) => c => `<rect x="8" y="34" width="84" height="34" rx="17" fill="#5a3f37"/><rect x="11" y="37" width="78" height="28" rx="14" fill="${main}"/><rect x="11" y="46" width="78" height="10" fill="${track}"/>${[28, 50, 72].map(x => `<path d="M${x - 4} 44 L${x + 4} 51 L${x - 4} 58" stroke="${chev}" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}`;
+Object.assign(DECO, {
+  suculenta: {name: 'Suculenta', price: 200, tier: 'basico', draw: c => `${c.shadow(50, 92, 24, 4)}<path d="M30 66 H70 L66 90 H34Z" fill="#f2c14e" ${c.ol(3)}/>${[[-30, 14], [30, 14], [-60, 10], [60, 10], [0, 18]].map(([a, l]) => `<ellipse cx="${50 + Math.sin(a * Math.PI / 180) * l * .7}" cy="${58 - Math.cos(a * Math.PI / 180) * l * .7}" rx="7" ry="${l}" transform="rotate(${a} ${50 + Math.sin(a * Math.PI / 180) * l * .7} ${58 - Math.cos(a * Math.PI / 180) * l * .7})" fill="#9bd3a6" ${c.ol(2.4)}/>`).join('')}`},
+  te: {name: 'Taza de té', price: 180, tier: 'basico', draw: c => `${c.shadow(50, 92, 28, 4)}<path d="M24 52 H76 C76 76 64 88 50 88 C36 88 24 76 24 52Z" fill="#fffaf4" ${c.ol(3)}/><ellipse cx="50" cy="52" rx="26" ry="6" fill="#9bd36f" ${c.ol(2.6)}/><path d="M38 64 Q50 70 62 64" stroke="#7d9be6" stroke-width="3" fill="none"/><path d="M40 40 Q34 32 40 24 M52 40 Q46 30 52 20 M64 40 Q58 32 64 24" stroke="${INK}" stroke-width="2.4" fill="none" opacity=".35" stroke-linecap="round"/>`},
+  abanico: {name: 'Abanico uchiwa', price: 220, tier: 'basico', draw: c => `<rect x="46" y="58" width="8" height="34" rx="4" fill="#c9925a" ${c.ol(2.4)}/><circle cx="50" cy="42" r="30" fill="#fffaf4" ${c.ol(3)}/><circle cx="50" cy="42" r="22" fill="#ff9fb4"/><path d="M28 42 H72 M50 20 V64 M34 26 L66 58 M66 26 L34 58" stroke="#fffaf4" stroke-width="1.8" opacity=".7"/><circle cx="50" cy="42" r="7" fill="#fffaf4" ${c.ol(2)}/>`},
+  cintasRosa: {name: 'Cintas rosa sakura', price: 250, tier: 'basico', draw: belt('#f59bb4', '#ffbccd', '#fff3f6')},
+  cintasLila: {name: 'Cintas lavanda', price: 250, tier: 'basico', draw: belt('#a895d8', '#c2b4e8', '#f5f1ff')},
+  pecera: {name: 'Pecera con koi', price: 600, tier: 'especial', draw: c => `${c.shadow(50, 94, 34, 5)}<path d="M18 36 C6 56 14 88 50 92 C86 88 94 56 82 36Z" fill="#cde9ff" fill-opacity=".85" ${c.ol(3)}/><path d="M16 52 C30 46 70 58 84 50 C88 70 80 88 50 90 C20 88 12 70 16 52Z" fill="#8fd0f0" opacity=".7"/><ellipse cx="50" cy="34" rx="33" ry="6" fill="#fff" fill-opacity=".6" ${c.ol(2.6)}/><g transform="translate(46 70) rotate(-12)"><path d="M-14 0 C-8 -9 8 -9 12 0 C8 9 -8 9 -14 0Z" fill="#ff8a5c" ${c.ol(2)}/><path d="M12 0 L22 -7 L22 7Z" fill="#ff8a5c" ${c.ol(2)}/><circle cx="-7" cy="-2" r="1.6" fill="${INK}"/><circle cx="2" cy="-3" r="3" fill="#fffaf4"/></g><path d="M64 60 Q70 54 66 48" stroke="#fff" stroke-width="2" fill="none"/>${c.gloss(28, 54, 4, 12, 0, .8)}`},
+  cerezo: {name: 'Cerezo en flor', price: 650, tier: 'especial', draw: c => `${c.shadow(50, 94, 28, 4)}<path d="M32 76 H68 L64 92 H36Z" fill="#7b86c9" ${c.ol(3)}/><path d="M50 76 C50 62 44 52 36 44 M50 66 C56 56 64 50 70 40" stroke="#8a6a60" stroke-width="6" fill="none" stroke-linecap="round"/>${[[30, 36, 16], [52, 26, 18], [72, 34, 15], [44, 46, 12], [64, 48, 11]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#ffc2d1" ${c.ol(2.6)}/>`).join('')}${[[26, 30], [50, 20], [70, 30], [58, 40]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="#ff8fab"/>`).join('')}<path d="M80 70 C84 66 88 70 84 74Z M18 64 C22 60 26 64 22 68Z" fill="#ffc2d1" ${c.ol(1.4)}/>`},
+  fuente: {name: 'Fuente de bambú', price: 700, tier: 'especial', draw: c => `${c.shadow(50, 94, 38, 4)}<ellipse cx="56" cy="82" rx="34" ry="10" fill="#b9c4cf" ${c.ol(3)}/><ellipse cx="56" cy="80" rx="26" ry="6" fill="#8fd0f0"/><rect x="18" y="40" width="8" height="46" rx="3" fill="#9bd36f" ${c.ol(2.4)}/><path d="M14 46 L60 30" stroke="#5a3f37" stroke-width="15" stroke-linecap="round"/><path d="M14 46 L60 30" stroke="#9bd36f" stroke-width="10" stroke-linecap="round"/><path d="M28 41 L28 34 M44 36 L44 29" stroke="#7ab378" stroke-width="2"/><path d="M62 34 Q66 50 62 66" stroke="#8fd0f0" stroke-width="3" fill="none" stroke-dasharray="3 5" stroke-linecap="round"/><circle cx="62" cy="72" r="2.4" fill="#8fd0f0"/>`},
+  luna: {name: 'Lámpara de luna', price: 500, tier: 'especial', draw: c => `<circle cx="50" cy="42" r="40" fill="#fff1a8" opacity=".35"/>${c.shadow(50, 94, 26, 4)}<rect x="30" y="80" width="40" height="12" rx="5" fill="#c9925a" ${c.ol(2.6)}/><circle cx="50" cy="48" r="30" fill="#fff6cf" ${c.ol(3)}/><circle cx="40" cy="40" r="6" fill="#f2dfa0"/><circle cx="60" cy="56" r="8" fill="#f2dfa0"/><circle cx="58" cy="36" r="3.5" fill="#f2dfa0"/>${c.gloss(36, 30, 8, 4)}`},
+});
+
+Object.values(NOREN_SHOP).forEach(v => v.tier = 'basico');
+Object.assign(NOREN_SHOP, {
+  rayas: {name: 'Noren de rayas', price: 250, tier: 'basico', cloth: '#ff9a86', em: c => `<path d="M-10 -6 H10 M-10 0 H10 M-10 6 H10" stroke="#fffaf4" stroke-width="3" stroke-linecap="round"/>`},
+  gato: {name: 'Noren de gatito', price: 250, tier: 'basico', cloth: '#d9cfc6', em: c => `<path d="M-8 -2 L-7 -10 L-2 -5 H2 L7 -10 L8 -2 C8 6 -8 6 -8 -2Z" fill="#fffaf4" ${c.ol(1.4)}/><circle cx="-3" cy="-1" r="1" fill="${INK}"/><circle cx="3" cy="-1" r="1" fill="${INK}"/>`},
+  dragon: {name: 'Noren del dragón', price: 500, tier: 'especial', cloth: '#5d74c4', em: c => `<path d="M-9 8 C-12 0 -4 -2 -2 2 C0 6 8 4 6 -2 C4 -8 -4 -8 -2 -12" stroke="#8cc58a" stroke-width="3.4" fill="none" stroke-linecap="round"/><circle cx="-2" cy="-12" r="3.4" fill="#8cc58a" ${c.ol(1.2)}/><path d="M-4 -15 L-6 -18 M0 -15 L1 -19" stroke="#ffd36a" stroke-width="1.4"/><circle cx="7" cy="8" r="2.4" fill="#ffd36a"/>`},
+  fuegos: {name: 'Noren de fuegos artificiales', price: 450, tier: 'especial', cloth: '#4a4f8f', em: c => [[-4, -4, '#ffd36a', 7], [5, 5, '#ff8fab', 5]].map(([x, y, col, r]) => `<g transform="translate(${x} ${y})">${Array.from({length: 8}, (_, i) => `<path d="M0 0 L${(Math.cos(i * Math.PI / 4) * r).toFixed(1)} ${(Math.sin(i * Math.PI / 4) * r).toFixed(1)}" stroke="${col}" stroke-width="1.6" stroke-linecap="round"/>`).join('')}<circle r="1.4" fill="#fff"/></g>`).join('')},
+  estrellas: {name: 'Noren de noche estrellada', price: 400, tier: 'especial', cloth: '#2f3463', em: c => `<circle cx="-4" cy="-4" r="5" fill="#fff1c4"/><circle cx="-2" cy="-6" r="4.4" fill="#2f3463"/>${[[5, -6, 2.6], [6, 4, 3], [-5, 7, 2.2]].map(([x, y, r]) => `<path d="${STAR(x, y, r)}" fill="#ffd36a"/>`).join('')}`},
+  carpa: {name: 'Noren de la carpa dorada', price: 480, tier: 'especial', cloth: '#7fc4ad', em: c => `<g transform="rotate(-20)"><path d="M-9 0 C-5 -7 5 -7 8 0 C5 7 -5 7 -9 0Z" fill="#ffd36a" ${c.ol(1.3)}/><path d="M8 0 L13 -5 L13 5Z" fill="#ffd36a" ${c.ol(1.2)}/><circle cx="-5" cy="-1.5" r="1" fill="${INK}"/><path d="M-1 -4 Q1 0 -1 4 M3 -4 Q5 0 3 4" stroke="#f2b23a" stroke-width="1"/></g><path d="M-8 8 Q-4 6 0 8" stroke="#fffaf4" stroke-width="1.4" fill="none"/>`},
+});
+Object.values(HINTS).forEach(v => v.tier = 'basico');
+
+/* ---------- Lista completa del catálogo ---------- */
+const CATALOG = [
+  ...Object.entries(ACC).map(([k, v]) => ({cat: 'Complementos', k, ...v, thumb: (c, x, y, s) => wear(c, 'tanaka', k, 'idle', x - 100 * s * .5, y - 110 * s * .55, s * .5)})),
+  ...Object.entries(DECO).map(([k, v]) => ({cat: 'Barra', k, ...v, thumb: (c, x, y, s) => `<g transform="translate(${x - 50 * s * .9} ${y - 50 * s * .9}) scale(${s * .9})">${v.draw(c)}</g>`})),
+  ...Object.entries(NOREN_SHOP).map(([k, v]) => ({cat: 'Noren', k, ...v, thumb: (c, x, y, s) => norenShop(c, v, x, y, s * .85)})),
+  ...Object.entries(HINTS).map(([k, v]) => ({cat: 'Pistas', k, ...v, thumb: (c, x, y, s) => hintPack(c, v.n, x, y, s * 1.1)})),
+];
+const byCat = cat => CATALOG.filter(i => i.cat === cat);
+
+/* ---------- Piezas de la tienda ---------- */
+function priceTag(c, x, y, price, state) {
+  if (state === 'tuyo') return `<g transform="translate(${x} ${y})"><rect x="-46" y="-17" width="92" height="34" rx="17" fill="#8cc58a" ${c.ol(2.6)}/><text y="7" text-anchor="middle" font-family="Mochiy Pop One" font-size="16" fill="#fff" stroke="#5f9e5c" stroke-width="4" paint-order="stroke">Puesto</text></g>`;
+  if (state === 'mio') return `<g transform="translate(${x} ${y})"><rect x="-46" y="-17" width="92" height="34" rx="17" fill="#fffaf4" ${c.ol(2.6)}/><text y="6" text-anchor="middle" font-family="Mochiy Pop One" font-size="15" fill="${INK}">Ponerlo</text></g>`;
+  return `<g transform="translate(${x} ${y})"><rect x="-46" y="-17" width="92" height="34" rx="17" fill="#fff6c9" ${c.ol(2.6)}/><g transform="translate(-26 0) scale(.6)">${ICONS.gota}</g><text x="-12" y="7" font-family="Mochiy Pop One" font-size="18" fill="${INK}">${price}</text></g>`;
+}
+function itemCard(c, item, x, y, w, h, state, sel) {
+  return `<g transform="translate(${x} ${y})"><rect x="3" y="6" width="${w}" height="${h}" rx="22" fill="${INK}" opacity=".15"/>
+    <rect width="${w}" height="${h}" rx="22" fill="${sel ? '#fff1d6' : '#fffaf4'}" ${c.ol(sel ? 4 : 3)}/>${sel ? `<rect x="6" y="6" width="${w - 12}" height="${h - 12}" rx="17" fill="none" stroke="#ffd36a" stroke-width="4"/>` : ''}
+    ${item.thumb(c, w / 2, h * .36, Math.min(w, h) / 142)}${item.tier === 'especial' ? `<g transform="translate(${w - 14} 18) rotate(12)"><rect x="-62" y="-14" width="70" height="26" rx="13" fill="#ffd36a" ${c.ol(2.4)}/><text x="-27" y="5" text-anchor="middle" font-family="Mochiy Pop One" font-size="12" fill="${INK}">Especial</text></g>` : ''}
+    <text x="${w / 2}" y="${h - 46}" text-anchor="middle" font-family="Zen Maru Gothic" font-weight="900" font-size="15" fill="${INK}">${item.name}</text>
+    ${priceTag(c, w / 2, h - 22, item.price, state)}</g>`;
+}
+function tabs(c, x, y, active, vertical) {
+  const cats = [['Complementos', 'Para clientes'], ['Barra', 'Decoración'], ['Noren', 'Noren'], ['Pistas', 'Pistas']];
+  return cats.map(([k, l], i) => {
+    const on = k === active, w = vertical ? 170 : 168, tx = vertical ? x : x + i * (w + 10), ty = vertical ? y + i * 60 : y;
+    return `<g transform="translate(${tx} ${ty})"><rect y="${on ? 0 : 4}" width="${w}" height="48" rx="24" fill="${on ? '#ff7a6b' : '#fffaf4'}" ${c.ol(3)}/>
+      <text x="${w / 2}" y="${on ? 31 : 35}" text-anchor="middle" font-family="Mochiy Pop One" font-size="17" fill="${on ? '#fff' : INK}" ${on ? 'stroke="#d65a4c" stroke-width="4" paint-order="stroke"' : ''}>${l}</text></g>`;
+  }).join('');
+}
+function topBar(c, title) {
+  return `<rect x="10" y="10" width="300" height="70" rx="26" fill="#fffaf4" ${c.ol(3)}/>${round(c, 50, 45, 26, 'atras')}<text x="92" y="58" font-family="Mochiy Pop One" font-size="32" fill="${INK}">${title}</text>
+    ${pill(c, 1060, 45, 'gota', '420', 150)}<g transform="translate(1150 45)"><circle r="22" fill="#8cc58a" ${c.ol(3)}/><path d="M-9 0 H9 M0 -9 V9" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g>`;
+}
+function adCard(c, x, y, w, h) {
+  return `<g transform="translate(${x} ${y})"><rect x="3" y="6" width="${w}" height="${h}" rx="22" fill="${INK}" opacity=".15"/><rect width="${w}" height="${h}" rx="22" fill="#dff1ff" ${c.ol(3)}/>
+    <g transform="translate(${w / 2 - 34} ${h * .38}) scale(1.3)">${ICONS.gota}</g><g transform="translate(${w / 2 + 22} ${h * .38}) scale(1.05)">${ICONS.gota}</g>
+    <text x="${w / 2}" y="${h - 46}" text-anchor="middle" font-family="Zen Maru Gothic" font-weight="900" font-size="15" fill="${INK}">Gotas gratis (2 de 3 hoy)</text>
+    <g transform="translate(${w / 2} ${h - 22})"><rect x="-58" y="-17" width="116" height="34" rx="17" fill="#6fb8e6" ${c.ol(2.6)}/><text y="6" text-anchor="middle" font-family="Mochiy Pop One" font-size="15" fill="#fff" stroke="#3f86bf" stroke-width="4" paint-order="stroke">▶ +20</text></g></g>`;
+}
+
+/* ---------- Diseño A: escaparate (pestañas, rejilla y probador) ---------- */
+function shopA(id) {
+  const c = mk(id);
+  const items = byCat('Complementos');
+  const states = ['tuyo', 'mio', 'precio', 'precio', 'precio', 'precio', 'precio', 'precio'];
+  const cards = items.map((it, i) => itemCard(c, it, 448 + (i % 4) * 202, 176 + Math.floor(i / 4) * 228, 186, 214, states[i], i === 2)).join('');
+  return wrap(c, `viewBox="0 0 1280 720" role="img" aria-label="Tienda: escaparate"`, `${bgWall(c, 1280, 720, id)}
+    <rect x="0" y="640" width="1280" height="80" fill="#f0cfa8"/><path d="M0 640 H1280" stroke="${INK}" stroke-width="3"/>
+    ${topBar(c, 'Tienda')}${tabs(c, 448, 104, 'Complementos')}
+    <g><rect x="24" y="104" width="400" height="520" rx="30" fill="#f6dcc0" ${c.ol(3.5)}/><rect x="34" y="114" width="380" height="500" rx="22" fill="none" stroke="#e9c6a4" stroke-width="3"/>
+    <text x="224" y="156" text-anchor="middle" font-family="Mochiy Pop One" font-size="22" fill="${INK}">Probador</text>
+    <ellipse cx="224" cy="476" rx="140" ry="22" fill="#e9c6a4"/>${wear(c, 'tanaka', 'gafas', 'chew', 104, 222, 1.2)}
+    <g transform="translate(70 540)">${[['tanaka', 0], ['kenta', 1], ['mika', 2], ['haru', 3]].map(([k, i]) => `<g transform="translate(${i * 80} 0)"><circle r="30" fill="${i === 0 ? '#fff1d6' : '#fffaf4'}" ${c.ol(i === 0 ? 3.5 : 2.6)}/>${customer(c, k, 'idle', -24, -28, .24)}</g>`).join('')}</g></g>
+    ${cards}`);
+}
+
+/* ---------- Diseño B: la barra en vivo con carrusel ---------- */
+function shopB(id) {
+  const c = mk(id);
+  const items = [...byCat('Complementos').slice(0, 3), ...byCat('Barra').slice(0, 1)];
+  const states = ['tuyo', 'precio', 'precio', 'mio'];
+  const cards = items.map((it, i) => itemCard(c, it, 300 + i * 196, 432, 180, 196, states[i], i === 1)).join('') + adCard(c, 300 + 4 * 196, 432, 180, 196);
+  return wrap(c, `viewBox="0 0 1280 720" role="img" aria-label="Tienda: barra en vivo"`, `${bgWall(c, 1280, 720, id)}
+    ${topBar(c, 'Tienda')}
+    <g>${lantern(c, 520, 120, .8)}${lantern(c, 760, 110, .7)}
+      ${wear(c, 'tanaka', 'lazo', 'idle', 380, 150, .95)}${wear(c, 'kenta', 'hachimaki', 'chew', 560, 150, .95)}${wear(c, 'mika', 'gato', 'idle', 740, 150, .95)}
+      <rect x="250" y="334" width="760" height="34" rx="10" fill="#e3b98d" ${c.ol(3)}/><rect x="250" y="368" width="760" height="22" fill="#d9a873" ${c.ol(3)}/>
+      <g transform="translate(860 268) scale(.7)">${DECO.neko.draw(c)}</g><g transform="translate(262 276) scale(.62)">${DECO.bonsai.draw(c)}</g>
+      <text x="630" y="414" text-anchor="middle" font-family="Zen Maru Gothic" font-weight="700" font-size="16" fill="#a08578">Toca algo para probarlo en la barra</text></g>
+    <g>${tabs(c, 24, 432, 'Complementos', true)}</g>${cards}`);
+}
+
+/* ---------- Diseño C: puesto del mercado con tendero ---------- */
+function shopC(id) {
+  const c = mk(id);
+  const items = byCat('Complementos').slice(0, 6);
+  const states = ['tuyo', 'mio', 'precio', 'precio', 'precio', 'precio'];
+  const awning = Array.from({length: 13}, (_, i) => `<path d="M${i * 100 - 10} 92 H${i * 100 + 90} V150 Q${i * 100 + 40} 172 ${i * 100 - 10} 150Z" fill="${i % 2 ? '#fffaf4' : '#ff7a6b'}" ${c.ol(3)}/>`).join('');
+  const shelf = y => `<rect x="410" y="${y}" width="840" height="18" rx="8" fill="#d9a873" ${c.ol(3)}/><rect x="430" y="${y + 18}" width="14" height="22" fill="#b5835e" ${c.ol(2)}/><rect x="1216" y="${y + 18}" width="14" height="22" fill="#b5835e" ${c.ol(2)}/>`;
+  const goods = items.map((it, i) => {
+    const x = 480 + (i % 3) * 270, y = 220 + Math.floor(i / 3) * 210;
+    return `${it.thumb(c, x + 60, y + 50, 1.25)}<g transform="translate(${x + 150} ${y + 10}) rotate(6)"><path d="M0 -40 V-10" stroke="${INK}" stroke-width="2"/>${priceTag(c, 0, 8, it.price, states[i])}</g>
+      <text x="${x + 60}" y="${y + 162}" text-anchor="middle" font-family="Zen Maru Gothic" font-weight="900" font-size="15" fill="${INK}">${it.name}</text>`;
+  }).join('');
+  return wrap(c, `viewBox="0 0 1280 720" role="img" aria-label="Tienda: puesto del mercado"`, `${bgWall(c, 1280, 720, id)}
+    <rect x="0" y="80" width="1280" height="16" fill="#c99a6b" ${c.ol(3)}/>${awning}
+    ${shelf(340)}${shelf(552)}${goods}
+    <rect x="0" y="640" width="1280" height="80" fill="#f0cfa8"/><path d="M0 640 H1280" stroke="${INK}" stroke-width="3"/>
+    ${wear(c, 'kenta', 'gorro', 'idle', 70, 380, 1.1)}<rect x="20" y="580" width="330" height="60" rx="14" fill="#e3b98d" ${c.ol(3)}/>
+    <g transform="translate(40 200)"><rect width="320" height="96" rx="26" fill="#fffaf4" ${c.ol(3)}/><path d="M150 96 L170 124 L184 96" fill="#fffaf4" ${c.ol(3)}/><rect x="146" y="90" width="42" height="10" fill="#fffaf4"/>
+      <text x="160" y="42" text-anchor="middle" font-family="Mochiy Pop One" font-size="19" fill="${INK}">¡Hoy tengo</text><text x="160" y="72" text-anchor="middle" font-family="Mochiy Pop One" font-size="19" fill="${INK}">gorritos nuevos!</text></g>
+    ${topBar(c, 'El puesto')}
+    <g transform="translate(410 660)">${tabs(c, 0, -8, 'Complementos')}</g>`);
+}
+
+/* ---------- Hoja del catálogo ---------- */
+function catalogSheet(id, cat) {
+  const c = mk(id), items = byCat(cat);
+  const w = 196, h = 214, gap = 16, cols = Math.min(items.length, 6);
+  const W2 = 40 + cols * w + (cols - 1) * gap, rows = Math.ceil(items.length / cols);
+  return wrap(c, `viewBox="0 0 ${W2} ${40 + rows * (h + gap)}" role="img" aria-label="${cat}"`, `<rect width="${W2}" height="${40 + rows * (h + gap)}" fill="#fffdf9"/>${items.map((it, i) => itemCard(c, it, 20 + (i % cols) * (w + gap), 20 + Math.floor(i / cols) * (h + gap), w, h, 'precio', false)).join('')}`);
+}
+
+
+/* ---------- Rejilla del catálogo: cada objeto con «Entra / Fuera» ---------- */
+function itemGrid(cat) {
+  return `<div class="items">${byCat(cat).map((it, i) => {
+    const c = mk(`it-${cat}-${i}`), v = state.items[it.k];
+    return `<div class="it${v === 'no' ? ' out' : ''}" data-k="${it.k}">${wrap(c, `viewBox="0 0 200 224" role="img" aria-label="${esc(it.name)}"`, itemCard(c, it, 2, 2, 194, 214, 'precio', v === 'si'))}
+      <span class="yn small" role="group" aria-label="${esc(it.name)}"><button type="button" class="y" data-v="si" aria-pressed="${v === 'si'}">Entra</button><button type="button" class="n" data-v="no" aria-pressed="${v === 'no'}">Fuera</button></span></div>`;
+  }).join('')}</div>`;
+}
+
+/* ---------- Premio de la semana: gorro de nigiri (exclusivo) ---------- */
+ACC.nigiri = {name: 'Gorro de nigiri', price: 0, tier: 'especial', draw: c => `<g transform="translate(100 52)"><path d="M-34 6 C-36 -8 -20 -12 0 -12 C20 -12 36 -8 34 6 C34 16 20 20 0 20 C-20 20 -34 16 -34 6Z" fill="#fffaf0" ${c.ol(3)}/><path d="M-40 -2 C-40 -22 -12 -30 6 -28 C28 -26 42 -18 40 -4 C30 4 10 2 -10 4 C-26 6 -40 6 -40 -2Z" fill="#ffa070" ${c.ol(3)}/><path d="M-22 -22 Q-16 -14 -20 -4 M-4 -26 Q2 -16 -2 -2 M14 -24 Q20 -14 16 -2" stroke="#fff" stroke-width="3.6" fill="none" opacity=".85" stroke-linecap="round"/><circle cx="-10" cy="10" r="2.6" fill="${INK}"/><circle cx="10" cy="10" r="2.6" fill="${INK}"/><path d="M-4 13 Q0 17 4 13" stroke="${INK}" stroke-width="2.2" fill="none" stroke-linecap="round"/></g>`};
+
+/* ---------- Piezas: barra de progreso, sello, tarjeta de misión ---------- */
+function bar(c, x, y, w, h, v, col = '#8cc58a') {
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}" fill="#f3e6d8" ${c.ol(2.6)}/>${v > 0 ? `<rect x="${x + 3}" y="${y + 3}" width="${Math.max(h - 6, (w - 6) * v)}" height="${h - 6}" rx="${(h - 6) / 2}" fill="${col}"/><rect x="${x + 8}" y="${y + 5}" width="${Math.max(0, (w - 20) * v * 0.6)}" height="${(h - 6) * 0.28}" rx="2" fill="#fff" opacity=".45"/>` : ''}`;
+}
+const MISSIONS = [
+  {text: 'Sirve 15 piezas de salmón', icon: c => piece(c, 'salmon', -26, -30, .52), n: 15, of: 15, reward: 20},
+  {text: 'Gana 3 mesas sin pistas', icon: c => `<g transform="scale(.62)">${ICONS.pista}</g>`, n: 1, of: 3, reward: 30},
+  {text: 'Dale 2 toros a la abuela Haru', icon: c => piece(c, 'toro', -26, -30, .52), n: 0, of: 2, reward: 40},
+];
+function missionRow(c, m, x, y, w) {
+  const done = m.n >= m.of;
+  return `<g transform="translate(${x} ${y})"><rect x="2" y="5" width="${w}" height="84" rx="20" fill="${INK}" opacity=".12"/><rect width="${w}" height="84" rx="20" fill="${done ? '#eaf6e2' : '#fffdf8'}" ${c.ol(3)}/>
+    <g transform="translate(46 42)"><circle r="30" fill="#fffaf4" ${c.ol(2.6)}/>${m.icon(c)}</g>
+    <text x="90" y="34" font-family="Zen Maru Gothic" font-weight="900" font-size="18" fill="${INK}">${m.text}</text>
+    ${bar(c, 90, 48, w - 260, 20, m.n / m.of)}<text x="${w - 162}" y="64" font-family="Mochiy Pop One" font-size="15" fill="${INK}">${m.n}/${m.of}</text>
+    ${done ? `<g transform="translate(${w - 62} 42) rotate(-12)"><circle r="30" fill="#8cc58a" ${c.ol(3)}/><path d="M-12 0 L-3 9 L13 -9" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>`
+      : `<g transform="translate(${w - 62} 42)"><rect x="-44" y="-18" width="88" height="36" rx="18" fill="#fff6c9" ${c.ol(2.6)}/><g transform="translate(-22 0) scale(.55)">${ICONS.gota}</g><text x="-6" y="7" font-family="Mochiy Pop One" font-size="18" fill="${INK}">+${m.reward}</text></g>`}</g>`;
+}
+function weekly(c, x, y, w, n, of) {
+  return `<g transform="translate(${x} ${y})"><text x="0" y="0" font-family="Mochiy Pop One" font-size="19" fill="${INK}">Premio de la semana</text>
+    <text x="${w - 104}" y="0" text-anchor="end" font-family="Zen Maru Gothic" font-weight="900" font-size="15" fill="#a08578">quedan 3 días</text>
+    ${bar(c, 0, 14, w - 96, 30, n / of, '#ffd36a')}<text x="${(w - 96) / 2}" y="35" text-anchor="middle" font-family="Mochiy Pop One" font-size="15" fill="${INK}">${n} de ${of} misiones</text>
+    <g transform="translate(${w - 44} 22)"><circle r="46" fill="#fff1d6" ${c.ol(3)}/><circle r="46" fill="none" stroke="#ffd36a" stroke-width="5" stroke-dasharray="6 6"/>${wear(c, 'tanaka', 'nigiri', 'idle', -42, -50, .42)}</g></g>`;
+}
+
+/* ---------- El menú, con la barra y los clientes ---------- */
+function menuBase(c, id, opts = {}) {
+  const seats = opts.seats || [760, 940, 1120];
+  const custs = ['tanaka', 'kenta', 'mika'].map((k, i) => wear(c, k, i === 0 ? 'nigiri' : null, i === 1 ? 'chew' : 'idle', seats[i] - 100 * .95, 330, .95)).join('');
+  return `${bgWall(c, 1280, 720, id)}${Array.from({length: 8}, (_, i) => `<path d="M${i * 160 + 4} 0 H${i * 160 + 156} V44 Q${i * 160 + 80} 56 ${i * 160 + 4} 44Z" fill="${i % 2 ? '#8a94d2' : '#7b86c9'}" ${c.ol(3)}/><circle cx="${i * 160 + 80}" cy="24" r="11" fill="#fffaf4" opacity=".85"/>`).join('')}
+    <rect x="0" y="640" width="1280" height="80" fill="#f0cfa8"/><path d="M0 640 H1280" stroke="${INK}" stroke-width="3"/>
+    ${pill(c, 90, 52, 'hoja', 'Racha 6', 150)}${pill(c, 250, 52, 'gota', '420', 130)}
+    <text x="330" y="190" text-anchor="middle" font-family="Mochiy Pop One" font-size="88" fill="#ff7a6b" stroke="${INK}" stroke-width="12" paint-order="stroke">Antojitos</text>
+    ${btn(c, 330, 300, 320, 84, 'Jugar', '#ff7a6b', 36)}
+    ${custs}<rect x="${opts.counterX ?? 600}" y="520" width="${1280 - (opts.counterX ?? 600)}" height="40" rx="12" fill="#e3b98d" ${c.ol(3)}/>`;
+}
+function tile(c, x, y, label, inner, badge) {
+  return `<g transform="translate(${x} ${y})"><rect x="-66" y="-62" width="132" height="132" rx="34" fill="#e8c9a8" ${c.ol(3)}/><rect x="-66" y="-70" width="132" height="132" rx="34" fill="#fff6ec" ${c.ol(3)}/>${inner}<text y="44" text-anchor="middle" font-family="Mochiy Pop One" font-size="16" fill="${INK}">${label}</text>
+    ${badge ? `<g transform="translate(48 -66)"><rect x="-26" y="-16" width="52" height="32" rx="16" fill="#ff6b6b" ${c.ol(2.6)}/><text y="6" text-anchor="middle" font-family="Mochiy Pop One" font-size="15" fill="#fff">${badge}</text></g>` : ''}</g>`;
+}
+function tilesRow(c, withMissions) {
+  const list = [['Restaurantes', `<g transform="translate(0 -14)"><circle cx="-20" cy="-8" r="11" fill="#ff7a6b" ${c.ol(2.4)}/><circle cx="4" cy="8" r="11" fill="#8cc58a" ${c.ol(2.4)}/><circle cx="24" cy="-12" r="11" fill="#7d9be6" ${c.ol(2.4)}/></g>`], ['Plato del día', `<g transform="translate(0 -14)"><rect x="-26" y="-24" width="52" height="46" rx="8" fill="#fffaf4" ${c.ol(2.6)}/><rect x="-26" y="-24" width="52" height="14" rx="6" fill="#ff7a6b"/><path d="${STAR(0, 6, 9)}" fill="#ffd36a"/></g>`, 'Nuevo'], ['Tienda', `<g transform="translate(-44 -60) scale(.88)">${DECO.neko.draw(c)}</g>`]];
+  if (withMissions) list.splice(2, 0, ['Misiones', `<g transform="translate(0 -14)"><rect x="-24" y="-28" width="48" height="56" rx="8" fill="#fffaf4" ${c.ol(2.6)}/>${[-12, 2, 16].map((y, i) => `<circle cx="-12" cy="${y}" r="5" fill="${i < 2 ? '#8cc58a' : '#f3e6d8'}" ${c.ol(1.8)}/><path d="M-2 ${y} H16" stroke="${INK}" stroke-width="3" stroke-linecap="round" opacity=".5"/>`).join('')}</g>`, '2/3']);
+  const n = list.length, gap = 148;
+  return list.map(([l, inner, b], i) => tile(c, 330 + (i - (n - 1) / 2) * gap, 588, l, inner, b)).join('');
+}
+
+/* ---------- Misiones A: tablón fijo en el menú ---------- */
+function missionsA(id) {
+  const c = mk(id);
+  const board = `<g transform="translate(640 74)"><rect x="4" y="8" width="620" height="478" rx="30" fill="${INK}" opacity=".15"/><rect width="620" height="478" rx="30" fill="#e8c19a" ${c.ol(3.5)}/>
+    <rect x="14" y="14" width="592" height="450" rx="22" fill="#fff6ec" ${c.ol(2.6)}/>
+    <text x="36" y="58" font-family="Mochiy Pop One" font-size="26" fill="${INK}">Misiones de hoy</text><text x="584" y="56" text-anchor="end" font-family="Zen Maru Gothic" font-weight="900" font-size="15" fill="#a08578">se renuevan en 9 h</text>
+    ${MISSIONS.map((m, i) => missionRow(c, m, 30, 78 + i * 94, 560)).join('')}
+    ${weekly(c, 36, 396, 548, 9, 15)}</g>`;
+  return wrap(c, `viewBox="0 0 1280 720" role="img" aria-label="Misiones en el menú"`, `${menuBase(c, id, {seats: [1340, 1500, 1660], counterX: 1300})}${tilesRow(c, false)}${board}`);
+}
+
+/* ---------- Misiones B: baldosa en el menú y ventana ---------- */
+function missionsB(id) {
+  const c = mk(id);
+  const modal = `<rect width="1280" height="720" fill="${INK}" opacity=".5"/><g transform="translate(240 70)"><rect x="4" y="10" width="800" height="590" rx="40" fill="${INK}" opacity=".2"/><rect width="800" height="590" rx="40" fill="#fff6ec" ${c.ol(4)}/>
+    <path d="M160 -22 H640 L664 18 L640 58 H160 L136 18Z" fill="#ff7a6b" ${c.ol(4)}/><text x="400" y="30" text-anchor="middle" font-family="Mochiy Pop One" font-size="32" fill="#fff" stroke="#c4503f" stroke-width="6" paint-order="stroke">Misiones de hoy</text>
+    <text x="400" y="92" text-anchor="middle" font-family="Zen Maru Gothic" font-weight="900" font-size="16" fill="#a08578">Se renuevan cada día a medianoche · quedan 9 h</text>
+    ${MISSIONS.map((m, i) => missionRow(c, m, 40, 112 + i * 100, 720)).join('')}
+    <g transform="translate(40 446)">${weekly(c, 0, 20, 720, 9, 15)}</g>
+    ${round(c, 770, 26, 26, 'atras').replace(ICONS.atras, `<path d="M-10 -10 L10 10 M10 -10 L-10 10" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`)}</g>`;
+  return wrap(c, `viewBox="0 0 1280 720" role="img" aria-label="Ventana de misiones"`, `${menuBase(c, id)}${tilesRow(c, true)}${modal}`);
+}
+
+/* ---------- Bote de propinas A: tarro en la barra ---------- */
+function jar(c, x, y, s, fill) {
+  const h = 120 * fill;
+  return `<g transform="translate(${x} ${y}) scale(${s})">${c.shadow(0, 76, 54, 7)}<path d="M-46 -50 C-56 -40 -58 60 -44 70 C-30 80 30 80 44 70 C58 60 56 -40 46 -50Z" fill="#e6f5ff" fill-opacity=".65" ${c.ol(3.5)}/>
+    <clipPath id="${c.id}-jar"><path d="M-46 -50 C-56 -40 -58 60 -44 70 C-30 80 30 80 44 70 C58 60 56 -40 46 -50Z"/></clipPath>
+    <g clip-path="url(#${c.id}-jar)"><rect x="-60" y="${74 - h}" width="120" height="${h}" fill="#bfe6ff"/>${Array.from({length: 14}, (_, i) => `<g transform="translate(${-36 + (i * 23) % 72} ${70 - (i * 37) % Math.max(20, h - 10)}) scale(.38)">${ICONS.gota}</g>`).join('')}</g>
+    <rect x="-52" y="-66" width="104" height="22" rx="10" fill="#c9925a" ${c.ol(3)}/><path d="M-30 -20 C-34 0 -34 30 -28 50" stroke="#fff" stroke-width="6" fill="none" opacity=".7" stroke-linecap="round"/>
+    <g transform="translate(0 6)"><rect x="-38" y="-14" width="76" height="28" rx="8" fill="#fffaf4" ${c.ol(2.4)}/><text y="6" text-anchor="middle" font-family="Mochiy Pop One" font-size="14" fill="${INK}">Propinas</text></g></g>`;
+}
+function tipsA(id) {
+  const c = mk(id);
+  const bubble = `<g transform="translate(560 286)"><rect x="-110" y="-40" width="220" height="80" rx="26" fill="#fffaf4" ${c.ol(3)}/><path d="M-10 40 L4 62 L16 40" fill="#fffaf4" ${c.ol(3)}/><rect x="-14" y="34" width="34" height="10" fill="#fffaf4"/>
+    <text y="-6" text-anchor="middle" font-family="Mochiy Pop One" font-size="18" fill="${INK}">¡Bote lleno!</text><g transform="translate(-26 20) scale(.5)">${ICONS.gota}</g><text x="-10" y="27" font-family="Mochiy Pop One" font-size="20" fill="#3f86bf">+36</text></g>`;
+  return wrap(c, `viewBox="0 0 1280 720" role="img" aria-label="Bote de propinas"`, `${menuBase(c, id)}${tilesRow(c, true)}${jar(c, 660, 460, .95, .85)}${bubble}`);
+}
+
+/* ---------- Bote de propinas B: hucha del gato de la suerte ---------- */
+function tipsB(id) {
+  const c = mk(id);
+  const cat = `<g transform="translate(600 420) scale(1.2)"><g transform="translate(-50 -50)">${DECO.neko.draw(c)}</g></g>`;
+  const coins = [[-60, -120], [-10, -150], [40, -125]].map(([x, y], i) => `<g transform="translate(${600 + x} ${445 + y}) scale(.6) rotate(${i * 12 - 12})">${ICONS.gota}</g>`).join('');
+  const meter = `<g transform="translate(600 258)">${bar(c, -90, 0, 180, 22, .85, '#8fd0f0')}<text y="-10" text-anchor="middle" font-family="Zen Maru Gothic" font-weight="900" font-size="15" fill="${INK}">36 gotas · toca para recoger</text></g>`;
+  return wrap(c, `viewBox="0 0 1280 720" role="img" aria-label="Gato de las propinas"`, `${menuBase(c, id)}${tilesRow(c, true)}${cat}${coins}${meter}`);
+}
+
+/* ---------- Oferta del día en la tienda ---------- */
+function offerCard(c, item, x, y, w, h, old, now) {
+  return `<g transform="translate(${x} ${y})"><rect x="3" y="6" width="${w}" height="${h}" rx="22" fill="${INK}" opacity=".15"/><rect width="${w}" height="${h}" rx="22" fill="#fff1d6" ${c.ol(4)}/><rect x="6" y="6" width="${w - 12}" height="${h - 12}" rx="17" fill="none" stroke="#ff7a6b" stroke-width="4" stroke-dasharray="10 7"/>
+    ${item.thumb(c, w / 2, h * .38, Math.min(w, h) / 142)}
+    <g transform="translate(${w / 2} 0)"><rect x="-70" y="-16" width="140" height="32" rx="16" fill="#ff7a6b" ${c.ol(2.6)}/><text y="6" text-anchor="middle" font-family="Mochiy Pop One" font-size="14" fill="#fff" stroke="#d65a4c" stroke-width="4" paint-order="stroke">Oferta del día</text></g>
+    <g transform="translate(${w - 30} 44) rotate(14)"><circle r="24" fill="#ffd36a" ${c.ol(2.6)}/><text y="6" text-anchor="middle" font-family="Mochiy Pop One" font-size="15" fill="${INK}">-30%</text></g>
+    <text x="${w / 2}" y="${h - 62}" text-anchor="middle" font-family="Zen Maru Gothic" font-weight="900" font-size="15" fill="${INK}">${item.name}</text>
+    <text x="${w / 2}" y="${h - 44}" text-anchor="middle" font-family="Zen Maru Gothic" font-weight="700" font-size="13" fill="#a08578">quedan 9 h</text>
+    <g transform="translate(${w / 2} ${h - 20})"><rect x="-70" y="-17" width="140" height="34" rx="17" fill="#fff6c9" ${c.ol(2.6)}/><text x="-30" y="6" text-anchor="middle" font-family="Mochiy Pop One" font-size="15" fill="#a08578" text-decoration="line-through">${old}</text><g transform="translate(2 0) scale(.5)">${ICONS.gota}</g><text x="16" y="7" font-family="Mochiy Pop One" font-size="19" fill="${INK}">${now}</text></g></g>`;
+}
+function offer(id) {
+  const c = mk(id);
+  const items = [...byCat('Complementos').slice(0, 3)];
+  const special = CATALOG.find(i => i.k === 'corona');
+  const cards = offerCard(c, special, 300, 432, 196, 196 + 22, 450, 315) + items.map((it, i) => itemCard(c, it, 512 + i * 196, 432, 180, 196, i === 0 ? 'tuyo' : 'precio', false)).join('') + adCard(c, 512 + 3 * 196, 432, 180, 196);
+  return wrap(c, `viewBox="0 0 1280 720" role="img" aria-label="Oferta del día"`, `${bgWall(c, 1280, 720, id)}${topBar(c, 'Tienda')}
+    ${lantern(c, 520, 120, .8)}${wear(c, 'tanaka', 'corona', 'chew', 380, 150, .95)}${wear(c, 'kenta', 'hachimaki', 'idle', 560, 150, .95)}${wear(c, 'mika', 'gato', 'idle', 740, 150, .95)}
+    <rect x="250" y="334" width="760" height="34" rx="10" fill="#e3b98d" ${c.ol(3)}/><rect x="250" y="368" width="760" height="22" fill="#d9a873" ${c.ol(3)}/>
+    <text x="630" y="414" text-anchor="middle" font-family="Zen Maru Gothic" font-weight="700" font-size="16" fill="#a08578">La oferta cambia cada día: a veces un básico, a veces un especial</text>
+    ${tabs(c, 24, 432, 'Complementos', true)}${cards}`);
+}
+
+/* ---------- Secciones, votos y guardado ---------- */
+const SECTIONS = [
+  {key: 'misA', group: 'mis', title: 'Misiones · opción A: tablón en el menú', desc: 'Las tres misiones del día siempre a la vista en el menú, en un tablón donde antes estaban los clientes. Debajo, el premio de la semana: al completar 15 misiones (5 días haciendo las tres) te llevas el gorro de nigiri, que no se vende en la tienda.', draw: () => `<div class="screen">${missionsA('ma')}</div>`},
+  {key: 'misB', group: 'mis', title: 'Misiones · opción B: baldosa y ventana', desc: 'El menú no cambia: hay una baldosa nueva, «Misiones», con un aviso de las que llevas (2/3). Al tocarla se abre esta ventana. Las misiones hechas llevan un sello verde y dan sus gotas al momento.', draw: () => `<div class="screen">${missionsB('mb')}</div>`},
+  {key: 'boteA', group: 'bote', title: 'Bote de propinas · opción A: tarro de cristal', desc: 'Un tarro en la barra del menú que se va llenando de gotas mientras no juegas (hasta 36 en unas 8 horas). Cuando está lleno, un bocadillo avisa; al tocarlo, las gotas saltan a tu contador.', draw: () => `<div class="screen">${tipsA('ta')}</div>`},
+  {key: 'boteB', group: 'bote', title: 'Bote de propinas · opción B: el gato de la suerte', desc: 'El gato de la suerte de la tienda hace de hucha: las gotas se le van acumulando encima y una barrita muestra cuánto lleva.', draw: () => `<div class="screen">${tipsB('tb')}</div>`},
+  {key: 'oferta', title: 'Oferta del día en la tienda', desc: 'La primera tarjeta de la tienda: un objeto distinto cada día con un 30 % de descuento y la cuenta atrás. Hoy, la corona de rey a 315 gotas en vez de 450.', draw: () => `<div class="screen">${offer('of')}</div>`},
+];
+const state = {votes: {}, notes: {}, pick: {}, general: ''};
+let ref = null, saveT = null;
+const esc = t => String(t).replace(/[&<>"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[ch]));
+const statusEl = document.getElementById('status');
+const setStatus = (t, k) => { statusEl.textContent = t; statusEl.className = 'status ' + (k || ''); };
+function save() {
+  try { localStorage.setItem('antojitos-retencion', JSON.stringify(state)); } catch (e) {}
+  clearTimeout(saveT);
+  saveT = setTimeout(async () => {
+    if (!ref) return;
+    try { await ref.set({...state, at: new Date().toISOString()}); setStatus('Guardado', 'ok'); }
+    catch (e) { setStatus('No se ha podido guardar en línea; queda en este navegador', 'warn'); }
+  }, 500);
+}
+function apply(d) {
+  if (!d || typeof d !== 'object') return;
+  state.votes = d.votes && typeof d.votes === 'object' ? d.votes : {};
+  state.notes = d.notes && typeof d.notes === 'object' ? d.notes : {};
+  state.pick = d.pick && typeof d.pick === 'object' ? d.pick : {};
+  state.general = typeof d.general === 'string' ? d.general : '';
+}
+function tally() {
+  const rows = [['Misiones: opción elegida', state.pick.mis ? ({misA: 'A · tablón', misB: 'B · baldosa y ventana'})[state.pick.mis] : 'sin elegir'], ['Bote: opción elegida', state.pick.bote ? ({boteA: 'A · tarro', boteB: 'B · gato'})[state.pick.bote] : 'sin elegir'], ['Oferta del día', state.votes.oferta === 'si' ? 'Me gusta' : state.votes.oferta === 'no' ? 'Cambiar' : 'sin votar']];
+  document.getElementById('tally').innerHTML = rows.map(([a, b]) => `<div class="row"><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('');
+}
+function render() {
+  document.getElementById('main').innerHTML = SECTIONS.map(s => `<section class="box"><div class="label"><div><h2>${s.title}</h2><p>${s.desc}</p></div>${s.group ? `<button type="button" class="pick" data-k="${s.key}" aria-pressed="${state.pick[s.group] === s.key}" style="font:inherit;font-weight:700;border:2px solid #5a3f37;border-radius:14px;min-height:46px;padding:0 16px;cursor:pointer;background:${state.pick[s.group] === s.key ? '#ff7a6b' : '#fff'};color:${state.pick[s.group] === s.key ? '#fff' : '#5a3f37'}">${state.pick[s.group] === s.key ? 'Elegida' : 'Elegir esta'}</button>` : ''}</div><div id="art-${s.key}"></div>
+    <div class="vote">${s.group ? '<span></span>' : `<span class="yn" role="group" aria-label="${s.title}"><button type="button" class="y" data-v="si" aria-pressed="${state.votes[s.key] === 'si'}">Me gusta</button><button type="button" class="n" data-v="no" aria-pressed="${state.votes[s.key] === 'no'}">Cambiar</button></span>`}
+    <textarea id="nota-${s.key}" aria-label="Notas sobre ${s.title}" placeholder="Qué cambiarías: misiones, premios, cantidades…"></textarea></div></section>`).join('');
+  SECTIONS.forEach(s => {
+    const box = document.getElementById('art-' + s.key).parentElement;
+    const yn = box.querySelector('.yn');
+    if (yn) yn.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      state.votes[s.key] = state.votes[s.key] === b.dataset.v ? null : b.dataset.v;
+      yn.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(state.votes[s.key] === x.dataset.v)));
+      tally(); save();
+    });
+    const ta = box.querySelector('textarea');
+    ta.value = state.notes[s.key] || '';
+    ta.addEventListener('input', () => { state.notes[s.key] = ta.value; save(); });
+    const pk = box.querySelector('.pick');
+    if (pk) pk.addEventListener('click', () => { state.pick[s.group] = state.pick[s.group] === s.key ? null : s.key; render(); save(); });
+    document.getElementById('art-' + s.key).innerHTML = s.draw();
+  });
+  const g = document.getElementById('general');
+  g.value = state.general;
+  g.oninput = () => { state.general = g.value; save(); };
+  tally();
+}
+try { apply(JSON.parse(localStorage.getItem('antojitos-retencion') || 'null')); } catch (e) {}
+render();
+(async () => {
+  const timer = setTimeout(() => setStatus('Sin conexión: lo que marques se guarda en este navegador', 'warn'), 10000);
+  let db = null;
+  try { db = window.claude?.use ? await window.claude.use('db') : null; } catch (e) { db = null; }
+  if (!db) { clearTimeout(timer); setStatus('Lo que marques se guarda solo en este navegador', 'warn'); return; }
+  ref = db.doc('decisiones/retencion');
+  try {
+    const snap = await ref.get();
+    clearTimeout(timer);
+    if (snap.exists) { apply(snap.data()); render(); }
+    setStatus('Conectado: lo que marques se guarda solo', 'ok');
+  } catch (e) { clearTimeout(timer); setStatus('No se ha podido leer lo guardado; sigue en este navegador', 'warn'); }
+})();
+}
+</script>
+</body>
+</html>
