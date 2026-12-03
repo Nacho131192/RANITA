@@ -26,7 +26,7 @@ export function samePos(a: Pos, b: Pos): boolean {
  *   .  vacío            v ^ < >  cinta (hacia abajo, arriba, izquierda, derecha)
  *   s  desvío           a        desvío alterno (cambia solo tras cada ingrediente)
  *   f  filtro (frutas a un lado, lo demás al otro)
- *   c  caja de espera (sale hacia abajo)
+ *   c  caja de espera   m  barro   h  seta mágica   b  campanilla (todas salen hacia abajo)
  *   A–E dispensador     F–K      rana
  *   X  cesta de sobras
  */
@@ -37,6 +37,7 @@ export function parseLevel(data: LevelData): Level {
   const switchPositions: Pos[] = [];
   const dispensers: Level['dispensers'] = [];
   const frogs: Level['frogs'] = [];
+  let bellCount = 0;
 
   for (let r = 0; r < rows; r++) {
     const row: Cell[] = [];
@@ -46,6 +47,13 @@ export function parseLevel(data: LevelData): Level {
       if (ch === '.' || ch === ' ') row.push({ kind: 'empty' });
       else if (BELT[ch]) row.push({ kind: 'belt', dir: BELT[ch] });
       else if (ch === 'c') row.push({ kind: 'box', dir: 'D' });
+      else if (ch === 'm') row.push({ kind: 'mud', dir: 'D' });
+      else if (ch === 'h') row.push({ kind: 'mushroom', dir: 'D' });
+      else if (ch === 'b') {
+        const link = data.bells?.[bellCount++];
+        if (link === undefined) throw new Error(`Nivel ${data.id}: falta el desvío enlazado a la campanilla ${bellCount - 1}`);
+        row.push({ kind: 'bell', dir: 'D', link });
+      }
       else if (ch === 's' || ch === 'a' || ch === 'f') {
         const id = switchPositions.length;
         const def = data.switches[id];
@@ -73,6 +81,10 @@ export function parseLevel(data: LevelData): Level {
   if (switchPositions.length !== data.switches.length) {
     throw new Error(`Nivel ${data.id}: hay ${switchPositions.length} desvíos en el mapa y ${data.switches.length} definidos`);
   }
+  for (const row of grid)
+    for (const cell of row)
+      if (cell.kind === 'bell' && (cell.link < 0 || cell.link >= switchPositions.length))
+        throw new Error(`Nivel ${data.id}: una campanilla apunta a un desvío que no existe (${cell.link})`);
   dispensers.sort((a, b) => a.id.localeCompare(b.id));
   frogs.sort((a, b) => a.id.localeCompare(b.id));
 
@@ -98,4 +110,21 @@ export function parseLevel(data: LevelData): Level {
 export function cellAt(level: Level, p: Pos): Cell | undefined {
   if (p.r < 0 || p.c < 0 || p.r >= level.rows || p.c >= level.cols) return undefined;
   return level.grid[p.r][p.c];
+}
+
+/** Hacia dónde puede salir un ingrediente desde una casilla (vacío si no sale). */
+export function exitsOf(cell: Cell): Dir[] {
+  switch (cell.kind) {
+    case 'belt':
+    case 'dispenser':
+    case 'box':
+    case 'mud':
+    case 'mushroom':
+    case 'bell':
+      return [cell.dir];
+    case 'switch':
+      return cell.outs;
+    default:
+      return [];
+  }
 }

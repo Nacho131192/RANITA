@@ -15,6 +15,11 @@ export function isFruit(i: Ingredient): boolean {
   return FRUITS.includes(i);
 }
 
+/** Lo que hace la seta mágica con cada ingrediente. */
+export function transformed(i: Ingredient): Ingredient {
+  return i === 'fresa' ? 'arandano' : i === 'arandano' ? 'fresa' : i;
+}
+
 export interface Pos {
   r: number;
   c: number;
@@ -31,6 +36,12 @@ export type Cell =
   | { kind: 'switch'; id: number; outs: [Dir, Dir]; alt: boolean; filter: boolean }
   /** Caja de espera: guarda un ingrediente y lo suelta justo después de que pase el siguiente. Sale hacia abajo. */
   | { kind: 'box'; dir: Dir }
+  /** Barro: el ingrediente tarda un paso más en cruzarlo. */
+  | { kind: 'mud'; dir: Dir }
+  /** Seta mágica: convierte la fresa en arándano y el arándano en fresa (lo demás no cambia). */
+  | { kind: 'mushroom'; dir: Dir }
+  /** Campanilla: cada ingrediente que pasa por ella cambia de lado el desvío enlazado (`link`). */
+  | { kind: 'bell'; dir: Dir; link: number }
   | { kind: 'dispenser'; id: string; dir: Dir }
   | { kind: 'frog'; id: string }
   | { kind: 'basket' };
@@ -54,6 +65,8 @@ export interface LevelData {
   every?: number;
   /** Estado inicial de los desvíos (lo que ve el jugador al entrar). Por defecto todos a 0. */
   start?: number[];
+  /** Desvío enlazado a cada campanilla (`b` del mapa), en orden de lectura. */
+  bells?: number[];
 }
 
 export interface Level {
@@ -78,6 +91,8 @@ export type SimEvent =
   | { type: 'move'; item: number; from: Pos; to: Pos }
   | { type: 'switch'; switchId: number; state: number }
   | { type: 'hold'; item: number; at: Pos }
+  | { type: 'transform'; item: number; kind: Ingredient; at: Pos }
+  | { type: 'ring'; at: Pos; switchId: number }
   | { type: 'release'; item: number; at: Pos }
   | { type: 'eat'; item: number; frog: string; from: Pos; progress: number; golden: boolean }
   | { type: 'yuck'; item: number; frog: string; from: Pos }

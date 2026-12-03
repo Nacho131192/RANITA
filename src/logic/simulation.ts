@@ -1,5 +1,5 @@
 import { cellAt, samePos, step } from './level';
-import { isFruit, type Dir, type FailReason, type Ingredient, type Level, type Outcome, type Pos, type SimEvent } from './types';
+import { isFruit, transformed, type Dir, type FailReason, type Ingredient, type Level, type Outcome, type Pos, type SimEvent } from './types';
 
 interface Item {
   id: number;
@@ -7,6 +7,8 @@ interface Item {
   pos: Pos;
   /** Guardado dentro de una caja de espera: no se mueve ni ocupa la casilla. */
   held?: boolean;
+  /** Pasos que aún tiene que esperar (barro). */
+  wait?: number;
 }
 
 /** Límite de pasos para detectar cintas en bucle. */
@@ -26,6 +28,10 @@ const MAX_TICKS = 400;
  * guardado (sin ocupar la casilla). El siguiente pasa de largo y, en cuanto sale,
  * la caja suelta el guardado detrás de él: así se invierte el orden de cada
  * pareja. Si ya no queda nada más por llegar, la caja suelta lo que tenga.
+ *
+ * Barro: el ingrediente que entra se queda un paso más (cambia quién llega
+ * antes a un cruce). Seta mágica: convierte fresa ↔ arándano. Campanilla: al
+ * pasar un ingrediente, cambia de lado el desvío enlazado.
  *
  * Filtro: un desvío que reparte según el ingrediente (frutas a un lado, lo demás
  * al otro). El jugador elige hacia qué lado van las frutas; no cambia solo.
@@ -66,6 +72,14 @@ export class Simulation {
 
     // 1. Movimiento, por orden de antigüedad, repitiendo hasta que nadie más pueda moverse.
     const pending = this.items.filter((o) => !o.held).sort((a, b) => a.id - b.id);
+    // Los que están atascados en el barro pierden este paso (pero siguen ocupando su casilla).
+    for (let i = pending.length - 1; i >= 0; i--) {
+      const it = pending[i];
+      if (it.wait) {
+        it.wait--;
+        pending.splice(i, 1);
+      }
+    }
     let movedSomething = true;
     while (movedSomething && !this.done) {
       movedSomething = false;
@@ -98,6 +112,19 @@ export class Simulation {
           if (cell.kind === 'box' && !this.heldAt(target.to)) {
             item.held = true;
             events.push({ type: 'hold', item: item.id, at: target.to });
+          } else if (cell.kind === 'mud') {
+            item.wait = 1;
+          } else if (cell.kind === 'mushroom') {
+            const k = transformed(item.kind);
+            if (k !== item.kind) {
+              item.kind = k;
+              events.push({ type: 'transform', item: item.id, kind: k, at: target.to });
+            }
+          } else if (cell.kind === 'bell') {
+            const st = 1 - this.switchState[cell.link];
+            this.switchState[cell.link] = st;
+            events.push({ type: 'ring', at: target.to, switchId: cell.link });
+            events.push({ type: 'switch', switchId: cell.link, state: st });
           }
         }
         // Al salir de una caja, lo que había guardado se suelta detrás.
@@ -152,7 +179,8 @@ export class Simulation {
     const cell = cellAt(this.level, item.pos)!;
     let dir: Dir;
     let switchId: number | undefined;
-    if (cell.kind === 'belt' || cell.kind === 'dispenser' || cell.kind === 'box') dir = cell.dir;
+    if (cell.kind === 'belt' || cell.kind === 'dispenser' || cell.kind === 'box' || cell.kind === 'mud' || cell.kind === 'mushroom' || cell.kind === 'bell')
+      dir = cell.dir;
     else if (cell.kind === 'switch' && cell.filter) {
       // Estado 0: las frutas por outs[0]. Estado 1: las frutas por outs[1].
       const fruitSide = this.switchState[cell.id];

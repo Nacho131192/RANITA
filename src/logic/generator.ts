@@ -6,7 +6,7 @@
 // combinación: eso es su antojo. Por construcción el nivel tiene solución;
 // después el solucionador comprueba que sea la única (o casi), que todos los
 // desvíos importen y mide la dificultad.
-import { parseLevel } from './level';
+import { exitsOf, parseLevel } from './level';
 import { Simulation, simulate } from './simulation';
 import { allConfigs, analyze } from './solver';
 import { isFruit, type Dir, type Ingredient, type LevelData } from './types';
@@ -59,7 +59,15 @@ export interface GenParams {
   boxes?: [number, number];
   /** Cuántos desvíos son filtros (mínimo y máximo). Por defecto ninguno. */
   filters?: [number, number];
+  /** Charcos de barro, setas mágicas y campanillas (mínimo y máximo). Por defecto ninguno. */
+  muds?: [number, number];
+  mushrooms?: [number, number];
+  bells?: [number, number];
 }
+
+/** Casillas especiales que van en mitad de una bajada (letra del mapa → parámetro). */
+const SPECIALS = { c: 'boxes', m: 'muds', h: 'mushrooms', b: 'bells' } as const;
+type SpecialCh = keyof typeof SPECIALS;
 
 export interface Candidate {
   data: LevelData;
@@ -69,6 +77,9 @@ export interface Candidate {
     alts: number;
     filters: number;
     boxes: number;
+    muds: number;
+    mushrooms: number;
+    bells: number;
     solutions: number;
     items: number;
     frogs: number;
@@ -95,9 +106,12 @@ export function generateLevel(rng: Rng, p: GenParams): Candidate | null {
   let switchesLeft = rng.int(...p.switches);
   const minSwitches = p.switches[0];
   const [minFilters, maxFilters] = p.filters ?? [0, 0];
-  const [minBoxes, maxBoxes] = p.boxes ?? [0, 0];
   let filtersLeft = Math.min(rng.int(minFilters, maxFilters), switchesLeft);
-  let boxesLeft = rng.int(minBoxes, maxBoxes);
+  const specialsLeft = {} as Record<SpecialCh, number>;
+  for (const ch of Object.keys(SPECIALS) as SpecialCh[]) {
+    const [lo, hi] = p[SPECIALS[ch]] ?? [0, 0];
+    specialsLeft[ch] = rng.int(lo, hi);
+  }
 
   /** `from`: lado por el que entra el ingrediente (para que un desvío nunca lo devuelva por donde vino). */
   const flowDown = (r: number, c: number, from: Dir = 'U'): boolean => {
@@ -118,10 +132,12 @@ export function generateLevel(rng: Rng, p: GenParams): Candidate | null {
       outs.set(`${r},${c}`, o);
       return o.every((d) => (d === 'D' ? flowDown(r + 1, c) : flowSide(r, c, d)));
     }
-    // Caja de espera: en mitad de una bajada, nunca justo encima de la salida.
-    if (boxesLeft > 0 && r >= 2 && r <= rows - 3 && rng.chance(0.35)) {
-      boxesLeft--;
-      grid[r][c] = 'c';
+    // Casillas especiales (caja, barro, seta, campanilla): en mitad de una bajada, nunca justo encima de la salida.
+    const avail = (Object.keys(specialsLeft) as SpecialCh[]).filter((k) => specialsLeft[k] > 0);
+    if (avail.length && r >= 2 && r <= rows - 3 && rng.chance(0.35)) {
+      const ch = rng.pick(avail);
+      specialsLeft[ch]--;
+      grid[r][c] = ch;
       return flowDown(r + 1, c);
     }
     grid[r][c] = 'v';
@@ -161,8 +177,13 @@ export function generateLevel(rng: Rng, p: GenParams): Candidate | null {
   if (outs.size < minSwitches) return null;
   const countCh = (ch: string) => grid.reduce((a, row) => a + row.filter((x) => x === ch).length, 0);
   const filterCount = countCh('f');
-  const boxCount = countCh('c');
-  if (filterCount < minFilters || boxCount < minBoxes) return null;
+  if (filterCount < minFilters) return null;
+  const specialCount = {} as Record<SpecialCh, number>;
+  for (const ch of Object.keys(SPECIALS) as SpecialCh[]) {
+    specialCount[ch] = countCh(ch);
+    if (specialCount[ch] < (p[SPECIALS[ch]] ?? [0])[0]) return null;
+  }
+  const boxCount = specialCount.c;
 
   // Salidas: ranas y cestas.
   const ends: number[] = [];
@@ -179,9 +200,17 @@ export function generateLevel(rng: Rng, p: GenParams): Candidate | null {
   for (let r = 0; r < rows; r++)
     for (let c = 0; c < cols; c++)
       if ('saf'.includes(grid[r][c])) {
-        switches.push({ outs: outs.get(`${r},${c}`)! });
+        switches.push(grid[r][c] === 'f' ? { outs: outs.get(`${r},${c}`)!, filter: true } : { outs: outs.get(`${r},${c}`)! });
         alts.push(grid[r][c] === 'a');
       }
+
+  // Campanillas: cada una enlazada a un desvío (mejor uno normal, que se entiende mejor).
+  const bells: number[] = [];
+  const normal = switches.map((_, i) => i).filter((i) => !alts[i] && !switches[i].filter);
+  for (let i = 0; i < specialCount.b; i++) {
+    if (!switches.length) return null;
+    bells.push(rng.pick(normal.length ? normal : switches.map((_, k) => k)));
+  }
 
   // Ingredientes. Con filtros tiene que haber frutas y algo que no lo sea.
   const kinds = rng.shuffle([...p.kinds]).slice(0, rng.int(2, Math.min(3, p.kinds.length)));
@@ -206,6 +235,7 @@ export function generateLevel(rng: Rng, p: GenParams): Candidate | null {
     cravings: Object.fromEntries(frogCols.map((_, i) => ['FG'[i], [] as Ingredient[]])),
     basket: 99,
   };
+  if (bells.length) draft.bells = bells;
 
   // Combinación "pensada" y grabación de lo que recibe cada rana.
   const cfg = switches.map(() => rng.int(0, 1));
@@ -222,14 +252,21 @@ export function generateLevel(rng: Rng, p: GenParams): Candidate | null {
   const basket = sim.basketCount;
   if (basket === 0 && frogCount === 1) return null; // sin nada que separar no hay puzle
 
-  // Cada caja tiene que cambiar algo: sin ella (cinta normal) las ranas recibirían otra cosa.
-  if (boxCount > 0) {
+  // Cada casilla especial tiene que cambiar algo: con una cinta normal en su lugar las ranas recibirían otra cosa.
+  {
     const flat = (m: Map<string, Ingredient[]>) => JSON.stringify([...m.entries()]);
+    let bellIdx = 0;
     for (let r = 0; r < rows; r++)
       for (let c = 0; c < cols; c++) {
-        if (grid[r][c] !== 'c') continue;
+        const ch = grid[r][c];
+        if (!(ch in SPECIALS)) continue;
         const map = grid.map((row, rr) => row.map((x, cc) => (rr === r && cc === c ? 'v' : x)).join(''));
-        const plain = new Simulation(parseLevel({ ...draft, map }), cfg, { record: true });
+        const variant: LevelData = { ...draft, map };
+        if (ch === 'b') {
+          const skip = bellIdx++;
+          variant.bells = bells.filter((_, i) => i !== skip);
+        }
+        const plain = new Simulation(parseLevel(variant), cfg, { record: true });
         if (!plain.run().win || !plain.recorded || flat(plain.recorded) === flat(sim.recorded)) return null;
       }
   }
@@ -258,12 +295,19 @@ export function generateLevel(rng: Rng, p: GenParams): Candidate | null {
   const altCount = alts.filter(Boolean).length;
   const bits = Math.log2(analysis.configs / analysis.solutions.length);
   const score =
-    bits + altCount * 0.7 + filterCount * 0.5 + boxCount * 0.8 + items * 0.08 + (frogCount - 1) * 0.6 + merges * 0.25 + (golden ? 0.2 : 0);
+    bits +
+    altCount * 0.7 +
+    filterCount * 0.5 +
+    boxCount * 0.8 +
+    specialCount.m * 0.7 +
+    specialCount.h * 0.6 +
+    specialCount.b * 0.9 +
+    items * 0.08 + (frogCount - 1) * 0.6 + merges * 0.25 + (golden ? 0.2 : 0);
 
   return {
     data,
     score,
-    metrics: { switches: cfg.length, alts: altCount, filters: filterCount, boxes: boxCount, solutions: analysis.solutions.length, items, frogs: frogCount, merges, golden },
+    metrics: { switches: cfg.length, alts: altCount, filters: filterCount, boxes: boxCount, muds: specialCount.m, mushrooms: specialCount.h, bells: specialCount.b, solutions: analysis.solutions.length, items, frogs: frogCount, merges, golden },
   };
 }
 
@@ -278,7 +322,7 @@ function countMerges(level: ReturnType<typeof parseLevel>): number {
   for (let r = 0; r < level.rows; r++)
     for (let c = 0; c < level.cols; c++) {
       const cell = level.grid[r][c];
-      const dirs = cell.kind === 'belt' || cell.kind === 'dispenser' || cell.kind === 'box' ? [cell.dir] : cell.kind === 'switch' ? cell.outs : [];
+      const dirs = exitsOf(cell);
       for (const d of dirs) {
         const k = `${r + DEL[d][0]},${c + DEL[d][1]}`;
         inputs.set(k, (inputs.get(k) ?? 0) + 1);

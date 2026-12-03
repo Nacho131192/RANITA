@@ -1,4 +1,4 @@
-import { cellAt, step } from './level';
+import { cellAt, exitsOf, step } from './level';
 import { simulate } from './simulation';
 import type { Level, Outcome } from './types';
 
@@ -54,8 +54,7 @@ function structuralProblems(level: Level): string[] {
   for (let r = 0; r < level.rows; r++) {
     for (let c = 0; c < level.cols; c++) {
       const cell = level.grid[r][c];
-      const dirs =
-        cell.kind === 'belt' || cell.kind === 'dispenser' || cell.kind === 'box' ? [cell.dir] : cell.kind === 'switch' ? cell.outs : [];
+      const dirs = exitsOf(cell);
       for (const d of dirs) {
         const t = cellAt(level, step({ r, c }, d));
         if (!t || t.kind === 'empty' || t.kind === 'dispenser') problems.push(`la casilla ${r},${c} apunta al vacío (${d})`);

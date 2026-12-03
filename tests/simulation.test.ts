@@ -152,6 +152,57 @@ describe('filtro', () => {
   });
 });
 
+describe('barro', () => {
+  const base: LevelData = {
+    id: 0,
+    map: ['A.B', 'v.v', '>v<', '.F.'],
+    switches: [],
+    dispensers: { A: ['fresa'], B: ['arandano'] },
+    cravings: { F: ['arandano', 'fresa'] },
+    basket: 0,
+  };
+  it('retrasa un paso al que lo cruza y cambia quién llega antes al cruce', () => {
+    expect(simulate(parseLevel(base), [])).toMatchObject({ win: false, reason: 'wrong' });
+    expect(simulate(parseLevel({ ...base, map: ['A.B', 'm.v', '>v<', '.F.'] }), []).win).toBe(true);
+  });
+});
+
+describe('seta mágica', () => {
+  it('convierte la fresa en arándano y deja igual la mosca', () => {
+    const lvl = parseLevel({
+      ...oneSwitch,
+      map: ['..A..', '..v..', '.vsv.', '.v.h.', '.X.F.'],
+      dispensers: { A: ['fresa', 'mosca', 'fresa'] },
+      cravings: { F: ['arandano', 'mosca', 'arandano'] },
+    });
+    expect(simulate(lvl, [1]).win).toBe(true);
+    const sim = new Simulation(lvl, [1]);
+    const all = [];
+    while (!sim.done) all.push(...sim.step());
+    expect(all.filter((e) => e.type === 'transform')).toHaveLength(2);
+  });
+});
+
+describe('campanilla', () => {
+  const bell: LevelData = {
+    id: 0,
+    map: ['..A..', '..b..', '.vsv.', '.v.v.', '.F.G.'],
+    switches: [{ outs: ['L', 'R'] }],
+    bells: [0],
+    dispensers: { A: ['fresa', 'arandano', 'fresa', 'arandano'] },
+    cravings: { F: ['arandano', 'arandano'], G: ['fresa', 'fresa'] },
+    basket: 0,
+  };
+  it('cada ingrediente que pasa cambia de lado el desvío enlazado', () => {
+    expect(simulate(parseLevel(bell), [0]).win).toBe(true);
+    expect(simulate(parseLevel(bell), [1]).win).toBe(false);
+  });
+  it('avisa si enlaza con un desvío que no existe', () => {
+    expect(() => parseLevel({ ...bell, bells: [3] })).toThrow();
+    expect(() => parseLevel({ ...bell, bells: undefined })).toThrow();
+  });
+});
+
 describe('solucionador', () => {
   it('encuentra la única solución y da pistas', () => {
     const lvl = parseLevel(oneSwitch);

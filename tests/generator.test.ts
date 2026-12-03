@@ -66,6 +66,26 @@ describe('generador', () => {
     expect(ok).toBe(10);
   });
 
+  it('coloca barro, setas y campanillas, y todas cambian lo que reciben las ranas', () => {
+    for (const [key, extra] of [
+      ['muds', { muds: [1, 1], dispensers: [2, 3] }],
+      ['mushrooms', { mushrooms: [1, 1] }],
+      ['bells', { bells: [1, 1] }],
+    ] as const) {
+      const rng = new Rng(3);
+      const p = { ...params, ...extra } as GenParams;
+      let ok = 0;
+      for (let i = 0; i < 40000 && ok < 6; i++) {
+        const cand = generateLevel(rng, p);
+        if (!cand) continue;
+        ok++;
+        expect(cand.metrics[key]).toBe(1);
+        expect(analyze(parseLevel(cand.data)).problems).toEqual([]);
+      }
+      expect(ok).toBe(6);
+    }
+  });
+
   it('ordena de más fácil a más difícil (con picos)', () => {
     const tier = generateTier(11, params, 8, 60);
     const firstHalf = tier.slice(0, 4).reduce((a, c) => a + c.score, 0);
