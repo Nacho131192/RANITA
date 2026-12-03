@@ -415,8 +415,8 @@ export class GameScene extends Phaser.Scene {
         } else if (cell.kind === 'dispenser') {
           this.jars.set(cell.id, this.add.image(x, y - cs * 0.06, `noren-${currentNoren()}`).setScale((cs * 1.05) / ING_SIZE).setDepth(6));
         } else if (cell.kind === 'basket') {
-          const img = this.add.image(x, y, 'basket').setScale((cs * 0.95) / ING_SIZE);
-          const label = this.add.text(x, y + cs * 0.44, '', { ...displayStyle(Math.round(cs * 0.19), TEXT.dark), stroke: '#fffdf8', strokeThickness: 5 }).setOrigin(0.5);
+          const img = this.add.image(x, y, 'basket').setScale((cs * 0.95) / ING_SIZE).setDepth(8);
+          const label = this.add.text(x, y + cs * 0.44, '', { ...displayStyle(Math.round(cs * 0.19), TEXT.dark), stroke: '#fffdf8', strokeThickness: 5 }).setOrigin(0.5).setDepth(9);
           this.baskets.push({ img, label });
         }
       }
@@ -425,13 +425,15 @@ export class GameScene extends Phaser.Scene {
 
     // Los clientes, sentados a la derecha: la boca justo al final de su cinta.
     const sorted = [...lv.customers].sort((a, b) => a.pos.r - b.pos.r);
-    sorted.forEach((cu, i) => {
+    sorted.forEach((cu) => {
       const { x, y } = this.at(cu.pos);
       const off = Customer.seatOffset(this.custH);
       const shift = this.seatShift.get(cu.id) ?? 0;
       const key = this.customerFor(lv.customers.indexOf(cu));
       // Los que se sientan más atrás van por detrás de los demás.
-      const customer = new Customer(this, x - off.x + shift, y - off.y, key, this.custH).setDepth((shift ? 15 : 25) + i);
+      const customer = new Customer(this, x - off.x + shift, y - off.y, key, this.custH).setDepth(shift ? 2 : 3);
+      // Los clientes van por detrás de todo lo del tablero (cocinas, platos, piezas): si no, al ser
+      // grandes, pueden tapar una casilla vecina y parece que se comen lo que entra en la cocina.
       const idx = lv.customers.indexOf(cu);
       const tag = this.add.circle(customer.x + this.custH * 0.3, customer.y - this.custH * 0.2, 14, SEAT_COLORS[idx % SEAT_COLORS.length]).setStrokeStyle(2.6, COLORS.ink).setDepth(30);
       this.add.text(tag.x, tag.y, String(idx + 1), displayStyle(14, TEXT.white)).setOrigin(0.5).setDepth(31);
@@ -441,7 +443,7 @@ export class GameScene extends Phaser.Scene {
 
   private createSwitch(id: number, x: number, y: number, outs: [Dir, Dir], alt: boolean, filter = false) {
     const cs = this.cell;
-    const root = this.add.container(x, y);
+    const root = this.add.container(x, y).setDepth(7);
     const color = filter ? COLORS.switchFilter : alt ? COLORS.switchAlt : COLORS.switchFixed;
     const dark = filter ? COLORS.switchFilterDark : alt ? COLORS.switchAltDark : COLORS.switchFixedDark;
     const disc = this.add.circle(0, 5, cs * 0.4, dark).setStrokeStyle(3, COLORS.ink);
