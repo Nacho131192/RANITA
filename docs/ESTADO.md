@@ -1,0 +1,74 @@
+# Estado del proyecto y siguientes pasos
+
+> Léeme al empezar una sesión nueva. Resume dónde estamos, qué se decidió (y por qué) y qué toca ahora.
+> Última actualización: 3 de diciembre de 2026 (versión 0.3).
+
+## Dónde estamos
+
+**Antojitos** es un puzle para móvil **en horizontal**: una barra de sushi giratorio. Los platos salen de la cocina (por un noren) y recorren cintas; el jugador coloca los **platos giratorios** (desvíos) y pulsa «¡A servir!». Cada **cliente** quiere sus piezas en el orden de su **comanda**. Si le llega algo que no ha pedido, se lo come igual y pone cara de asco (se pierde y se reintenta al momento, sin castigos).
+
+- Publicado en https://nacho131192.github.io/RANITA/ (cada subida a `main` se publica sola).
+- 100 mesas en 5 restaurantes, 146 pruebas automáticas que pasan.
+- El usuario (Nacho) lo prueba en su móvil y con amigos.
+
+### Qué tiene el juego ahora
+
+| Parte | Estado |
+|---|---|
+| Mecánicas | Plato giratorio, plato giratorio alterno, varios clientes (hasta 3), toro (pieza de oro opcional), campana de cristal, itamae (filtro pescado/no pescado), wasabi (retrasa), tabla del itamae (salmón ↔ atún), campanilla (gira un plato lejano) |
+| Ritmo | Una novedad cada 5 mesas hasta la 40, con mesas de práctica entre medias; desde la 41, al menos 2 mecánicas por mesa y sin repetir combinación seguida |
+| Restaurantes | El mercado (1–20), Barra del barrio (21–40), Casa de té del jardín (41–60), Izakaya de noche (61–80), El onsen nevado (81–100) |
+| Clientes | Tanaka, Kenta, Mika y la abuela Haru, que se turnan; 4 caras cada uno (esperando, boca abierta, masticando, ¡puaj!) |
+| Pantalla de juego | Comandas en una columna a la derecha (tablón de corcho); noren y colas de platos a la izquierda; clientes a la derecha del tablero; botones y consejos abajo. Movimiento de piezas a velocidad constante |
+| Pantallas | Menú (con la barra en marcha), restaurantes, mapa de cada restaurante (se desliza hacia la derecha), colección de noren, ajustes, plato del día |
+| Retención | Regalo diario con calendario de 7 días, racha con hojas de descanso, plato del día (reto diario por fecha), colección de 13 noren |
+| Economía | Gotas de rocío; 3 pistas gratis al día, luego 15 gotas o un anuncio. Ver `docs/ECONOMIA.md` |
+| Anuncios | Preparados para CrazyGames y Poki, pero desactivados hasta publicar allí (`?anuncios=prueba` para probar) |
+
+## Decisiones tomadas (y por qué)
+
+1. **Del portrait al horizontal.** El usuario eligió horizontal tras ver las maquetas: una barra de sushi es alargada.
+2. **De la rana al sushi.** Los primeros jugadores dijeron que el estilo de la rana era **demasiado infantil**, aunque les gustaba jugar. Se probaron 6 estéticas de rana y 6 temas distintos; el usuario eligió la **barra de sushi**, con clientes gorditos de humor tipo anime cómico (personajes propios, **no copiar a Shin-chan**).
+3. **Varios clientes que se turnan**, en vez de uno fijo.
+4. **Comandas de papel**, que **nunca pueden tapar las cintas**. Primero iban arriba; ahora en el **lateral derecho**, con su tamaño original.
+5. **Mecánicas antes.** Los jugadores dijeron que había demasiados niveles antes de cada novedad: ahora una cada 5 mesas.
+6. **Tablero grande.** En horizontal falta altura: las mesas tienen como mucho **6 filas** en pantalla (hasta 9 columnas). Hay una prueba que lo exige.
+7. **Nada de patrones manipuladores**: sin vidas, sin esperas, sin cajas sorpresa de pago. La racha se protege con hojas de descanso.
+8. **Dinero real, más adelante.** Primero gotas y anuncios con recompensa; compras con dinero solo si se publica en Google Play (25 $ una vez) y con un servidor para guardarlas.
+
+### Votos guardados en las páginas de propuestas
+
+- Maqueta de la barra de sushi (https://claude.ai/artifact/5xF6CVwhbWUmLhnFhNce4L): horizontal, varios clientes, comanda de papel. Clientes: **Tanaka sí, Kenta sí, Mika no** (Haru se añadió después, sin votar). **Pendiente:** Mika se incluyó entre los clientes aunque tenía un «No»; preguntar si se quita, se rediseña o se deja.
+- Estética de la rana (https://claude.ai/artifact/GaVyUU1wWo7RVgja3FiabT): ya descartada.
+- Seis temas (https://claude.ai/artifact/HCeRxGSh46LVwkufW92FFE): sin votos; se eligió el sushi por conversación.
+
+## Preferencias del usuario
+
+- Español, respuestas cortas y directas, sin emojis, sin anglicismos innecesarios. No es programador: explicar en sencillo.
+- Preguntar antes de cambios grandes o de instalar cualquier cosa (ni siquiera herramientas en la nube).
+- En lo visual, ofrecer varias opciones (maquetas comparables en una página con votos).
+- Avisar si algo es de pago y dar alternativa gratuita.
+- Acabado premium; gráficos hechos con código (SVG), no genéricos.
+- Puede publicar directamente en `main`.
+
+## Siguientes pasos (en este orden)
+
+1. **Revisar en el móvil la última versión** (comandas a la derecha, tablero más grande, movimiento continuo). Preguntar al usuario:
+   - ¿Se leen bien las comandas?
+   - ¿Le convence la velocidad de las piezas?
+   - ¿Se corta algo en la pantalla de su móvil?
+2. **Decidir qué hacer con Mika** (votó «No»): quitarla, rediseñarla o dejarla.
+3. **Segunda prueba con 3–5 personas** sin explicarles nada (la hace el usuario). Fijarse en si entienden el juego en los primeros minutos, hasta qué mesa llegan, dónde se atascan y si piden «una más». Los cambios de tema y de ritmo no se han probado todavía con nadie.
+4. **Ajustar según la prueba:** dificultad, tutoriales que no se entiendan (vigilar el **wasabi**, que es el más sutil) y equilibrio de gotas y pistas.
+5. **Analítica básica** (GameAnalytics, gratis): en qué mesa abandona la gente y cuántos vuelven al día siguiente.
+6. **Pulido para publicar:** icono del juego, pantalla de carga, vídeo de 15 segundos para la ficha y ajustes finos de sonido y música, que siguen siendo los de la rana.
+7. **Publicar en CrazyGames** (gratis): el usuario crea la cuenta de desarrollador y envía el juego; se integra su código, lo que activa los anuncios con recompensa que ya están preparados. Empezar con su lanzamiento de prueba (unas 2 semanas) para medir.
+8. **Más adelante**, según los datos: mecánicas nuevas para los restaurantes 3 a 5 (ahora no traen novedades propias), más clientes, decoración de la barra y, si va bien, Google Play.
+
+## Cosas que conviene saber al tocar el código
+
+- Las reglas están en `src/logic/` (sin Phaser, con pruebas). Lo visual está en `src/game/`.
+- Los niveles se guardan **en vertical** y se juegan **girados** (`src/logic/orientation.ts`). En `scripts/generar-niveles.ts`, `cols` son las filas en pantalla y `rows` las columnas.
+- Hay nombres internos heredados de la rana: `dispenser` = noren, `basket` = devolución a cocina, `box` = campana de cristal, `mud` = wasabi, `mushroom` = tabla del itamae, `bell` = campanilla, `filter` = itamae, `golden`/`toro` = pieza de oro, `customer` = cliente.
+- El guardado va por la versión 3 (`src/game/storage.ts`). Si cambian otra vez los niveles, subir la versión y conservar ajustes, gotas y racha.
+- Para revisar pantallas sin móvil: `npm run dev` y abrir `?nivel=N`, `?mundo=N`, `?reto` o `?escena=Wardrobe`. En la nube hay Chromium con Playwright para hacer capturas (probar a 844 × 390, tamaño de móvil en horizontal).

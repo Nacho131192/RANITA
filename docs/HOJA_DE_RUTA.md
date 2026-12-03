@@ -1,5 +1,7 @@
 # Hoja de ruta — Puzle satisfactorio con mascota cozy
 
+> Estado actual y siguientes pasos concretos: ver [`docs/ESTADO.md`](ESTADO.md). Esta hoja de ruta es el plan general original.
+
 > **Versión 1** · 3 de diciembre de 2026 · *Actualizada: prototipo v0.1 hecho (12 niveles; parte de las Fases 2 y 3 adelantada)*
 > **Estrategia:** primero un juego web (HTML5) que validamos gratis en portales (CrazyGames, Poki). Si engancha, lo empaquetamos para Android e iOS y lo monetizamos.
 > **Equipo:** tú (dirección, pruebas, decisiones, cuentas y trámites) + Claude (diseño técnico, código, niveles, textos, herramientas).
@@ -71,7 +73,7 @@
 
 ### 1.4 Validación
 - [ ] 🧑 Jugar en tu móvil y anotar qué se siente bien y qué no.
-- [ ] 🧑 **Test del "uno más"** con 3–5 personas sin explicarles nada. ¿Entienden el juego en 3 segundos? ¿Piden jugar otro nivel?
+- [x] 🧑 **Test del "uno más"** con 3–5 personas sin explicarles nada. *(Primera ronda hecha: gustó el juego, pero el estilo de la rana parecía infantil y las mecánicas llegaban tarde → cambio a barra de sushi y una novedad cada 5 mesas. Falta repetirla con la versión de sushi.)* ¿Entienden el juego en 3 segundos? ¿Piden jugar otro nivel?
 - [ ] 🤝 Decidir: **seguir**, **ajustar la mecánica** o **volver a la Fase 0**.
 
 **Hito:** prototipo que engancha con arte feo. Si no engancha así, el arte bonito no lo salvará.
