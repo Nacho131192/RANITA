@@ -47,6 +47,11 @@ h2{font-family:"Mochiy Pop One",sans-serif;font-weight:400;font-size:clamp(22px,
 .pair figcaption{font-weight:700;font-size:15px}
 .sheet{background:var(--card);border-radius:18px;border:3px solid var(--ink);line-height:0}
 .sheet svg{width:100%;height:auto;display:block}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:14px}
+.it{display:grid;gap:8px;justify-items:center;transition:opacity .2s}
+.it svg{width:100%;height:auto;display:block}
+.it.out{opacity:.45}
+.yn.small button{min-width:72px;min-height:44px}
 .vote{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start}
 .yn{display:inline-flex;border:2px solid var(--ink);border-radius:14px;overflow:hidden;background:#fff}
 .yn button{font:inherit;font-size:15px;font-weight:700;min-width:96px;min-height:46px;border:0;background:none;color:var(--ink);cursor:pointer}
@@ -282,10 +287,7 @@ const ACC = {
   gato: {name: 'Orejitas de gato', price: 160, draw: c => `<path d="M54 92 L62 50 L88 70Z" fill="#fff1e4" ${c.ol(3)}/><path d="M146 92 L138 50 L112 70Z" fill="#fff1e4" ${c.ol(3)}/><path d="M62 82 L66 60 L80 72Z M138 82 L134 60 L120 72Z" fill="#ffb3c6"/>`},
   paja: {name: 'Sombrero de paja', price: 220, draw: c => `<ellipse cx="100" cy="68" rx="72" ry="15" fill="#f2d08a" ${c.ol(3)}/><path d="M64 66 C64 30 136 30 136 66Z" fill="#f2d08a" ${c.ol(3)}/><path d="M66 58 Q100 66 134 58 L134 66 Q100 74 66 66Z" fill="#ff6b6b"/><path d="M50 70 Q100 80 150 70" stroke="#d9b066" stroke-width="2" fill="none"/>`},
 };
-function wear(c, key, acc, m, x, y, sc) {
-  // El cliente y, encima, el complemento (en las mismas coordenadas).
-  return customer(c, key, m, x, y, sc).replace(/<\/g>$/, `${acc ? ACC[acc].draw(c) : ''}</g>`);
-}
+
 
 /* ---------- Decoración de la barra (caja de 100 × 100) ---------- */
 const DECO = {
@@ -316,6 +318,56 @@ function hintPack(c, n, x, y, s) {
     <g transform="translate(24 22)"><circle r="17" fill="#ff7a6b" ${c.ol(2.6)}/><text y="6" text-anchor="middle" font-family="Mochiy Pop One" font-size="15" fill="#fff">x${n}</text></g></g>`;
 }
 
+/* ---------- Catálogo ampliado: básicos y especiales ---------- */
+Object.values(ACC).forEach(v => v.tier = 'basico');
+Object.assign(ACC, {
+  gorra: {name: 'Gorra', price: 120, tier: 'basico', draw: c => `<path d="M60 78 C58 42 142 42 140 78Z" fill="#7d9be6" ${c.ol(3)}/><path d="M112 74 Q150 68 172 80 Q142 88 112 80Z" fill="#6a86d4" ${c.ol(2.8)}/><circle cx="100" cy="46" r="5" fill="#7d9be6" ${c.ol(2.4)}/><path d="M82 52 Q86 64 84 76 M118 52 Q114 64 116 76" stroke="${INK}" stroke-width="2" fill="none" opacity=".3"/>`},
+  conejo: {name: 'Orejas de conejo', price: 160, tier: 'basico', draw: c => `<path d="M78 72 C64 30 70 10 82 12 C94 14 94 40 90 70Z" fill="#fffaf4" ${c.ol(3)}/><path d="M80 62 C74 36 76 22 82 22 C88 24 88 42 86 60Z" fill="#ffc2d1"/><path d="M122 72 C136 30 130 10 118 12 C106 14 106 40 110 70Z" fill="#fffaf4" ${c.ol(3)}/><path d="M120 62 C126 36 124 22 118 22 C112 24 112 42 114 60Z" fill="#ffc2d1"/><path d="M60 84 Q100 58 140 84" stroke="#ff8fab" stroke-width="6" fill="none" stroke-linecap="round"/>`},
+  pajarita: {name: 'Pajarita', price: 120, tier: 'basico', draw: c => `<path d="M100 184 L76 172 L78 198Z M100 184 L124 172 L122 198Z" fill="#7d9be6" ${c.ol(2.8)}/><circle cx="100" cy="184" r="6" fill="#5d74c4" ${c.ol(2.4)}/><circle cx="86" cy="180" r="2" fill="#fff"/><circle cx="114" cy="190" r="2" fill="#fff"/>`},
+  boina: {name: 'Boina', price: 140, tier: 'basico', draw: c => `<path d="M56 80 C46 58 78 44 106 46 C138 48 156 62 146 78 Q100 90 56 80Z" fill="#ff7a6b" ${c.ol(3)}/><path d="M102 46 L104 36" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>${c.gloss(78, 60, 12, 4)}`},
+  auriculares: {name: 'Auriculares', price: 180, tier: 'basico', draw: c => `<path d="M46 112 C38 44 162 44 154 112" stroke="#8a6a60" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M46 112 C38 44 162 44 154 112" stroke="${INK}" stroke-width="2" fill="none" opacity=".4"/><rect x="30" y="96" width="24" height="36" rx="10" fill="#ff7a6b" ${c.ol(3)}/><rect x="146" y="96" width="24" height="36" rx="10" fill="#ff7a6b" ${c.ol(3)}/>`},
+  cerezas: {name: 'Pinza de cerezas', price: 130, tier: 'basico', draw: c => `<path d="M126 84 Q128 70 136 64 M142 82 Q140 70 136 64" stroke="#5f9e5c" stroke-width="2.6" fill="none"/><path d="M136 64 C142 56 152 58 150 64 C146 66 140 66 136 64Z" fill="#8cc58a" ${c.ol(2)}/><circle cx="125" cy="88" r="8" fill="#ff5a6e" ${c.ol(2.4)}/><circle cx="143" cy="86" r="8" fill="#ff5a6e" ${c.ol(2.4)}/><circle cx="122" cy="85" r="2.4" fill="#fff"/><circle cx="140" cy="83" r="2.4" fill="#fff"/>`},
+  pompon: {name: 'Gorro de lana', price: 150, tier: 'basico', draw: c => `<path d="M56 86 C52 44 148 44 144 86Z" fill="#8cc58a" ${c.ol(3)}/><rect x="52" y="76" width="96" height="16" rx="8" fill="#7ab378" ${c.ol(2.8)}/>${[64, 76, 88, 100, 112, 124, 136].map(x => `<path d="M${x} 78 V90" stroke="${INK}" stroke-width="1.6" opacity=".3"/>`).join('')}<circle cx="100" cy="42" r="12" fill="#fffaf4" ${c.ol(2.8)}/>`},
+  corona: {name: 'Corona de rey', price: 450, tier: 'especial', draw: c => `<path d="M62 82 L58 44 L80 62 L100 34 L120 62 L142 44 L138 82Z" fill="#ffd36a" ${c.ol(3)}/><rect x="60" y="72" width="80" height="12" rx="5" fill="#f2b23a" ${c.ol(2.6)}/><circle cx="80" cy="78" r="4" fill="#ff5a6e"/><circle cx="100" cy="78" r="4.5" fill="#7d9be6"/><circle cx="120" cy="78" r="4" fill="#8cc58a"/>${[[58, 44], [100, 34], [142, 44]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#fff1a8" ${c.ol(2)}/>`).join('')}${c.gloss(78, 58, 6, 3)}`},
+  aureola: {name: 'Aureola dorada', price: 500, tier: 'especial', draw: c => `<ellipse cx="100" cy="40" rx="38" ry="10" fill="none" stroke="#fff1a8" stroke-width="16" opacity=".6"/><ellipse cx="100" cy="40" rx="36" ry="9" fill="none" stroke="#ffd36a" stroke-width="7"/><ellipse cx="100" cy="40" rx="36" ry="9" fill="none" stroke="${INK}" stroke-width="1.6" opacity=".5"/>${[[56, 30, 6], [146, 32, 5], [100, 22, 4]].map(([x, y, r]) => `<path d="${STAR(x, y, r)}" fill="#ffd36a"/>`).join('')}`},
+  alas: {name: 'Alas de mariposa', price: 550, tier: 'especial', back: c => `<g>${[1, -1].map(s => `<g transform="translate(100 0) scale(${s} 1) translate(-100 0)"><ellipse cx="30" cy="118" rx="34" ry="28" transform="rotate(-25 30 118)" fill="#c7b3ff" ${c.ol(3)}/><ellipse cx="36" cy="164" rx="24" ry="18" transform="rotate(20 36 164)" fill="#ffc2e0" ${c.ol(3)}/><circle cx="22" cy="112" r="7" fill="#fffaf4" opacity=".8"/><circle cx="30" cy="164" r="5" fill="#fffaf4" opacity=".8"/></g>`).join('')}</g>`, draw: () => ''},
+  kimono: {name: 'Kimono de fiesta', price: 400, tier: 'especial', draw: c => `<path d="M30 206 C26 192 25 182 27 172 Q100 188 173 172 C175 182 174 192 170 206 C136 216 64 216 30 206Z" fill="#ff8fab" ${c.ol(3)}/>${[[50, 188], [80, 200], [124, 198], [152, 186]].map(([x, y]) => `<g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map(a => `<circle cx="${Math.cos(a * Math.PI / 180) * 3.4}" cy="${Math.sin(a * Math.PI / 180) * 3.4}" r="3" fill="#fffaf4"/>`).join('')}<circle r="1.8" fill="#ffd36a"/></g>`).join('')}<path d="M76 176 L100 198 L124 176" stroke="#fffaf4" stroke-width="7" fill="none" stroke-linejoin="round"/><path d="M28 196 Q100 210 172 196 L171 206 Q100 220 29 206Z" fill="#ffd36a" ${c.ol(2.6)}/>`},
+  mago: {name: 'Sombrero de mago', price: 480, tier: 'especial', draw: c => `<ellipse cx="100" cy="72" rx="58" ry="12" fill="#5d74c4" ${c.ol(3)}/><path d="M70 70 C80 40 96 18 112 4 C114 30 126 52 132 70Z" fill="#5d74c4" ${c.ol(3)}/><path d="M72 64 Q102 72 130 64" stroke="#ffd36a" stroke-width="5" fill="none"/>${[[96, 40, 6], [112, 26, 5], [114, 52, 4]].map(([x, y, r]) => `<path d="${STAR(x, y, r)}" fill="#ffd36a"/>`).join('')}`},
+  kabuto: {name: 'Casco samurái', price: 600, tier: 'especial', draw: c => `<path d="M84 60 C72 34 66 18 72 10 C84 20 92 40 98 56Z" fill="#ffd36a" ${c.ol(2.6)}/><path d="M116 60 C128 34 134 18 128 10 C116 20 108 40 102 56Z" fill="#ffd36a" ${c.ol(2.6)}/><path d="M52 92 C50 50 150 50 148 92Z" fill="#8a6a60" ${c.ol(3)}/><path d="M50 88 L34 114 L60 102Z M150 88 L166 114 L140 102Z" fill="#6e5148" ${c.ol(2.6)}/><circle cx="100" cy="64" r="8" fill="#ff5a6e" ${c.ol(2.4)}/><path d="M60 84 Q100 74 140 84" stroke="#ffd36a" stroke-width="3" fill="none"/>${c.gloss(76, 66, 10, 4)}`},
+  kitsune: {name: 'Máscara de zorro', price: 420, tier: 'especial', draw: c => `<g transform="translate(142 84) rotate(22)"><path d="M-20 -6 L-17 -32 L-6 -15 L6 -15 L17 -32 L20 -6 C20 12 8 24 0 26 C-8 24 -20 12 -20 -6Z" fill="#fffaf4" ${c.ol(2.8)}/><path d="M-14 -24 L-10 -16 M14 -24 L10 -16" stroke="#ff5a6e" stroke-width="3" stroke-linecap="round"/><path d="M-13 0 Q-7 -5 -3 0 M3 0 Q7 -5 13 0" stroke="#ff5a6e" stroke-width="3" fill="none" stroke-linecap="round"/><circle cy="14" r="3" fill="${INK}"/><path d="M-4 -10 Q0 -14 4 -10" stroke="#ff5a6e" stroke-width="2.4" fill="none"/></g>`},
+});
+function wear(c, key, acc, m, x, y, sc) {
+  const a = acc ? ACC[acc] : null;
+  let s = customer(c, key, m, x, y, sc).replace(/<\/g>$/, `${a ? a.draw(c) : ''}</g>`);
+  if (a && a.back) { const i = s.indexOf('>') + 1; s = s.slice(0, i) + a.back(c) + s.slice(i); }
+  return s;
+}
+
+Object.values(DECO).forEach(v => v.tier = 'basico');
+const belt = (main, track, chev) => c => `<rect x="8" y="34" width="84" height="34" rx="17" fill="#5a3f37"/><rect x="11" y="37" width="78" height="28" rx="14" fill="${main}"/><rect x="11" y="46" width="78" height="10" fill="${track}"/>${[28, 50, 72].map(x => `<path d="M${x - 4} 44 L${x + 4} 51 L${x - 4} 58" stroke="${chev}" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}`;
+Object.assign(DECO, {
+  suculenta: {name: 'Suculenta', price: 200, tier: 'basico', draw: c => `${c.shadow(50, 92, 24, 4)}<path d="M30 66 H70 L66 90 H34Z" fill="#f2c14e" ${c.ol(3)}/>${[[-30, 14], [30, 14], [-60, 10], [60, 10], [0, 18]].map(([a, l]) => `<ellipse cx="${50 + Math.sin(a * Math.PI / 180) * l * .7}" cy="${58 - Math.cos(a * Math.PI / 180) * l * .7}" rx="7" ry="${l}" transform="rotate(${a} ${50 + Math.sin(a * Math.PI / 180) * l * .7} ${58 - Math.cos(a * Math.PI / 180) * l * .7})" fill="#9bd3a6" ${c.ol(2.4)}/>`).join('')}`},
+  te: {name: 'Taza de té', price: 180, tier: 'basico', draw: c => `${c.shadow(50, 92, 28, 4)}<path d="M24 52 H76 C76 76 64 88 50 88 C36 88 24 76 24 52Z" fill="#fffaf4" ${c.ol(3)}/><ellipse cx="50" cy="52" rx="26" ry="6" fill="#9bd36f" ${c.ol(2.6)}/><path d="M38 64 Q50 70 62 64" stroke="#7d9be6" stroke-width="3" fill="none"/><path d="M40 40 Q34 32 40 24 M52 40 Q46 30 52 20 M64 40 Q58 32 64 24" stroke="${INK}" stroke-width="2.4" fill="none" opacity=".35" stroke-linecap="round"/>`},
+  abanico: {name: 'Abanico uchiwa', price: 220, tier: 'basico', draw: c => `<rect x="46" y="58" width="8" height="34" rx="4" fill="#c9925a" ${c.ol(2.4)}/><circle cx="50" cy="42" r="30" fill="#fffaf4" ${c.ol(3)}/><circle cx="50" cy="42" r="22" fill="#ff9fb4"/><path d="M28 42 H72 M50 20 V64 M34 26 L66 58 M66 26 L34 58" stroke="#fffaf4" stroke-width="1.8" opacity=".7"/><circle cx="50" cy="42" r="7" fill="#fffaf4" ${c.ol(2)}/>`},
+  cintasRosa: {name: 'Cintas rosa sakura', price: 250, tier: 'basico', draw: belt('#f59bb4', '#ffbccd', '#fff3f6')},
+  cintasLila: {name: 'Cintas lavanda', price: 250, tier: 'basico', draw: belt('#a895d8', '#c2b4e8', '#f5f1ff')},
+  pecera: {name: 'Pecera con koi', price: 600, tier: 'especial', draw: c => `${c.shadow(50, 94, 34, 5)}<path d="M18 36 C6 56 14 88 50 92 C86 88 94 56 82 36Z" fill="#cde9ff" fill-opacity=".85" ${c.ol(3)}/><path d="M16 52 C30 46 70 58 84 50 C88 70 80 88 50 90 C20 88 12 70 16 52Z" fill="#8fd0f0" opacity=".7"/><ellipse cx="50" cy="34" rx="33" ry="6" fill="#fff" fill-opacity=".6" ${c.ol(2.6)}/><g transform="translate(46 70) rotate(-12)"><path d="M-14 0 C-8 -9 8 -9 12 0 C8 9 -8 9 -14 0Z" fill="#ff8a5c" ${c.ol(2)}/><path d="M12 0 L22 -7 L22 7Z" fill="#ff8a5c" ${c.ol(2)}/><circle cx="-7" cy="-2" r="1.6" fill="${INK}"/><circle cx="2" cy="-3" r="3" fill="#fffaf4"/></g><path d="M64 60 Q70 54 66 48" stroke="#fff" stroke-width="2" fill="none"/>${c.gloss(28, 54, 4, 12, 0, .8)}`},
+  cerezo: {name: 'Cerezo en flor', price: 650, tier: 'especial', draw: c => `${c.shadow(50, 94, 28, 4)}<path d="M32 76 H68 L64 92 H36Z" fill="#7b86c9" ${c.ol(3)}/><path d="M50 76 C50 62 44 52 36 44 M50 66 C56 56 64 50 70 40" stroke="#8a6a60" stroke-width="6" fill="none" stroke-linecap="round"/>${[[30, 36, 16], [52, 26, 18], [72, 34, 15], [44, 46, 12], [64, 48, 11]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#ffc2d1" ${c.ol(2.6)}/>`).join('')}${[[26, 30], [50, 20], [70, 30], [58, 40]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="#ff8fab"/>`).join('')}<path d="M80 70 C84 66 88 70 84 74Z M18 64 C22 60 26 64 22 68Z" fill="#ffc2d1" ${c.ol(1.4)}/>`},
+  fuente: {name: 'Fuente de bambú', price: 700, tier: 'especial', draw: c => `${c.shadow(50, 94, 38, 4)}<ellipse cx="56" cy="82" rx="34" ry="10" fill="#b9c4cf" ${c.ol(3)}/><ellipse cx="56" cy="80" rx="26" ry="6" fill="#8fd0f0"/><rect x="18" y="40" width="8" height="46" rx="3" fill="#9bd36f" ${c.ol(2.4)}/><path d="M14 46 L60 30" stroke="#5a3f37" stroke-width="15" stroke-linecap="round"/><path d="M14 46 L60 30" stroke="#9bd36f" stroke-width="10" stroke-linecap="round"/><path d="M28 41 L28 34 M44 36 L44 29" stroke="#7ab378" stroke-width="2"/><path d="M62 34 Q66 50 62 66" stroke="#8fd0f0" stroke-width="3" fill="none" stroke-dasharray="3 5" stroke-linecap="round"/><circle cx="62" cy="72" r="2.4" fill="#8fd0f0"/>`},
+  luna: {name: 'Lámpara de luna', price: 500, tier: 'especial', draw: c => `<circle cx="50" cy="42" r="40" fill="#fff1a8" opacity=".35"/>${c.shadow(50, 94, 26, 4)}<rect x="30" y="80" width="40" height="12" rx="5" fill="#c9925a" ${c.ol(2.6)}/><circle cx="50" cy="48" r="30" fill="#fff6cf" ${c.ol(3)}/><circle cx="40" cy="40" r="6" fill="#f2dfa0"/><circle cx="60" cy="56" r="8" fill="#f2dfa0"/><circle cx="58" cy="36" r="3.5" fill="#f2dfa0"/>${c.gloss(36, 30, 8, 4)}`},
+});
+
+Object.values(NOREN_SHOP).forEach(v => v.tier = 'basico');
+Object.assign(NOREN_SHOP, {
+  rayas: {name: 'Noren de rayas', price: 250, tier: 'basico', cloth: '#ff9a86', em: c => `<path d="M-10 -6 H10 M-10 0 H10 M-10 6 H10" stroke="#fffaf4" stroke-width="3" stroke-linecap="round"/>`},
+  gato: {name: 'Noren de gatito', price: 250, tier: 'basico', cloth: '#d9cfc6', em: c => `<path d="M-8 -2 L-7 -10 L-2 -5 H2 L7 -10 L8 -2 C8 6 -8 6 -8 -2Z" fill="#fffaf4" ${c.ol(1.4)}/><circle cx="-3" cy="-1" r="1" fill="${INK}"/><circle cx="3" cy="-1" r="1" fill="${INK}"/>`},
+  dragon: {name: 'Noren del dragón', price: 500, tier: 'especial', cloth: '#5d74c4', em: c => `<path d="M-9 8 C-12 0 -4 -2 -2 2 C0 6 8 4 6 -2 C4 -8 -4 -8 -2 -12" stroke="#8cc58a" stroke-width="3.4" fill="none" stroke-linecap="round"/><circle cx="-2" cy="-12" r="3.4" fill="#8cc58a" ${c.ol(1.2)}/><path d="M-4 -15 L-6 -18 M0 -15 L1 -19" stroke="#ffd36a" stroke-width="1.4"/><circle cx="7" cy="8" r="2.4" fill="#ffd36a"/>`},
+  fuegos: {name: 'Noren de fuegos artificiales', price: 450, tier: 'especial', cloth: '#4a4f8f', em: c => [[-4, -4, '#ffd36a', 7], [5, 5, '#ff8fab', 5]].map(([x, y, col, r]) => `<g transform="translate(${x} ${y})">${Array.from({length: 8}, (_, i) => `<path d="M0 0 L${(Math.cos(i * Math.PI / 4) * r).toFixed(1)} ${(Math.sin(i * Math.PI / 4) * r).toFixed(1)}" stroke="${col}" stroke-width="1.6" stroke-linecap="round"/>`).join('')}<circle r="1.4" fill="#fff"/></g>`).join('')},
+  estrellas: {name: 'Noren de noche estrellada', price: 400, tier: 'especial', cloth: '#2f3463', em: c => `<circle cx="-4" cy="-4" r="5" fill="#fff1c4"/><circle cx="-2" cy="-6" r="4.4" fill="#2f3463"/>${[[5, -6, 2.6], [6, 4, 3], [-5, 7, 2.2]].map(([x, y, r]) => `<path d="${STAR(x, y, r)}" fill="#ffd36a"/>`).join('')}`},
+  carpa: {name: 'Noren de la carpa dorada', price: 480, tier: 'especial', cloth: '#7fc4ad', em: c => `<g transform="rotate(-20)"><path d="M-9 0 C-5 -7 5 -7 8 0 C5 7 -5 7 -9 0Z" fill="#ffd36a" ${c.ol(1.3)}/><path d="M8 0 L13 -5 L13 5Z" fill="#ffd36a" ${c.ol(1.2)}/><circle cx="-5" cy="-1.5" r="1" fill="${INK}"/><path d="M-1 -4 Q1 0 -1 4 M3 -4 Q5 0 3 4" stroke="#f2b23a" stroke-width="1"/></g><path d="M-8 8 Q-4 6 0 8" stroke="#fffaf4" stroke-width="1.4" fill="none"/>`},
+});
+Object.values(HINTS).forEach(v => v.tier = 'basico');
+
 /* ---------- Lista completa del catálogo ---------- */
 const CATALOG = [
   ...Object.entries(ACC).map(([k, v]) => ({cat: 'Complementos', k, ...v, thumb: (c, x, y, s) => wear(c, 'tanaka', k, 'idle', x - 100 * s * .5, y - 110 * s * .55, s * .5)})),
@@ -334,7 +386,7 @@ function priceTag(c, x, y, price, state) {
 function itemCard(c, item, x, y, w, h, state, sel) {
   return `<g transform="translate(${x} ${y})"><rect x="3" y="6" width="${w}" height="${h}" rx="22" fill="${INK}" opacity=".15"/>
     <rect width="${w}" height="${h}" rx="22" fill="${sel ? '#fff1d6' : '#fffaf4'}" ${c.ol(sel ? 4 : 3)}/>${sel ? `<rect x="6" y="6" width="${w - 12}" height="${h - 12}" rx="17" fill="none" stroke="#ffd36a" stroke-width="4"/>` : ''}
-    ${item.thumb(c, w / 2, h * .36, Math.min(w, h) / 142)}
+    ${item.thumb(c, w / 2, h * .36, Math.min(w, h) / 142)}${item.tier === 'especial' ? `<g transform="translate(${w - 14} 18) rotate(12)"><rect x="-62" y="-14" width="70" height="26" rx="13" fill="#ffd36a" ${c.ol(2.4)}/><text x="-27" y="5" text-anchor="middle" font-family="Mochiy Pop One" font-size="12" fill="${INK}">Especial</text></g>` : ''}
     <text x="${w / 2}" y="${h - 46}" text-anchor="middle" font-family="Zen Maru Gothic" font-weight="900" font-size="15" fill="${INK}">${item.name}</text>
     ${priceTag(c, w / 2, h - 22, item.price, state)}</g>`;
 }
@@ -421,17 +473,26 @@ function catalogSheet(id, cat) {
 }
 
 
+/* ---------- Rejilla del catálogo: cada objeto con «Entra / Fuera» ---------- */
+function itemGrid(cat) {
+  return `<div class="items">${byCat(cat).map((it, i) => {
+    const c = mk(`it-${cat}-${i}`), v = state.items[it.k];
+    return `<div class="it${v === 'no' ? ' out' : ''}" data-k="${it.k}">${wrap(c, `viewBox="0 0 200 224" role="img" aria-label="${esc(it.name)}"`, itemCard(c, it, 2, 2, 194, 214, 'precio', v === 'si'))}
+      <span class="yn small" role="group" aria-label="${esc(it.name)}"><button type="button" class="y" data-v="si" aria-pressed="${v === 'si'}">Entra</button><button type="button" class="n" data-v="no" aria-pressed="${v === 'no'}">Fuera</button></span></div>`;
+  }).join('')}</div>`;
+}
+
 /* ---------- Secciones, votos y guardado ---------- */
 const SECTIONS = [
   {key: 'A', title: 'Diseño A · Escaparate', desc: 'Pestañas arriba, rejilla de cosas a la derecha y un probador a la izquierda: eliges cliente y ves el complemento puesto antes de comprarlo.', draw: () => `<div class="screen">${shopA('sa')}</div>`, pick: true},
   {key: 'B', title: 'Diseño B · La barra en vivo', desc: 'Arriba la barra de verdad, con los clientes y la decoración: lo que tocas se prueba allí mismo. Abajo, un carrusel con las cosas y la tarjeta de gotas gratis con anuncio.', draw: () => `<div class="screen">${shopB('sb')}</div>`, pick: true},
   {key: 'C', title: 'Diseño C · El puesto del mercado', desc: 'Un puesto con toldo y estantes. Kenta hace de tendero y cada día anuncia novedades. Las cosas cuelgan con su etiqueta de precio.', draw: () => `<div class="screen">${shopC('sc')}</div>`, pick: true},
-  {key: 'Complementos', title: 'Complementos para los clientes', desc: 'Cada cliente lleva el suyo en la barra. Se compran una vez y se le ponen a quien quieras.', draw: () => `<div class="sheet">${catalogSheet('k1', 'Complementos')}</div>`},
-  {key: 'Barra', title: 'Decoración de la barra', desc: 'Adornos que aparecen en las mesas y el color de las cintas y del tablero.', draw: () => `<div class="sheet">${catalogSheet('k2', 'Barra')}</div>`},
-  {key: 'Noren', title: 'Noren de tienda', desc: 'Además de los 13 que se ganan jugando, tres solo de tienda.', draw: () => `<div class="sheet">${catalogSheet('k3', 'Noren')}</div>`},
+  {key: 'Complementos', title: 'Complementos para los clientes', desc: 'Básicos de 120 a 220 gotas y especiales (con la cinta dorada) de 400 a 600. Marca «Entra» o «Fuera» en cada uno.', draw: () => itemGrid('Complementos'), grid: true},
+  {key: 'Barra', title: 'Decoración de la barra', desc: 'Adornos de la barra y colores de las cintas y del tablero. Básicos de 180 a 350 gotas; especiales de 500 a 700.', draw: () => itemGrid('Barra'), grid: true},
+  {key: 'Noren', title: 'Noren de tienda', desc: 'Además de los 13 que se ganan jugando. Básicos a 250 o 300 gotas; especiales, con dibujo más trabajado, de 400 a 500.', draw: () => itemGrid('Noren'), grid: true},
   {key: 'Pistas', title: 'Packs de pistas', desc: 'Siguen las 3 pistas gratis al día y la pista suelta a 15 gotas. Los packs salen algo más baratos.', draw: () => `<div class="sheet">${catalogSheet('k4', 'Pistas')}</div>`},
 ];
-const state = {votes: {}, notes: {}, fav: null, adGotas: null, general: ''};
+const state = {votes: {}, notes: {}, items: {}, fav: null, adGotas: null, general: ''};
 let ref = null, saveT = null;
 const esc = t => String(t).replace(/[&<>"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[ch]));
 const statusEl = document.getElementById('status');
@@ -450,11 +511,13 @@ function apply(d) {
   state.votes = d.votes && typeof d.votes === 'object' ? d.votes : {};
   state.notes = d.notes && typeof d.notes === 'object' ? d.notes : {};
   state.fav = typeof d.fav === 'string' ? d.fav : null;
+  state.items = d.items && typeof d.items === 'object' ? d.items : {};
   state.adGotas = typeof d.adGotas === 'string' ? d.adGotas : null;
   state.general = typeof d.general === 'string' ? d.general : '';
 }
 function tally() {
-  const rows = [['Diseño favorito', state.fav ? 'Diseño ' + state.fav : 'sin elegir'], ['Gotas gratis viendo un anuncio', {si: 'Sí', no: 'No'}[state.adGotas] || 'sin elegir'], ...SECTIONS.map(s => [s.title, state.votes[s.key] === 'si' ? 'Me gusta' : state.votes[s.key] === 'no' ? 'Cambiar' : 'sin votar'])];
+  const count = cat => byCat(cat).filter(i => state.items[i.k] === 'si').length + ' de ' + byCat(cat).length;
+  const rows = [['Complementos que entran', count('Complementos')], ['Decoración que entra', count('Barra')], ['Noren que entran', count('Noren')], ['Diseño favorito', state.fav ? 'Diseño ' + state.fav : 'sin elegir'], ['Gotas gratis viendo un anuncio', {si: 'Sí', no: 'No'}[state.adGotas] || 'sin elegir'], ...SECTIONS.map(s => [s.title, state.votes[s.key] === 'si' ? 'Me gusta' : state.votes[s.key] === 'no' ? 'Cambiar' : 'sin votar'])];
   document.getElementById('tally').innerHTML = rows.map(([a, b]) => `<div class="row"><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('');
 }
 function render() {
@@ -477,6 +540,14 @@ function render() {
     const pk = box.querySelector('.pick');
     if (pk) pk.addEventListener('click', () => { state.fav = state.fav === s.key ? null : s.key; render(); save(); });
     document.getElementById('art-' + s.key).innerHTML = s.draw();
+    if (s.grid) document.getElementById('art-' + s.key).querySelectorAll('.it').forEach(el => el.querySelector('.yn').addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      const k = el.dataset.k;
+      state.items[k] = state.items[k] === b.dataset.v ? null : b.dataset.v;
+      el.querySelectorAll('.yn button').forEach(x => x.setAttribute('aria-pressed', String(state.items[k] === x.dataset.v)));
+      el.classList.toggle('out', state.items[k] === 'no');
+      tally(); save();
+    }));
   });
   const ad = [...document.querySelectorAll('section.box')].find(b => b.textContent.includes('Cómo se consiguen'));
   ad.querySelector('.yn').addEventListener('click', e => {
