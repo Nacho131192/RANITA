@@ -1,5 +1,6 @@
 // Rani, la rana: dibujo y expresiones.
 import Phaser from 'phaser';
+import { drawHat } from './hats';
 import { COLORS } from './theme';
 
 export type Mood = 'idle' | 'open' | 'happy' | 'yuck' | 'full';
@@ -24,6 +25,7 @@ export class Frog extends Phaser.GameObjects.Container {
   private pupils: Phaser.GameObjects.Arc[] = [];
   private mouth: Phaser.GameObjects.Graphics;
   private tongue: Phaser.GameObjects.Graphics;
+  private hat: Phaser.GameObjects.Graphics;
   private belly = 1;
   private mood: Mood = 'idle';
   private blinkTimer: Phaser.Time.TimerEvent;
@@ -56,7 +58,8 @@ export class Frog extends Phaser.GameObjects.Container {
 
     this.mouth = scene.add.graphics();
     this.tongue = scene.add.graphics();
-    this.inner.add([this.mouth, this.tongue]);
+    this.hat = scene.add.graphics({ x: 0, y: -76 });
+    this.inner.add([this.mouth, this.tongue, this.hat]);
     this.setMood('idle');
 
     // Respira suavemente y parpadea de vez en cuando.
@@ -81,6 +84,12 @@ export class Frog extends Phaser.GameObjects.Container {
     g.fillStyle(COLORS.cheek, 0.75);
     g.fillEllipse(-54, 6, 30, 16);
     g.fillEllipse(54, 6, 30, 16);
+  }
+
+  /** Pone un sombrero del armario ('ninguno' para quitarlo). */
+  setHat(id: string) {
+    drawHat(this.hat, id);
+    return this;
   }
 
   setMood(mood: Mood) {

@@ -2,8 +2,10 @@ import Phaser from 'phaser';
 import { audio } from './game/audio';
 import { BootScene } from './game/scenes/BootScene';
 import { GameScene } from './game/scenes/GameScene';
-import { LevelsScene } from './game/scenes/LevelsScene';
 import { MenuScene } from './game/scenes/MenuScene';
+import { WardrobeScene } from './game/scenes/WardrobeScene';
+import { WorldMapScene } from './game/scenes/WorldMapScene';
+import { WorldsScene } from './game/scenes/WorldsScene';
 import { COLORS, H, W } from './game/theme';
 
 // El audio solo puede arrancar tras un toque del usuario.
@@ -20,7 +22,7 @@ const game = new Phaser.Game({
     height: H,
   },
   render: { antialias: true },
-  scene: [BootScene, MenuScene, LevelsScene, GameScene],
+  scene: [BootScene, MenuScene, WorldsScene, WorldMapScene, WardrobeScene, GameScene],
 });
 
 // Acceso desde la consola del navegador para depurar.

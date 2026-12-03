@@ -1,16 +1,21 @@
 import Phaser from 'phaser';
 import { LEVELS } from '../../levels';
-import { cellAt, step as stepPos } from '../../logic/level';
+import { introAt, TOTAL_LEVELS, WORLDS, worldOf, type Mechanic } from '../../levels/mundos';
+import { dailyLevel, dateKey } from '../../logic/daily';
+import { cellAt, exitsOf, step as stepPos } from '../../logic/level';
 import { Simulation } from '../../logic/simulation';
 import { hint } from '../../logic/solver';
 import type { Dir, FailReason, Ingredient, Level, Pos, SimEvent } from '../../logic/types';
 import { audio, vibrate } from '../audio';
 import { Frog, FROG_PALETTES } from '../Frog';
 import { t, type StringKey } from '../i18n';
-import { recordStars } from '../storage';
+import { newHats } from '../collection';
+import { drawHat, hatMid } from '../hats';
+import { currentHat, dailyCount, isDone, nextLevel, recordDaily, recordStars } from '../storage';
 import { drawStar, ING_SIZE } from '../textures';
 import { COLORS, H, TEXT, W, textStyle } from '../theme';
-import { Button, iconButton, panel, pondBackground, secondaryButton } from '../ui';
+import { Button, goTo, iconButton, panel, secondaryButton } from '../ui';
+import { ambient, hex, LINK_COLORS, themeOf, worldBackground, type WorldTheme } from '../worlds';
 
 type Phase = 'plan' | 'run' | 'end';
 
@@ -19,14 +24,18 @@ const DELTA_XY: Record<Dir, [number, number]> = { R: [1, 0], D: [0, 1], L: [-1, 
 const BASE_INTERVAL = 420;
 const FAST_INTERVAL = 170;
 
-/** Consejos que aparecen la primera vez que sale algo nuevo. */
-const TIPS: Record<number, StringKey> = { 1: 'tip_tap', 4: 'tip_alt', 6: 'tip_frogs', 7: 'tip_golden' };
-// Cajas y filtros: el consejo sale en el primer nivel que los tenga, sea cual sea su número.
-const firstWith = (pred: (l: Level) => boolean) => LEVELS.find(pred)?.id;
-const firstBox = firstWith((l) => l.grid.flat().some((c) => c.kind === 'box'));
-const firstFilter = firstWith((l) => l.grid.flat().some((c) => c.kind === 'switch' && c.filter));
-if (firstBox) TIPS[firstBox] = 'tip_box';
-if (firstFilter) TIPS[firstFilter] = 'tip_filter';
+/** Consejo de cada mecánica, que sale en su nivel tutorial (ver src/levels/mundos.ts). */
+const TIPS: Record<Mechanic, StringKey> = {
+  desvio: 'tip_tap',
+  alterno: 'tip_alt',
+  dosranas: 'tip_frogs',
+  dorada: 'tip_golden',
+  caja: 'tip_box',
+  filtro: 'tip_filter',
+  barro: 'tip_mud',
+  seta: 'tip_mushroom',
+  campanilla: 'tip_bell',
+};
 
 interface FrogView {
   frog: Frog;
@@ -46,6 +55,11 @@ interface SwitchView {
 
 export class GameScene extends Phaser.Scene {
   private level!: Level;
+  private daily = false;
+  private unlockedNow: string[] = [];
+  private worldJustDone = false;
+  private worldIndex = 0;
+  private th!: WorldTheme;
   private phase: Phase = 'plan';
   private switchState: number[] = [];
   private attempts = 0;
@@ -64,6 +78,8 @@ export class GameScene extends Phaser.Scene {
   private switches: SwitchView[] = [];
   private baskets: { img: Phaser.GameObjects.Image; label: Phaser.GameObjects.Text }[] = [];
   private jars = new Map<string, Phaser.GameObjects.Image>();
+  private mushrooms = new Map<string, Phaser.GameObjects.Image>();
+  private bells = new Map<string, Phaser.GameObjects.Image>();
   private crates = new Map<string, Phaser.GameObjects.Image>();
   private queueIcons: Phaser.GameObjects.GameObject[] = [];
   private chevrons: Phaser.GameObjects.Image[] = [];
@@ -83,8 +99,17 @@ export class GameScene extends Phaser.Scene {
     super('Game');
   }
 
-  init(data: { levelId?: number }) {
-    this.level = LEVELS.find((l) => l.id === data.levelId) ?? LEVELS[0];
+  init(data: { levelId?: number; daily?: boolean }) {
+    this.daily = !!data.daily;
+    if (this.daily) {
+      // El reto del día usa las mecánicas del mundo al que ha llegado el jugador.
+      this.worldIndex = worldOf(nextLevel(TOTAL_LEVELS)).index;
+      this.level = dailyLevel(dateKey(), this.worldIndex);
+    } else {
+      this.level = LEVELS.find((l) => l.id === data.levelId) ?? LEVELS[0];
+      this.worldIndex = worldOf(this.level.id).index;
+    }
+    this.th = themeOf(this.worldIndex);
     this.phase = 'plan';
     this.switchState = [...this.level.start];
     this.attempts = 0;
@@ -97,6 +122,8 @@ export class GameScene extends Phaser.Scene {
     this.switches = [];
     this.baskets = [];
     this.jars = new Map();
+    this.mushrooms = new Map();
+    this.bells = new Map();
     this.crates = new Map();
     this.queueIcons = [];
     this.chevrons = [];
@@ -107,7 +134,9 @@ export class GameScene extends Phaser.Scene {
   }
 
   create() {
-    pondBackground(this);
+    worldBackground(this, this.worldIndex);
+    ambient(this, this.worldIndex);
+    audio.setWorld(this.worldIndex);
     this.layout();
     this.drawHud();
     this.drawBubbles();
@@ -137,14 +166,14 @@ export class GameScene extends Phaser.Scene {
       if (total <= 700) {
         let x = (W - total) / 2;
         const boxes = widths.map((w) => {
-          const box = { x: x + w / 2, y: 166, w, icon };
+          const box = { x: x + w / 2, y: 182, w, icon };
           x += w + 16;
           return box;
         });
-        return { boxes, bottom: 166 + 44 };
+        return { boxes, bottom: 182 + 44 };
       }
     }
-    const boxes = frogs.map((f, i) => ({ x: W / 2, y: 166 + i * 98, w: widthFor(f.craving.length, 48), icon: 48 }));
+    const boxes = frogs.map((f, i) => ({ x: W / 2, y: 182 + i * 98, w: widthFor(f.craving.length, 48), icon: 48 }));
     return { boxes, bottom: boxes[boxes.length - 1].y + 44 };
   }
 
@@ -172,8 +201,25 @@ export class GameScene extends Phaser.Scene {
   }
 
   private drawHud() {
-    iconButton(this, 66, 66, '‹', () => this.leave('Levels'));
-    this.add.text(W / 2, 66, t('level', { n: this.level.id }), textStyle(48)).setOrigin(0.5);
+    iconButton(this, 66, 66, '‹', () => this.leave('map'));
+    // Título en una cinta del color del mundo.
+    const title = this.daily ? t('daily') : t('level', { n: this.level.id });
+    const label = this.add.text(W / 2, 62, title, textStyle(40, TEXT.white)).setOrigin(0.5).setDepth(2);
+    const rw = Math.max(260, label.width + 80);
+    const ribbon = this.add.graphics().setDepth(1);
+    ribbon.fillStyle(this.th.accentDark, 1);
+    ribbon.fillRoundedRect(W / 2 - rw / 2, 62 - 36 + 6, rw, 72, 36);
+    ribbon.fillStyle(this.th.accent, 1);
+    ribbon.fillRoundedRect(W / 2 - rw / 2, 62 - 36, rw, 72, 36);
+    ribbon.fillStyle(0xffffff, 0.25);
+    ribbon.fillRoundedRect(W / 2 - rw / 2 + 16, 62 - 30, rw - 32, 20, 10);
+    label.setStroke(hex(this.th.accentDark), 6);
+    if (!this.daily) {
+      this.add
+        .text(W / 2, 114, t(`world_${WORLDS[this.worldIndex].key}`), textStyle(22, this.th.inkSoft))
+        .setOrigin(0.5)
+        .setShadow(0, 1, this.th.dark ? '#000000' : '#ffffff', 3, false, true);
+    }
     iconButton(this, W - 66, 66, '↺', () => {
       if (this.phase !== 'plan') return;
       this.switchState = [...this.level.start];
@@ -207,30 +253,34 @@ export class GameScene extends Phaser.Scene {
     const cs = this.cell;
     const g = this.add.graphics();
     const pad = cs * 0.18;
-    g.fillStyle(COLORS.panelEdge, 1);
-    g.fillRoundedRect(this.ox - pad, this.oy - pad + 8, cs * lv.cols + pad * 2, cs * lv.rows + pad * 2, 36);
-    g.fillStyle(COLORS.panel, 0.92);
-    g.fillRoundedRect(this.ox - pad, this.oy - pad, cs * lv.cols + pad * 2, cs * lv.rows + pad * 2, 36);
+    const bw = cs * lv.cols + pad * 2;
+    const bh = cs * lv.rows + pad * 2;
+    // Bandeja: sombra suave, borde del color del mundo y una cuadrícula muy tenue.
+    g.fillStyle(0x000000, this.th.dark ? 0.35 : 0.1);
+    g.fillRoundedRect(this.ox - pad + 4, this.oy - pad + 18, bw, bh, 40);
+    g.fillStyle(this.th.panelEdge, 1);
+    g.fillRoundedRect(this.ox - pad - 6, this.oy - pad - 6 + 8, bw + 12, bh + 12, 42);
+    g.fillStyle(this.th.panel, 0.97);
+    g.fillRoundedRect(this.ox - pad, this.oy - pad, bw, bh, 36);
+    g.fillStyle(this.th.panelEdge, 0.18);
+    for (let r = 0; r < lv.rows; r++)
+      for (let c = 0; c < lv.cols; c++) if ((r + c) % 2 === 0) g.fillRoundedRect(this.ox + c * cs + 4, this.oy + r * cs + 4, cs - 8, cs - 8, 14);
 
     // Cintas: cada casilla dibuja un tramo hacia cada lado con el que conecta.
     const track = this.add.graphics();
     const tw = cs * 0.46;
     const sides = (p: Pos): Dir[] => {
       const cell = cellAt(lv, p)!;
-      const set = new Set<Dir>();
-      if (cell.kind === 'belt' || cell.kind === 'dispenser' || cell.kind === 'box') set.add(cell.dir);
-      if (cell.kind === 'switch') cell.outs.forEach((d) => set.add(d));
+      const set = new Set<Dir>(exitsOf(cell));
       for (const d of ['U', 'D', 'L', 'R'] as Dir[]) {
-        const n = stepPos(p, d);
-        const nc = cellAt(lv, n);
+        const nc = cellAt(lv, stepPos(p, d));
         if (!nc) continue;
         const back: Dir = ({ U: 'D', D: 'U', L: 'R', R: 'L' } as const)[d];
-        if ((nc.kind === 'belt' || nc.kind === 'dispenser' || nc.kind === 'box') && nc.dir === back) set.add(d);
-        if (nc.kind === 'switch' && nc.outs.includes(back)) set.add(d);
+        if (exitsOf(nc).includes(back)) set.add(d);
       }
       return [...set];
     };
-    for (const [color, extra] of [[COLORS.beltEdge, 8], [COLORS.belt, 0]] as const) {
+    for (const [color, extra] of [[this.th.beltEdge, 8], [this.th.belt, 0]] as const) {
       for (let r = 0; r < lv.rows; r++) {
         for (let c = 0; c < lv.cols; c++) {
           const cell = lv.grid[r][c];
@@ -255,10 +305,21 @@ export class GameScene extends Phaser.Scene {
         const cell = lv.grid[r][c];
         const { x, y } = this.at({ r, c });
         if (cell.kind === 'belt') {
-          const ch = this.add.image(x, y, 'chevron').setScale((cs * 0.42) / 64).setAngle(ANGLE[cell.dir]).setAlpha(0.8);
+          const ch = this.add.image(x, y, 'chevron').setScale((cs * 0.42) / 64).setAngle(ANGLE[cell.dir]).setAlpha(0.8).setTint(this.th.chevron);
           this.chevrons.push(ch);
         } else if (cell.kind === 'switch') {
           this.createSwitch(cell.id, x, y, cell.outs, cell.alt, cell.filter);
+        } else if (cell.kind === 'mud') {
+          this.add.image(x, y, 'mud').setScale((cs * 0.86) / ING_SIZE).setDepth(4);
+        } else if (cell.kind === 'mushroom') {
+          const m = this.add.image(x, y, 'mushroom').setScale((cs * 0.8) / ING_SIZE).setDepth(4);
+          this.mushrooms.set(`${r},${c}`, m);
+          this.tweens.add({ targets: m, scaleY: m.scaleY * 1.06, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+        } else if (cell.kind === 'bell') {
+          const color = this.linkColor(cell.link);
+          this.add.circle(x, y, cs * 0.36, color, 0.35).setStrokeStyle(5, color).setDepth(3);
+          const b = this.add.image(x, y, 'bell').setScale((cs * 0.72) / ING_SIZE).setDepth(4);
+          this.bells.set(`${r},${c}`, b);
         } else if (cell.kind === 'box') {
           const scale = (cs * 0.9) / ING_SIZE;
           this.add.image(x, y, 'crate-back').setScale(scale).setDepth(5);
@@ -278,6 +339,7 @@ export class GameScene extends Phaser.Scene {
     lv.frogs.forEach((f, i) => {
       const { x, y } = this.at(f.pos);
       const frog = new Frog(this, x, y + cs * 0.05, FROG_PALETTES[i % FROG_PALETTES.length]).setScale((cs * 1.2) / 170);
+      if (i === 0) frog.setHat(currentHat()); // Rani lleva su sombrero
       this.frogs.get(f.id)!.frog = frog;
     });
   }
@@ -289,6 +351,9 @@ export class GameScene extends Phaser.Scene {
     const dark = filter ? COLORS.switchFilterDark : alt ? COLORS.switchAltDark : COLORS.switchFixedDark;
     const disc = this.add.circle(0, 4, cs * 0.4, dark);
     const top = this.add.circle(0, 0, cs * 0.4, color);
+    // Si una campanilla lo mueve, lleva un aro del mismo color que ella.
+    const linked = this.level.grid.flat().find((c) => c.kind === 'bell' && c.link === id);
+    if (linked) root.add(this.add.circle(0, 2, cs * 0.47, 0xffffff, 0).setStrokeStyle(7, this.linkColor(id)));
     const ghost = this.add.image(0, 0, 'arrow').setScale((cs * 0.62) / 96).setAlpha(0.28);
     const arrow = this.add.image(0, 0, 'arrow').setScale((cs * 0.62) / 96);
     root.add([disc, top, ghost, arrow]);
@@ -431,8 +496,10 @@ export class GameScene extends Phaser.Scene {
   // ---------------------------------------------------------------- Tutorial y consejos
 
   private showTutorial() {
-    const key = TIPS[this.level.id];
-    if (!key) return;
+    if (this.daily) return;
+    const mech = introAt(this.level.id);
+    if (!mech) return;
+    const key = TIPS[mech];
     if (this.level.id === 1) {
       const sw = this.switches[0].root;
       this.pointHandAt(sw.x, sw.y, key);
@@ -624,6 +691,12 @@ export class GameScene extends Phaser.Scene {
         if (!sprite) break;
         const { x, y } = this.at(e.to);
         this.tweens.add({ targets: sprite, x, y, duration: dur, ease: 'Sine.easeInOut' });
+        if (cellAt(this.level, e.to)?.kind === 'mud') {
+          // Se hunde un poquito en el barro y sale con esfuerzo.
+          const base = sprite.scale;
+          this.tweens.add({ targets: sprite, scaleY: base * 0.75, scaleX: base * 1.15, delay: dur * 0.8, duration: dur * 0.5, yoyo: true, hold: dur * 0.6 });
+          this.time.delayedCall(dur * 0.8, () => audio.squelch());
+        }
         this.frogs.forEach((fv) => fv.frog.lookAt(x, y));
         break;
       }
@@ -641,6 +714,35 @@ export class GameScene extends Phaser.Scene {
         this.tweens.add({ targets: sprite, y: y - cs * 0.06, scale: base * 0.8, delay: dur, duration: dur * 0.4, ease: 'Back.easeOut' });
         this.bounceCrate(e.at, dur);
         audio.tick();
+        break;
+      }
+      case 'transform': {
+        // La seta lo convierte: chispas y cambio de dibujo al llegar.
+        const sprite = this.items.get(e.item);
+        if (!sprite) break;
+        this.time.delayedCall(dur * 0.85, () => {
+          sprite.setTexture(`ing-${e.kind}`);
+          const base = (cs * 0.56) / ING_SIZE;
+          this.tweens.add({ targets: sprite, scale: { from: base * 1.5, to: base }, duration: 260, ease: 'Back.easeOut' });
+          const { x, y } = this.at(e.at);
+          this.sparkles.explode(10, x, y);
+          const m = this.mushrooms.get(`${e.at.r},${e.at.c}`);
+          if (m) this.tweens.add({ targets: m, angle: { from: -12, to: 12 }, duration: 80, yoyo: true, repeat: 2, onComplete: () => m.setAngle(0) });
+          audio.magic();
+        });
+        break;
+      }
+      case 'ring': {
+        const b = this.bells.get(`${e.at.r},${e.at.c}`);
+        this.time.delayedCall(dur * 0.7, () => {
+          if (b) this.tweens.add({ targets: b, angle: { from: -22, to: 22 }, duration: 90, yoyo: true, repeat: 2, onComplete: () => b.setAngle(0) });
+          const sv = this.switches[e.switchId]?.root;
+          if (sv) {
+            const ring = this.add.circle(sv.x, sv.y, cs * 0.5).setStrokeStyle(6, this.linkColor(e.switchId)).setDepth(20);
+            this.tweens.add({ targets: ring, scale: 1.4, alpha: 0, duration: 400, onComplete: () => ring.destroy() });
+          }
+          audio.bell();
+        });
         break;
       }
       case 'release': {
@@ -709,6 +811,12 @@ export class GameScene extends Phaser.Scene {
         this.onFail(e.reason);
         break;
     }
+  }
+
+  /** Color de la pareja campanilla–desvío (según el desvío enlazado). */
+  private linkColor(switchId: number) {
+    const linkedIds = [...new Set(this.level.grid.flat().flatMap((c) => (c.kind === 'bell' ? [c.link] : [])))].sort((a, b) => a - b);
+    return LINK_COLORS[Math.max(0, linkedIds.indexOf(switchId)) % LINK_COLORS.length];
   }
 
   private bounceCrate(at: Pos, delay: number) {
@@ -800,7 +908,12 @@ export class GameScene extends Phaser.Scene {
     this.phase = 'end';
     const golden = this.sim?.golden ?? false;
     const stars = 1 + (this.level.hasGolden ? (golden ? 1 : 0) : this.usedHint ? 0 : 1) + (this.attempts === 0 ? 1 : 0);
-    recordStars(this.level.id, stars);
+    const before = new Set(newHats());
+    const worldWasDone = !this.daily && isDone(WORLDS[this.worldIndex].last);
+    if (this.daily) recordDaily();
+    else recordStars(this.level.id, stars);
+    this.unlockedNow = newHats().filter((h) => !before.has(h));
+    this.worldJustDone = !this.daily && !worldWasDone && this.level.id === WORLDS[this.worldIndex].last;
     this.time.delayedCall(500, () => {
       this.frogs.forEach((fv) => fv.frog.celebrate());
       audio.burp();
@@ -836,9 +949,24 @@ export class GameScene extends Phaser.Scene {
   }
 
   private showWin(stars: number, golden: boolean) {
-    const box = this.openOverlay(640);
-    const last = this.level.id === LEVELS.length;
-    box.add(this.add.text(0, -250, last ? t('winAll') : t('win'), { ...textStyle(last ? 40 : 64), wordWrap: { width: 520 } }).setOrigin(0.5));
+    const hasHat = this.unlockedNow.length > 0;
+    const box = this.openOverlay(hasHat ? 860 : 660);
+    if (hasHat) box.setY(H / 2 + 20);
+    const last = !this.daily && this.level.id === LEVELS.length;
+    const title = this.daily ? t('dailyWin') : last ? t('winAll') : this.worldJustDone ? t('worldDone') : t('win');
+    const top = hasHat ? -340 : -250;
+    box.add(this.add.text(0, top, title, { ...textStyle(title.length > 16 ? 44 : 64), wordWrap: { width: 520 } }).setOrigin(0.5));
+    if (hasHat) {
+      // Sombrero nuevo: se enseña con su dibujo y un botón al armario.
+      const y = 150;
+      const g = this.add.graphics({ x: -150, y: y - hatMid(this.unlockedNow[0]) * 0.75 }).setScale(0.75);
+      drawHat(g, this.unlockedNow[0]);
+      box.add(this.add.circle(-150, y, 60, 0xfff3c4).setStrokeStyle(5, COLORS.gold));
+      box.add(g);
+      box.add(this.add.text(-70, y - 22, t('newHat'), { ...textStyle(28), wordWrap: { width: 300 } }).setOrigin(0, 0.5));
+      box.add(this.add.text(-70, y + 22, t(`hat_${this.unlockedNow[0]}` as StringKey), textStyle(24, TEXT.soft)).setOrigin(0, 0.5));
+      this.tweens.add({ targets: g, angle: { from: -6, to: 6 }, duration: 700, yoyo: true, repeat: -1 });
+    }
     const labels: string[] = [
       t('starCraving'),
       this.level.hasGolden ? t('starGolden') : t('starNoHint'),
@@ -867,13 +995,24 @@ export class GameScene extends Phaser.Scene {
       }
     });
     void stars;
-    if (!last) {
-      box.add(new Button(this, 0, 140, t('next'), { width: 380, height: 108, size: 46, onClick: () => this.leave('Game', this.level.id + 1) }));
-    } else {
-      box.add(new Button(this, 0, 140, t('levels'), { width: 380, height: 108, size: 46, onClick: () => this.leave('Levels') }));
+    const by = hasHat ? 262 : 150;
+    if (this.daily) {
+      if (!hasHat) box.add(this.add.text(0, 72, t('dailyCount', { n: dailyCount() }), textStyle(26, TEXT.soft)).setOrigin(0.5));
+      box.add(new Button(this, 0, by + 20, t('menu'), { width: 380, height: 108, size: 46, onClick: () => this.leave('menu') }));
+      box.add(secondaryButton(this, 0, by + 130, hasHat ? t('seeWardrobe') : t('replay'), () => (hasHat ? this.leave('wardrobe') : this.leave('daily')), 300));
+      return;
     }
-    box.add(secondaryButton(this, -100, 255, t('replay'), () => this.leave('Game', this.level.id), 240));
-    box.add(secondaryButton(this, 140, 255, t('levels'), () => this.leave('Levels'), 220));
+    if (last) {
+      box.add(new Button(this, 0, by, t('menu'), { width: 380, height: 108, size: 46, onClick: () => this.leave('menu') }));
+    } else if (this.worldJustDone) {
+      box.add(new Button(this, 0, by, t('nextWorld'), { width: 400, height: 108, size: 42, onClick: () => this.leave('nextWorld') }));
+    } else {
+      box.add(new Button(this, 0, by, t('next'), { width: 380, height: 108, size: 46, onClick: () => this.leave('level', this.level.id + 1) }));
+    }
+    box.add(secondaryButton(this, -100, by + 115, t('replay'), () => this.leave('level', this.level.id), 240));
+    box.add(
+      secondaryButton(this, 140, by + 115, hasHat ? t('wardrobe') : t('levels'), () => this.leave(hasHat ? 'wardrobe' : 'map'), 220),
+    );
   }
 
   private showFail(reason: FailReason) {
@@ -900,12 +1039,13 @@ export class GameScene extends Phaser.Scene {
     }, 280));
   }
 
-  private leave(scene: 'Levels' | 'Game', levelId?: number) {
+  private leave(to: 'map' | 'level' | 'menu' | 'wardrobe' | 'daily' | 'nextWorld', levelId?: number) {
     this.stopTimer();
-    this.cameras.main.fadeOut(200, 223, 240, 218);
-    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
-      if (scene === 'Game') this.scene.start('Game', { levelId });
-      else this.scene.start('Levels');
-    });
+    if (to === 'level') goTo(this, 'Game', { levelId });
+    else if (to === 'daily') goTo(this, 'Game', { daily: true });
+    else if (to === 'menu' || (to === 'map' && this.daily)) goTo(this, 'Menu');
+    else if (to === 'wardrobe') goTo(this, 'Wardrobe');
+    else if (to === 'nextWorld') goTo(this, 'WorldMap', { world: Math.min(WORLDS.length - 1, this.worldIndex + 1) });
+    else goTo(this, 'WorldMap', { world: this.worldIndex });
   }
 }

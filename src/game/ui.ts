@@ -115,27 +115,110 @@ export function panel(scene: Phaser.Scene, x: number, y: number, w: number, h: n
   return g;
 }
 
-/** Fondo de charca con burbujitas que suben. */
-export function pondBackground(scene: Phaser.Scene) {
-  const g = scene.add.graphics();
-  g.fillStyle(COLORS.bg, 1);
-  g.fillRect(0, 0, scene.scale.width, scene.scale.height);
-  g.fillStyle(COLORS.bgDark, 0.55);
-  for (let i = 0; i < 14; i++) {
-    const x = Phaser.Math.Between(0, scene.scale.width);
-    const y = Phaser.Math.Between(0, scene.scale.height);
-    g.fillEllipse(x, y, Phaser.Math.Between(60, 180), Phaser.Math.Between(24, 60));
-  }
-  for (let i = 0; i < 8; i++) {
-    const b = scene.add.circle(Phaser.Math.Between(20, scene.scale.width - 20), scene.scale.height + 20, Phaser.Math.Between(5, 12), 0xffffff, 0.35);
-    scene.tweens.add({
-      targets: b,
-      y: -20,
-      x: b.x + Phaser.Math.Between(-40, 40),
-      duration: Phaser.Math.Between(9000, 16000),
-      delay: Phaser.Math.Between(0, 8000),
-      repeat: -1,
+/** Baldosa cuadrada con un dibujo arriba y un texto debajo (menú principal). */
+export class Tile extends Phaser.GameObjects.Container {
+  badge: Phaser.GameObjects.Container | null = null;
+
+  constructor(
+    scene: Phaser.Scene,
+    x: number,
+    y: number,
+    label: string,
+    draw: (c: Phaser.GameObjects.Container) => void,
+    onClick: () => void,
+    size = 190,
+  ) {
+    super(scene, x, y);
+    const g = scene.add.graphics();
+    g.fillStyle(COLORS.panelEdge, 1);
+    g.fillRoundedRect(-size / 2, -size / 2 + 8, size, size, 40);
+    g.fillStyle(COLORS.panel, 1);
+    g.fillRoundedRect(-size / 2, -size / 2, size, size, 40);
+    g.fillStyle(0xffffff, 0.6);
+    g.fillRoundedRect(-size / 2 + 14, -size / 2 + 10, size - 28, size * 0.22, 20);
+    const art = scene.add.container(0, -size * 0.1);
+    draw(art);
+    const text = scene.add.text(0, size * 0.32, label, textStyle(26)).setOrigin(0.5);
+    this.add([g, art, text]);
+    this.setSize(size, size);
+    this.setInteractive({ useHandCursor: true });
+    this.on('pointerdown', () => {
+      audio.unlock();
+      scene.tweens.add({ targets: this, scale: 0.93, duration: 60 });
     });
+    this.on('pointerout', () => scene.tweens.add({ targets: this, scale: 1, duration: 80 }));
+    this.on('pointerup', () => {
+      scene.tweens.add({ targets: this, scale: 1, duration: 120, ease: 'Back.easeOut' });
+      audio.click();
+      vibrate(8);
+      onClick();
+    });
+    scene.add.existing(this);
   }
-  return g;
+
+  /** Globito de aviso en la esquina ("¡Nuevo!"). */
+  setBadge(text: string | null) {
+    this.badge?.destroy();
+    this.badge = null;
+    if (!text) return this;
+    const b = this.scene.add.container(this.width / 2 - 24, -this.height / 2 + 10);
+    const label = this.scene.add.text(0, 0, text, textStyle(22, TEXT.white)).setOrigin(0.5);
+    const w = label.width + 26;
+    const bg = this.scene.add.graphics();
+    bg.fillStyle(COLORS.danger, 1);
+    bg.fillRoundedRect(-w / 2, -20, w, 40, 20);
+    b.add([bg, label]);
+    this.add(b);
+    this.scene.tweens.add({ targets: b, scale: 1.12, duration: 500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    this.badge = b;
+    return this;
+  }
+}
+
+/** Pastilla con icono y número (estrellas, retos…). */
+export function chip(scene: Phaser.Scene, x: number, y: number, drawIcon: (g: Phaser.GameObjects.Graphics, cx: number, cy: number) => void, text: string) {
+  const c = scene.add.container(x, y);
+  const label = scene.add.text(14, 0, text, textStyle(30)).setOrigin(0, 0.5);
+  const w = label.width + 76;
+  const bg = scene.add.graphics();
+  bg.fillStyle(COLORS.panelEdge, 1);
+  bg.fillRoundedRect(-30, -30 + 5, w, 60, 30);
+  bg.fillStyle(COLORS.panel, 0.96);
+  bg.fillRoundedRect(-30, -30, w, 60, 30);
+  const icon = scene.add.graphics();
+  drawIcon(icon, -2, 0);
+  c.add([bg, icon, label]);
+  return c;
+}
+
+/** Ventana centrada con fondo oscurecido. `close()` la cierra con animación. */
+export function openModal(scene: Phaser.Scene, width: number, height: number, onClose?: () => void) {
+  const W = scene.scale.width;
+  const H = scene.scale.height;
+  const root = scene.add.container(0, 0).setDepth(200).setScrollFactor(0);
+  const dim = scene.add.rectangle(W / 2, H / 2, W, H, 0x2c3a2a, 0.5).setInteractive();
+  const box = scene.add.container(W / 2, H / 2);
+  box.add(panel(scene, 0, 0, width, height));
+  root.add([dim, box]);
+  box.setScale(0.6).setAlpha(0);
+  scene.tweens.add({ targets: box, scale: 1, alpha: 1, duration: 280, ease: 'Back.easeOut' });
+  const close = () => {
+    scene.tweens.add({ targets: box, scale: 0.8, alpha: 0, duration: 150, onComplete: () => root.destroy() });
+    onClose?.();
+  };
+  return { root, box, close };
+}
+
+/** Transición suave entre escenas. */
+export function goTo(scene: Phaser.Scene, key: string, data?: object) {
+  scene.input.enabled = false;
+  scene.cameras.main.fadeOut(180, 255, 250, 240);
+  scene.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => scene.scene.start(key, data));
+}
+
+/** Fija a la pantalla (sin desplazarse con la cámara) un contenedor y todo lo que lleva dentro. */
+export function fixScroll(obj: Phaser.GameObjects.GameObject) {
+  const o = obj as Phaser.GameObjects.GameObject & { setScrollFactor?: (x: number) => unknown; list?: Phaser.GameObjects.GameObject[] };
+  o.setScrollFactor?.(0);
+  o.list?.forEach(fixScroll);
 }

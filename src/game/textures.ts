@@ -147,6 +147,89 @@ export function createTextures(scene: Phaser.Scene) {
     for (const x of [20, S - 20]) g.fillCircle(x, c + 16, 4);
   });
 
+  // Charco de barro
+  make(scene, 'mud', S, S, (g) => {
+    g.fillStyle(0x6e4a2e, 1);
+    g.fillEllipse(c, c + 4, 112, 92);
+    g.fillStyle(0x8c5f3b, 1);
+    g.fillEllipse(c, c + 2, 104, 82);
+    g.fillStyle(0xa87a52, 1);
+    g.fillEllipse(c - 18, c - 12, 40, 20);
+    g.fillEllipse(c + 24, c + 18, 30, 14);
+    g.fillStyle(0xc49a6c, 0.9);
+    for (const [x, y, r] of [[-30, 16, 7], [28, -18, 5], [6, 28, 4], [-8, -24, 4]]) g.fillCircle(c + x, c + y, r);
+    g.fillStyle(0xffffff, 0.35);
+    g.fillEllipse(c - 22, c - 16, 18, 7);
+  });
+
+  // Seta mágica (en la cinta)
+  make(scene, 'mushroom', S, S, (g) => {
+    g.fillStyle(0xb59cf0, 0.35);
+    g.fillCircle(c, c, 60);
+    g.fillStyle(0xf5e6c8, 1);
+    g.fillRoundedRect(c - 16, c - 4, 32, 46, 12);
+    g.fillStyle(0xe8d2a8, 1);
+    g.fillRoundedRect(c - 16, c + 24, 32, 18, 9);
+    g.fillStyle(0x8f3fb8, 1);
+    g.fillEllipse(c, c - 8, 100, 62);
+    g.fillStyle(0xb35fe0, 1);
+    g.fillEllipse(c, c - 12, 92, 54);
+    g.fillStyle(0xffffff, 1);
+    for (const [x, y, r] of [[-26, -18, 8], [4, -28, 10], [30, -10, 7], [-6, -4, 5]]) g.fillCircle(c + x, c + y, r);
+    g.fillStyle(0x3d2b2b, 1);
+    g.fillCircle(c - 7, c + 12, 3);
+    g.fillCircle(c + 7, c + 12, 3);
+  });
+
+  // Campanilla (flor que suena)
+  make(scene, 'bell', S, S, (g) => {
+    g.lineStyle(7, 0x4e9b45, 1);
+    g.beginPath();
+    g.arc(c + 30, c - 10, 40, Math.PI * 0.95, Math.PI * 1.5, false);
+    g.strokePath();
+    g.fillStyle(0x7fcf6a, 1);
+    g.fillEllipse(c + 30, c - 50, 26, 12);
+    g.fillStyle(0x4a6fd1, 1);
+    g.fillTriangle(c - 34, c + 30, c + 34, c + 30, c, c - 22);
+    g.fillEllipse(c, c - 8, 50, 50);
+    g.fillStyle(0x6f93f2, 1);
+    g.fillTriangle(c - 28, c + 26, c + 28, c + 26, c, c - 18);
+    g.fillEllipse(c, c - 6, 42, 42);
+    g.fillStyle(0x4a6fd1, 1);
+    for (const x of [-30, -10, 10, 30]) g.fillCircle(c + x, c + 30, 8);
+    g.fillStyle(0xffd45e, 1);
+    g.fillCircle(c, c + 40, 8);
+    g.fillStyle(0xffffff, 0.5);
+    g.fillEllipse(c - 10, c - 14, 10, 18);
+  });
+
+  // Candado (niveles y mundos bloqueados)
+  make(scene, 'lock', 96, 96, (g) => {
+    g.lineStyle(12, 0x8a8a80, 1);
+    g.beginPath();
+    g.arc(48, 40, 20, Math.PI, 0, false);
+    g.strokePath();
+    g.fillStyle(0x8a8a80, 1);
+    g.fillRoundedRect(18, 38, 60, 46, 12);
+    g.fillStyle(0xb5b5a8, 1);
+    g.fillRoundedRect(22, 42, 52, 38, 10);
+    g.fillStyle(0x6a6a62, 1);
+    g.fillCircle(48, 56, 7);
+    g.fillRect(45, 58, 6, 12);
+  });
+
+  // Engranaje (ajustes)
+  make(scene, 'gear', 96, 96, (g) => {
+    g.fillStyle(0x7a7366, 1);
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * Math.PI * 2;
+      g.fillCircle(48 + Math.cos(a) * 30, 48 + Math.sin(a) * 30, 10);
+    }
+    g.fillCircle(48, 48, 30);
+    g.fillStyle(0xfffaf0, 1);
+    g.fillCircle(48, 48, 12);
+  });
+
   // Galón de la cinta
   make(scene, 'chevron', 64, 64, (g) => {
     g.lineStyle(10, COLORS.chevron, 1);

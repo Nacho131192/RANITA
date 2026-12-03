@@ -99,14 +99,14 @@
 
 ### 3.1 Niveles
 - [x] 🤝 Curva de dificultad en "dientes de sierra" (3 fáciles → 1 difícil → respiro).
-- [ ] 🤖 Una **mecánica u obstáculo nuevo cada ~10 niveles**, presentado con un nivel tutorial. *(Hechas: caja de espera en el 19 y filtro en el 29)*
-- [ ] 🤝 60–100 niveles para el lanzamiento web, con un sistema para añadir más sin tocar código. *(53 hechos: 14 a mano + 39 del generador automático)*
+- [x] 🤖 Una **mecánica u obstáculo nuevo cada ~10 niveles**, presentado con un nivel tutorial. *(Caja 16, filtro 21, barro 31, seta 41, campanilla 61)*
+- [x] 🤝 60–100 niveles para el lanzamiento web, con un sistema para añadir más sin tocar código. *(100 en 5 mundos: 17 a mano + 83 del generador)*
 - [x] 🤖 Herramienta de análisis de niveles: movimientos mínimos, dificultad estimada y niveles sin solución.
 
 ### 3.2 Meta-progresión y retención
 - [x] 🤖 Mapa o lista de niveles con estrellas (1–3 según el rendimiento).
-- [ ] 🤖 Sistema de colección o decoración para la mascota.
-- [ ] 🤖 **Reto diario** (mismo nivel para todos cada día) y **racha** de días.
+- [x] 🤖 Sistema de colección o decoración para la mascota. *(Armario con 10 sombreros)*
+- [x] 🤖 **Reto diario** (mismo nivel para todos cada día). *(Se cuentan los días jugados; no hay racha que se pierda)*
 - [x] 🤖 Guardado de la partida (localStorage en la web; más adelante, en el dispositivo con copia en la nube opcional).
 - [x] 🤖 Ajustes: sonido, música, vibración, idioma y reiniciar progreso.
 

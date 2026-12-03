@@ -16,6 +16,8 @@ class Audio {
   private musicGain: GainNode | null = null;
   private musicTimer: number | null = null;
   private beat = 0;
+  /** Ambiente del mundo actual: tono base y probabilidad de melodía. */
+  private mood = { base: 130.81, melody: 0.55, interval: 420 };
 
   /** Debe llamarse dentro de un toque del usuario (requisito de los navegadores). */
   unlock() {
@@ -142,6 +144,45 @@ class Audio {
     this.tone(noteFreq(7 + i * 2), 0.3, { type: 'sine', vol: 0.08, delay: 0.04 });
   }
 
+  /** Campanilla: dos notas cristalinas. */
+  bell() {
+    if (!this.on) return;
+    this.tone(noteFreq(12), 0.5, { type: 'sine', vol: 0.12 });
+    this.tone(noteFreq(14), 0.6, { type: 'sine', vol: 0.08, delay: 0.07 });
+    this.tone(noteFreq(24), 0.25, { type: 'triangle', vol: 0.03 });
+  }
+
+  /** Seta mágica: arpegio que sube. */
+  magic() {
+    if (!this.on) return;
+    [0, 2, 4, 6].forEach((s, i) => this.tone(noteFreq(s + 7), 0.16, { type: 'triangle', vol: 0.08, delay: i * 0.035 }));
+  }
+
+  /** Barro: chof. */
+  squelch() {
+    if (!this.on) return;
+    this.tone(140, 0.14, { type: 'sine', vol: 0.16, slide: 0.6 });
+    this.noise(0.12, 0.05, 500);
+  }
+
+  /** Cambia el ambiente musical según el mundo (0 = la charca … 4 = la nieve). */
+  setWorld(i: number) {
+    const moods = [
+      { base: 130.81, melody: 0.55, interval: 420 },
+      { base: 146.83, melody: 0.6, interval: 380 },
+      { base: 123.47, melody: 0.5, interval: 440 },
+      { base: 110.0, melody: 0.35, interval: 560 },
+      { base: 164.81, melody: 0.45, interval: 480 },
+    ];
+    const m = moods[i] ?? moods[0];
+    if (m.interval !== this.mood.interval && this.musicTimer !== null) {
+      clearInterval(this.musicTimer);
+      this.musicTimer = null;
+    }
+    this.mood = m;
+    this.updateMusic();
+  }
+
   croak() {
     if (!this.on) return;
     this.tone(160, 0.08, { type: 'square', vol: 0.05, slide: 1.3 });
@@ -152,7 +193,7 @@ class Audio {
   updateMusic() {
     const want = settings().music && !!this.ctx;
     if (want && this.musicTimer === null) {
-      this.musicTimer = window.setInterval(() => this.musicStep(), 420);
+      this.musicTimer = window.setInterval(() => this.musicStep(), this.mood.interval);
     } else if (!want && this.musicTimer !== null) {
       clearInterval(this.musicTimer);
       this.musicTimer = null;
@@ -164,11 +205,11 @@ class Audio {
     const b = this.beat++;
     const chord = [[0, 2, 4], [3, 5, 7], [1, 3, 5], [4, 6, 8]][Math.floor(b / 8) % 4];
     if (b % 8 === 0) {
-      chord.forEach((s) => this.tone(noteFreq(s, 130.81), 3.2, { type: 'sine', vol: 0.05, dest: this.musicGain! }));
+      chord.forEach((s) => this.tone(noteFreq(s, this.mood.base), 3.2, { type: 'sine', vol: 0.05, dest: this.musicGain! }));
     }
-    if (Math.random() < 0.55) {
+    if (Math.random() < this.mood.melody) {
       const s = chord[Math.floor(Math.random() * 3)] + (Math.random() < 0.5 ? 5 : 0);
-      this.tone(noteFreq(s, 523.25), 0.9, { type: 'triangle', vol: 0.035, dest: this.musicGain });
+      this.tone(noteFreq(s, this.mood.base * 4), 0.9, { type: 'triangle', vol: 0.035, dest: this.musicGain });
     }
   }
 }
