@@ -530,7 +530,7 @@ export class GameScene extends Phaser.Scene {
     if (this.phase !== 'plan' || this.overlay) return;
     this.switchState[id] = 1 - this.switchState[id];
     this.updateSwitchView(id, true);
-    audio.click();
+    audio.plate();
     vibrate(8);
     if (this.level.id === 1 && this.hand) this.pointHandAt(this.goButton.x, this.goButton.y - 20, 'tip_go');
   }
@@ -1256,7 +1256,10 @@ export class GameScene extends Phaser.Scene {
       delay: 900,
       duration: 700,
       onUpdate: () => label.setText(t('dropsWon', { n: Math.round(counter.n) })),
-      onComplete: () => this.tweens.add({ targets: icon, scale: { from: 0.7, to: 0.5 }, duration: 250 }),
+      onComplete: () => {
+        audio.coins();
+        this.tweens.add({ targets: icon, scale: { from: 0.7, to: 0.5 }, duration: 250 });
+      },
     });
     if (withAd) {
       const btn = new Button(this, 130, y, `▶ x2`, {
@@ -1271,7 +1274,7 @@ export class GameScene extends Phaser.Scene {
             this.reward *= 2;
             label.setText(t('dropsWon', { n: this.reward }));
             this.sparkles.explode(14, W / 2 + x0, H / 2 + y);
-            audio.golden();
+            audio.coins();
             btn.destroy();
           }),
       });

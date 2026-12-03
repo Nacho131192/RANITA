@@ -121,7 +121,7 @@ export class ShopScene extends Phaser.Scene {
       cu.setSize(150, 170).setInteractive({ useHandCursor: true });
       cu.on('pointerup', () => {
         this.seat = i;
-        audio.click();
+        audio.boing();
         cu.expect();
         this.refresh();
       });
@@ -458,7 +458,7 @@ export class ShopScene extends Phaser.Scene {
   private buy(it: ShopItem) {
     const err = buyItem(it);
     if (err) return;
-    audio.golden();
+    audio.buy();
     vibrate([20, 40, 20]);
     // Lo comprado se pone solo (las pistas se guardan para cuando hagan falta).
     if (it.cat === 'pistas') this.toast(`${t('shopBought')} ${t('shopHintsOwned', { n: bonusHints() })}`);
@@ -481,7 +481,7 @@ export class ShopScene extends Phaser.Scene {
       if (!ok) return this.toast(t('adFailed'));
       const got = claimAdDrops();
       if (!got) return;
-      audio.golden();
+      audio.coins();
       this.sparkles.explode(20, W - 150, 60);
       this.toast(t('dropsWon', { n: got }));
       this.refresh();

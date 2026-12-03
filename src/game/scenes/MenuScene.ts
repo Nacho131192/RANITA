@@ -127,7 +127,7 @@ export class MenuScene extends Phaser.Scene {
         this.tweens.add({ targets: jar, angle: { from: -6, to: 6 }, duration: 70, yoyo: true, repeat: 2, onComplete: () => jar.setAngle(0) });
         return;
       }
-      audio.golden();
+      audio.tips();
       vibrate(12);
       for (let i = 0; i < Math.min(10, n); i++) {
         const d = this.add.image(x, y - 20, 'drop').setScale(0.36).setDepth(300);
@@ -231,7 +231,7 @@ export class MenuScene extends Phaser.Scene {
         audio.yuck();
         return;
       }
-      audio.golden();
+      audio.buy();
       leafLine.setText(t('leaves', { n: streak().leaves, m: MAX_LEAVES }));
       this.setChip(this.dropsChip, `${drops()}`);
     }, 250);
