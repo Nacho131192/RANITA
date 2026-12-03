@@ -3,7 +3,7 @@ import { dateKey } from '../logic/daily';
 import { DAILY_REWARD, FREE_HINTS_PER_DAY, HINT_COST, LEAF_COST, MAX_LEAVES, claimDay, newStreak, winReward, type Streak } from '../logic/economy';
 
 export interface SaveData {
-  version: 3;
+  version: 4;
   stars: Record<number, number>;
   settings: { sound: boolean; music: boolean; vibration: boolean; lang: 'es' | 'en' };
   /** Noren (cortina de la cocina) elegido. */
@@ -22,13 +22,13 @@ export interface SaveData {
   streak: Streak;
 }
 
-const KEY = 'antojitos.save.v3';
-const OLD_KEYS = ['antojitos.save.v2', 'antojitos.save.v1'];
+const KEY = 'antojitos.save.v4';
+const OLD_KEYS = ['antojitos.save.v3', 'antojitos.save.v2', 'antojitos.save.v1'];
 
 function defaults(): SaveData {
   const lang = (navigator.language || 'es').toLowerCase().startsWith('es') ? 'es' : 'en';
   return {
-    version: 3,
+    version: 4,
     stars: {},
     settings: { sound: true, music: true, vibration: true, lang },
     noren: 'clasico',
@@ -49,10 +49,10 @@ export function load(): SaveData {
   try {
     const raw = localStorage.getItem(KEY);
     const parsed = raw ? (JSON.parse(raw) as SaveData) : null;
-    if (parsed && parsed.version === 3) {
+    if (parsed && parsed.version === 4) {
       cache = { ...d, ...parsed, settings: { ...d.settings, ...parsed.settings } };
     } else {
-      // Partida de una versión anterior: los niveles han cambiado (ahora son de sushi y en horizontal),
+      // Partida de una versión anterior: los niveles han cambiado (en la 4, mesas más difíciles y sin cintas de sobra),
       // así que se empiezan de nuevo. Se conservan los ajustes, las gotas, la racha y los retos hechos.
       const raw2 = OLD_KEYS.map((k) => localStorage.getItem(k)).find(Boolean);
       const old = raw2 ? (JSON.parse(raw2) as Partial<SaveData> & { settings?: Partial<SaveData['settings']> }) : {};

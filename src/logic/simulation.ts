@@ -56,10 +56,13 @@ export class Simulation {
    * combinación de desvíos que, por construcción, es solución.
    */
   readonly recorded: Map<string, Ingredient[]> | null;
+  /** Casillas por las que ha pasado alguna pieza ("fila,columna"), si se pide `trace`. */
+  readonly visited: Set<string> | null;
 
-  constructor(level: Level, switchState: number[], opts: { record?: boolean } = {}) {
+  constructor(level: Level, switchState: number[], opts: { record?: boolean; trace?: boolean } = {}) {
     this.level = level;
     this.recorded = opts.record ? new Map(level.customers.map((f) => [f.id, []])) : null;
+    this.visited = opts.trace ? new Set() : null;
     this.switchState = [...switchState];
     this.queues = new Map(level.dispensers.map((d) => [d.id, [...d.queue]]));
     this.progress = new Map(level.customers.map((f) => [f.id, 0]));
@@ -88,6 +91,8 @@ export class Simulation {
         const target = this.targetOf(item);
         const cell = cellAt(this.level, target.to);
         const from = item.pos;
+        if (this.visited && cell && cell.kind !== 'empty' && !(cell.kind !== 'customer' && cell.kind !== 'basket' && this.occupied(target.to)))
+          this.visited.add(`${target.to.r},${target.to.c}`);
 
         if (!cell || cell.kind === 'empty' || cell.kind === 'dispenser') {
           this.remove(item);

@@ -8,7 +8,7 @@
 // desvíos importen y mide la dificultad.
 import { exitsOf, parseLevel } from './level';
 import { Simulation, simulate } from './simulation';
-import { allConfigs, analyze } from './solver';
+import { allConfigs, analyze, movesToWin, unusedCells } from './solver';
 import { flies, type Dir, type Ingredient, type LevelData } from './types';
 
 export class Rng {
@@ -71,6 +71,10 @@ export interface GenParams {
   minSpecials?: number;
   /** Al elegir los niveles de la fase, evitar repetir las mecánicas del nivel anterior. */
   vary?: boolean;
+  /** Platos que hay que cambiar, como mínimo, desde la posición inicial. Por defecto 1. */
+  minMoves?: number;
+  /** Cruces mínimos (casillas donde se juntan dos cintas). Por defecto 0. */
+  minMerges?: number;
 }
 
 /** Mecánicas especiales que lleva un nivel (para alternarlas). */
@@ -124,7 +128,7 @@ const SWITCH_OUTS: [Dir, Dir][] = [
 /** Intenta generar un nivel; devuelve null si el intento no sirve (es normal: se reintenta). */
 export function generateLevel(rng: Rng, p: GenParams): Candidate | null {
   const cols = rng.int(...p.cols);
-  const rows = rng.int(...p.rows);
+  let rows = rng.int(...p.rows);
   const grid: string[][] = Array.from({ length: rows }, () => Array<string>(cols).fill('.'));
   const outs = new Map<string, [Dir, Dir]>();
   let switchesLeft = rng.int(...p.switches);
@@ -199,6 +203,19 @@ export function generateLevel(rng: Rng, p: GenParams): Candidate | null {
   chosen.forEach((c, i) => (grid[0][c] = letters[i]));
   for (const c of chosen) if (!flowDown(1, c)) return null;
   if (outs.size < minSwitches) return null;
+  // Tablero a la medida: fuera las filas que solo tienen cintas rectas (alargan sin aportar nada).
+  // Todas las piezas cruzan cada fila una vez, así que quitarla no cambia el puzle.
+  for (let r = rows - 2; r >= 1; r--) {
+    if (!grid[r].every((ch) => ch === '.' || ch === 'v')) continue;
+    grid.splice(r, 1);
+    rows--;
+    const moved = [...outs].map(([k, o]): [string, [Dir, Dir]] => {
+      const [rr, cc] = k.split(',').map(Number);
+      return [rr > r ? `${rr - 1},${cc}` : k, o];
+    });
+    outs.clear();
+    for (const [k, o] of moved) outs.set(k, o);
+  }
   const countCh = (ch: string) => grid.reduce((a, row) => a + row.filter((x) => x === ch).length, 0);
   const filterCount = countCh('f');
   if (filterCount < minFilters) return null;
@@ -221,6 +238,21 @@ export function generateLevel(rng: Rng, p: GenParams): Candidate | null {
   const customerCols = rng.shuffle([...ends]).slice(0, customerCount).sort((a, b) => a - b);
   customerCols.forEach((c, i) => (grid[rows - 1][c] = 'FGH'[i]));
   for (const c of ends) if (grid[rows - 1][c] === 'E') grid[rows - 1][c] = 'X';
+
+  // Un noren cuya cinta va a la cocina sin pasar por ningún plato giratorio no aporta nada.
+  for (const c0 of chosen) {
+    let r = 1;
+    let c = c0;
+    for (let guard = 0; guard < rows * cols; guard++) {
+      const ch = grid[r][c];
+      if ('saf'.includes(ch)) break;
+      if (ch === 'X') return null;
+      if ('FGH'.includes(ch)) break;
+      if (ch === '<') c--;
+      else if (ch === '>') c++;
+      else r++;
+    }
+  }
 
   // Desvíos en orden de lectura.
   const switches: LevelData['switches'] = [];
@@ -314,12 +346,17 @@ export function generateLevel(rng: Rng, p: GenParams): Candidate | null {
   losing.sort((a, b) => hamming(b, cfg) - hamming(a, cfg));
   data.start = losing[0];
 
-  const analysis = analyze(parseLevel(data));
+  const final = parseLevel(data);
+  const analysis = analyze(final);
   if (analysis.problems.length) return null;
   if (analysis.solutions.length > p.maxSolutions) return null;
+  if (movesToWin(final, analysis.solutions) < (p.minMoves ?? 1)) return null;
+  // Ninguna cinta de adorno: por cada casilla tiene que pasar algo con alguna combinación.
+  if (unusedCells(final).length) return null;
 
   const items = Object.values(dispensers).reduce((a, q) => a + q.length, 0);
-  const merges = countMerges(parseLevel(data));
+  const merges = countMerges(final);
+  if (merges < (p.minMerges ?? 0)) return null;
   const altCount = alts.filter(Boolean).length;
   const bits = Math.log2(analysis.configs / analysis.solutions.length);
   const score =
@@ -330,7 +367,7 @@ export function generateLevel(rng: Rng, p: GenParams): Candidate | null {
     specialCount.m * 0.7 +
     specialCount.h * 0.6 +
     specialCount.b * 0.9 +
-    items * 0.08 + (customerCount - 1) * 0.6 + merges * 0.25 + (golden ? 0.2 : 0);
+    items * 0.08 + (customerCount - 1) * 0.6 + merges * 0.5 + (golden ? 0.2 : 0);
 
   return {
     data,

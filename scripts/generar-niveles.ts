@@ -42,10 +42,14 @@ const tier = (name: string, seed: number, count: number, params: Partial<GenPara
   name,
   seed,
   count,
-  params: { ...BASE, ...EASY, switches: [2, 3], ...params } as GenParams,
+  params: { ...BASE, ...EASY, switches: [2, 3], minMoves: 2, ...params } as GenParams,
 });
 
 const ALL: Partial<GenParams> = { filters: [0, 1], boxes: [0, 1], muds: [0, 1], mushrooms: [0, 1], bells: [0, 1] };
+
+// Más platos giratorios, una sola solución y al menos un cruce de cintas (el orden importa).
+const W2: Partial<GenParams> = { switches: [3, 4], maxSolutions: 1, minMerges: 1 };
+const W4: Partial<GenParams> = { ...W2, switches: [4, 5], minMoves: 3 };
 
 // Antes de su tutorial no puede aparecer: alterno (5), dos ranas (10), mosca dorada (15).
 const BASIC: Partial<GenParams> = { altChance: 0, twoCustomersChance: 0, goldenChance: 0 };
@@ -55,20 +59,20 @@ const TIERS: Tier[] = [
   tier('Charca: desvíos (3–4)', 101, 2, { ...BASIC }),
   tier('Charca: alternos (7–9)', 102, 3, { ...BASIC, altChance: 0.4 }),
   tier('Charca: dos ranas (12–14)', 103, 3, { ...BASIC, altChance: 0.3, twoCustomersChance: 0.6, dispensers: [1, 3] }),
-  tier('Charca: repaso (17–19)', 104, 3, { altChance: 0.3, twoCustomersChance: 0.3, goldenChance: 0.4, switches: [2, 3] }),
+  tier('Charca: repaso (17–19)', 104, 3, { altChance: 0.3, twoCustomersChance: 0.3, goldenChance: 0.4, switches: [3, 3] }),
   // Mundo 2 · El huerto (21–40). Tutoriales: filtro 25, barro 30, seta 35, campanilla 40.
-  tier('Huerto: cajas (21–24)', 201, 4, { boxes: [1, 1], rows: [6, 9] }),
-  tier('Huerto: filtros (26–29)', 202, 4, { filters: [1, 1], rows: [6, 9] }),
-  tier('Huerto: barro (31–34)', 203, 4, { ...MID, dispensers: [2, 3], muds: [1, 1], switches: [2, 3] }),
-  tier('Huerto: setas (36–39)', 204, 4, { ...MID, mushrooms: [1, 1], switches: [2, 3] }),
+  tier('Huerto: cajas (21–24)', 201, 4, { ...W2, boxes: [1, 1], rows: [6, 9] }),
+  tier('Huerto: filtros (26–29)', 202, 4, { ...W2, filters: [1, 1], rows: [6, 9] }),
+  tier('Huerto: barro (31–34)', 203, 4, { ...MID, ...W2, dispensers: [2, 3], muds: [1, 1] }),
+  tier('Huerto: setas (36–39)', 204, 4, { ...MID, ...W2, mushrooms: [1, 1] }),
   // Del 41 en adelante: siempre al menos 2 mecánicas, alternándolas.
-  tier('Bosque: campanillas y algo más (41–43)', 301, 3, { ...MID, ...ALL, bells: [1, 1], switches: [2, 3], minSpecials: 2, vary: true }),
-  tier('Bosque: mezcla (44–56)', 302, 13, { ...MID, ...ALL, switches: [2, 4], minSpecials: 2, vary: true }),
-  tier('Bosque: tres clientes (57–60)', 303, 4, { ...MID, ...ALL, cols: [6, 6], switches: [3, 4], threeCustomersChance: 1, customers: [3, 3], minSpecials: 2, vary: true }),
-  tier('Noche: mezcla difícil (61–72)', 401, 12, { ...MID, ...ALL, switches: [3, 4], altChance: 0.35, twoCustomersChance: 0.5, minSpecials: 2, vary: true }),
-  tier('Noche: tres clientes (73–80)', 402, 8, { ...MID, ...ALL, cols: [6, 6], switches: [3, 4], altChance: 0.35, threeCustomersChance: 1, customers: [3, 3], minSpecials: 2, vary: true }),
-  tier('Nieve: todo junto (81–90)', 501, 10, { ...HARD, ...ALL, switches: [3, 4], threeCustomersChance: 0.3, minSpecials: 2, vary: true }),
-  tier('Nieve: maestros (91–100)', 502, 10, { ...HARD, ...ALL, filters: [0, 2], maxSolutions: 1, switches: [4, 5], threeCustomersChance: 0.3, minSpecials: 2, vary: true }),
+  tier('Bosque: campanillas y algo más (41–43)', 301, 3, { ...MID, ...ALL, ...W2, bells: [1, 1], minSpecials: 2, vary: true }),
+  tier('Bosque: mezcla (44–56)', 302, 13, { ...MID, ...ALL, ...W2, switches: [3, 5], minSpecials: 2, vary: true }),
+  tier('Bosque: tres clientes (57–60)', 303, 4, { ...MID, ...ALL, ...W2, cols: [6, 6], switches: [3, 5], threeCustomersChance: 1, customers: [3, 3], minSpecials: 2, vary: true }),
+  tier('Noche: mezcla difícil (61–72)', 401, 12, { ...MID, ...ALL, ...W4, altChance: 0.35, twoCustomersChance: 0.5, minSpecials: 2, vary: true }),
+  tier('Noche: tres clientes (73–80)', 402, 8, { ...MID, ...ALL, ...W4, cols: [6, 6], altChance: 0.35, threeCustomersChance: 1, customers: [3, 3], minSpecials: 2, vary: true }),
+  tier('Nieve: todo junto (81–90)', 501, 10, { ...HARD, ...ALL, ...W4, threeCustomersChance: 0.3, minSpecials: 2, vary: true }),
+  tier('Nieve: maestros (91–100)', 502, 10, { ...HARD, ...ALL, ...W4, filters: [0, 2], switches: [5, 6], threeCustomersChance: 0.3, minSpecials: 2, vary: true }),
 ];
 
 /** Números de nivel libres (los manuales ya tienen el suyo). */

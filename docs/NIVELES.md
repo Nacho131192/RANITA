@@ -104,9 +104,11 @@ Cómo funciona (`src/logic/generator.ts`):
 1. Construye al azar una red de cintas que solo bajan o van de lado, así que nunca hay bucles. Ningún desvío devuelve un ingrediente por donde vino ni apunta de lado a otro desvío. Si la fase lo pide, algunos desvíos son filtros y algunas bajadas llevan una caja de espera.
 2. Reparte ingredientes al azar y elige una combinación de desvíos. Con ella «graba» qué recibe cada cliente: esa es su comanda. Por eso el nivel siempre tiene solución.
 3. Lo descarta si hay más de una o dos soluciones, si algún desvío no importa (cambiarlo no hace perder), si una caja, barro, seta o campanilla no cambia nada (con una cinta normal en su lugar los clientes recibirían lo mismo), si no hay nada que separar o si la comanda es demasiado larga.
-4. La posición inicial es la combinación perdedora más alejada de la solución.
-5. Puntúa la dificultad: combinaciones posibles frente a soluciones, desvíos alternos, número de piezas, clientes y cruces.
-6. De cada fase genera ~160 candidatos y elige los que tocan, de fácil a difícil, con un pico cada 4 niveles (dientes de sierra).
+   También lo descarta si sobra alguna cinta: si un noren va directo a la cocina sin pasar por ningún plato giratorio, o si por alguna casilla no pasa ninguna pieza con ninguna combinación.
+4. Tablero a la medida: quita las filas que solo tienen cintas rectas (todas las piezas las cruzan una vez, así que el puzle no cambia y el tablero queda más compacto).
+5. La posición inicial es la combinación perdedora más alejada de la solución. `minMoves` exige cambiar al menos esos platos para ganar (2 en general, 3 desde el restaurante 4) y `minMerges`, al menos ese número de cruces (1 desde el restaurante 2).
+6. Puntúa la dificultad: combinaciones posibles frente a soluciones, desvíos alternos, número de piezas, clientes y cruces (los cruces pesan más: obligan a pensar en el orden).
+7. De cada fase genera ~160 candidatos y elige los que tocan, de fácil a difícil, con un pico cada 4 niveles (dientes de sierra).
 
 Las fases, cuántos niveles tiene cada una y qué se permite en ellas se configuran al principio de `scripts/generar-niveles.ts`. Es reproducible: con las mismas semillas salen siempre los mismos niveles. Para cambiar un nivel concreto que no guste, cambia la semilla de su fase o copia el nivel a `niveles.json` y edítalo a mano.
 

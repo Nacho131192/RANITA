@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { generateLevel, generateTier, Rng, type GenParams } from '../src/logic/generator';
 import { parseLevel } from '../src/logic/level';
 import { simulate } from '../src/logic/simulation';
-import { analyze } from '../src/logic/solver';
+import { analyze, unusedCells } from '../src/logic/solver';
 
 const params: GenParams = {
   cols: [5, 7],
@@ -45,6 +45,7 @@ describe('generador', () => {
         });
       }
       expect(level.cols).toBeLessThanOrEqual(7);
+      expect(unusedCells(level)).toEqual([]);
     }
     expect(ok).toBe(30);
   });

@@ -1,5 +1,5 @@
 import { cellAt, exitsOf, step } from './level';
-import { simulate } from './simulation';
+import { Simulation, simulate } from './simulation';
 import type { Level, Outcome } from './types';
 
 export interface Analysis {
@@ -80,4 +80,29 @@ export function hint(level: Level, current: number[]): { switchId: number; state
   }
   const i = best.findIndex((v, idx) => v !== current[idx]);
   return i === -1 ? null : { switchId: i, state: best[i] };
+}
+
+/**
+ * Casillas de cinta (o salidas) por las que no pasa ninguna pieza con ninguna
+ * combinación de platos: sobran, solo son ruido visual.
+ */
+export function unusedCells(level: Level): string[] {
+  const used = new Set<string>();
+  for (const cfg of allConfigs(level.switchCount)) {
+    const sim = new Simulation(level, cfg, { trace: true });
+    while (!sim.done) sim.step();
+    for (const k of sim.visited!) used.add(k);
+  }
+  const out: string[] = [];
+  for (let r = 0; r < level.rows; r++)
+    for (let c = 0; c < level.cols; c++) {
+      const kind = level.grid[r][c].kind;
+      if (kind !== 'empty' && kind !== 'dispenser' && !used.has(`${r},${c}`)) out.push(`${r},${c}`);
+    }
+  return out;
+}
+
+/** Cuántos platos hay que cambiar, como mínimo, desde la posición inicial para ganar. */
+export function movesToWin(level: Level, solutions: number[][]): number {
+  return Math.min(...solutions.map((s) => s.reduce((a, v, i) => a + (v !== level.start[i] ? 1 : 0), 0)));
 }

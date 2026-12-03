@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { LEVELS } from '../src/levels';
 import { TOTAL_LEVELS, WORLDS, worldOf } from '../src/levels/mundos';
-import { analyze } from '../src/logic/solver';
+import { analyze, movesToWin, unusedCells } from '../src/logic/solver';
+import { LEVEL_DATA as MANUAL } from '../src/levels/manuales';
 import type { Level } from '../src/logic/types';
 
 /** Primera aparición permitida de cada mecánica (su nivel tutorial). */
@@ -59,6 +60,15 @@ describe('niveles', () => {
 
   it('ningún nivel pasa de 6 filas en pantalla (así las casillas se ven grandes)', () => {
     for (const l of LEVELS) expect(l.rows, `nivel ${l.id}`).toBeLessThanOrEqual(6);
+  });
+
+  it('ninguna cinta sobra: por cada casilla pasa alguna pieza con alguna combinación', () => {
+    for (const l of LEVELS) expect(unusedCells(l), `nivel ${l.id}`).toEqual([]);
+  });
+
+  it('fuera de los tutoriales hay que cambiar al menos 2 platos para ganar', () => {
+    const manual = new Set(MANUAL.map((d) => d.id));
+    for (const l of LEVELS) if (!manual.has(l.id)) expect(movesToWin(l, analyze(l).solutions), `nivel ${l.id}`).toBeGreaterThanOrEqual(2);
   });
 
   for (const level of LEVELS) {

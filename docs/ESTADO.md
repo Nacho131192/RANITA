@@ -1,14 +1,14 @@
 # Estado del proyecto y siguientes pasos
 
 > Léeme al empezar una sesión nueva. Resume dónde estamos, qué se decidió (y por qué) y qué toca ahora.
-> Última actualización: 3 de diciembre de 2026 (versión 0.3).
+> Última actualización: 3 de diciembre de 2026 (versión 0.4).
 
 ## Dónde estamos
 
 **Antojitos** es un puzle para móvil **en horizontal**: una barra de sushi giratorio. Los platos salen de la cocina (por un noren) y recorren cintas; el jugador coloca los **platos giratorios** (desvíos) y pulsa «¡A servir!». Cada **cliente** quiere sus piezas en el orden de su **comanda**. Si le llega algo que no ha pedido, se lo come igual y pone cara de asco (se pierde y se reintenta al momento, sin castigos).
 
 - Publicado en https://nacho131192.github.io/RANITA/ (cada subida a `main` se publica sola).
-- 100 mesas en 5 restaurantes, 146 pruebas automáticas que pasan.
+- 100 mesas en 5 restaurantes, 148 pruebas automáticas que pasan.
 - El usuario (Nacho) lo prueba en su móvil y con amigos.
 
 ### Qué tiene el juego ahora
@@ -54,7 +54,7 @@
 ## Siguientes pasos (en este orden)
 
 1. **Hecho (3 dic):** Nacho revisó el móvil: comandas legibles, velocidad perfecta, nada cortado. Se separaron las comandas del borde de arriba y se agrandaron los iconos de las comandas, las colas y las piezas. **Mika se queda**: se harán gráficos nuevos para todo el juego.
-2. **Diseño de niveles (pendiente de aprobar):** los compañeros de Nacho dicen que es divertido pero a veces demasiado fácil, y que hay cintas que sobran (tramos largos rectos sin sentido). Hasta la mesa 40, la mayoría tiene 1 o 2 platos giratorios (30 de 40); desde la 41, sobre todo 3 o 4, y solo 2 mesas tienen 5.
+2. **Hecho (3 dic): niveles más difíciles y sin cintas de sobra.** Los compañeros de Nacho decían que a veces era demasiado fácil y que había cintas sin sentido. Ahora: tableros recortados a la medida del puzle, ninguna cinta por la que no pase nada, ningún noren que vaya directo a la cocina, más platos giratorios (2–3 en el restaurante 1, 3–4 en el 2, 3–5 en el 3, 4–5 en el 4 y 4–6 en el 5), una sola solución desde el restaurante 2, al menos un cruce de cintas y hay que cambiar 2 platos o más (3 desde el restaurante 4). El guardado pasa a la versión 4: el progreso empieza de nuevo y se conservan gotas, racha y ajustes. **Pendiente:** que Nacho y sus compañeros digan si ahora la dificultad está bien o se pasa.
 3. **Segunda prueba con 3–5 personas** sin explicarles nada (la hace el usuario). Fijarse en si entienden el juego en los primeros minutos, hasta qué mesa llegan, dónde se atascan y si piden «una más». Los cambios de tema y de ritmo no se han probado todavía con nadie.
 4. **Ajustar según la prueba:** dificultad, tutoriales que no se entiendan (vigilar el **wasabi**, que es el más sutil) y equilibrio de gotas y pistas.
 5. **Analítica básica** (GameAnalytics, gratis): en qué mesa abandona la gente y cuántos vuelven al día siguiente.
@@ -67,5 +67,5 @@
 - Las reglas están en `src/logic/` (sin Phaser, con pruebas). Lo visual está en `src/game/`.
 - Los niveles se guardan **en vertical** y se juegan **girados** (`src/logic/orientation.ts`). En `scripts/generar-niveles.ts`, `cols` son las filas en pantalla y `rows` las columnas.
 - Hay nombres internos heredados de la rana: `dispenser` = noren, `basket` = devolución a cocina, `box` = campana de cristal, `mud` = wasabi, `mushroom` = tabla del itamae, `bell` = campanilla, `filter` = itamae, `golden`/`toro` = pieza de oro, `customer` = cliente.
-- El guardado va por la versión 3 (`src/game/storage.ts`). Si cambian otra vez los niveles, subir la versión y conservar ajustes, gotas y racha.
+- El guardado va por la versión 4 (`src/game/storage.ts`). Si cambian otra vez los niveles, subir la versión y conservar ajustes, gotas y racha.
 - Para revisar pantallas sin móvil: `npm run dev` y abrir `?nivel=N`, `?mundo=N`, `?reto` o `?escena=Wardrobe`. En la nube hay Chromium con Playwright para hacer capturas (probar a 844 × 390, tamaño de móvil en horizontal).
