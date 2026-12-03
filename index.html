@@ -9,7 +9,15 @@
     <title>Antojitos</title>
     <style>
       html, body { margin: 0; height: 100%; background: #f3efe7; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; }
-      #game { width: 100vw; height: 100vh; height: 100dvh; }
+      /* El juego ocupa solo la zona visible: lejos de la muesca, de las esquinas redondeadas
+         y de la barra de inicio del móvil (las «zonas seguras» que da el navegador). */
+      #game {
+        position: fixed;
+        top: max(env(safe-area-inset-top, 0px), 4px);
+        bottom: max(env(safe-area-inset-bottom, 0px), 4px);
+        left: max(env(safe-area-inset-left, 0px), 10px);
+        right: max(env(safe-area-inset-right, 0px), 10px);
+      }
       canvas { display: block; }
       /* El juego es horizontal: en un móvil en vertical se pide girarlo. */
       #rotate { display: none; position: fixed; inset: 0; z-index: 10; background: #f3efe7; color: #2b2522;
