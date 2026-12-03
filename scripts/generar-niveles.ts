@@ -15,18 +15,22 @@ const BASE: Omit<GenParams, 'cols' | 'rows' | 'dispensers' | 'switches' | 'altCh
 };
 
 /**
+ * Tamaño: aquí `cols` y `rows` son del nivel en vertical; en el juego se ve girado,
+ * así que `cols` son las filas en pantalla (como mucho 6, para que las casillas sean
+ * grandes) y `rows` las columnas (hasta 9, aprovechando el ancho).
+ *
  * Fases de dificultad, en orden. Los niveles manuales (tutoriales) tienen número
  * fijo y los generados rellenan los huecos entre ellos, así que el número de
  * niveles de cada fase tiene que cuadrar con esos huecos (ver src/levels/mundos.ts).
  * La dificultad sube dentro de cada fase en dientes de sierra.
  */
-const EASY: Partial<GenParams> = { cols: [5, 6], rows: [5, 7], dispensers: [1, 2], altChance: 0.2, twoCustomersChance: 0.15, goldenChance: 0.15 };
-const MID: Partial<GenParams> = { items: [3, 6], cols: [5, 7], rows: [6, 8], dispensers: [1, 3], altChance: 0.3, twoCustomersChance: 0.3, goldenChance: 0.25 };
+const EASY: Partial<GenParams> = { cols: [5, 6], rows: [6, 8], dispensers: [1, 2], altChance: 0.2, twoCustomersChance: 0.15, goldenChance: 0.15 };
+const MID: Partial<GenParams> = { items: [3, 6], cols: [5, 6], rows: [6, 9], dispensers: [1, 3], altChance: 0.3, twoCustomersChance: 0.3, goldenChance: 0.25 };
 const HARD: Partial<GenParams> = {
   kinds: ['salmon', 'atun', 'tamago', 'pepino'],
   items: [3, 6],
-  cols: [6, 7],
-  rows: [6, 8],
+  cols: [6, 6],
+  rows: [7, 9],
   dispensers: [2, 3],
   altChance: 0.4,
   twoCustomersChance: 0.35,
@@ -53,16 +57,16 @@ const TIERS: Tier[] = [
   tier('Charca: dos ranas (12–14)', 103, 3, { ...BASIC, altChance: 0.3, twoCustomersChance: 0.6, dispensers: [1, 3] }),
   tier('Charca: repaso (17–19)', 104, 3, { altChance: 0.3, twoCustomersChance: 0.3, goldenChance: 0.4, switches: [2, 3] }),
   // Mundo 2 · El huerto (21–40). Tutoriales: filtro 25, barro 30, seta 35, campanilla 40.
-  tier('Huerto: cajas (21–24)', 201, 4, { boxes: [1, 1], rows: [6, 8] }),
-  tier('Huerto: filtros (26–29)', 202, 4, { filters: [1, 1], rows: [6, 8] }),
+  tier('Huerto: cajas (21–24)', 201, 4, { boxes: [1, 1], rows: [6, 9] }),
+  tier('Huerto: filtros (26–29)', 202, 4, { filters: [1, 1], rows: [6, 9] }),
   tier('Huerto: barro (31–34)', 203, 4, { ...MID, dispensers: [2, 3], muds: [1, 1], switches: [2, 3] }),
   tier('Huerto: setas (36–39)', 204, 4, { ...MID, mushrooms: [1, 1], switches: [2, 3] }),
   // Del 41 en adelante: siempre al menos 2 mecánicas, alternándolas.
   tier('Bosque: campanillas y algo más (41–43)', 301, 3, { ...MID, ...ALL, bells: [1, 1], switches: [2, 3], minSpecials: 2, vary: true }),
   tier('Bosque: mezcla (44–56)', 302, 13, { ...MID, ...ALL, switches: [2, 4], minSpecials: 2, vary: true }),
-  tier('Bosque: tres clientes (57–60)', 303, 4, { ...MID, ...ALL, cols: [6, 7], switches: [3, 4], threeCustomersChance: 1, customers: [3, 3], minSpecials: 2, vary: true }),
+  tier('Bosque: tres clientes (57–60)', 303, 4, { ...MID, ...ALL, cols: [6, 6], switches: [3, 4], threeCustomersChance: 1, customers: [3, 3], minSpecials: 2, vary: true }),
   tier('Noche: mezcla difícil (61–72)', 401, 12, { ...MID, ...ALL, switches: [3, 4], altChance: 0.35, twoCustomersChance: 0.5, minSpecials: 2, vary: true }),
-  tier('Noche: tres clientes (73–80)', 402, 8, { ...MID, ...ALL, cols: [6, 7], switches: [3, 4], altChance: 0.35, threeCustomersChance: 1, customers: [3, 3], minSpecials: 2, vary: true }),
+  tier('Noche: tres clientes (73–80)', 402, 8, { ...MID, ...ALL, cols: [6, 6], switches: [3, 4], altChance: 0.35, threeCustomersChance: 1, customers: [3, 3], minSpecials: 2, vary: true }),
   tier('Nieve: todo junto (81–90)', 501, 10, { ...HARD, ...ALL, switches: [3, 4], threeCustomersChance: 0.3, minSpecials: 2, vary: true }),
   tier('Nieve: maestros (91–100)', 502, 10, { ...HARD, ...ALL, filters: [0, 2], maxSolutions: 1, switches: [4, 5], threeCustomersChance: 0.3, minSpecials: 2, vary: true }),
 ];

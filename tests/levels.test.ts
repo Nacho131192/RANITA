@@ -57,14 +57,17 @@ describe('niveles', () => {
     }
   });
 
+  it('ningún nivel pasa de 6 filas en pantalla (así las casillas se ven grandes)', () => {
+    for (const l of LEVELS) expect(l.rows, `nivel ${l.id}`).toBeLessThanOrEqual(6);
+  });
+
   for (const level of LEVELS) {
     it(`el nivel ${level.id} es válido, tiene solución y no se gana sin tocar nada`, () => {
       const a = analyze(level);
       expect(a.problems).toEqual([]);
       expect(a.solutions.length).toBeGreaterThan(0);
-      // En horizontal: como mucho 8 columnas y 7 filas.
-      expect(level.cols).toBeLessThanOrEqual(8);
-      expect(level.rows).toBeLessThanOrEqual(7);
+      // En horizontal: como mucho 9 columnas.
+      expect(level.cols).toBeLessThanOrEqual(9);
     });
   }
 });
