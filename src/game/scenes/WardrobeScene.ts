@@ -1,19 +1,22 @@
 import Phaser from 'phaser';
 import { TOTAL_LEVELS, WORLDS, worldOf } from '../../levels/mundos';
 import { audio, vibrate } from '../audio';
-import { HATS, newHats, type Hat } from '../collection';
-import { Frog } from '../Frog';
-import { drawHat, hatMid } from '../hats';
-import { t } from '../i18n';
-import { currentHat, markHatsSeen, nextLevel, setHat } from '../storage';
-import { COLORS, TEXT, W, textStyle } from '../theme';
+import { NOREN, newNoren, type Noren } from '../collection';
+import { t, type StringKey } from '../i18n';
+import { currentNoren, markNorenSeen, nextLevel, setNoren } from '../storage';
+import { COLORS, H, TEXT, textStyle } from '../theme';
 import { goTo, iconButton } from '../ui';
 import { ambient, hex, themeOf, worldBackground } from '../worlds';
 
-/** El armario: Rani se prueba los sombreros que ha ganado. */
+const CARD = 150;
+const GAP = 14;
+const COLS = 5;
+
+/** La colección de noren: la cortina por la que salen los platos de la cocina. */
 export class WardrobeScene extends Phaser.Scene {
-  private frog!: Frog;
-  private cards: { hat: Hat; frame: Phaser.GameObjects.Graphics; tag: Phaser.GameObjects.Text }[] = [];
+  private preview!: Phaser.GameObjects.Image;
+  private previewName!: Phaser.GameObjects.Text;
+  private cards: { item: Noren; frame: Phaser.GameObjects.Graphics; tag: Phaser.GameObjects.Text }[] = [];
   private sparkles!: Phaser.GameObjects.Particles.ParticleEmitter;
 
   constructor() {
@@ -27,14 +30,25 @@ export class WardrobeScene extends Phaser.Scene {
     worldBackground(this, wi);
     ambient(this, wi);
 
-    iconButton(this, 66, 66, '‹', () => goTo(this, 'Menu'));
-    this.add.text(W / 2, 66, t('wardrobeTitle'), textStyle(46, th.ink)).setOrigin(0.5);
+    const plate = this.add.graphics();
+    plate.fillStyle(0xfffdf6, th.dark ? 0.14 : 0.85);
+    plate.fillRoundedRect(8, 8, 660, 96, 20);
+    iconButton(this, 50, 50, '‹', () => goTo(this, 'Menu'), 72);
+    this.add.text(110, 22, t('wardrobeTitle'), { ...textStyle(34, th.ink), fontFamily: '"Shippori Mincho", serif', fontStyle: '800' });
+    this.add.text(112, 70, t('wardrobeSub'), textStyle(17, th.inkSoft, false));
 
-    // Rani en su nenúfar, como en un probador.
-    this.add.ellipse(W / 2, 380, 380, 110, 0xffffff, th.dark ? 0.12 : 0.45);
-    this.add.image(W / 2, 355, 'lilypad').setScale(1.9, 0.8);
-    this.frog = new Frog(this, W / 2, 285).setScale(1.35);
-    this.frog.setHat(currentHat());
+    // La cortina elegida, grande, colgada sobre la entrada de la cocina.
+    const px = 230;
+    const py = 380;
+    const door = this.add.graphics();
+    door.fillStyle(0x2b2522, 1);
+    door.fillRect(px - 150, py - 150, 300, 330);
+    door.fillStyle(0x3a3330, 1);
+    door.fillRect(px - 136, py - 120, 272, 300);
+    this.preview = this.add.image(px, py - 30, `noren-${currentNoren()}`).setScale(2.3).setOrigin(0.5, 0.25);
+    this.tweens.add({ targets: this.preview, angle: { from: -1.5, to: 1.5 }, duration: 1600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    this.previewName = this.add.text(px, py + 210, t(`noren_${currentNoren()}` as StringKey), textStyle(24, th.ink)).setOrigin(0.5);
+
     this.sparkles = this.add.particles(0, 0, 'sparkle', {
       speed: { min: 80, max: 260 },
       lifespan: 700,
@@ -43,82 +57,77 @@ export class WardrobeScene extends Phaser.Scene {
       emitting: false,
     }).setDepth(50);
 
-    const fresh = newHats();
-    markHatsSeen(HATS.filter((h) => h.unlocked()).map((h) => h.id));
+    const fresh = newNoren();
+    markNorenSeen(NOREN.filter((h) => h.unlocked()).map((h) => h.id));
 
-    const cols = 4;
-    const cw = 162;
-    const ch = 164;
-    HATS.forEach((hat, i) => {
-      const col = i % cols;
-      const row = Math.floor(i / cols);
-      const inRow = Math.min(cols, HATS.length - row * cols);
-      const x = W / 2 + (col - (inRow - 1) / 2) * (cw + 14);
-      const y = 530 + row * (ch + 12);
-      this.card(hat, x, y, cw, ch, fresh.includes(hat.id));
+    const left = 470;
+    const top = 130;
+    NOREN.forEach((item, i) => {
+      const col = i % COLS;
+      const row = Math.floor(i / COLS);
+      const x = left + col * (CARD + GAP) + CARD / 2;
+      const y = top + row * (CARD + GAP + 14) + CARD / 2;
+      this.card(item, x, y, fresh.includes(item.id));
     });
     this.refresh();
-    this.cameras.main.fadeIn(250, 255, 250, 240);
+    this.cameras.main.fadeIn(250, 243, 239, 231);
+    void H;
   }
 
-  private card(hat: Hat, x: number, y: number, w: number, h: number, isNew: boolean) {
-    const unlocked = hat.unlocked();
+  private card(item: Noren, x: number, y: number, isNew: boolean) {
+    const unlocked = item.unlocked();
     const c = this.add.container(x, y);
     const bg = this.add.graphics();
-    bg.fillStyle(COLORS.panelEdge, 1);
-    bg.fillRoundedRect(-w / 2, -h / 2 + 6, w, h, 28);
-    bg.fillStyle(unlocked ? COLORS.panel : 0xece6da, 1);
-    bg.fillRoundedRect(-w / 2, -h / 2, w, h, 28);
+    bg.fillStyle(0x000000, 0.12);
+    bg.fillRoundedRect(-CARD / 2 + 3, -CARD / 2 + 6, CARD, CARD + 14, 16);
+    bg.fillStyle(unlocked ? 0xfffdf6 : 0xece6da, 1);
+    bg.fillRoundedRect(-CARD / 2, -CARD / 2, CARD, CARD + 14, 16);
+    bg.lineStyle(2.5, 0x2b2522, 1);
+    bg.strokeRoundedRect(-CARD / 2, -CARD / 2, CARD, CARD + 14, 16);
     const frame = this.add.graphics();
-    const art = this.add.graphics({ x: 0, y: -26 - hatMid(hat.id) * 0.58 }).setScale(0.58);
-    drawHat(art, hat.id);
-    if (hat.id === 'ninguno') {
-      art.lineStyle(8, 0xd8d2c4, 1);
-      art.strokeCircle(0, -20, 34);
-      art.lineBetween(-24, 4, 24, -44);
-    }
-    if (!unlocked) art.setAlpha(0.18);
-    const name = this.add.text(0, h / 2 - 52, t(`hat_${hat.id}` as never), { ...textStyle(19, unlocked ? TEXT.dark : TEXT.soft), wordWrap: { width: w - 12 } }).setOrigin(0.5);
-    const how = t(hat.how, { n: hat.n ?? 0, w: hat.world !== undefined ? t(`world_${WORLDS[hat.world].key}`) : '' });
-    const tag = this.add.text(0, h / 2 - 20, unlocked ? '' : how, { ...textStyle(14, TEXT.soft, false), wordWrap: { width: w - 14 } }).setOrigin(0.5);
+    const art = this.add.image(0, -18, `noren-${item.id}`).setScale(0.78);
+    if (!unlocked) art.setAlpha(0.22);
+    const name = this.add.text(0, CARD / 2 - 26, t(`noren_${item.id}` as StringKey), textStyle(17, unlocked ? TEXT.dark : TEXT.soft)).setOrigin(0.5);
+    const how = t(item.how, { n: item.n ?? 0, w: item.world !== undefined ? t(`world_${WORLDS[item.world].key}`) : '' });
+    const tag = this.add.text(0, CARD / 2 - 2, unlocked ? '' : how, { ...textStyle(12, TEXT.soft, false), wordWrap: { width: CARD - 12 } }).setOrigin(0.5);
     c.add([bg, frame, art, name, tag]);
-    if (!unlocked) c.add(this.add.image(w / 2 - 24, -h / 2 + 24, 'lock').setScale(0.34));
+    if (!unlocked) c.add(this.add.image(CARD / 2 - 22, -CARD / 2 + 22, 'lock').setScale(0.3));
     if (isNew) {
-      const b = this.add.text(-w / 2 + 14, -h / 2 + 12, t('new'), textStyle(18, TEXT.white)).setBackgroundColor(hex(COLORS.danger)).setPadding(8, 4, 8, 4);
+      const b = this.add.text(-CARD / 2 + 10, -CARD / 2 + 8, t('new'), textStyle(14, TEXT.white)).setBackgroundColor(hex(COLORS.danger)).setPadding(6, 3, 6, 3);
       c.add(b);
       this.tweens.add({ targets: b, scale: 1.1, duration: 500, yoyo: true, repeat: -1 });
     }
-    c.setSize(w, h).setInteractive({ useHandCursor: true });
+    c.setSize(CARD, CARD + 14).setInteractive({ useHandCursor: true });
     c.on('pointerup', () => {
       if (!unlocked) {
         audio.yuck();
         this.tweens.add({ targets: c, x: x + 8, duration: 50, yoyo: true, repeat: 3 });
         return;
       }
-      setHat(hat.id);
-      this.frog.setHat(hat.id);
-      this.frog.celebrate();
-      this.sparkles.explode(16, W / 2, 200);
+      setNoren(item.id);
+      this.preview.setTexture(`noren-${item.id}`);
+      this.previewName.setText(t(`noren_${item.id}` as StringKey));
+      this.tweens.add({ targets: this.preview, scaleY: { from: 2.0, to: 2.3 }, duration: 300, ease: 'Back.easeOut' });
+      this.sparkles.explode(16, this.preview.x, this.preview.y + 60);
       audio.golden();
       vibrate(10);
-      this.time.delayedCall(800, () => this.frog.setMood('idle'));
       this.refresh();
     });
     c.setScale(0.6).setAlpha(0);
-    this.tweens.add({ targets: c, scale: 1, alpha: 1, duration: 260, delay: 60 + this.cards.length * 40, ease: 'Back.easeOut' });
-    this.cards.push({ hat, frame, tag });
+    this.tweens.add({ targets: c, scale: 1, alpha: 1, duration: 260, delay: 60 + this.cards.length * 35, ease: 'Back.easeOut' });
+    this.cards.push({ item, frame, tag });
   }
 
-  /** Marca el sombrero que lleva puesto. */
+  /** Marca el noren que está colgado. */
   private refresh() {
-    const worn = currentHat();
-    for (const { hat, frame, tag } of this.cards) {
+    const worn = currentNoren();
+    for (const { item, frame, tag } of this.cards) {
       frame.clear();
-      if (hat.id === worn) {
-        frame.lineStyle(7, COLORS.frog, 1);
-        frame.strokeRoundedRect(-81, -82, 162, 164, 28);
-        tag.setText(t('wearing')).setColor('#3a9a3a');
-      } else if (hat.unlocked()) {
+      if (item.id === worn) {
+        frame.lineStyle(6, 0x4f8a5a, 1);
+        frame.strokeRoundedRect(-CARD / 2, -CARD / 2, CARD, CARD + 14, 16);
+        tag.setText(t('wearing')).setColor('#3a7a4a');
+      } else if (item.unlocked()) {
         tag.setText('');
       }
     }

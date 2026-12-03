@@ -27,7 +27,7 @@ Si no quedan pistas gratis ni gotas, y la plataforma tiene anuncios, se puede ve
 - Cada día que abres el juego y recoges el regalo, la racha sube uno. El regalo sale solo una vez al día al entrar en el menú, y también al tocar el contador de la llama o de las gotas.
 - Si faltas, las **hojas de descanso** salvan la racha (una por día perdido). Se regala una cada semana; se pueden comprar con gotas.
 - Si faltas más días de los que cubren tus hojas, empiezas otra racha. La mejor racha se guarda.
-- Sombreros por racha (cuenta la mejor, así no se pierden): girasol (7 días), arcoíris (30) y tiara de luna (100).
+- Noren por racha (cuenta la mejor, así no se pierden): girasol (7 días), arcoíris (30) y monte Fuji (100).
 
 ## Anuncios con recompensa
 

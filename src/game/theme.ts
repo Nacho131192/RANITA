@@ -1,7 +1,7 @@
 // Paleta, tamaños y tipografía del juego.
 
-export const W = 720;
-export const H = 1280;
+export const W = 1280;
+export const H = 720;
 
 export const COLORS = {
   bg: 0xdff0da,
@@ -11,12 +11,12 @@ export const COLORS = {
   belt: 0xcbb9a4,
   beltEdge: 0xa8937c,
   chevron: 0xfff6e8,
-  switchFixed: 0xff9a76,
-  switchFixedDark: 0xd96f4c,
-  switchAlt: 0x5fc2bd,
-  switchAltDark: 0x3a948f,
-  switchFilter: 0xb59cf0,
-  switchFilterDark: 0x8a6fcc,
+  switchFixed: 0xc8452f,
+  switchFixedDark: 0x8f2d1e,
+  switchAlt: 0x2c3e66,
+  switchAltDark: 0x1b2742,
+  switchFilter: 0xe2c592,
+  switchFilterDark: 0xa8875a,
   crate: 0xe2b77c,
   crateDark: 0xa9784a,
   crateInside: 0x7a5434,

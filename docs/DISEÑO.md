@@ -1,5 +1,8 @@
 # Documento de diseño — «Antojitos» (nombre provisional)
 
+> **Tema actual (versión 0.3): barra de sushi en horizontal.** Tras las pruebas con jugadores, la rana y los insectos se cambiaron por una barra de sushi giratorio: los platos salen de la cocina por un noren, el jugador mueve los platos giratorios y cada cliente (Tanaka, Kenta, Mika y la abuela Haru, que se turnan) quiere sus piezas en el orden de su comanda. Si le llega algo que no ha pedido, se lo come igual y pone cara de asco. Las reglas son las mismas; este documento conserva el diseño original como referencia.
+
+
 > **Versión 1** · 3 de diciembre de 2026 · Fase 0.1 de [HOJA_DE_RUTA.md](HOJA_DE_RUTA.md)
 > Decisiones tomadas por Claude a petición del usuario. Todo es revisable tras el prototipo.
 

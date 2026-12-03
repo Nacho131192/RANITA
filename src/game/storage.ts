@@ -3,13 +3,13 @@ import { dateKey } from '../logic/daily';
 import { DAILY_REWARD, FREE_HINTS_PER_DAY, HINT_COST, LEAF_COST, MAX_LEAVES, claimDay, newStreak, winReward, type Streak } from '../logic/economy';
 
 export interface SaveData {
-  version: 2;
+  version: 3;
   stars: Record<number, number>;
   settings: { sound: boolean; music: boolean; vibration: boolean; lang: 'es' | 'en' };
-  /** Sombrero que lleva Rani. */
-  hat: string;
-  /** Sombreros que el jugador ya ha visto desbloqueados (para marcar los nuevos). */
-  seenHats: string[];
+  /** Noren (cortina de la cocina) elegido. */
+  noren: string;
+  /** Noren que el jugador ya ha visto desbloqueados (para marcar los nuevos). */
+  seenNoren: string[];
   /** Días con el reto diario completado (AAAA-MM-DD). */
   dailyDone: string[];
   /** Mundos cuya presentación ya se ha mostrado. */
@@ -22,17 +22,17 @@ export interface SaveData {
   streak: Streak;
 }
 
-const KEY = 'antojitos.save.v2';
-const OLD_KEY = 'antojitos.save.v1';
+const KEY = 'antojitos.save.v3';
+const OLD_KEYS = ['antojitos.save.v2', 'antojitos.save.v1'];
 
 function defaults(): SaveData {
   const lang = (navigator.language || 'es').toLowerCase().startsWith('es') ? 'es' : 'en';
   return {
-    version: 2,
+    version: 3,
     stars: {},
     settings: { sound: true, music: true, vibration: true, lang },
-    hat: 'ninguno',
-    seenHats: ['ninguno'],
+    noren: 'clasico',
+    seenNoren: ['clasico'],
     dailyDone: [],
     seenWorlds: [],
     drops: 30,
@@ -49,13 +49,20 @@ export function load(): SaveData {
   try {
     const raw = localStorage.getItem(KEY);
     const parsed = raw ? (JSON.parse(raw) as SaveData) : null;
-    if (parsed && parsed.version === 2) {
+    if (parsed && parsed.version === 3) {
       cache = { ...d, ...parsed, settings: { ...d.settings, ...parsed.settings } };
     } else {
-      // Partida de la versión anterior: los niveles se han renumerado, así que solo se conservan los ajustes.
-      const old = localStorage.getItem(OLD_KEY);
-      const oldSettings = old ? (JSON.parse(old) as { settings?: Partial<SaveData['settings']> }).settings : undefined;
-      cache = { ...d, settings: { ...d.settings, ...oldSettings } };
+      // Partida de una versión anterior: los niveles han cambiado (ahora son de sushi y en horizontal),
+      // así que se empiezan de nuevo. Se conservan los ajustes, las gotas, la racha y los retos hechos.
+      const raw2 = OLD_KEYS.map((k) => localStorage.getItem(k)).find(Boolean);
+      const old = raw2 ? (JSON.parse(raw2) as Partial<SaveData> & { settings?: Partial<SaveData['settings']> }) : {};
+      cache = {
+        ...d,
+        settings: { ...d.settings, ...old.settings },
+        drops: typeof old.drops === 'number' ? old.drops : d.drops,
+        streak: old.streak ?? d.streak,
+        dailyDone: Array.isArray(old.dailyDone) ? old.dailyDone : [],
+      };
     }
   } catch {
     cache = d;
@@ -124,8 +131,8 @@ export function resetProgress() {
   const data = load();
   data.stars = {};
   data.dailyDone = [];
-  data.hat = 'ninguno';
-  data.seenHats = ['ninguno'];
+  data.noren = 'clasico';
+  data.seenNoren = ['clasico'];
   data.seenWorlds = [];
   data.drops = 30;
   data.hints = { day: '', used: 0 };
@@ -154,20 +161,20 @@ export function dailyCount(): number {
   return load().dailyDone.length;
 }
 
-// ---------------------------------------------------------------- Armario y mundos
+// ---------------------------------------------------------------- Noren y mundos
 
-export function currentHat(): string {
-  return load().hat;
+export function currentNoren(): string {
+  return load().noren;
 }
 
-export function setHat(id: string) {
-  load().hat = id;
+export function setNoren(id: string) {
+  load().noren = id;
   save();
 }
 
-export function markHatsSeen(ids: string[]) {
+export function markNorenSeen(ids: string[]) {
   const data = load();
-  for (const id of ids) if (!data.seenHats.includes(id)) data.seenHats.push(id);
+  for (const id of ids) if (!data.seenNoren.includes(id)) data.seenNoren.push(id);
   save();
 }
 

@@ -1,7 +1,7 @@
-// Los cinco mundos del juego. Las reglas son las mismas en todos; cambia la
-// ambientación y cada uno presenta alguna mecánica nueva con su tutorial.
+// Los cinco restaurantes (mundos) del juego. Las reglas son las mismas en todos;
+// cambia la ambientación y los primeros presentan las mecánicas con su tutorial.
 
-export type WorldKey = 'charca' | 'huerto' | 'bosque' | 'noche' | 'nieve';
+export type WorldKey = 'mercado' | 'barrio' | 'jardin' | 'noche' | 'nieve';
 
 export interface World {
   index: number;
@@ -12,25 +12,25 @@ export interface World {
   intros: { level: number; mechanic: Mechanic }[];
 }
 
-export type Mechanic = 'desvio' | 'alterno' | 'dosranas' | 'toro' | 'caja' | 'filtro' | 'barro' | 'seta' | 'campanilla';
+export type Mechanic = 'desvio' | 'alterno' | 'clientes' | 'toro' | 'caja' | 'filtro' | 'barro' | 'seta' | 'campanilla';
 
 export const WORLDS: World[] = [
   {
     index: 0,
-    key: 'charca',
+    key: 'mercado',
     first: 1,
     last: 20,
     intros: [
       { level: 1, mechanic: 'desvio' },
       { level: 5, mechanic: 'alterno' },
-      { level: 10, mechanic: 'dosranas' },
+      { level: 10, mechanic: 'clientes' },
       { level: 15, mechanic: 'toro' },
       { level: 20, mechanic: 'caja' },
     ],
   },
   {
     index: 1,
-    key: 'huerto',
+    key: 'barrio',
     first: 21,
     last: 40,
     intros: [
@@ -40,7 +40,7 @@ export const WORLDS: World[] = [
       { level: 40, mechanic: 'campanilla' },
     ],
   },
-  { index: 2, key: 'bosque', first: 41, last: 60, intros: [] },
+  { index: 2, key: 'jardin', first: 41, last: 60, intros: [] },
   { index: 3, key: 'noche', first: 61, last: 80, intros: [] },
   { index: 4, key: 'nieve', first: 81, last: 100, intros: [] },
 ];

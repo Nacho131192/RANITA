@@ -7,7 +7,7 @@ import type { Level } from '../src/logic/types';
 /** Primera aparición permitida de cada mecánica (su nivel tutorial). */
 const FIRST: Record<string, number> = {
   alterno: 5,
-  dosranas: 10,
+  clientes: 10,
   toro: 15,
   caja: 20,
   filtro: 25,
@@ -27,7 +27,7 @@ function mechanicsOf(level: Level): string[] {
     if (cell.kind === 'switch' && cell.filter) out.add('filtro');
     if (cell.kind === 'switch' && cell.alt) out.add('alterno');
   }
-  if (level.customers.length > 1) out.add('dosranas');
+  if (level.customers.length > 1) out.add('clientes');
   if (level.hasGolden) out.add('toro');
   return [...out];
 }

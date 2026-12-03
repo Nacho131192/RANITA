@@ -16,11 +16,11 @@ export const DAILY_REWARD = 25;
 /** Regalo de cada día de la semana de racha (el 7.º es el grande). */
 export const CALENDAR = [10, 15, 20, 25, 30, 40, 80];
 
-/** Hitos de racha que regalan un sombrero. */
-export const STREAK_HATS: { days: number; hat: string }[] = [
-  { days: 7, hat: 'girasol' },
-  { days: 30, hat: 'arcoiris' },
-  { days: 100, hat: 'luna' },
+/** Hitos de racha que regalan un noren (cortina de la cocina). */
+export const STREAK_NOREN: { days: number; noren: string }[] = [
+  { days: 7, noren: 'girasol' },
+  { days: 30, noren: 'arcoiris' },
+  { days: 100, noren: 'fuji' },
 ];
 
 /**

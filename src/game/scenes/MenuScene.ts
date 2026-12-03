@@ -1,16 +1,16 @@
 import Phaser from 'phaser';
 import { TOTAL_LEVELS, worldOf } from '../../levels/mundos';
 import { audio } from '../audio';
-import { newHats } from '../collection';
-import { Frog } from '../Frog';
-import { drawHat } from '../hats';
+import { CUSTOMER_KEYS } from '../art';
+import { newNoren } from '../collection';
+import { Customer } from '../Customer';
 import { t } from '../i18n';
 import { CALENDAR, LEAF_COST, MAX_LEAVES, checkStreak } from '../../logic/economy';
 import { dateKey } from '../../logic/daily';
 import {
   buyLeaf,
   claimToday,
-  currentHat,
+  currentNoren,
   dailyDoneToday,
   drops,
   nextLevel,
@@ -21,13 +21,15 @@ import {
   totalStars,
   worldSeen,
 } from '../storage';
-import { drawStar, ING_SIZE } from '../textures';
-import { COLORS, TEXT, W, textStyle } from '../theme';
+import { drawStar } from '../textures';
+import { COLORS, H, TEXT, W, textStyle } from '../theme';
 import { Button, chip, goTo, iconButton, openModal, secondaryButton, Tile } from '../ui';
 import { ambient, hex, themeOf, worldBackground } from '../worlds';
 
 /** Colores de las letras del título. */
-const LOGO_COLORS = [0xff8a65, 0xffc83d, 0x7fcf6a, 0x5fc2bd, 0xff9fb0, 0x8fa4ff];
+const LOGO_COLORS = [0xc8452f, 0x2c3e66, 0xd9a63a, 0x4f8a5a, 0xc8452f, 0x2c3e66];
+/** Centro de la columna izquierda (título, jugar y accesos). */
+const LX = 330;
 
 export class MenuScene extends Phaser.Scene {
   private dropsChip!: Phaser.GameObjects.Container;
@@ -39,7 +41,7 @@ export class MenuScene extends Phaser.Scene {
 
   /** Pastilla con una imagen y un número; se puede tocar. */
   private iconChip(x: number, key: string, text: string, onTap: () => void) {
-    const c = chip(this, x, 66, () => undefined, text);
+    const c = chip(this, x, 50, () => undefined, text);
     c.add(this.add.image(-2, 0, key).setScale(0.48));
     c.setSize(150, 64).setInteractive({ useHandCursor: true });
     c.on('pointerup', () => {
@@ -67,27 +69,26 @@ export class MenuScene extends Phaser.Scene {
     const todayIdx = base % CALENDAR.length;
     const shownCount = claimed ? s.count : base;
 
-    const { box, close } = openModal(this, 640, 980);
-    box.add(this.add.text(0, -430, t('giftTitle'), textStyle(50)).setOrigin(0.5));
-    const flame = this.add.image(-120, -362, 'flame').setScale(0.6);
-    const streakText = this.add.text(-84, -362, shownCount === 1 ? t('streakOne') : t('streakDays', { n: shownCount }), textStyle(32, '#d9603a')).setOrigin(0, 0.5);
+    const { box, close } = openModal(this, 1060, 620);
+    box.add(this.add.text(0, -262, t('giftTitle'), textStyle(44)).setOrigin(0.5));
+    const flame = this.add.image(-120, -206, 'flame').setScale(0.55);
+    const streakText = this.add.text(-86, -206, shownCount === 1 ? t('streakOne') : t('streakDays', { n: shownCount }), textStyle(30, '#d9603a')).setOrigin(0, 0.5);
     box.add([flame, streakText]);
     this.tweens.add({ targets: flame, scaleY: 0.68, duration: 400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
 
     let msg = '';
     if (check.kind === 'saved') msg = t('streakSaved');
     if (check.kind === 'lost' && check.previous > 1) msg = t('streakLost', { n: s.best });
-    if (msg) box.add(this.add.text(0, -308, msg, { ...textStyle(22, TEXT.soft), wordWrap: { width: 560 } }).setOrigin(0.5));
+    if (msg) box.add(this.add.text(0, -166, msg, { ...textStyle(20, TEXT.soft), wordWrap: { width: 800 } }).setOrigin(0.5));
 
-    // Calendario: 4 arriba y 3 abajo (el 7.º, más grande).
+    // Calendario: los 7 días en fila (el 7.º, más grande).
     const cells: Phaser.GameObjects.Container[] = [];
     CALENDAR.forEach((amount, i) => {
       const big = i === 6;
-      const row = i < 4 ? 0 : 1;
-      const x = row === 0 ? (i - 1.5) * 136 : [-185, -49, 136][i - 4];
-      const y = row === 0 ? -190 : -40;
-      const w = big ? 220 : 122;
+      const w = big ? 180 : 116;
       const h = 132;
+      const x = -470 + i * 128 + w / 2 + (big ? 0 : 0);
+      const y = -64;
       const c = this.add.container(x, y);
       const done = i < todayIdx || (claimed && i === todayIdx);
       const isToday = i === todayIdx;
@@ -109,7 +110,7 @@ export class MenuScene extends Phaser.Scene {
       c.add(this.add.text(0, h / 2 - 22, `${amount}`, textStyle(24, done ? TEXT.soft : TEXT.dark)).setOrigin(0.5));
       if (done) {
         const ok = this.add.graphics();
-        ok.fillStyle(COLORS.frog, 1);
+        ok.fillStyle(0x4f8a5a, 1);
         ok.fillCircle(w / 2 - 18, -h / 2 + 18, 16);
         ok.lineStyle(5, 0xffffff, 1);
         ok.beginPath();
@@ -125,11 +126,11 @@ export class MenuScene extends Phaser.Scene {
     });
 
     // Hojas de descanso.
-    const leavesY = 100;
-    const leafLine = this.add.text(-250, leavesY, t('leaves', { n: s.leaves, m: MAX_LEAVES }), textStyle(26)).setOrigin(0, 0.5);
-    box.add([this.add.image(-280, leavesY, 'leaf').setScale(0.5), leafLine]);
-    box.add(this.add.text(-250, leavesY + 50, t('leafHelp'), { ...textStyle(19, TEXT.soft, false), wordWrap: { width: 300 }, align: 'left' }).setOrigin(0, 0.5));
-    const buy = secondaryButton(this, 175, leavesY + 30, t('buyLeaf', { n: LEAF_COST }), () => {
+    const leavesY = 66;
+    const leafLine = this.add.text(-440, leavesY, t('leaves', { n: s.leaves, m: MAX_LEAVES }), textStyle(24)).setOrigin(0, 0.5);
+    box.add([this.add.image(-470, leavesY, 'leaf').setScale(0.45), leafLine]);
+    box.add(this.add.text(-440, leavesY + 44, t('leafHelp'), { ...textStyle(18, TEXT.soft, false), wordWrap: { width: 460 }, align: 'left' }).setOrigin(0, 0.5));
+    const buy = secondaryButton(this, 330, leavesY + 20, t('buyLeaf', { n: LEAF_COST }), () => {
       if (streak().leaves >= MAX_LEAVES) return;
       if (!buyLeaf()) {
         this.tweens.add({ targets: buy, x: buy.x + 8, duration: 50, yoyo: true, repeat: 3 });
@@ -145,19 +146,18 @@ export class MenuScene extends Phaser.Scene {
     if (s.leaves >= MAX_LEAVES) buy.setAlpha(0.5);
     box.add(buy);
 
-    box.add(this.add.text(0, 215, t('streakHatsInfo'), { ...textStyle(21, TEXT.soft), wordWrap: { width: 560 } }).setOrigin(0.5));
-    box.add(this.add.text(0, 248, t('streakBest', { n: Math.max(s.best, shownCount) }), textStyle(19, TEXT.soft, false)).setOrigin(0.5));
+    box.add(this.add.text(-440, 156, `${t('streakHatsInfo')} · ${t('streakBest', { n: Math.max(s.best, shownCount) })}`, { ...textStyle(18, TEXT.soft), wordWrap: { width: 880 }, align: 'left' }).setOrigin(0, 0.5));
 
-    const btnY = 345;
+    const btnY = 236;
     if (claimed) {
-      box.add(this.add.text(0, 290, t('comeBack', { n: (todayIdx + 1) % CALENDAR.length + 1 }), textStyle(22, TEXT.soft)).setOrigin(0.5));
-      box.add(new Button(this, 0, btnY + 20, t('close'), { width: 300, height: 100, size: 40, onClick: close }));
+      box.add(this.add.text(-160, btnY, t('comeBack', { n: (todayIdx + 1) % CALENDAR.length + 1 }), textStyle(20, TEXT.soft)).setOrigin(1, 0.5));
+      box.add(new Button(this, 120, btnY, t('close'), { width: 260, height: 84, size: 34, onClick: close }));
       return;
     }
-    const claimBtn = new Button(this, 0, btnY + 20, t('claim'), {
-      width: 360,
-      height: 110,
-      size: 46,
+    const claimBtn = new Button(this, 0, btnY, t('claim'), {
+      width: 320,
+      height: 90,
+      size: 40,
       onClick: () => {
         const r = claimToday();
         claimBtn.disableInteractive();
@@ -165,7 +165,7 @@ export class MenuScene extends Phaser.Scene {
         audio.win();
         // Las gotas vuelan hasta el contador.
         for (let k = 0; k < 8; k++) {
-          const d = this.add.image(W / 2 + cell.x, this.scale.height / 2 + cell.y, 'drop').setScale(0.4).setDepth(300);
+          const d = this.add.image(W / 2 + cell.x, H / 2 + cell.y, 'drop').setScale(0.4).setDepth(300);
           this.tweens.add({
             targets: d,
             x: this.dropsChip.x - 2,
@@ -190,7 +190,7 @@ export class MenuScene extends Phaser.Scene {
   }
 
   private toast(text: string) {
-    const c = this.add.container(W / 2, 1010).setDepth(250);
+    const c = this.add.container(LX, 560).setDepth(250);
     const label = this.add.text(0, 0, text, textStyle(28, TEXT.white)).setOrigin(0.5);
     const w = label.width + 60;
     const bg = this.add.graphics();
@@ -209,36 +209,21 @@ export class MenuScene extends Phaser.Scene {
     audio.setWorld(world.index);
 
     // Barra superior: estrellas, gotas, racha y ajustes.
-    chip(this, 60, 66, (g, x, y) => drawStar(g, x, y, 22, 10, COLORS.star), `${totalStars()}`);
+    chip(this, 60, 50, (g, x, y) => drawStar(g, x, y, 22, 10, COLORS.star), `${totalStars()}`);
     this.dropsChip = this.iconChip(214, 'drop', `${drops()}`, () => this.openGift());
     this.streakChip = this.iconChip(384, 'flame', `${streak().count}`, () => this.openGift());
-    const gear = iconButton(this, W - 66, 66, '', () => this.openSettings());
-    gear.add(this.add.image(0, -3, 'gear').setScale(0.55));
+    const gear = iconButton(this, W - 56, 50, '', () => this.openSettings(), 76);
+    gear.add(this.add.image(0, -3, 'gear').setScale(0.5));
     this.tweens.add({ targets: gear.list[gear.list.length - 1], angle: 360, duration: 12000, repeat: -1 });
 
     this.drawLogo(th.dark);
-
-    // Rani en su nenúfar, con su sombrero.
-    const pad = this.add.image(W / 2, 700, 'lilypad').setScale(2.5, 1.05);
-    this.tweens.add({ targets: pad, y: 708, duration: 2200, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    const frog = new Frog(this, W / 2, 610).setScale(1.8);
-    frog.setHat(currentHat());
-    this.tweens.add({ targets: frog, y: 618, duration: 2200, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    this.input.on('pointermove', (p: Phaser.Input.Pointer) => frog.lookAt(p.x, p.y));
-    frog.setSize(300, 260).setInteractive({ useHandCursor: true });
-    frog.on('pointerdown', () => {
-      audio.unlock();
-      audio.croak();
-      frog.celebrate();
-      this.time.delayedCall(800, () => frog.setMood('idle'));
-    });
-    this.flyAround(frog);
+    this.drawSushiBar();
 
     // Botón principal: directo al siguiente nivel.
-    const play = new Button(this, W / 2, 890, t('play'), {
-      width: 440,
-      height: 132,
-      size: 60,
+    const play = new Button(this, LX, 392, t('play'), {
+      width: 360,
+      height: 112,
+      size: 54,
       onClick: () => {
         if (!worldSeen(world.index)) goTo(this, 'WorldMap', { world: world.index });
         else goTo(this, 'Game', { levelId: next });
@@ -246,29 +231,27 @@ export class MenuScene extends Phaser.Scene {
     });
     play.pulse();
     this.add
-      .text(W / 2, 982, `${t('playLevel', { n: next })} · ${t(`world_${world.key}`)}`, textStyle(28, th.ink))
+      .text(LX, 466, `${t('playLevel', { n: next })} · ${t(`world_${world.key}`)}`, textStyle(22, th.ink))
       .setOrigin(0.5)
       .setShadow(0, 2, th.dark ? '#000000' : '#ffffff', 4, false, true);
 
-    // Baldosas: mundos, reto del día y armario.
-    const y = 1140;
-    new Tile(this, W / 2 - 215, y, t('worlds'), (c) => this.drawWorldsIcon(c), () => goTo(this, 'Worlds'));
-    const daily = new Tile(this, W / 2, y, t('daily'), (c) => {
+    // Baldosas: restaurantes, plato del día y noren.
+    const y = 606;
+    const size = 160;
+    new Tile(this, LX - 180, y, t('worlds'), (c) => this.drawWorldsIcon(c), () => goTo(this, 'Worlds'), size);
+    const daily = new Tile(this, LX, y, t('daily'), (c) => {
       const g = this.add.graphics();
-      this.drawCalendar(g, 0, 0, 1);
+      this.drawCalendar(g, 0, 0, 0.8);
       c.add(g);
-    }, () => goTo(this, 'Game', { daily: true }));
+    }, () => goTo(this, 'Game', { daily: true }), size);
     if (!dailyDoneToday()) daily.setBadge(t('dailyNew'));
-    const wardrobe = new Tile(this, W / 2 + 215, y, t('wardrobe'), (c) => {
-      const g = this.add.graphics().setScale(0.85);
-      drawHat(g, 'paja');
-      g.setY(30);
-      c.add(g);
-    }, () => goTo(this, 'Wardrobe'));
-    const fresh = newHats().length;
+    const wardrobe = new Tile(this, LX + 180, y, t('wardrobe'), (c) => {
+      c.add(this.add.image(0, 4, `noren-${currentNoren()}`).setScale(0.62));
+    }, () => goTo(this, 'Wardrobe'), size);
+    const fresh = newNoren().length;
     if (fresh) wardrobe.setBadge(String(fresh));
 
-    this.cameras.main.fadeIn(250, 255, 250, 240);
+    this.cameras.main.fadeIn(250, 243, 239, 231);
 
     // Si hoy aún no ha recogido el regalo, se lo enseñamos (una vez al día, nunca más).
     if (checkStreak(streak(), dateKey()).kind !== 'claimed') this.time.delayedCall(600, () => this.openGift());
@@ -277,55 +260,75 @@ export class MenuScene extends Phaser.Scene {
   /** Título con letras de colores que botan una detrás de otra. */
   private drawLogo(dark: boolean) {
     const word = t('title');
-    const size = 108;
+    const size = 92;
     const letters = word.split('').map((ch, i) =>
       this.add
-        .text(0, 250, ch, { ...textStyle(size, hex(LOGO_COLORS[i % LOGO_COLORS.length])), stroke: '#ffffff', strokeThickness: 16 })
+        .text(0, 190, ch, { ...textStyle(size, hex(LOGO_COLORS[i % LOGO_COLORS.length])), fontFamily: '"Shippori Mincho", serif', fontStyle: '800', stroke: '#fffdf6', strokeThickness: 12 })
         .setOrigin(0.5)
-        .setShadow(0, 8, dark ? '#0b0e24' : '#3d3a35', 0, true, false),
+        .setShadow(0, 6, dark ? '#000000' : '#2b2522', 0, true, false),
     );
-    const total = letters.reduce((a, l) => a + l.width - 14, 0);
-    let x = W / 2 - total / 2;
+    const total = letters.reduce((a, l) => a + l.width - 10, 0);
+    let x = LX - total / 2;
     letters.forEach((l, i) => {
-      l.setX(x + (l.width - 14) / 2);
-      x += l.width - 14;
-      l.setAngle(i % 2 ? 4 : -4);
-      this.tweens.add({ targets: l, y: 232, duration: 600, yoyo: true, repeat: -1, delay: i * 90, ease: 'Sine.easeInOut' });
+      l.setX(x + (l.width - 10) / 2);
+      x += l.width - 10;
+      l.setAngle(i % 2 ? 3 : -3);
+      this.tweens.add({ targets: l, y: 176, duration: 650, yoyo: true, repeat: -1, delay: i * 90, ease: 'Sine.easeInOut' });
     });
-    const sub = this.add.text(W / 2, 350, t('subtitle'), textStyle(32, dark ? '#fff6dc' : TEXT.soft)).setOrigin(0.5);
+    const sub = this.add.text(LX, 266, t('subtitle'), textStyle(24, dark ? '#fff6dc' : TEXT.soft)).setOrigin(0.5);
     sub.setShadow(0, 2, dark ? '#000000' : '#ffffff', 4, false, true);
   }
 
-  /** Una mosquita revolotea alrededor de Rani y, de vez en cuando, se la zampa. */
-  private flyAround(frog: Frog) {
-    const fly = this.add.image(0, 0, 'ing-mosca').setScale(34 / ING_SIZE).setDepth(5);
-    const state = { a: 0 };
-    const cx = W / 2;
-    const cy = 520;
-    this.tweens.add({
-      targets: state,
-      a: Math.PI * 2,
-      duration: 5200,
-      repeat: -1,
-      onUpdate: () => {
-        fly.setPosition(cx + Math.cos(state.a) * 190, cy + Math.sin(state.a * 2) * 50);
-        fly.setFlipX(Math.sin(state.a) > 0);
-        frog.lookAt(fly.x, fly.y);
-      },
+  /** A la derecha, la barra en marcha: platos que pasan por la cinta y clientes que se los comen. */
+  private drawSushiBar() {
+    const beltY = 560;
+    const x0 = 660;
+    const x1 = W + 40;
+    const g = this.add.graphics();
+    g.fillStyle(0x1d1917, 1);
+    g.fillRect(x0, beltY - 26, x1 - x0, 52);
+    g.fillStyle(0x3a3330, 1);
+    g.fillRect(x0, beltY - 22, x1 - x0, 44);
+    g.fillStyle(0x8a7f76, 1);
+    for (let x = x0 + 6; x < x1; x += 22) g.fillRect(x, beltY - 1, 8, 2);
+    const noren = this.add.image(x0 + 6, beltY - 16, `noren-${currentNoren()}`).setScale(0.95).setDepth(5);
+    void noren;
+    // Clientes sentados detrás de la cinta, mirando hacia la izquierda (hacia la cocina).
+    const seats = [800, 980, 1160];
+    const customers = seats.map((x, i) => new Customer(this, x, beltY - 150, CUSTOMER_KEYS[i], 270).setDepth(2));
+    customers.forEach((c) => {
+      c.setSize(160, 240).setInteractive({ useHandCursor: true });
+      c.on('pointerdown', () => {
+        audio.unlock();
+        c.open(400, () => c.chew(false));
+        audio.chomp(0);
+      });
     });
-    this.time.addEvent({
-      delay: 7000,
-      loop: true,
-      callback: () => {
-        if (!fly.visible) return;
-        frog.lick(fly.x, fly.y, 520, () => {
-          fly.setVisible(false);
-          frog.gulp(false);
-          audio.chomp(0);
-          this.time.delayedCall(2500, () => fly.setVisible(true));
-        });
-      },
-    });
+    // Un plato nuevo cada poco; a veces un cliente lo coge al pasar.
+    const kinds = ['salmon', 'atun', 'tamago', 'pepino', 'salmon', 'toro'];
+    let k = 0;
+    const launch = () => {
+      const kind = kinds[k++ % kinds.length];
+      const plate = this.add.image(x0 + 40, beltY, `ing-${kind}`).setScale(0.52).setDepth(4);
+      const eater = Phaser.Math.Between(0, 3); // 3 = nadie
+      const target = eater < 3 ? seats[eater] - 60 : x1;
+      this.tweens.add({
+        targets: plate,
+        x: target,
+        duration: (target - x0) * 9,
+        onComplete: () => {
+          if (eater === 3) return plate.destroy();
+          const c = customers[eater];
+          c.open(380, () => {
+            const m = c.mouth();
+            this.tweens.add({ targets: plate, x: m.x, y: m.y, scale: 0, duration: 140, onComplete: () => plate.destroy() });
+            this.time.delayedCall(150, () => c.chew(false));
+          });
+        },
+      });
+    };
+    launch();
+    this.time.addEvent({ delay: 1400, loop: true, callback: launch });
   }
 
   private drawCalendar(g: Phaser.GameObjects.Graphics, x: number, y: number, s: number) {
@@ -348,8 +351,8 @@ export class MenuScene extends Phaser.Scene {
 
   private drawWorldsIcon(c: Phaser.GameObjects.Container) {
     const g = this.add.graphics();
-    const colors = [0x7fcf6a, 0xff9a52, 0xe8706a, 0x2a3266, 0x6fb2e6];
-    // Camino de puntos y cinco islitas.
+    const colors = [0xc8452f, 0xe0703a, 0x4f8a5a, 0x2a3266, 0x3f86bf];
+    // Camino de puntos y cinco farolillos (los cinco restaurantes).
     g.lineStyle(5, 0xd8cdb2, 1);
     const pts = [[-50, 34], [-20, 12], [14, 26], [40, 0], [18, -30]];
     for (let i = 0; i < pts.length - 1; i++) g.lineBetween(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]);
@@ -363,24 +366,24 @@ export class MenuScene extends Phaser.Scene {
   }
 
   private openSettings() {
-    const { box, close } = openModal(this, 600, 820);
-    box.add(this.add.text(0, -350, t('settings'), textStyle(52)).setOrigin(0.5));
+    const { box, close } = openModal(this, 880, 560);
+    box.add(this.add.text(0, -232, t('settings'), textStyle(44)).setOrigin(0.5));
     const toggles: { key: 'sound' | 'music' | 'vibration'; label: string }[] = [
       { key: 'sound', label: t('sound') },
       { key: 'music', label: t('music') },
       { key: 'vibration', label: t('vibration') },
     ];
     toggles.forEach((tg, i) => {
-      const y = -230 + i * 110;
-      box.add(this.add.text(-230, y, tg.label, textStyle(34)).setOrigin(0, 0.5));
-      const sw = this.add.container(170, y);
+      const y = -140 + i * 84;
+      box.add(this.add.text(-380, y, tg.label, textStyle(30)).setOrigin(0, 0.5));
+      const sw = this.add.container(-60, y);
       const track = this.add.graphics();
       const knob = this.add.circle(0, 0, 26, 0xffffff).setStrokeStyle(4, 0xe0d8c8);
       sw.add([track, knob]);
       const draw = (animate: boolean) => {
         const on = settings()[tg.key];
         track.clear();
-        track.fillStyle(on ? COLORS.frog : COLORS.starOff, 1);
+        track.fillStyle(on ? 0x4f8a5a : COLORS.starOff, 1);
         track.fillRoundedRect(-50, -30, 100, 60, 30);
         const x = on ? 20 : -20;
         if (animate) this.tweens.add({ targets: knob, x, duration: 160, ease: 'Back.easeOut' });
@@ -397,12 +400,12 @@ export class MenuScene extends Phaser.Scene {
       box.add(sw);
     });
     box.add(
-      secondaryButton(this, 0, 110, t('language'), () => {
+      secondaryButton(this, 230, -140, t('language'), () => {
         setSetting('lang', settings().lang === 'es' ? 'en' : 'es');
         this.scene.restart();
       }, 300),
     );
-    const reset = secondaryButton(this, 0, 220, t('reset'), () => {
+    const reset = secondaryButton(this, 230, -40, t('reset'), () => {
       const confirm = openModal(this, 540, 380);
       confirm.box.add(this.add.text(0, -90, t('resetConfirm'), { ...textStyle(34), wordWrap: { width: 460 } }).setOrigin(0.5));
       confirm.box.add(
@@ -422,7 +425,7 @@ export class MenuScene extends Phaser.Scene {
     }, 300);
     reset.label.setColor(TEXT.danger);
     box.add(reset);
-    box.add(new Button(this, 0, 330, t('close'), { width: 300, height: 96, size: 38, onClick: close }));
-    box.add(this.add.text(0, 395, t('credits'), textStyle(20, TEXT.soft, false)).setOrigin(0.5));
+    box.add(new Button(this, 0, 170, t('close'), { width: 280, height: 86, size: 34, onClick: close }));
+    box.add(this.add.text(0, 240, t('credits'), textStyle(18, TEXT.soft, false)).setOrigin(0.5));
   }
 }

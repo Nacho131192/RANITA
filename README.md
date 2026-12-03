@@ -1,6 +1,6 @@
 # Antojitos 🐸
 
-Puzle tranquilo para móvil: Rani, la rana, tiene un **antojo** y quiere comer los ingredientes en un orden concreto. Colocas los desvíos de las cintas, pulsas **«¡A comer!»** y miras cómo todo fluye hasta su boca.
+Puzle tranquilo para móvil, en horizontal: una barra de sushi giratorio donde cada cliente quiere sus piezas en el orden de su **comanda**. Colocas los platos giratorios de las cintas, pulsas **«¡A servir!»** y miras cómo todo llega hasta su boca.
 
 Prototipo de la **Fase 1** de la [hoja de ruta](docs/HOJA_DE_RUTA.md). Diseño en [docs/DISEÑO.md](docs/DISEÑO.md).
 
@@ -37,7 +37,7 @@ npm run dev
 src/
   logic/      Simulación, solucionador y tipos (TypeScript puro, sin Phaser)
   levels/     niveles.json (a mano) + generados.json (automáticos) + cargador
-  game/       Todo lo visual: escenas, rana, sonidos, botones, guardado, textos
+  game/       Todo lo visual: escenas, clientes, arte SVG, sonidos, botones, guardado, textos
   main.ts     Arranque de Phaser
 tests/        Tests (Vitest)
 scripts/      Herramientas (analizador de niveles)
@@ -46,11 +46,11 @@ docs/         Diseño, hoja de ruta, cómo crear niveles, investigación de merc
 
 ## Qué incluye el prototipo
 
-- 52 niveles: 12 hechos a mano que presentan las mecánicas (desvíos, desvíos alternos, dos ranas y mosca dorada) y 40 creados por el generador automático, de dificultad escalonada.
+- 100 mesas en 5 restaurantes: una novedad cada 5 mesas hasta la 40 (tutoriales hechos a mano) y el resto creado por el generador automático, de dificultad escalonada, con hasta 3 clientes.
 - Pensado para el móvil: tableros de 7 columnas como máximo y toques generosos (vale con tocar cerca de un desvío).
 - Rani con expresiones (respira, parpadea, sigue con la mirada, lengüetazo, «puaj», celebración).
 - Sonidos y música sintetizados (sin archivos de audio), vibración.
-- 3 estrellas por nivel: antojo cumplido · mosca dorada (o sin pistas) · a la primera.
+- 3 estrellas por mesa: pedido servido · toro (o sin pistas) · a la primera.
 - Pistas automáticas (el solucionador calcula la solución más cercana a lo que tienes).
 - Tutorial del nivel 1 y consejos al aparecer cada mecánica nueva.
 - Velocidad ×2, guardado del progreso, español e inglés.

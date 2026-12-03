@@ -1,9 +1,48 @@
 import Phaser from 'phaser';
+import { WORLDS } from '../../levels/mundos';
+import {
+  backgroundSvg,
+  boardSvg,
+  clocheBackSvg,
+  clocheFrontSvg,
+  CUSTOMER_KEYS,
+  customerSvg,
+  furinSvg,
+  MOODS,
+  norenSvg,
+  pieceSvg,
+  returnSvg,
+  svgUrl,
+  wasabiSvg,
+  type PieceKey,
+} from '../art';
+import { NOREN } from '../collection';
 import { createTextures } from '../textures';
+import { COLORS, H, W } from '../theme';
+
+const PIECE_KEYS: PieceKey[] = ['salmon', 'atun', 'tamago', 'pepino', 'toro'];
 
 export class BootScene extends Phaser.Scene {
   constructor() {
     super('Boot');
+  }
+
+  /** Convierte los dibujos SVG del juego en texturas (a doble resolución para que se vean nítidos). */
+  preload() {
+    const bar = this.add.rectangle(W / 2 - 200, H / 2, 0, 12, COLORS.primary).setOrigin(0, 0.5);
+    this.add.rectangle(W / 2, H / 2, 404, 16).setStrokeStyle(2, 0x2b2522);
+    this.load.on('progress', (v: number) => (bar.width = 400 * v));
+    const svg = (key: string, text: string, width: number, height: number) => this.load.svg(key, svgUrl(text), { width, height });
+    for (const c of CUSTOMER_KEYS) for (const m of MOODS) svg(`cust-${c}-${m}`, customerSvg(c, m), 320, 400);
+    for (const p of PIECE_KEYS) svg(`ing-${p}`, pieceSvg(p), 128, 112);
+    svg('mud', wasabiSvg(), 128, 102);
+    svg('mushroom', boardSvg(), 128, 105);
+    svg('bell', furinSvg(), 96, 128);
+    svg('crate-back', clocheBackSvg(), 128, 140);
+    svg('crate-front', clocheFrontSvg(), 128, 140);
+    svg('basket', returnSvg(), 128, 107);
+    for (const n of NOREN) svg(`noren-${n.id}`, norenSvg(n.id), 128, 119);
+    for (const w of WORLDS) svg(`bg-${w.key}`, backgroundSvg(w.key), W, H);
   }
 
   create() {

@@ -56,8 +56,31 @@ export function toHorizontal(data: LevelData): LevelData {
   const dispenserDirs = data.dispenserDirs
     ? Object.fromEntries(Object.entries(data.dispenserDirs).map(([k, d]) => [k, DIR[d]]))
     : Object.fromEntries(Object.keys(data.dispensers).map((k) => [k, 'R' as Dir]));
-  const out: LevelData = { ...data, map, switches, dispenserDirs, flow: 'right' };
+  const out: LevelData = { ...data, map: trimEmptyBorder(map), switches, dispenserDirs, flow: 'right' };
   if (start) out.start = start;
   if (bells) out.bells = bells;
   return out;
+}
+
+/**
+ * Quita las filas y columnas vacías de los bordes (para que la barra no sea más
+ * grande que las cintas). Es seguro: en un nivel válido nada apunta a una casilla
+ * vacía, así que el recorrido de las piezas no cambia, y el orden de lectura de
+ * desvíos y campanillas tampoco.
+ */
+function trimEmptyBorder(map: string[]): string[] {
+  const cols = Math.max(...map.map((l) => l.length));
+  const rows = map.map((l) => l.padEnd(cols, '.'));
+  const filled = (s: string) => /[^.\s]/.test(s);
+  let top = 0;
+  let bottom = rows.length - 1;
+  while (top < bottom && !filled(rows[top])) top++;
+  while (bottom > top && !filled(rows[bottom])) bottom--;
+  const kept = rows.slice(top, bottom + 1);
+  const colFilled = (c: number) => kept.some((l) => l[c] !== '.' && l[c] !== ' ');
+  let left = 0;
+  let right = cols - 1;
+  while (left < right && !colFilled(left)) left++;
+  while (right > left && !colFilled(right)) right--;
+  return kept.map((l) => l.slice(left, right + 1));
 }
