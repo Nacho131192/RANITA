@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tanaka en diez estilos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+/* VOICE  occasion: a casting call for the game's lead customer; playful but exact, the drawings do the talking
+   IDEA   a noren-blue casting wall: ten portrait cards pinned like a model sheet, each with the in-game size beside it
+   PICTURE the ten Tanakas themselves, large, all switching expression together
+   COLOUR noren indigo ground, washi-white cards, vermilion for the chosen one, a little gold
+   TYPE   Dela Gothic One (shop-sign lettering) + Zen Kaku Gothic New
+   LAYOUT laptop: title and controls in one band, then a 3–4 column wall; 720px two columns; phone one column */
+:root{color-scheme:light dark;--bg:#1d2844;--bg2:#253256;--card:light-dark(#fbf8f2,#f4efe6);--ink:#241e1b;--soft:#6b6058;--line:#dcd3c6;--on:#f6f1e8;--onsoft:#b9c1d8;--red:#c8452f;--gold:#e0ad45;--yes:#2f7a4f;--no:#b0412e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--on);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1320px;margin:0 auto}
+header{background:linear-gradient(180deg,var(--bg2),var(--bg));border-bottom:6px solid var(--red)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 40px;align-items:end}
+h1{font-family:"Dela Gothic One",system-ui,sans-serif;font-weight:400;font-size:clamp(32px,5vw,52px);line-height:1.05;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance}
+.lead{margin:0;color:var(--onsoft);max-width:62ch}
+.controls{display:grid;gap:12px;justify-items:end}
+.ctl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.ctl>span{font-size:14px;color:var(--onsoft)}
+.seg{display:inline-flex;background:#ffffff14;border:1px solid #ffffff26;border-radius:999px;padding:4px;gap:2px;flex-wrap:wrap}
+.seg button{font:inherit;font-size:15px;color:var(--on);background:none;border:0;border-radius:999px;min-height:40px;padding:0 16px;cursor:pointer}
+.seg button:hover{background:#ffffff14}
+.seg button[aria-pressed=true]{background:var(--on);color:var(--ink);font-weight:700}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.status{font-size:13px;color:var(--onsoft);display:inline-flex;gap:8px;align-items:center}
+.status::before{content:"";width:8px;height:8px;border-radius:50%;background:#8790a8}
+.status.ok::before{background:#7fd1a0}.status.warn::before{background:var(--gold)}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:22px}
+.card{background:var(--card);color:var(--ink);border-radius:20px;display:grid;grid-template-rows:auto 1fr;overflow:hidden;box-shadow:0 2px 0 #0000001f,0 14px 30px #00000033;transition:box-shadow .2s,transform .2s}
+.card.fav{box-shadow:0 0 0 4px var(--red),0 14px 30px #00000055}
+.stage{position:relative;aspect-ratio:1/1;background:var(--stage);transition:background .3s}
+.stage{overflow:hidden}
+.stage svg.big{position:absolute;inset:0;width:100%;height:100%;display:block}
+.mini{position:absolute;right:10px;bottom:10px;width:76px;height:84px;border-radius:12px;background:var(--stage);border:2px solid #ffffffcc;box-shadow:0 4px 10px #00000040;display:grid;place-items:end center;overflow:hidden}
+.mini svg{width:72px;height:80px}
+.mini b{position:absolute;top:3px;left:0;right:0;text-align:center;font-size:10px;font-weight:700;color:var(--stageink)}
+.tag{position:absolute;left:12px;top:12px;font-family:"Dela Gothic One",sans-serif;font-size:15px;background:var(--ink);color:#fff;border-radius:10px;padding:3px 10px}
+.fav .tag{background:var(--red)}
+.body{padding:16px 18px 18px;display:grid;gap:10px;align-content:start}
+h2{font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:21px;line-height:1.15;margin:0}
+.desc{margin:0;font-size:15px;color:var(--soft)}
+.facts{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.facts li{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:#4a413b}
+.vote{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px}
+.vote>span{font-size:15px;font-weight:500}
+.yn{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.yn button{font:inherit;font-size:15px;min-width:64px;min-height:44px;border:0;background:#fff;color:var(--ink);cursor:pointer}
+.yn button+button{border-left:1px solid var(--line)}
+.yn .y[aria-pressed=true]{background:var(--yes);color:#fff;font-weight:700}
+.yn .n[aria-pressed=true]{background:var(--no);color:#fff;font-weight:700}
+textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:64px;resize:vertical}
+.pick{font:inherit;font-size:16px;font-weight:700;min-height:46px;border-radius:12px;border:2px solid var(--ink);background:none;color:var(--ink);cursor:pointer}
+.pick:hover{background:#00000008}
+.pick[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.ref{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;background:#ffffff0f;border:1px solid #ffffff1f;border-radius:18px;padding:14px 18px;margin-bottom:24px}
+.ref .stage{width:120px;border-radius:14px;overflow:hidden}
+.ref h2{color:var(--on);font-size:18px}
+.ref p{margin:4px 0 0;color:var(--onsoft);font-size:15px}
+.sum{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.sum h2{color:var(--on);font-size:26px;margin-bottom:8px}
+.sum p{margin:0;color:var(--onsoft)}
+#tally{display:grid;gap:8px;margin-top:14px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;background:#ffffff0d;border-radius:10px;padding:8px 12px;font-size:15px}
+.row b{white-space:nowrap}
+.sum textarea{min-height:120px}
+.sum label{display:block;font-weight:700;margin-bottom:8px}
+@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}.controls{justify-items:start}.ctl{justify-content:flex-start}.sum{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.card,.stage{transition:none}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap top">
+    <div>
+      <h1>Tanaka en diez estilos</h1>
+      <p class="lead">El mismo cliente dibujado de diez maneras, con sus cuatro caras. Elige el estilo para los gráficos nuevos del juego. La miniatura de cada tarjeta lo muestra al tamaño que tendrá en el móvil.</p>
+    </div>
+    <div class="controls">
+      <div class="ctl"><span>Cara</span><div class="seg" id="moods" role="group" aria-label="Cara"></div></div>
+      <div class="ctl"><span>Fondo</span><div class="seg" id="scenes" role="group" aria-label="Fondo"></div></div>
+      <span class="status" id="status">Conectando…</span>
+    </div>
+  </div>
+</header>
+<main class="band">
+  <div class="wrap">
+    <div class="ref"><div class="stage" id="ref"></div><div><h2>Referencia: el Tanaka de ahora</h2><p>Para comparar. Trazo grueso y colores planos, el que hay en el juego hoy.</p></div></div>
+    <div class="wall" id="wall"></div>
+  </div>
+</main>
+<section class="band" style="background:var(--bg2)">
+  <div class="wrap sum">
+    <div>
+      <h2>Tu elección</h2>
+      <p id="favtxt">Todavía no has marcado favorito. Pulsa «Este es mi favorito» en la tarjeta que más te guste.</p>
+      <div id="tally"></div>
+    </div>
+    <div>
+      <label for="general">Notas generales</label>
+      <textarea id="general" placeholder="Por ejemplo: el 3, pero con el color del 7"></textarea>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+const ACTUAL = {"idle": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-80 -100 160 200\" width=\"160\" height=\"200\">\u003cpath d=\"M-50 96 Q-62 22 -10 14 Q52 8 64 62 L66 96 Z\" fill=\"#fbf8f2\" stroke=\"#2b2522\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n      \u003cpath d=\"M-8 16 L4 16 L1 25 L7 62 L-1 72 L-8 61 L-3 25 Z\" fill=\"#c8452f\" stroke=\"#2b2522\" stroke-width=\"2.2\" stroke-linejoin=\"round\"/>\n      \u003cpath d=\"M-22 16 L-8 28 M18 14 L4 28\" stroke=\"#2b2522\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>\n    \u003ccircle cx=\"34\" cy=\"-26\" r=\"8.5\" fill=\"#f5c9a0\" stroke=\"#2b2522\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\u003cpath d=\"M32 -30 Q36 -26 32 -22\" fill=\"none\" stroke=\"#2b2522\" stroke-width=\"1.8\"/>\n    \u003ccircle cx=\"0\" cy=\"-28\" r=\"40\" fill=\"#f5c9a0\" stroke=\"#2b2522\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n    \u003cpath d=\"M-42 -32 Q-49 -25 -41 -19\" fill=\"#f5c9a0\" stroke=\"#2b2522\" stroke-width=\"2.6\" stroke-linecap=\"round\"/>\n    \u003cpath d=\"M-18 8 Q2 16 22 6\" fill=\"none\" stroke=\"#2b2522\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    \u003cellipse cx=\"-12\" cy=\"-19\" rx=\"8\" ry=\"5\" fill=\"#f29a8a\" opacity=\".75\"/>\n    \u003cpath d=\"M-22 -63 Q0 -78 26 -61\" fill=\"none\" stroke=\"#2b2522\" stroke-width=\"3\" stroke-linecap=\"round\"/>\u003cpath d=\"M-14 -66 Q6 -80 30 -56\" fill=\"none\" stroke=\"#2b2522\" stroke-width=\"3\" stroke-linecap=\"round\"/>\u003cpath d=\"M24 -52 Q38 -50 38 -34 Q32 -44 22 -44 Z\" fill=\"#2b2522\"/>\u003cpath d=\"M-32 -48 L-14 -51\" stroke=\"#2b2522\" stroke-width=\"4.5\" stroke-linecap=\"round\"/>\u003cellipse cx=\"-22\" cy=\"-36\" rx=\"3.4\" ry=\"4.6\" fill=\"#2b2522\"/>\u003cpath d=\"M-37 -10 Q-30 -5 -23 -9\" fill=\"none\" stroke=\"#2b2522\" stroke-width=\"3\" stroke-linecap=\"round\"/>\u003cpath d=\"M-34 40 Q-52 42 -50 24\" fill=\"none\" stroke=\"#2b2522\" stroke-width=\"3\"/>\u003ccircle cx=\"-50\" cy=\"24\" r=\"7.5\" fill=\"#f5c9a0\" stroke=\"#2b2522\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\u003cpath d=\"M-52 18 L-70 -4 M-47 18 L-62 -6\" stroke=\"#8a5a34\" stroke-width=\"2.6\" stroke-linecap=\"round\"/>\u003c/svg>", "open": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-80 -100 160 200\" width=\"160\" height=\"200\">\u003cpath d=\"M-50 96 Q-62 22 -10 14 Q52 8 64 62 L66 96 Z\" fill=\"#fbf8f2\" stroke=\"#2b2522\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n      \u003cpath d=\"M-8 16 L4 16 L1 25 L7 62 L-1 72 L-8 61 L-3 25 Z\" fill=\"#c8452f\" stroke=\"#2b2522\" stroke-width=\"2.2\" stroke-linejoin=\"round\"/>\n      \u003cpath d=\"M-22 16 L-8 28 M18 14 L4 28\" stroke=\"#2b2522\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>\n    \u003ccircle cx=\"34\" cy=\"-26\" r=\"8.5\" fill=\"#f5c9a0\" stroke=\"#2b2522\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\u003cpath d=\"M32 -30 Q36 -26 32 -22\" fill=\"none\" stroke=\"#2b2522\" stroke-width=\"1.8\"/>\n    \u003ccircle cx=\"0\" cy=\"-28\" r=\"40\" fill=\"#f5c9a0\" stroke=\"#2b2522\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n    \u003cpath d=\"M-42 -32 Q-49 -25 -41 -19\" fill=\"#f5c9a0\" stroke=\"#2b2522\" stroke-width=\"2.6\" stroke-linecap=\"round\"/>\n    \u003cpath d=\"M-18 8 Q2 16 22 6\" fill=\"none\" stroke=\"#2b2522\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    \u003cellipse cx=\"-12\" cy=\"-19\" rx=\"8\" ry=\"5\" fill=\"#f29a8a\" opacity=\".75\"/>\n    \u003cpath d=\"M-22 -63 Q0 -78 26 -61\" fill=\"none\" stroke=\"#2b2522\" stroke-width=\"3\" stroke-linecap=\"round\"/>\u003cpath d=\"M-14 -66 Q6 -80 30 -56\" fill=\"none\" stroke=\"#2b2522\" stroke-width=\"3\" stroke-linecap=\"round\"/>\u003cpath d=\"M24 -52 Q38 -50 38 -34 Q32 -44 22 -44 Z\" fill=\"#2b2522\"/>\u003cpath d=\"M-32 -48 L-14 -51\" stroke=\"#2b2522\" stroke-width=\"4.5\" stroke-linecap=\"round\"/>\u003cellipse cx=\"-22\" cy=\"-37\" rx=\"4\" ry=\"5.6\" fill=\"#2b2522\"/>\u003ccircle cx=\"-21\" cy=\"-39\" r=\"1.3\" fill=\"#fff\"/>\u003cellipse cx=\"-33\" cy=\"-5\" rx=\"13\" ry=\"15\" fill=\"#5a1f1f\" stroke=\"#2b2522\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\u003cellipse cx=\"-31\" cy=\"4\" rx=\"7.5\" ry=\"4.5\" fill=\"#e8707a\"/>\u003cpath d=\"M-42 -14 H-26\" stroke=\"#fff\" stroke-width=\"2.5\" opacity=\".9\"/>\u003cpath d=\"M-34 40 Q-52 42 -50 24\" fill=\"none\" stroke=\"#2b2522\" stroke-width=\"3\"/>\u003ccircle cx=\"-50\" cy=\"24\" r=\"7.5\" fill=\"#f5c9a0\" stroke=\"#2b2522\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\u003cpath d=\"M-52 18 L-70 -4 M-47 18 L-62 -6\" stroke=\"#8a5a34\" stroke-width=\"2.6\" stroke-linecap=\"round\"/>\u003c/svg>", "chew": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-80 -100 160 200\" width=\"160\" height=\"200\">\u003cpath d=\"M-50 96 Q-62 22 -10 14 Q52 8 64 62 L66 96 Z\" fill=\"#fbf8f2\" stroke=\"#2b2522\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n      \u003cpath d=\"M-8 16 L4 16 L1 25 L7 62 L-1 72 L-8 61 L-3 25 Z\" fill=\"#c8452f\" stroke=\"#2b2522\" stroke-width=\"2.2\" stroke-linejoin=\"round\"/>\n      \u003cpath d=\"M-22 16 L-8 28 M18 14 L4 28\" stroke=\"#2b2522\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>\n    \u003ccircle cx=\"34\" cy=\"-26\" r=\"8.5\" fill=\"#f5c9a0\" stroke=\"#2b2522\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\u003cpath d=\"M32 -30 Q36 -26 32 -22\" fill=\"none\" stroke=\"#2b2522\" stroke-width=\"1.8\"/>\n    \u003ccircle cx=\"0\" cy=\"-28\" r=\"40\" fill=\"#f5c9a0\" stroke=\"#2b2522\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n    \u003cpath d=\"M-42 -32 Q-49 -25 -41 -19\" fill=\"#f5c9a0\" stroke=\"#2b2522\" stroke-width=\"2.6\" stroke-linecap=\"round\"/>\n    \u003cpath d=\"M-18 8 Q2 16 22 6\" fill=\"none\" stroke=\"#2b2522\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    \u003cellipse cx=\"-12\" cy=\"-19\" rx=\"8\" ry=\"5\" fill=\"#f29a8a\" opacity=\".75\"/>\n    \u003cpath d=\"M-22 -63 Q0 -78 26 -61\" fill=\"none\" stroke=\"#2b2522\" stroke-width=\"3\" stroke-linecap=\"round\"/>\u003cpath d=\"M-14 -66 Q6 -80 30 -56\" fill=\"none\" stroke=\"#2b2522\" stroke-width=\"3\" stroke-linecap=\"round\"/>\u003cpath d=\"M24 -52 Q38 -50 38 -34 Q32 -44 22 -44 Z\" fill=\"#2b2522\"/>\u003cpath d=\"M-32 -48 L-14 -51\" stroke=\"#2b2522\" stroke-width=\"4.5\" stroke-linecap=\"round\"/>\u003cpath d=\"M-28 -34 Q-22 -41 -16 -34\" fill=\"none\" stroke=\"#2b2522\" stroke-width=\"3.2\" stroke-linecap=\"round\"/>\u003ccircle cx=\"-24\" cy=\"-12\" r=\"11\" fill=\"#f5c9a0\" stroke=\"#2b2522\" stroke-width=\"2.4\"/>\u003cpath d=\"M-40 -5 q3 -4 6 0 q3 4 6 0\" fill=\"none\" stroke=\"#2b2522\" stroke-width=\"2.8\" stroke-linecap=\"round\"/>\u003cpath d=\"M-56 -50 l2 5 l5 1 l-4 3 l1 5 l-4 -3 l-4 3 l1 -5 l-4 -3 l5 -1 Z\" fill=\"#f2c94c\" stroke=\"#2b2522\" stroke-width=\"1.2\"/>\u003cpath d=\"M-34 40 Q-52 42 -50 24\" fill=\"none\" stroke=\"#2b2522\" stroke-width=\"3\"/>\u003ccircle cx=\"-50\" cy=\"24\" r=\"7.5\" fill=\"#f5c9a0\" stroke=\"#2b2522\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\u003cpath d=\"M-52 18 L-70 -4 M-47 18 L-62 -6\" stroke=\"#8a5a34\" stroke-width=\"2.6\" stroke-linecap=\"round\"/>\u003c/svg>", "yuck": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-80 -100 160 200\" width=\"160\" height=\"200\">\u003cpath d=\"M-50 96 Q-62 22 -10 14 Q52 8 64 62 L66 96 Z\" fill=\"#fbf8f2\" stroke=\"#2b2522\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n      \u003cpath d=\"M-8 16 L4 16 L1 25 L7 62 L-1 72 L-8 61 L-3 25 Z\" fill=\"#c8452f\" stroke=\"#2b2522\" stroke-width=\"2.2\" stroke-linejoin=\"round\"/>\n      \u003cpath d=\"M-22 16 L-8 28 M18 14 L4 28\" stroke=\"#2b2522\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>\n    \u003ccircle cx=\"34\" cy=\"-26\" r=\"8.5\" fill=\"#f5c9a0\" stroke=\"#2b2522\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\u003cpath d=\"M32 -30 Q36 -26 32 -22\" fill=\"none\" stroke=\"#2b2522\" stroke-width=\"1.8\"/>\n    \u003ccircle cx=\"0\" cy=\"-28\" r=\"40\" fill=\"#f5c9a0\" stroke=\"#2b2522\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n    \u003cpath d=\"M-42 -32 Q-49 -25 -41 -19\" fill=\"#f5c9a0\" stroke=\"#2b2522\" stroke-width=\"2.6\" stroke-linecap=\"round\"/>\n    \u003cpath d=\"M-18 8 Q2 16 22 6\" fill=\"none\" stroke=\"#2b2522\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    \u003cellipse cx=\"-12\" cy=\"-19\" rx=\"8\" ry=\"5\" fill=\"#f29a8a\" opacity=\".75\"/>\n    \u003cpath d=\"M-22 -63 Q0 -78 26 -61\" fill=\"none\" stroke=\"#2b2522\" stroke-width=\"3\" stroke-linecap=\"round\"/>\u003cpath d=\"M-14 -66 Q6 -80 30 -56\" fill=\"none\" stroke=\"#2b2522\" stroke-width=\"3\" stroke-linecap=\"round\"/>\u003cpath d=\"M24 -52 Q38 -50 38 -34 Q32 -44 22 -44 Z\" fill=\"#2b2522\"/>\u003cpath d=\"M-32 -48 L-14 -51\" stroke=\"#2b2522\" stroke-width=\"4.5\" stroke-linecap=\"round\"/>\u003cpath d=\"M-27 -41 L-17 -31 M-17 -41 L-27 -31\" stroke=\"#2b2522\" stroke-width=\"3\" stroke-linecap=\"round\"/>\u003cpath d=\"M-42 -7 l4 -4 l4 4 l4 -4 l4 4\" fill=\"none\" stroke=\"#2b2522\" stroke-width=\"2.8\" stroke-linejoin=\"round\"/>\u003cellipse cx=\"-38\" cy=\"2\" rx=\"5\" ry=\"7\" fill=\"#a8c96a\" stroke=\"#2b2522\" stroke-width=\"2\"/>\u003ccircle cx=\"0\" cy=\"-28\" r=\"40\" fill=\"#8fbf5a\" opacity=\".22\"/>\u003cpath d=\"M34 -64 q5 8 0 12 q-5 -4 0 -12 Z\" fill=\"#6fb3e0\" stroke=\"#2b2522\" stroke-width=\"1.5\"/>\u003cpath d=\"M-34 40 Q-52 42 -50 24\" fill=\"none\" stroke=\"#2b2522\" stroke-width=\"3\"/>\u003ccircle cx=\"-50\" cy=\"24\" r=\"7.5\" fill=\"#f5c9a0\" stroke=\"#2b2522\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\u003cpath d=\"M-52 18 L-70 -4 M-47 18 L-62 -6\" stroke=\"#8a5a34\" stroke-width=\"2.6\" stroke-linecap=\"round\"/>\u003c/svg>"};
+
+/* ---------- Geometría común (viewBox 0 0 200 220) ---------- */
+const HEAD = m => m === 'chew'
+  ? 'M38 98 C36 52 64 36 100 36 C136 36 164 52 162 98 C168 148 136 160 100 160 C64 160 32 148 38 98Z'
+  : 'M42 98 C40 52 64 36 100 36 C136 36 160 52 158 98 C158 140 134 156 100 156 C66 156 42 140 42 98Z';
+const BODY = 'M12 224 C14 178 42 158 76 150 L124 150 C158 158 186 178 188 224Z';
+const COL_L = 'M76 148 L99 166 L88 180 L66 158Z', COL_R = 'M124 148 L101 166 L112 180 L134 158Z';
+const KNOT = 'M92 154 L108 154 L105 167 L95 167Z', TIE = 'M95 167 L105 167 L113 206 L100 224 L87 206Z';
+const TUFT_L = 'M43 96 C38 76 44 64 58 58 C52 72 51 84 55 96Z', TUFT_R = 'M157 96 C162 76 156 64 142 58 C148 72 149 84 145 96Z';
+const STRANDS = ['M54 66 C74 40 118 32 148 54', 'M60 58 C84 38 122 36 140 44', 'M50 78 C62 52 98 42 126 40'];
+const BROWS = {idle:['M66 82 L92 80','M108 80 L134 82'],open:['M66 76 Q79 66 92 76','M108 76 Q121 66 134 76'],chew:['M66 80 Q79 75 92 80','M108 80 Q121 75 134 80'],yuck:['M66 76 L92 86','M108 86 L134 76']};
+const STAR = (x, y, r) => `M${x} ${y - r} Q${x} ${y} ${x + r} ${y} Q${x} ${y} ${x} ${y + r} Q${x} ${y} ${x - r} ${y} Q${x} ${y} ${x} ${y - r}Z`;
+
+/* ---------- Cara según el estado de ánimo ---------- */
+function eyes(m, s) {
+  const k = s.ink, w = s.lw2;
+  if (m === 'chew') return `<path d="M70 102 Q80 92 90 102 M110 102 Q120 92 130 102" fill="none" stroke="${k}" stroke-width="${w + 1}" stroke-linecap="round"/>`;
+  if (m === 'yuck') return `<path d="M71 93 L88 101 L71 109 M129 93 L112 101 L129 109" fill="none" stroke="${k}" stroke-width="${w + 1}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const big = m === 'open';
+  if (s.eye === 'shine') {
+    const rx = big ? 10 : 8.5, ry = big ? 12 : 10.5;
+    return [80, 120].map(x => `<ellipse cx="${x}" cy="100" rx="${rx}" ry="${ry}" fill="${k}"/><ellipse cx="${x}" cy="${100 + ry * .45}" rx="${rx * .62}" ry="${ry * .3}" fill="${s.iris || '#6b4a3a'}"/><circle cx="${x + 3}" cy="${100 - 4}" r="${big ? 4 : 3.4}" fill="#fff"/><circle cx="${x - 3.5}" cy="${100 + 4}" r="1.6" fill="#fff"/>`).join('');
+  }
+  if (s.eye === 'slit') {
+    return big
+      ? [80, 120].map(x => `<path d="M${x - 11} 100 Q${x} 90 ${x + 11} 100 Q${x} 106 ${x - 11} 100Z" fill="#fff" stroke="${k}" stroke-width="${w}"/><circle cx="${x}" cy="99" r="3.6" fill="${k}"/>`).join('')
+      : [80, 120].map(x => `<path d="M${x - 11} 101 Q${x} 94 ${x + 11} 101" fill="none" stroke="${k}" stroke-width="${w}" stroke-linecap="round"/><circle cx="${x + 1}" cy="100" r="2.6" fill="${k}"/>`).join('');
+  }
+  if (s.eye === 'manga') {
+    return [80, 120].map(x => `<ellipse cx="${x}" cy="100" rx="${big ? 9 : 7}" ry="${big ? 11 : 9}" fill="#fff" stroke="${k}" stroke-width="${w}"/><circle cx="${x + (x < 100 ? 2 : -2)}" cy="101" r="${big ? 4.6 : 4}" fill="${k}"/><circle cx="${x + (x < 100 ? 3.4 : -0.6)}" cy="99" r="1.4" fill="#fff"/>`).join('');
+  }
+  return [80, 120].map(x => `<ellipse cx="${x}" cy="100" rx="${big ? 6.5 : 5}" ry="${big ? 7.5 : 6}" fill="${k}"/>${big ? `<circle cx="${x + 2}" cy="97.5" r="2" fill="#fff"/>` : ''}`).join('');
+}
+function mouth(m, s) {
+  const k = s.ink, w = s.lw2;
+  if (m === 'open') return `<ellipse cx="100" cy="132" rx="15" ry="13" fill="${s.mouth}" stroke="${k}" stroke-width="${w}"/><path d="M89 139 Q100 131 111 139 Q100 146 89 139Z" fill="${s.tongue}"/>`;
+  if (m === 'chew') return `<path d="M86 131 Q93 125 100 131 Q107 137 114 131" fill="none" stroke="${k}" stroke-width="${w}" stroke-linecap="round"/><ellipse cx="121" cy="136" rx="3" ry="2" fill="#fff" stroke="${k}" stroke-width="1"/>`;
+  if (m === 'yuck') return `<path d="M80 134 Q86 125 92 134 Q98 143 104 134 Q110 125 116 134 Q120 139 122 136" fill="none" stroke="${k}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/><path d="M98 138 Q101 150 108 140" fill="${s.tongue}" stroke="${k}" stroke-width="${w * .7}"/>`;
+  return `<path d="M88 128 Q100 139 112 128" fill="none" stroke="${k}" stroke-width="${w}" stroke-linecap="round"/>`;
+}
+function brows(m, s) { return BROWS[m].map(d => `<path d="${d}" stroke="${s.brow || s.ink}" stroke-width="${s.bw}" stroke-linecap="round" fill="none"/>`).join(''); }
+function blush(m, s) {
+  if (m === 'yuck' || !s.blush) return '';
+  return [64, 136].map(x => `<ellipse cx="${x}" cy="121" rx="11" ry="6.5" fill="${s.blush}" opacity="${s.blushO ?? .7}"/>`).join('');
+}
+function face(m, s) { return blush(m, s) + brows(m, s) + eyes(m, s) + mouth(m, s); }
+
+/* Extras por estado: palillos con nigiri, sudor y rayas de agobio, destellos */
+function extras(m, s, front) {
+  const k = s.ink, ol = s.lw ? `stroke="${k}" stroke-width="${Math.max(1.5, s.lw * .7)}" stroke-linejoin="round"` : '';
+  if (m === 'open' && front) return `<g><path d="M200 62 L136 120 M204 74 L140 126" stroke="${s.stick || '#9a6a3a'}" stroke-width="4.5" stroke-linecap="round"/>${s.lw ? `<path d="M200 62 L136 120 M204 74 L140 126" stroke="${k}" stroke-width="1" stroke-linecap="round" opacity=".5"/>` : ''}
+    <ellipse cx="138" cy="130" rx="17" ry="9" fill="${s.rice || '#fffdf6'}" ${ol}/><path d="M119 125 Q137 112 158 124 Q140 133 119 125Z" fill="${s.fish || '#f2845c'}" ${ol}/><path d="M128 121 L134 127 M138 118 L144 125 M147 119 L152 124" stroke="#fff" stroke-width="2" opacity=".8" stroke-linecap="round"/></g>`;
+  if (m === 'yuck' && front) return `<path d="M158 60 C151 72 151 80 158 80 C165 80 165 72 158 60Z" fill="${s.sweat || '#9fd8f2'}" ${ol}/>`;
+  if (m === 'yuck' && !front) return `<g stroke="${s.gloom || '#5576b8'}" stroke-width="2.4" stroke-linecap="round" opacity=".75">${[76, 86, 96, 106, 116, 126].map((x, i) => `<path d="M${x} ${46 + (i % 2) * 4} L${x} ${66 + (i % 2) * 4}"/>`).join('')}</g>`;
+  if (m === 'chew' && front) return `<g fill="${s.spark || '#e0ad45'}">${[[166, 64, 9], [36, 60, 7], [172, 92, 5]].map(([x, y, r]) => `<path d="${STAR(x, y, r)}"/>`).join('')}</g>`;
+  return '';
+}
+
+/* ---------- Dibujo genérico con muchas opciones de estilo ---------- */
+function figure(m, s, id) {
+  const ol = s.lw ? `stroke="${s.ink}" stroke-width="${s.lw}" stroke-linejoin="round"` : '';
+  const f = (name, def) => s[name] ?? def;
+  const shade = (path, base, dark, lit) => s.shade
+    ? `<clipPath id="${id}-c${lit}"><path d="${path}"/></clipPath><path d="${path}" fill="${dark}"/><g clip-path="url(#${id}-c${lit})">${s.shadeLit(lit, base)}</g>`
+    : `<path d="${path}" fill="${base}"/>`;
+  const fillG = s.fillFilter ? `filter="url(#${id}-ff)"` : '';
+  const lineG = s.lineFilter ? `filter="url(#${id}-lf)"` : '';
+  const head = HEAD(m);
+  const fills = `<g ${fillG}>
+    ${shade(BODY, s.shirt, s.shirtShade, 'b')}
+    <path d="${COL_L}" fill="${s.collar || s.shirt}"/><path d="${COL_R}" fill="${s.collar || s.shirt}"/>
+    <path d="${TIE}" fill="${s.tie}"/><path d="${KNOT}" fill="${s.tieKnot || s.tie}"/>
+    ${s.tieStripe ? `<path d="M93 180 L108 174 M90 194 L110 186" stroke="${s.tieStripe}" stroke-width="3"/>` : ''}
+    <ellipse cx="42" cy="104" rx="10" ry="13" fill="${s.skinShade || s.skin}"/><ellipse cx="158" cy="104" rx="10" ry="13" fill="${s.skinShade || s.skin}"/>
+    ${shade(head, s.skin, s.skinShade || s.skin, 'h')}
+    ${m === 'yuck' ? `<path d="${head}" fill="${f('yuckTint', '#7fbf5a')}" opacity="${f('yuckO', .3)}"/>` : ''}
+    <path d="${TUFT_L}" fill="${s.hair}"/><path d="${TUFT_R}" fill="${s.hair}"/>
+  </g>`;
+  const lines = s.lw ? `<g ${lineG} fill="none" ${ol} stroke-linecap="round">
+    <path d="${BODY}"/><path d="${COL_L}"/><path d="${COL_R}"/><path d="${TIE}"/><path d="${KNOT}"/>
+    <ellipse cx="42" cy="104" rx="10" ry="13"/><ellipse cx="158" cy="104" rx="10" ry="13"/><path d="M40 98 Q44 104 40 110 M160 98 Q156 104 160 110" stroke-width="${s.lw * .6}"/>
+    <path d="${head}"/><path d="${TUFT_L}"/><path d="${TUFT_R}"/>
+  </g>` : '';
+  const hair = `<g fill="none" stroke="${s.hairLine || s.hair}" stroke-width="${s.strand || 3}" stroke-linecap="round" ${lineG}>${STRANDS.map(d => `<path d="${d}"/>`).join('')}</g>`;
+  return `${s.under ? s.under(m, id) : ''}${fills}${s.mid ? s.mid(m, id) : ''}${lines}${hair}${extras(m, s, false)}<g ${lineG}>${face(m, s)}</g>${extras(m, s, true)}${s.over ? s.over(m, id) : ''}`;
+}
+const litCircle = (col, cx = 88, cy = 86, r = 66) => (lit, base) => `<circle cx="${lit === 'b' ? 80 : cx}" cy="${lit === 'b' ? 150 : cy}" r="${lit === 'b' ? 90 : r}" fill="${base}"/>`;
+
+/* ---------- Los diez estilos ---------- */
+const STYLES = [
+{
+  key: 'manga', name: 'Manga cómico', desc: 'Blanco y negro con tramas de puntos, un solo color para la corbata y líneas de velocidad. Muy expresivo en los momentos de humor.',
+  facts: ['Se lee muy bien', 'Humor exagerado', 'Fácil de animar'],
+  s: {ink: '#151313', lw: 4.2, lw2: 3.4, bw: 5.5, eye: 'manga', skin: '#fffdf9', skinShade: 'url(#ID-tone)', shirt: '#fffdf9', shirtShade: 'url(#ID-tone)', tie: '#d63a2a', hair: '#151313', mouth: '#151313', tongue: '#e0606a', blush: 'url(#ID-hatch)', blushO: 1, shade: true, shadeLit: litCircle(), yuckTint: 'url(#ID-tone2)', yuckO: 1, gloom: '#151313', sweat: '#fff', spark: '#151313', fish: '#fff', strand: 3.4,
+    under: (m, id) => `<defs><pattern id="${id}-tone" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="#fffdf9"/><circle cx="2.5" cy="2.5" r="1.25" fill="#151313"/></pattern><pattern id="${id}-tone2" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="4" fill="none"/><path d="M0 0 L0 4" stroke="#151313" stroke-width="1.3"/></pattern><pattern id="${id}-hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><path d="M0 0 L0 4" stroke="#151313" stroke-width="1.1"/></pattern></defs>
+      <g stroke="var(--stageink)" stroke-opacity=".22" stroke-width="2">${Array.from({length: 28}, (_, i) => { const a = i / 28 * Math.PI * 2, r1 = 108 + (i % 3) * 10; return `<path d="M${100 + Math.cos(a) * r1} ${104 + Math.sin(a) * r1} L${100 + Math.cos(a) * 160} ${104 + Math.sin(a) * 160}"/>`; }).join('')}</g>`},
+},
+{
+  key: 'ukiyo', name: 'Grabado ukiyo-e', desc: 'Línea fina de tinta, colores apagados de grabado en madera, nubes de franja y un sello rojo con su nombre.',
+  facts: ['Muy japonés', 'Elegante', 'Pierde algo en pequeño'],
+  s: {ink: '#2a2838', lw: 1.9, lw2: 2, bw: 3, eye: 'slit', skin: '#f1dcbc', skinShade: '#e6c9a2', shirt: '#ece4d2', shirtShade: '#d8ccb3', tie: '#a8382c', tieStripe: '#7e2a22', hair: '#2a2838', mouth: '#5a2a2a', tongue: '#c46a5e', blush: '#d98a78', blushO: .45, shade: true, shadeLit: litCircle(), strand: 1.8, gloom: '#3d4f7a', sweat: '#a9c4d6', spark: '#c79a3a', fish: '#d9735a',
+    under: (m, id) => `<defs><linearGradient id="${id}-bk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f5590" stop-opacity=".42"/><stop offset=".4" stop-color="#3d4f7a" stop-opacity="0"/></linearGradient></defs>
+      <rect x="10" y="10" width="180" height="200" rx="4" fill="#efe4cb"/><rect x="10" y="10" width="180" height="200" rx="4" fill="url(#${id}-bk)"/>
+      <g fill="#e2d3b0" stroke="#c9b48a" stroke-width="1.2">${[[18, 150, 62], [130, 168, 56], [24, 186, 44]].map(([x, y, w]) => `<rect x="${x}" y="${y}" width="${w}" height="12" rx="6"/>`).join('')}</g>
+      <rect x="10" y="10" width="180" height="200" rx="4" fill="none" stroke="#2a2838" stroke-width="1.6"/>`,
+    over: () => `<rect x="160" y="22" width="22" height="40" rx="2" fill="#b8352a"/><text x="171" y="40" font-size="13" fill="#f6e9d6" text-anchor="middle" font-family="serif">田</text><text x="171" y="56" font-size="13" fill="#f6e9d6" text-anchor="middle" font-family="serif">中</text>`},
+},
+{
+  key: 'plano', name: 'Plano geométrico', desc: 'Sin contornos: círculos limpios, sombras de un solo tono y colores vivos. El estilo de las apps modernas.',
+  facts: ['Moderno y limpio', 'Se lee muy bien', 'Menos personalidad'],
+  s: {ink: '#2c2433', lw: 0, lw2: 3.6, bw: 6, eye: 'dot', skin: '#ffc994', skinShade: '#f2a974', shirt: '#ffffff', shirtShade: '#d6dcec', collar: '#eef1f8', tie: '#ef4a4a', tieKnot: '#c9323a', hair: '#2c2433', mouth: '#7a2a3a', tongue: '#ff8a8a', blush: '#ff8f7a', blushO: .8, shade: true, shadeLit: litCircle(), strand: 4, gloom: '#5b6fd6', spark: '#ffcf3f', fish: '#ff8a5c',
+    under: () => `<circle cx="100" cy="110" r="88" fill="#ffcf3f" opacity=".9"/><circle cx="100" cy="110" r="88" fill="none" stroke="#ef4a4a" stroke-width="6" stroke-dasharray="2 14" stroke-linecap="round"/>`},
+},
+{
+  key: 'mochi', name: 'Mochi kawaii', desc: 'Tanaka convertido en un pastelito redondo: cuerpo y cabeza en una sola forma, ojos brillantes y colores pastel.',
+  facts: ['Adorable', 'Muy de móvil', 'Puede parecer infantil'],
+  custom: true,
+},
+{
+  key: 'clara', name: 'Línea clara', desc: 'Contorno uniforme, colores planos y saturados con sombras sin línea. El estilo del cómic europeo clásico.',
+  facts: ['Claro y legible', 'Atemporal', 'Fácil de animar'],
+  s: {ink: '#1b1a1a', lw: 2.8, lw2: 2.8, bw: 4.5, eye: 'dot', skin: '#ffd2a8', skinShade: '#f0b88c', shirt: '#ffffff', shirtShade: '#dfe5ee', tie: '#e03c2f', tieKnot: '#c02f24', hair: '#1b1a1a', mouth: '#6a1f1f', tongue: '#ef7d7d', blush: '#f49a86', blushO: .5, shade: true, shadeLit: litCircle(), strand: 2.8, gloom: '#2f5fbf', spark: '#f2b632', fish: '#f37b4d',
+    under: () => `<rect x="0" y="176" width="200" height="44" fill="#c98c4e"/><rect x="0" y="176" width="200" height="5" fill="#a36a33"/><circle cx="100" cy="98" r="80" fill="#9fd4e8" opacity=".55"/>`},
+},
+{
+  key: 'papel', name: 'Papel recortado', desc: 'Capas de cartulina recortada con sombra entre ellas y textura de papel, como un teatrillo de mesa.',
+  facts: ['Artesanal', 'Muy distinto', 'Más difícil de animar'],
+  s: {ink: '#3a2a22', lw: 0, lw2: 3.4, bw: 5.5, eye: 'dot', skin: '#f6cfa6', skinShade: '#f6cfa6', shirt: '#f7f3ea', shirtShade: '#f7f3ea', tie: '#d9483b', hair: '#3a2a22', mouth: '#5a2a22', tongue: '#e47b6b', blush: '#ef9a86', blushO: .85, shade: false, strand: 3.6, fillFilter: true, gloom: '#5d74a8', spark: '#e8b04a', fish: '#f08a5b',
+    under: (m, id) => `<defs><filter id="${id}-ff" x="-10%" y="-10%" width="120%" height="125%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" result="d"/><feDropShadow in="d" dx="1.5" dy="3" stdDeviation="1.6" flood-color="#3a2a22" flood-opacity=".38"/></filter><filter id="${id}-pt"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" seed="8"/><feColorMatrix values="0 0 0 0 .45 0 0 0 0 .35 0 0 0 0 .25 0 0 0 .22 0"/><feComposite in2="SourceGraphic" operator="in"/></filter></defs>
+      <g filter="url(#${id}-ff)"><path d="M14 40 Q100 4 186 40 L186 214 L14 214Z" fill="#c9a77a"/><path d="M30 60 Q100 30 170 60 L170 214 L30 214Z" fill="#e7d3b0"/></g>`,
+    mid: (m, id) => `<g filter="url(#${id}-ff)"><path d="M52 58 C76 40 116 34 146 50 C150 56 140 56 128 50 C104 42 78 48 58 64Z" fill="#3a2a22"/></g>`,
+    over: (m, id) => `<rect x="0" y="0" width="200" height="220" fill="#fff" filter="url(#${id}-pt)" opacity=".9" style="mix-blend-mode:multiply"/>`},
+},
+{
+  key: 'sumi', name: 'Tinta y acuarela', desc: 'Pincel de tinta negra con trazo irregular y manchas de acuarela que se salen un poco de la línea, sobre un sol rojo.',
+  facts: ['Muy artístico', 'Cálido', 'Pierde detalle en pequeño'],
+  s: {ink: '#1d1a19', lw: 3.4, lw2: 3.2, bw: 6, eye: 'dot', skin: '#f3c79b', skinShade: '#f3c79b', shirt: '#f4efe6', shirtShade: '#f4efe6', tie: '#c73a2c', hair: '#1d1a19', mouth: '#3a1a1a', tongue: '#d9706a', blush: '#e88a7a', blushO: .55, shade: false, strand: 3.2, fillFilter: true, lineFilter: true, gloom: '#3f5fa0', spark: '#c73a2c', fish: '#ea7a50',
+    under: (m, id) => `<defs><filter id="${id}-ff" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="9" result="d"/><feGaussianBlur in="d" stdDeviation=".7" result="b"/><feComponentTransfer in="b"><feFuncA type="linear" slope=".82"/></feComponentTransfer></filter><filter id="${id}-lf" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".08" numOctaves="2" seed="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.2"/></filter><radialGradient id="${id}-sun"><stop offset=".7" stop-color="#d9452f"/><stop offset="1" stop-color="#d9452f" stop-opacity="0"/></radialGradient></defs>
+      <circle cx="128" cy="78" r="70" fill="url(#${id}-sun)" opacity=".85"/><path d="M6 196 C50 186 80 200 120 192 C150 186 180 194 196 190" stroke="#1d1a19" stroke-width="5" fill="none" stroke-linecap="round" opacity=".55" filter="url(#${id}-lf)"/>`},
+},
+{
+  key: 'pixel', name: 'Pixel art', desc: 'Sprite de 32 × 34 píxeles con paleta corta y contorno oscuro, como un juego retro de 16 bits.',
+  facts: ['Retro', 'Nostálgico', 'Cuesta que se vea premium'],
+  custom: true,
+},
+{
+  key: 'arcilla', name: 'Plastilina', desc: 'Volumen de muñeco de plastilina: brillos, degradados suaves y sombra en el suelo. Parece un juguete de verdad.',
+  facts: ['Muy premium', 'Táctil', 'Más pesado de hacer'],
+  s: {ink: '#2a1c18', lw: 0, lw2: 3.6, bw: 6.5, eye: 'shine', iris: '#7a4a32', skin: 'url(#ID-gs)', skinShade: '#e7a77a', shirt: 'url(#ID-gw)', shirtShade: '#cfd6e2', collar: '#f3f5f9', tie: 'url(#ID-gt)', hair: '#2a1c18', mouth: '#5a1f22', tongue: '#e8727a', blush: '#ff8f86', blushO: .55, shade: false, strand: 4.4, gloom: '#4f6fc9', spark: '#ffd166', fish: '#ff8c5a',
+    under: (m, id) => `<defs><radialGradient id="${id}-gs" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#ffe0c2"/><stop offset=".55" stop-color="#f7bf92"/><stop offset="1" stop-color="#d98d5e"/></radialGradient><radialGradient id="${id}-gw" cx=".35" cy=".2" r=".9"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#eef1f6"/><stop offset="1" stop-color="#b9c2d4"/></radialGradient><linearGradient id="${id}-gt" x1="0" x2="1"><stop offset="0" stop-color="#ff6a5a"/><stop offset="1" stop-color="#b8282a"/></linearGradient><filter id="${id}-bl"><feGaussianBlur stdDeviation="5"/></filter></defs>
+      <ellipse cx="100" cy="214" rx="84" ry="10" fill="#000" opacity=".28" filter="url(#${id}-bl)"/>`,
+    over: (m) => `<ellipse cx="78" cy="56" rx="20" ry="9" fill="#fff" opacity=".55" transform="rotate(-18 78 56)"/><ellipse cx="60" cy="72" rx="5" ry="3" fill="#fff" opacity=".5"/><ellipse cx="50" cy="176" rx="14" ry="6" fill="#fff" opacity=".6" transform="rotate(-30 50 176)"/>${m === 'open' ? '<ellipse cx="128" cy="118" rx="7" ry="3" fill="#fff" opacity=".6"/>' : ''}`},
+},
+{
+  key: 'riso', name: 'Risografía', desc: 'Impresión a dos tintas, rosa flúor y azul, que se pisan y se descuadran un poco, con grano de papel y semitonos.',
+  facts: ['Muy de diseño', 'Llamativo', 'Pocos colores para las piezas'],
+  custom: true,
+},
+];
+
+/* ---------- Estilos hechos a medida ---------- */
+function mochi(m, id) {
+  const s = {ink: '#5a3f37', lw2: 3, bw: 4, eye: 'shine', iris: '#a0705a', mouth: '#7a3540', tongue: '#ff9aa6', blush: '#ffa4b0', blushO: .85, gloom: '#8aa2e6', sweat: '#bfe6ff', spark: '#ffcf6b', fish: '#ffa07a', lw: 3, stick: '#c9925a'};
+  const body = m === 'chew' ? 'M24 206 C14 140 40 62 100 58 C160 62 186 140 176 206 C140 218 60 218 24 206Z' : 'M30 206 C20 140 46 64 100 60 C154 64 180 140 170 206 C136 216 64 216 30 206Z';
+  return `<defs><radialGradient id="${id}-m" cx=".4" cy=".3" r=".85"><stop offset="0" stop-color="#fffaf3"/><stop offset=".7" stop-color="#ffeedd"/><stop offset="1" stop-color="#f6d3bb"/></radialGradient></defs>
+    <ellipse cx="100" cy="210" rx="74" ry="8" fill="#000" opacity=".14"/>
+    <path d="${body}" fill="url(#${id}-m)" stroke="#5a3f37" stroke-width="3" stroke-linejoin="round"/>
+    ${m === 'yuck' ? `<path d="${body}" fill="#a6d98a" opacity=".35"/>` : ''}
+    <path d="M70 200 L130 200 L118 212 L82 212Z" fill="#ffffff" stroke="#5a3f37" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M94 196 L106 196 L104 204 L96 204Z M96 204 L104 204 L108 214 L92 214Z" fill="#ff7a8a" stroke="#5a3f37" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M88 62 C84 44 100 34 112 42 C104 42 100 48 104 58" fill="none" stroke="#5a3f37" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M76 66 C82 54 94 52 98 58" fill="none" stroke="#5a3f37" stroke-width="2.6" stroke-linecap="round"/>
+    <ellipse cx="70" cy="86" rx="16" ry="8" fill="#fff" opacity=".8" transform="rotate(-25 70 86)"/>
+    ${m === 'yuck' ? `<g transform="translate(0 30)">${extras('yuck', s, false)}</g>` : ''}
+    <g transform="translate(100 146) scale(.95) translate(-100 -108)">${face(m, s)}</g>
+    ${m === 'open' ? `<g transform="translate(0 34)">${extras('open', s, true)}</g>` : extras(m, s, true)}`;
+}
+
+/* Pixel art: se rasteriza una figura sencilla en una rejilla y se contornea */
+function pixel(m) {
+  const W = 32, H = 34, P = {o: '#2b1f2a', s: '#f6c79a', S: '#d99a6e', w: '#fbf7ef', W: '#c8cde0', t: '#e0453a', T: '#9e2a2a', h: '#2b1f2a', b: '#f08a86', g: '#bcd98f', G: '#8fb86e', k: '#3a2a35', f: '#f2845c', r: '#fffdf6', c: '#9a6a3a', y: '#ffd35a', d: '#8fd0f0'};
+  const g = Array.from({length: H}, () => Array(W).fill(''));
+  const set = (x, y, c) => { if (x >= 0 && x < W && y >= 0 && y < H) g[y][x] = c; };
+  const wide = m === 'chew' ? 1.07 : 1;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const hx = (x + .5 - 16) / (11.6 * wide), hy = (y + .5 - 13) / 10.6;
+    const inHead = hx * hx + hy * hy <= 1;
+    const bx = (x + .5 - 16) / 15, by = (y + .5 - 36) / 9;
+    if (bx * bx + by * by <= 1 && y >= 24) set(x, y, x > 18 ? 'W' : 'w');
+    if ((x === 4 || x === 27) && y >= 12 && y <= 15) set(x, y, 'S');
+    if (inHead) { const lx = (x + .5 - 14.2) / 11.6, ly = (y + .5 - 11.6) / 10.6; set(x, y, lx * lx + ly * ly > 1 ? 'S' : 's'); }
+  }
+  for (let y = 25; y < H; y++) { const half = y < 27 ? 1 : Math.min(2, 1 + Math.floor((y - 26) / 2)); for (let x = 16 - half; x < 16 + half; x++) set(x, y, y < 27 ? 'T' : 't'); }
+  [[13, 24], [14, 25], [18, 24], [17, 25]].forEach(([x, y]) => set(x, y, 'w'));
+  [[6, 9], [6, 10], [5, 11], [6, 11], [25, 9], [25, 10], [26, 11], [25, 11]].forEach(([x, y]) => set(x, y, 'h'));
+  for (let x = 9; x <= 24; x++) set(x, x < 14 ? 4 - Math.round((x - 9) / 3) : 2 + Math.round((x - 14) / 6), 'h');
+  for (let x = 8; x <= 21; x++) set(x, 5 - Math.round((x - 8) / 5), 'h');
+  if (m === 'yuck') for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (g[y][x] === 's') g[y][x] = 'g'; else if (g[y][x] === 'S') g[y][x] = 'G';
+  const out = g.map(r => r.slice());
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (!g[y][x] && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => g[y + dy]?.[x + dx])) out[y][x] = 'o';
+  const put = (pts, c) => pts.forEach(([x, y]) => { if (y >= 0 && y < H && x >= 0 && x < W) out[y][x] = c; });
+  put([[9, 9], [10, 9], [11, 9], [20, 9], [21, 9], [22, 9]], 'k');
+  if (m === 'idle') put([[11, 12], [11, 13], [21, 12], [21, 13], [14, 18], [15, 19], [16, 19], [17, 18]], 'k');
+  if (m === 'open') put([[10, 12], [11, 12], [10, 13], [11, 13], [20, 12], [21, 12], [20, 13], [21, 13], [14, 17], [15, 17], [16, 17], [17, 17], [14, 18], [17, 18], [14, 19], [15, 19], [16, 19], [17, 19]], 'k'), put([[15, 18], [16, 18]], 'b'), put([[22, 17], [23, 17], [24, 17], [22, 18], [23, 18], [24, 18], [25, 18]], 'f'), put([[22, 19], [23, 19], [24, 19], [25, 19]], 'r'), put([[26, 16], [27, 15], [28, 14], [29, 13], [30, 12], [26, 17], [27, 16], [28, 15], [29, 14], [30, 13], [31, 12]], 'c');
+  if (m === 'chew') put([[9, 13], [10, 12], [11, 12], [12, 13], [19, 13], [20, 12], [21, 12], [22, 13], [13, 18], [14, 19], [15, 18], [16, 19], [17, 18]], 'k'), put([[28, 4], [27, 5], [28, 5], [29, 5], [28, 6], [3, 6]], 'y');
+  if (m === 'yuck') put([[9, 11], [10, 12], [11, 13], [10, 14], [9, 15], [22, 11], [21, 12], [20, 13], [21, 14], [22, 15], [12, 18], [13, 17], [14, 18], [15, 17], [16, 18], [17, 17], [18, 18]], 'k'), put([[16, 19]], 'b'), put([[26, 4], [26, 5], [25, 6], [26, 6], [27, 6]], 'd');
+  if (m !== 'yuck') put([[7, 15], [8, 15], [23, 15], [24, 15]], 'b');
+  let rects = '';
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (out[y][x]) rects += `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${P[out[y][x]]}"/>`;
+  return `<g transform="translate(4 4) scale(6)" shape-rendering="crispEdges">${rects}</g>`;
+}
+
+/* Risografía: dos pasadas de tinta que se multiplican, descuadradas */
+function riso(m, id) {
+  const pink = '#ff4fa3', blue = '#2c5bd4';
+  const base = {ink: blue, lw: 2.6, lw2: 3, bw: 5, eye: 'dot', mouth: blue, tongue: pink, strand: 3, gloom: blue, sweat: 'none', spark: pink, fish: 'none', rice: 'none', stick: blue};
+  const A = {...base, skin: 'none', skinShade: 'none', shirt: 'none', shirtShade: 'none', tie: 'none', hair: blue, blush: '', shade: false, yuckTint: `url(#${id}-ht)`, yuckO: .9};
+  const B = {...base, ink: 'none', lw: 0, lw2: 0, bw: 0, skin: pink, skinShade: pink, shirt: 'none', shirtShade: 'none', tie: pink, hair: pink, blush: pink, blushO: 1, mouth: 'none', tongue: 'none', hairLine: 'none', gloom: 'none', spark: pink, fish: pink, rice: 'none', stick: 'none', yuckTint: 'none'};
+  return `<defs><pattern id="${id}-ht" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="2.5" cy="2.5" r="1.4" fill="${blue}"/></pattern><pattern id="${id}-hp" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(15)"><circle cx="2" cy="2" r="1.3" fill="${pink}"/></pattern><filter id="${id}-gr"><feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="1" seed="4"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 -1.4 1.1"/><feComposite in2="SourceGraphic" operator="in"/></filter></defs>
+    <circle cx="104" cy="106" r="84" fill="url(#${id}-hp)" opacity=".55"/>
+    <g style="mix-blend-mode:multiply" opacity=".88"><g transform="translate(3 2)" opacity=".75">${figure(m, B, id + 'b')}</g></g>
+    <g style="mix-blend-mode:multiply"><path d="${BODY}" fill="url(#${id}-ht)" opacity=".5"/>${figure(m, A, id + 'a')}</g>
+    <rect width="200" height="220" fill="#fff" filter="url(#${id}-gr)" opacity=".35"/>`;
+}
+
+function draw(style, m, id) {
+  if (style.key === 'mochi') return mochi(m, id);
+  if (style.key === 'pixel') return pixel(m);
+  if (style.key === 'riso') return riso(m, id);
+  const s = {};
+  for (const k in style.s) s[k] = typeof style.s[k] === 'string' ? style.s[k].replace('ID', id) : style.s[k];
+  return figure(m, s, id);
+}
+const svg = (inner, cls) => `<svg class="${cls || ''}" viewBox="0 0 200 220" preserveAspectRatio="xMidYMax meet" role="img" aria-hidden="true">${inner}</svg>`;
+
+/* ---------- Estado, votos y guardado ---------- */
+const MOODS = [['idle', 'Esperando'], ['open', 'Boca abierta'], ['chew', 'Masticando'], ['yuck', '¡Puaj!']];
+const SCENES = [['dia', 'Día', '#f6eddf', '#5a4a3e'], ['noche', 'Noche', '#1f2940', '#e8e3da']];
+let mood = 'idle', scene = 'dia';
+const state = {votes: {}, notes: {}, fav: null, general: ''};
+let ref = null, saveT = null;
+const esc = t => String(t).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const statusEl = document.getElementById('status');
+const setStatus = (t, k) => { statusEl.textContent = t; statusEl.className = 'status ' + (k || ''); };
+function local() { try { localStorage.setItem('antojitos-estilos', JSON.stringify(state)); } catch (e) {} }
+function save() {
+  local();
+  clearTimeout(saveT);
+  saveT = setTimeout(async () => {
+    if (!ref) return;
+    try { await ref.set({...state, at: new Date().toISOString()}); setStatus('Guardado', 'ok'); }
+    catch (e) { setStatus('No se ha podido guardar en línea; queda en este navegador', 'warn'); }
+  }, 500);
+}
+function apply(d) {
+  if (!d || typeof d !== 'object') return;
+  state.votes = d.votes && typeof d.votes === 'object' ? d.votes : {};
+  state.notes = d.notes && typeof d.notes === 'object' ? d.notes : {};
+  state.fav = typeof d.fav === 'string' ? d.fav : null;
+  state.general = typeof d.general === 'string' ? d.general : '';
+}
+
+function seg(el, items, get, setv) {
+  el.innerHTML = items.map(([k, l]) => `<button type="button" data-k="${k}" aria-pressed="${get() === k}">${l}</button>`).join('');
+  el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setv(b.dataset.k); el.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.k === get()))); });
+}
+function paintScene() {
+  const sc = SCENES.find(x => x[0] === scene);
+  document.documentElement.style.setProperty('--stage', sc[2]);
+  document.documentElement.style.setProperty('--stageink', sc[3]);
+}
+function paintDrawings() {
+  STYLES.forEach((st, i) => {
+    document.getElementById('big-' + st.key).innerHTML = svg(draw(st, mood, 'g' + i), 'big');
+    document.getElementById('mini-' + st.key).innerHTML = '<b>en el móvil</b>' + svg(draw(st, mood, 'm' + i));
+  });
+  const r = document.getElementById('ref');
+  r.innerHTML = ACTUAL ? ACTUAL[mood].replace('<svg ', '<svg style="width:100%;height:100%;display:block" preserveAspectRatio="xMidYMax meet" ') : '';
+}
+function tally() {
+  const fav = STYLES.find(s => s.key === state.fav);
+  document.getElementById('favtxt').textContent = fav ? `Tu favorito: ${fav.name}.` : 'Todavía no has marcado favorito. Pulsa «Este es mi favorito» en la tarjeta que más te guste.';
+  const yes = STYLES.filter(s => state.votes[s.key] === 'si'), no = STYLES.filter(s => state.votes[s.key] === 'no');
+  const rows = [['Te gustan', yes], ['Descartados', no]];
+  document.getElementById('tally').innerHTML = rows.map(([l, arr]) => `<div class="row"><span>${l}: ${arr.length ? arr.map(s => esc(s.name)).join(', ') : 'ninguno'}</span><b>${arr.length} de 10</b></div>`).join('');
+}
+function render() {
+  const wall = document.getElementById('wall');
+  wall.innerHTML = STYLES.map((st, i) => `<article class="card${state.fav === st.key ? ' fav' : ''}" id="card-${st.key}">
+    <div class="stage"><span class="tag">${i + 1}</span><div id="big-${st.key}" style="position:absolute;inset:0"></div><div class="mini" id="mini-${st.key}"></div></div>
+    <div class="body"><h2>${st.name}</h2><p class="desc">${st.desc}</p><ul class="facts">${st.facts.map(f => `<li>${f}</li>`).join('')}</ul>
+      <div class="vote"><span>¿Te gusta?</span><span class="yn" role="group" aria-label="¿Te gusta ${st.name}?"><button type="button" class="y" data-v="si" aria-pressed="${state.votes[st.key] === 'si'}">Sí</button><button type="button" class="n" data-v="no" aria-pressed="${state.votes[st.key] === 'no'}">No</button></span></div>
+      <textarea id="nota-${st.key}" aria-label="Notas sobre ${st.name}" placeholder="Qué te gusta o qué cambiarías"></textarea>
+      <button type="button" class="pick" aria-pressed="${state.fav === st.key}">${state.fav === st.key ? 'Mi favorito' : 'Este es mi favorito'}</button>
+    </div></article>`).join('');
+  STYLES.forEach(st => {
+    const card = document.getElementById('card-' + st.key);
+    card.querySelector('.yn').addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      state.votes[st.key] = state.votes[st.key] === b.dataset.v ? null : b.dataset.v;
+      card.querySelectorAll('.yn button').forEach(x => x.setAttribute('aria-pressed', String(state.votes[st.key] === x.dataset.v)));
+      tally(); save();
+    });
+    const ta = card.querySelector('textarea');
+    ta.value = state.notes[st.key] || '';
+    ta.addEventListener('input', () => { state.notes[st.key] = ta.value; save(); });
+    card.querySelector('.pick').addEventListener('click', () => {
+      state.fav = state.fav === st.key ? null : st.key;
+      STYLES.forEach(o => { const c = document.getElementById('card-' + o.key), p = c.querySelector('.pick'), on = state.fav === o.key; c.classList.toggle('fav', on); p.setAttribute('aria-pressed', String(on)); p.textContent = on ? 'Mi favorito' : 'Este es mi favorito'; });
+      tally(); save();
+    });
+  });
+  const gen = document.getElementById('general');
+  gen.value = state.general;
+  gen.oninput = () => { state.general = gen.value; save(); };
+  paintDrawings(); tally();
+}
+
+seg(document.getElementById('moods'), MOODS, () => mood, v => { mood = v; paintDrawings(); });
+seg(document.getElementById('scenes'), SCENES, () => scene, v => { scene = v; paintScene(); });
+paintScene();
+try { apply(JSON.parse(localStorage.getItem('antojitos-estilos') || 'null')); } catch (e) {}
+render();
+
+(async () => {
+  const timer = setTimeout(() => setStatus('Sin conexión: lo que marques se guarda en este navegador', 'warn'), 10000);
+  let db = null;
+  try { db = window.claude?.use ? await window.claude.use('db') : null; } catch (e) { db = null; }
+  if (!db) { clearTimeout(timer); setStatus('Lo que marques se guarda solo en este navegador', 'warn'); return; }
+  ref = db.doc('decisiones/estilos');
+  try {
+    const snap = await ref.get();
+    clearTimeout(timer);
+    if (snap.exists) { apply(snap.data()); render(); }
+    setStatus('Conectado: lo que marques se guarda solo', 'ok');
+  } catch (e) { clearTimeout(timer); setStatus('No se ha podido leer lo guardado; sigue en este navegador', 'warn'); }
+})();
+}
+</script>
+</body>
+</html>

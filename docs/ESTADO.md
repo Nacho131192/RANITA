@@ -39,6 +39,7 @@
 ### Votos guardados en las páginas de propuestas
 
 - Maqueta de la barra de sushi (https://claude.ai/artifact/5xF6CVwhbWUmLhnFhNce4L): horizontal, varios clientes, comanda de papel. Clientes: **Tanaka sí, Kenta sí, Mika no** (Haru se añadió después, sin votar). **Pendiente:** Mika se incluyó entre los clientes aunque tenía un «No»; preguntar si se quita, se rediseña o se deja.
+- **Estilo de los gráficos nuevos** (https://claude.ai/artifact/56BXt3dcf7EqHFzdSWCH9w): Tanaka dibujado en 10 estilos (manga, ukiyo-e, plano, mochi, línea clara, papel, tinta y acuarela, pixel, plastilina, risografía), con sus 4 caras. **Pendiente:** que Nacho elija; los votos se guardan en la página (`decisiones/estilos`). El código de la maqueta está en `maquetas/estilos-tanaka.src.html` (`index.html` lleva además el Tanaka actual incrustado). Luego se rehace con ese estilo todo el arte del juego (clientes, sushi, noren y fondos).
 - Estética de la rana (https://claude.ai/artifact/GaVyUU1wWo7RVgja3FiabT): ya descartada.
 - Seis temas (https://claude.ai/artifact/HCeRxGSh46LVwkufW92FFE): sin votos; se eligió el sushi por conversación.
 
@@ -53,7 +54,7 @@
 
 ## Siguientes pasos (en este orden)
 
-1. **Hecho (3 dic):** Nacho revisó el móvil: comandas legibles, velocidad perfecta, nada cortado. Se separaron las comandas del borde de arriba y se agrandaron los iconos de las comandas, las colas y las piezas. **Mika se queda**: se harán gráficos nuevos para todo el juego.
+1. **Hecho (3 dic):** Nacho revisó el móvil: comandas legibles, velocidad perfecta, nada cortado. Se separaron las comandas del borde de arriba y se agrandaron los iconos de las comandas, las colas y las piezas. **Mika se queda**: se harán gráficos nuevos para todo el juego (ver la página de estilos).
 2. **Hecho (3 dic): niveles más difíciles y sin cintas de sobra.** Los compañeros de Nacho decían que a veces era demasiado fácil y que había cintas sin sentido. Ahora: tableros recortados a la medida del puzle, ninguna cinta por la que no pase nada, ningún noren que vaya directo a la cocina, más platos giratorios (2–3 en el restaurante 1, 3–4 en el 2, 3–5 en el 3, 4–5 en el 4 y 4–6 en el 5), una sola solución desde el restaurante 2, al menos un cruce de cintas y hay que cambiar 2 platos o más (3 desde el restaurante 4). El guardado pasa a la versión 4: el progreso empieza de nuevo y se conservan gotas, racha y ajustes. **Pendiente:** que Nacho y sus compañeros digan si ahora la dificultad está bien o se pasa.
 3. **Segunda prueba con 3–5 personas** sin explicarles nada (la hace el usuario). Fijarse en si entienden el juego en los primeros minutos, hasta qué mesa llegan, dónde se atascan y si piden «una más». Los cambios de tema y de ritmo no se han probado todavía con nadie.
 4. **Ajustar según la prueba:** dificultad, tutoriales que no se entiendan (vigilar el **wasabi**, que es el más sutil) y equilibrio de gotas y pistas.
