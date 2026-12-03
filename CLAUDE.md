@@ -5,7 +5,7 @@ Puzle móvil cozy (Phaser 3 + TypeScript + Vite). El usuario habla español y no
 - Diseño: `docs/DISEÑO.md` · Hoja de ruta: `docs/HOJA_DE_RUTA.md` · Formato de niveles: `docs/NIVELES.md`
 - `src/logic/` es TypeScript puro y determinista (sin Phaser): simulación, solucionador, tipos. Todo cambio de reglas va aquí, con tests en `tests/`.
 - `src/game/` es solo presentación: anima los eventos que devuelve `Simulation.step()`.
-- Niveles 1–12 a mano en `src/levels/niveles.json`; del 13 en adelante los crea `npm run generar` (`src/logic/generator.ts`, fases en `scripts/generar-niveles.ts`) en `generados.json`: no editar ese archivo a mano. Máximo 7 columnas por tablero (móvil). Tras tocar niveles: `npm run niveles` y `npm test` (fallan si un nivel no tiene solución, se gana sin tocar nada, o la mosca dorada es imposible).
+- Niveles a mano (tutoriales 1–12, 19 caja de espera, 29 filtro) en `src/levels/niveles.json` con número fijo; el resto (rellenan los huecos) los crea `npm run generar` (`src/logic/generator.ts`, fases en `scripts/generar-niveles.ts`) en `generados.json`: no editar ese archivo a mano. Máximo 7 columnas por tablero (móvil). Tras tocar niveles: `npm run niveles` y `npm test` (fallan si un nivel no tiene solución, se gana sin tocar nada, o la mosca dorada es imposible).
 - Comprobaciones: `npm run typecheck` y `npm test`.
 - Probar en el navegador: `npm run dev` y `?nivel=N` para abrir un nivel. Si el panel del navegador está oculto, Phaser no avanza: usa `game.step(t, 16)` desde la consola para avanzar el tiempo (`window.game` está expuesto).
 - Arte provisional generado en `src/game/textures.ts`; sonidos sintetizados en `src/game/audio.ts`.

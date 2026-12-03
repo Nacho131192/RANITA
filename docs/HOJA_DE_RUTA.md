@@ -99,8 +99,8 @@
 
 ### 3.1 Niveles
 - [x] 🤝 Curva de dificultad en "dientes de sierra" (3 fáciles → 1 difícil → respiro).
-- [ ] 🤖 Una **mecánica u obstáculo nuevo cada ~10 niveles**, presentado con un nivel tutorial.
-- [ ] 🤝 60–100 niveles para el lanzamiento web, con un sistema para añadir más sin tocar código. *(52 hechos: 12 a mano + 40 del generador automático)*
+- [ ] 🤖 Una **mecánica u obstáculo nuevo cada ~10 niveles**, presentado con un nivel tutorial. *(Hechas: caja de espera en el 19 y filtro en el 29)*
+- [ ] 🤝 60–100 niveles para el lanzamiento web, con un sistema para añadir más sin tocar código. *(53 hechos: 14 a mano + 39 del generador automático)*
 - [x] 🤖 Herramienta de análisis de niveles: movimientos mínimos, dificultad estimada y niveles sin solución.
 
 ### 3.2 Meta-progresión y retención

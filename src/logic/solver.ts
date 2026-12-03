@@ -55,7 +55,7 @@ function structuralProblems(level: Level): string[] {
     for (let c = 0; c < level.cols; c++) {
       const cell = level.grid[r][c];
       const dirs =
-        cell.kind === 'belt' || cell.kind === 'dispenser' ? [cell.dir] : cell.kind === 'switch' ? cell.outs : [];
+        cell.kind === 'belt' || cell.kind === 'dispenser' || cell.kind === 'box' ? [cell.dir] : cell.kind === 'switch' ? cell.outs : [];
       for (const d of dirs) {
         const t = cellAt(level, step({ r, c }, d));
         if (!t || t.kind === 'empty' || t.kind === 'dispenser') problems.push(`la casilla ${r},${c} apunta al vacío (${d})`);

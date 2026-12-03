@@ -15,11 +15,18 @@ import { Button, iconButton, panel, pondBackground, secondaryButton } from '../u
 type Phase = 'plan' | 'run' | 'end';
 
 const ANGLE: Record<Dir, number> = { R: 0, D: 90, L: 180, U: -90 };
+const DELTA_XY: Record<Dir, [number, number]> = { R: [1, 0], D: [0, 1], L: [-1, 0], U: [0, -1] };
 const BASE_INTERVAL = 420;
 const FAST_INTERVAL = 170;
 
 /** Consejos que aparecen la primera vez que sale algo nuevo. */
 const TIPS: Record<number, StringKey> = { 1: 'tip_tap', 4: 'tip_alt', 6: 'tip_frogs', 7: 'tip_golden' };
+// Cajas y filtros: el consejo sale en el primer nivel que los tenga, sea cual sea su número.
+const firstWith = (pred: (l: Level) => boolean) => LEVELS.find(pred)?.id;
+const firstBox = firstWith((l) => l.grid.flat().some((c) => c.kind === 'box'));
+const firstFilter = firstWith((l) => l.grid.flat().some((c) => c.kind === 'switch' && c.filter));
+if (firstBox) TIPS[firstBox] = 'tip_box';
+if (firstFilter) TIPS[firstFilter] = 'tip_filter';
 
 interface FrogView {
   frog: Frog;
@@ -33,6 +40,8 @@ interface SwitchView {
   arrow: Phaser.GameObjects.Image;
   outs: [Dir, Dir];
   alt: boolean;
+  /** Filtro: iconos de fruta y de bicho, cada uno hacia el lado por el que sale. */
+  filter?: { fruit: Phaser.GameObjects.Image; bug: Phaser.GameObjects.Image };
 }
 
 export class GameScene extends Phaser.Scene {
@@ -55,6 +64,7 @@ export class GameScene extends Phaser.Scene {
   private switches: SwitchView[] = [];
   private baskets: { img: Phaser.GameObjects.Image; label: Phaser.GameObjects.Text }[] = [];
   private jars = new Map<string, Phaser.GameObjects.Image>();
+  private crates = new Map<string, Phaser.GameObjects.Image>();
   private queueIcons: Phaser.GameObjects.GameObject[] = [];
   private chevrons: Phaser.GameObjects.Image[] = [];
   private chevronTweens: Phaser.Tweens.Tween[] = [];
@@ -87,6 +97,7 @@ export class GameScene extends Phaser.Scene {
     this.switches = [];
     this.baskets = [];
     this.jars = new Map();
+    this.crates = new Map();
     this.queueIcons = [];
     this.chevrons = [];
     this.chevronTweens = [];
@@ -207,14 +218,14 @@ export class GameScene extends Phaser.Scene {
     const sides = (p: Pos): Dir[] => {
       const cell = cellAt(lv, p)!;
       const set = new Set<Dir>();
-      if (cell.kind === 'belt' || cell.kind === 'dispenser') set.add(cell.dir);
+      if (cell.kind === 'belt' || cell.kind === 'dispenser' || cell.kind === 'box') set.add(cell.dir);
       if (cell.kind === 'switch') cell.outs.forEach((d) => set.add(d));
       for (const d of ['U', 'D', 'L', 'R'] as Dir[]) {
         const n = stepPos(p, d);
         const nc = cellAt(lv, n);
         if (!nc) continue;
         const back: Dir = ({ U: 'D', D: 'U', L: 'R', R: 'L' } as const)[d];
-        if ((nc.kind === 'belt' || nc.kind === 'dispenser') && nc.dir === back) set.add(d);
+        if ((nc.kind === 'belt' || nc.kind === 'dispenser' || nc.kind === 'box') && nc.dir === back) set.add(d);
         if (nc.kind === 'switch' && nc.outs.includes(back)) set.add(d);
       }
       return [...set];
@@ -247,7 +258,11 @@ export class GameScene extends Phaser.Scene {
           const ch = this.add.image(x, y, 'chevron').setScale((cs * 0.42) / 64).setAngle(ANGLE[cell.dir]).setAlpha(0.8);
           this.chevrons.push(ch);
         } else if (cell.kind === 'switch') {
-          this.createSwitch(cell.id, x, y, cell.outs, cell.alt);
+          this.createSwitch(cell.id, x, y, cell.outs, cell.alt, cell.filter);
+        } else if (cell.kind === 'box') {
+          const scale = (cs * 0.9) / ING_SIZE;
+          this.add.image(x, y, 'crate-back').setScale(scale).setDepth(5);
+          this.crates.set(`${r},${c}`, this.add.image(x, y, 'crate-front').setScale(scale).setDepth(11));
         } else if (cell.kind === 'dispenser') {
           this.jars.set(cell.id, this.add.image(x, y, 'jar').setScale((cs * 0.95) / ING_SIZE));
         } else if (cell.kind === 'basket') {
@@ -267,16 +282,29 @@ export class GameScene extends Phaser.Scene {
     });
   }
 
-  private createSwitch(id: number, x: number, y: number, outs: [Dir, Dir], alt: boolean) {
+  private createSwitch(id: number, x: number, y: number, outs: [Dir, Dir], alt: boolean, filter = false) {
     const cs = this.cell;
     const root = this.add.container(x, y);
-    const color = alt ? COLORS.switchAlt : COLORS.switchFixed;
-    const dark = alt ? COLORS.switchAltDark : COLORS.switchFixedDark;
+    const color = filter ? COLORS.switchFilter : alt ? COLORS.switchAlt : COLORS.switchFixed;
+    const dark = filter ? COLORS.switchFilterDark : alt ? COLORS.switchAltDark : COLORS.switchFixedDark;
     const disc = this.add.circle(0, 4, cs * 0.4, dark);
     const top = this.add.circle(0, 0, cs * 0.4, color);
     const ghost = this.add.image(0, 0, 'arrow').setScale((cs * 0.62) / 96).setAlpha(0.28);
     const arrow = this.add.image(0, 0, 'arrow').setScale((cs * 0.62) / 96);
     root.add([disc, top, ghost, arrow]);
+    if (filter) {
+      // En vez de una flecha, dos iconos: la fruta y el bicho, cada uno hacia su salida.
+      ghost.setVisible(false);
+      arrow.setVisible(false);
+      root.add(this.add.circle(0, 0, cs * 0.06, 0xffffff, 0.9));
+      const icon = (key: string) => this.add.image(0, 0, key).setScale((cs * 0.38) / ING_SIZE);
+      const fruit = icon('ing-fresa');
+      const bug = icon('ing-mosca');
+      root.add([fruit, bug]);
+      this.switches[id] = { root, arrow, outs, alt, filter: { fruit, bug } };
+      this.updateSwitchView(id, false);
+      return;
+    }
     if (alt) {
       for (let k = 0; k < 8; k++) {
         const a = (k / 8) * Math.PI * 2;
@@ -290,6 +318,20 @@ export class GameScene extends Phaser.Scene {
 
   private updateSwitchView(id: number, animate: boolean, state = this.switchState[id]) {
     const sv = this.switches[id];
+    if (sv.filter) {
+      // Estado 0: las frutas por outs[0]; estado 1: por outs[1].
+      const off = this.cell * 0.2;
+      const place = (img: Phaser.GameObjects.Image, d: Dir) => {
+        const x = DELTA_XY[d][0] * off;
+        const y = DELTA_XY[d][1] * off;
+        if (animate) this.tweens.add({ targets: img, x, y, duration: 200, ease: 'Back.easeOut' });
+        else img.setPosition(x, y);
+      };
+      place(sv.filter.fruit, sv.outs[state]);
+      place(sv.filter.bug, sv.outs[1 - state]);
+      if (animate) this.tweens.add({ targets: sv.root, scale: { from: 1.15, to: 1 }, duration: 180, ease: 'Quad.easeOut' });
+      return;
+    }
     const target = ANGLE[sv.outs[state]];
     const other = ANGLE[sv.outs[1 - state]];
     const ghost = (sv.root as Phaser.GameObjects.Container & { ghost?: Phaser.GameObjects.Image }).ghost!;
@@ -589,6 +631,34 @@ export class GameScene extends Phaser.Scene {
         this.updateSwitchView(e.switchId, true, e.state);
         audio.tick();
         break;
+      case 'hold': {
+        // Al llegar a la caja, se encoge y se queda asomando.
+        const sprite = this.items.get(e.item);
+        if (!sprite) break;
+        const { y } = this.at(e.at);
+        const base = (cs * 0.56) / ING_SIZE;
+        sprite.setData('baseScale', base);
+        this.tweens.add({ targets: sprite, y: y - cs * 0.06, scale: base * 0.8, delay: dur, duration: dur * 0.4, ease: 'Back.easeOut' });
+        this.bounceCrate(e.at, dur);
+        audio.tick();
+        break;
+      }
+      case 'release': {
+        const sprite = this.items.get(e.item);
+        if (!sprite) break;
+        const { y } = this.at(e.at);
+        const base = (sprite.getData('baseScale') as number | undefined) ?? (cs * 0.56) / ING_SIZE;
+        this.tweens.chain({
+          targets: sprite,
+          tweens: [
+            { y: y - cs * 0.22, scale: base * 1.1, duration: dur * 0.3, ease: 'Quad.easeOut' },
+            { y, scale: base, duration: dur * 0.25, ease: 'Quad.easeIn' },
+          ],
+        });
+        this.bounceCrate(e.at, dur * 0.3);
+        audio.pop();
+        break;
+      }
       case 'eat':
         this.feed(e.item, e.frog, e.progress, e.golden, dur);
         break;
@@ -639,6 +709,14 @@ export class GameScene extends Phaser.Scene {
         this.onFail(e.reason);
         break;
     }
+  }
+
+  private bounceCrate(at: Pos, delay: number) {
+    const front = this.crates.get(`${at.r},${at.c}`);
+    if (!front) return;
+    const s = front.getData('s') ?? front.scale;
+    front.setData('s', s);
+    this.tweens.add({ targets: front, scaleY: s * 0.88, scaleX: s * 1.06, delay, duration: 90, yoyo: true });
   }
 
   private feed(itemId: number, frogId: string, progress: number, golden: boolean, dur: number) {

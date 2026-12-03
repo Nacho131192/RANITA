@@ -1,10 +1,12 @@
 import { cellAt, samePos, step } from './level';
-import type { Dir, FailReason, Ingredient, Level, Outcome, Pos, SimEvent } from './types';
+import { isFruit, type Dir, type FailReason, type Ingredient, type Level, type Outcome, type Pos, type SimEvent } from './types';
 
 interface Item {
   id: number;
   kind: Ingredient;
   pos: Pos;
+  /** Guardado dentro de una caja de espera: no se mueve ni ocupa la casilla. */
+  held?: boolean;
 }
 
 /** Límite de pasos para detectar cintas en bucle. */
@@ -19,6 +21,14 @@ const MAX_TICKS = 400;
  *     su dirección actual; los alternos cambian después de cada ingrediente.
  *  2. Los dispensadores sueltan su siguiente ingrediente si su casilla está
  *     libre y toca según el ritmo (`every`).
+ *
+ * Caja de espera: el primer ingrediente que entra en una caja vacía se queda
+ * guardado (sin ocupar la casilla). El siguiente pasa de largo y, en cuanto sale,
+ * la caja suelta el guardado detrás de él: así se invierte el orden de cada
+ * pareja. Si ya no queda nada más por llegar, la caja suelta lo que tenga.
+ *
+ * Filtro: un desvío que reparte según el ingrediente (frutas a un lado, lo demás
+ * al otro). El jugador elige hacia qué lado van las frutas; no cambia solo.
  * Mismo planteamiento ⇒ mismo resultado, siempre.
  */
 export class Simulation {
@@ -55,7 +65,7 @@ export class Simulation {
     const events: SimEvent[] = [];
 
     // 1. Movimiento, por orden de antigüedad, repitiendo hasta que nadie más pueda moverse.
-    const pending = [...this.items].sort((a, b) => a.id - b.id);
+    const pending = this.items.filter((o) => !o.held).sort((a, b) => a.id - b.id);
     let movedSomething = true;
     while (movedSomething && !this.done) {
       movedSomething = false;
@@ -63,6 +73,7 @@ export class Simulation {
         const item = pending[i];
         const target = this.targetOf(item);
         const cell = cellAt(this.level, target.to);
+        const from = item.pos;
 
         if (!cell || cell.kind === 'empty' || cell.kind === 'dispenser') {
           this.remove(item);
@@ -78,13 +89,19 @@ export class Simulation {
           if (item.kind !== 'dorada') this.basketCount++;
           events.push({ type: 'basket', item: item.id, from: item.pos, count: this.basketCount });
           if (this.basketCount > this.level.basket) this.fail('overflow', events);
-        } else if (this.items.some((o) => samePos(o.pos, target.to))) {
+        } else if (this.occupied(target.to)) {
           continue; // ocupada: espera
         } else {
           this.applySwitch(target, events);
           events.push({ type: 'move', item: item.id, from: item.pos, to: target.to });
           item.pos = target.to;
+          if (cell.kind === 'box' && !this.heldAt(target.to)) {
+            item.held = true;
+            events.push({ type: 'hold', item: item.id, at: target.to });
+          }
         }
+        // Al salir de una caja, lo que había guardado se suelta detrás.
+        if (cellAt(this.level, from)?.kind === 'box') this.releaseAt(from, events);
         pending.splice(i, 1);
         i--;
         movedSomething = true;
@@ -96,7 +113,7 @@ export class Simulation {
       for (const d of this.level.dispensers) {
         const queue = this.queues.get(d.id)!;
         if (queue.length === 0) continue;
-        if (this.items.some((o) => samePos(o.pos, d.pos))) continue;
+        if (this.occupied(d.pos)) continue;
         const kind = queue.shift()!;
         const item: Item = { id: this.nextId++, kind, pos: d.pos };
         this.items.push(item);
@@ -106,7 +123,12 @@ export class Simulation {
 
     this.tick++;
 
-    // 3. ¿Final?
+    // 3. Si ya no va a llegar nada más, las cajas sueltan lo que guardan.
+    if (!this.done && this.items.length > 0 && this.items.every((o) => o.held) && [...this.queues.values()].every((q) => q.length === 0)) {
+      for (const o of [...this.items]) this.releaseAt(o.pos, events);
+    }
+
+    // 4. ¿Final?
     if (!this.done) {
       const empty = this.items.length === 0 && [...this.queues.values()].every((q) => q.length === 0);
       if (empty) {
@@ -130,8 +152,13 @@ export class Simulation {
     const cell = cellAt(this.level, item.pos)!;
     let dir: Dir;
     let switchId: number | undefined;
-    if (cell.kind === 'belt' || cell.kind === 'dispenser') dir = cell.dir;
-    else if (cell.kind === 'switch') {
+    if (cell.kind === 'belt' || cell.kind === 'dispenser' || cell.kind === 'box') dir = cell.dir;
+    else if (cell.kind === 'switch' && cell.filter) {
+      // Estado 0: las frutas por outs[0]. Estado 1: las frutas por outs[1].
+      const fruitSide = this.switchState[cell.id];
+      dir = cell.outs[isFruit(item.kind) ? fruitSide : 1 - fruitSide];
+      switchId = cell.id;
+    } else if (cell.kind === 'switch') {
       dir = cell.outs[this.switchState[cell.id]];
       switchId = cell.id;
     } else throw new Error(`Ingrediente en una casilla imposible (${cell.kind})`);
@@ -172,6 +199,22 @@ export class Simulation {
       events.push({ type: 'yuck', item: item.id, frog: frogId, from: item.pos });
       this.fail('wrong', events);
     }
+  }
+
+  /** ¿Hay un ingrediente en la casilla? (los guardados en una caja no cuentan) */
+  private occupied(p: Pos): boolean {
+    return this.items.some((o) => !o.held && samePos(o.pos, p));
+  }
+
+  private heldAt(p: Pos): Item | undefined {
+    return this.items.find((o) => o.held && samePos(o.pos, p));
+  }
+
+  private releaseAt(p: Pos, events: SimEvent[]) {
+    const held = this.heldAt(p);
+    if (!held) return;
+    held.held = false;
+    events.push({ type: 'release', item: held.id, at: p });
   }
 
   private remove(item: Item) {

@@ -126,6 +126,27 @@ export function createTextures(scene: Phaser.Scene) {
     g.lineBetween(18, c + 26, S - 18, c + 26);
   });
 
+  // Caja de espera: fondo y tabla delantera por separado, para que lo guardado asome entre ambos.
+  make(scene, 'crate-back', S, S, (g) => {
+    g.fillStyle(COLORS.crateDark, 1);
+    g.fillRoundedRect(10, 14, S - 20, S - 24, 14);
+    g.fillStyle(COLORS.crateInside, 1);
+    g.fillRoundedRect(18, 22, S - 36, S - 44, 10);
+    g.fillStyle(COLORS.crate, 1);
+    g.fillRoundedRect(10, 14, S - 20, 14, 7);
+  });
+  make(scene, 'crate-front', S, S, (g) => {
+    g.fillStyle(COLORS.crateDark, 1);
+    g.fillRoundedRect(8, c + 4, S - 16, S - c - 8, 12);
+    g.fillStyle(COLORS.crate, 1);
+    g.fillRoundedRect(12, c + 8, S - 24, S - c - 18, 9);
+    g.lineStyle(4, COLORS.crateDark, 0.7);
+    g.lineBetween(14, c + 26, S - 14, c + 26);
+    g.lineBetween(16, c + 10, S - 16, S - 14);
+    g.fillStyle(0xfff1d6, 0.9);
+    for (const x of [20, S - 20]) g.fillCircle(x, c + 16, 4);
+  });
+
   // Galón de la cinta
   make(scene, 'chevron', 64, 64, (g) => {
     g.lineStyle(10, COLORS.chevron, 1);

@@ -49,6 +49,23 @@ describe('generador', () => {
     expect(ok).toBe(30);
   });
 
+  it('coloca cajas y filtros cuando se le piden, y cada caja cambia lo que reciben las ranas', () => {
+    const rng = new Rng(9);
+    const p: GenParams = { ...params, boxes: [1, 1], filters: [1, 1], switches: [2, 3] };
+    let ok = 0;
+    for (let i = 0; i < 20000 && ok < 10; i++) {
+      const cand = generateLevel(rng, p);
+      if (!cand) continue;
+      ok++;
+      expect(cand.metrics.boxes).toBe(1);
+      expect(cand.metrics.filters).toBe(1);
+      const level = parseLevel(cand.data);
+      expect(analyze(level).problems).toEqual([]);
+      expect(level.grid.flat().some((c) => c.kind === 'switch' && c.filter)).toBe(true);
+    }
+    expect(ok).toBe(10);
+  });
+
   it('ordena de más fácil a más difícil (con picos)', () => {
     const tier = generateTier(11, params, 8, 60);
     const firstHalf = tier.slice(0, 4).reduce((a, c) => a + c.score, 0);

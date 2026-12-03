@@ -86,6 +86,72 @@ describe('simulación', () => {
   });
 });
 
+// Caja de espera: por la izquierda, los ingredientes pasan por la caja; por la derecha, directos.
+const boxLevel: LevelData = {
+  id: 0,
+  map: ['...A...', '...v...', '..vsv..', '..c.v..', '..>v<..', '...F...'],
+  switches: [{ outs: ['L', 'R'] }],
+  dispensers: { A: ['arandano', 'fresa', 'arandano', 'fresa'] },
+  cravings: { F: ['fresa', 'arandano', 'fresa', 'arandano'] },
+  basket: 0,
+};
+
+describe('caja de espera', () => {
+  it('cambia el orden de cada pareja de ingredientes', () => {
+    const lvl = parseLevel(boxLevel);
+    expect(simulate(lvl, [0]).win).toBe(true);
+    expect(simulate(lvl, [1])).toMatchObject({ win: false, reason: 'wrong' });
+  });
+
+  it('guarda y suelta (eventos para animarla)', () => {
+    const sim = new Simulation(parseLevel(boxLevel), [0]);
+    const all = [];
+    while (!sim.done) all.push(...sim.step());
+    expect(all.filter((e) => e.type === 'hold')).toHaveLength(2);
+    expect(all.filter((e) => e.type === 'release')).toHaveLength(2);
+  });
+
+  it('si no llega nadie más, suelta lo que guarda al final', () => {
+    const lvl = parseLevel({ ...boxLevel, dispensers: { A: ['arandano', 'fresa', 'arandano'] }, cravings: { F: ['fresa', 'arandano', 'arandano'] } });
+    expect(simulate(lvl, [0]).win).toBe(true);
+  });
+
+  it('el solucionador no ve bucles ni problemas', () => {
+    const a = analyze(parseLevel({ ...boxLevel, start: [1] }));
+    expect(a.problems).toEqual([]);
+    expect(a.solutions).toEqual([[0]]);
+  });
+});
+
+// Filtro: en estado 0, las frutas van a la izquierda (rana) y lo demás a la derecha (cesta).
+const filterLevel: LevelData = {
+  id: 0,
+  map: ['..A..', '..v..', '.vfv.', '.v.v.', '.F.X.'],
+  switches: [{ outs: ['L', 'R'] }],
+  dispensers: { A: ['fresa', 'mosca', 'arandano', 'hoja', 'dorada'] },
+  cravings: { F: ['fresa', 'arandano'] },
+  basket: 2,
+};
+
+describe('filtro', () => {
+  it('separa frutas de lo demás', () => {
+    const lvl = parseLevel(filterLevel);
+    expect(simulate(lvl, [0])).toMatchObject({ win: true, basket: 2, golden: false });
+  });
+
+  it('dado la vuelta, manda los bichos a la rana', () => {
+    expect(simulate(parseLevel(filterLevel), [1])).toMatchObject({ win: false, reason: 'wrong' });
+  });
+
+  it('no cambia solo aunque pasen ingredientes', () => {
+    const sim = new Simulation(parseLevel(filterLevel), [0]);
+    const all = [];
+    while (!sim.done) all.push(...sim.step());
+    expect(all.some((e) => e.type === 'switch')).toBe(false);
+    expect(sim.switchState).toEqual([0]);
+  });
+});
+
 describe('solucionador', () => {
   it('encuentra la única solución y da pistas', () => {
     const lvl = parseLevel(oneSwitch);

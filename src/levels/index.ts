@@ -3,6 +3,9 @@ import type { Level, LevelData } from '../logic/types';
 import generated from './generados.json';
 import { LEVEL_DATA as MANUAL } from './manuales';
 
-/** Todos los niveles: primero los manuales y después los generados (npm run generar). */
-export const LEVEL_DATA: LevelData[] = [...MANUAL, ...(generated as unknown as LevelData[])];
+/**
+ * Todos los niveles, ordenados por número. Los manuales (tutoriales) tienen su
+ * número fijo; los generados (npm run generar) rellenan los huecos entre ellos.
+ */
+export const LEVEL_DATA: LevelData[] = [...MANUAL, ...(generated as unknown as LevelData[])].sort((a, b) => a.id - b.id);
 export const LEVELS: Level[] = LEVEL_DATA.map(parseLevel);

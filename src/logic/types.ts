@@ -8,6 +8,13 @@ export type Ingredient = 'fresa' | 'arandano' | 'mosca' | 'hoja' | 'dorada';
 /** Ingredientes "normales" (todos menos la mosca dorada, que es un extra). */
 export const NORMAL_INGREDIENTS: Ingredient[] = ['fresa', 'arandano', 'mosca', 'hoja'];
 
+/** Frutas: lo que deja pasar un filtro en modo «frutas». Todo lo demás (moscas, hojas) va al otro lado. */
+export const FRUITS: Ingredient[] = ['fresa', 'arandano'];
+
+export function isFruit(i: Ingredient): boolean {
+  return FRUITS.includes(i);
+}
+
 export interface Pos {
   r: number;
   c: number;
@@ -16,7 +23,14 @@ export interface Pos {
 export type Cell =
   | { kind: 'empty' }
   | { kind: 'belt'; dir: Dir }
-  | { kind: 'switch'; id: number; outs: [Dir, Dir]; alt: boolean }
+  /**
+   * Desvío. Normal: el jugador elige la salida. Alterno (`alt`): cambia solo tras
+   * cada ingrediente. Filtro (`filter`): estado 0 → las frutas salen por outs[0]
+   * y el resto por outs[1]; estado 1 → al revés.
+   */
+  | { kind: 'switch'; id: number; outs: [Dir, Dir]; alt: boolean; filter: boolean }
+  /** Caja de espera: guarda un ingrediente y lo suelta justo después de que pase el siguiente. Sale hacia abajo. */
+  | { kind: 'box'; dir: Dir }
   | { kind: 'dispenser'; id: string; dir: Dir }
   | { kind: 'frog'; id: string }
   | { kind: 'basket' };
@@ -27,7 +41,7 @@ export interface LevelData {
   /** Mapa ASCII, una cadena por fila, un carácter por casilla (ver docs/NIVELES.md). */
   map: string[];
   /** Salidas de cada desvío en orden de lectura (izquierda→derecha, arriba→abajo). */
-  switches: { outs: [Dir, Dir]; alt?: boolean }[];
+  switches: { outs: [Dir, Dir]; alt?: boolean; filter?: boolean }[];
   /** Cola de cada dispensador (letras A–E del mapa). */
   dispensers: Record<string, Ingredient[]>;
   /** Dirección de salida de un dispensador (por defecto abajo). */
@@ -63,6 +77,8 @@ export type SimEvent =
   | { type: 'spawn'; item: number; kind: Ingredient; at: Pos }
   | { type: 'move'; item: number; from: Pos; to: Pos }
   | { type: 'switch'; switchId: number; state: number }
+  | { type: 'hold'; item: number; at: Pos }
+  | { type: 'release'; item: number; at: Pos }
   | { type: 'eat'; item: number; frog: string; from: Pos; progress: number; golden: boolean }
   | { type: 'yuck'; item: number; frog: string; from: Pos }
   | { type: 'basket'; item: number; from: Pos; count: number }

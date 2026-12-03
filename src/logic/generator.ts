@@ -9,7 +9,7 @@
 import { parseLevel } from './level';
 import { Simulation, simulate } from './simulation';
 import { allConfigs, analyze } from './solver';
-import type { Dir, Ingredient, LevelData } from './types';
+import { isFruit, type Dir, type Ingredient, type LevelData } from './types';
 
 export class Rng {
   private s: number;
@@ -55,12 +55,26 @@ export interface GenParams {
   items: [number, number];
   /** Máximo de combinaciones ganadoras admitidas. */
   maxSolutions: number;
+  /** Cajas de espera (mínimo y máximo). Por defecto ninguna. */
+  boxes?: [number, number];
+  /** Cuántos desvíos son filtros (mínimo y máximo). Por defecto ninguno. */
+  filters?: [number, number];
 }
 
 export interface Candidate {
   data: LevelData;
   score: number;
-  metrics: { switches: number; alts: number; solutions: number; items: number; frogs: number; merges: number; golden: boolean };
+  metrics: {
+    switches: number;
+    alts: number;
+    filters: number;
+    boxes: number;
+    solutions: number;
+    items: number;
+    frogs: number;
+    merges: number;
+    golden: boolean;
+  };
 }
 
 const SWITCH_OUTS: [Dir, Dir][] = [
@@ -80,6 +94,10 @@ export function generateLevel(rng: Rng, p: GenParams): Candidate | null {
   const outs = new Map<string, [Dir, Dir]>();
   let switchesLeft = rng.int(...p.switches);
   const minSwitches = p.switches[0];
+  const [minFilters, maxFilters] = p.filters ?? [0, 0];
+  const [minBoxes, maxBoxes] = p.boxes ?? [0, 0];
+  let filtersLeft = Math.min(rng.int(minFilters, maxFilters), switchesLeft);
+  let boxesLeft = rng.int(minBoxes, maxBoxes);
 
   /** `from`: lado por el que entra el ingrediente (para que un desvío nunca lo devuelva por donde vino). */
   const flowDown = (r: number, c: number, from: Dir = 'U'): boolean => {
@@ -93,9 +111,18 @@ export function generateLevel(rng: Rng, p: GenParams): Candidate | null {
     if (switchesLeft > 0 && r <= rows - 3 && rng.chance(0.5)) {
       switchesLeft--;
       const o = rng.pick(SWITCH_OUTS.filter((x) => !x.includes(from)));
-      grid[r][c] = rng.chance(p.altChance) ? 'a' : 's';
+      if (filtersLeft > 0 && rng.chance(0.6)) {
+        filtersLeft--;
+        grid[r][c] = 'f';
+      } else grid[r][c] = rng.chance(p.altChance) ? 'a' : 's';
       outs.set(`${r},${c}`, o);
       return o.every((d) => (d === 'D' ? flowDown(r + 1, c) : flowSide(r, c, d)));
+    }
+    // Caja de espera: en mitad de una bajada, nunca justo encima de la salida.
+    if (boxesLeft > 0 && r >= 2 && r <= rows - 3 && rng.chance(0.35)) {
+      boxesLeft--;
+      grid[r][c] = 'c';
+      return flowDown(r + 1, c);
     }
     grid[r][c] = 'v';
     return flowDown(r + 1, c);
@@ -112,7 +139,7 @@ export function generateLevel(rng: Rng, p: GenParams): Candidate | null {
       if (ch !== '.') {
         // No se une por un lado a una cinta en sentido contrario, a un dispensador
         // ni a otro desvío (dos desvíos enfrentados hacen rebotar los ingredientes).
-        if (ch === (d === 'L' ? '>' : '<') || 'ABCDEsa'.includes(ch)) return false;
+        if (ch === (d === 'L' ? '>' : '<') || 'ABCDEsaf'.includes(ch)) return false;
         return true;
       }
       if (i < k) grid[r][cc] = d === 'L' ? '<' : '>';
@@ -132,6 +159,10 @@ export function generateLevel(rng: Rng, p: GenParams): Candidate | null {
   chosen.forEach((c, i) => (grid[0][c] = letters[i]));
   for (const c of chosen) if (!flowDown(1, c)) return null;
   if (outs.size < minSwitches) return null;
+  const countCh = (ch: string) => grid.reduce((a, row) => a + row.filter((x) => x === ch).length, 0);
+  const filterCount = countCh('f');
+  const boxCount = countCh('c');
+  if (filterCount < minFilters || boxCount < minBoxes) return null;
 
   // Salidas: ranas y cestas.
   const ends: number[] = [];
@@ -147,13 +178,14 @@ export function generateLevel(rng: Rng, p: GenParams): Candidate | null {
   const alts: boolean[] = [];
   for (let r = 0; r < rows; r++)
     for (let c = 0; c < cols; c++)
-      if (grid[r][c] === 's' || grid[r][c] === 'a') {
+      if ('saf'.includes(grid[r][c])) {
         switches.push({ outs: outs.get(`${r},${c}`)! });
         alts.push(grid[r][c] === 'a');
       }
 
-  // Ingredientes.
+  // Ingredientes. Con filtros tiene que haber frutas y algo que no lo sea.
   const kinds = rng.shuffle([...p.kinds]).slice(0, rng.int(2, Math.min(3, p.kinds.length)));
+  if (filterCount > 0 && (kinds.every(isFruit) || !kinds.some(isFruit))) return null;
   const dispensers: Record<string, Ingredient[]> = {};
   chosen.forEach((_, i) => {
     const n = rng.int(...p.items);
@@ -190,6 +222,18 @@ export function generateLevel(rng: Rng, p: GenParams): Candidate | null {
   const basket = sim.basketCount;
   if (basket === 0 && frogCount === 1) return null; // sin nada que separar no hay puzle
 
+  // Cada caja tiene que cambiar algo: sin ella (cinta normal) las ranas recibirían otra cosa.
+  if (boxCount > 0) {
+    const flat = (m: Map<string, Ingredient[]>) => JSON.stringify([...m.entries()]);
+    for (let r = 0; r < rows; r++)
+      for (let c = 0; c < cols; c++) {
+        if (grid[r][c] !== 'c') continue;
+        const map = grid.map((row, rr) => row.map((x, cc) => (rr === r && cc === c ? 'v' : x)).join(''));
+        const plain = new Simulation(parseLevel({ ...draft, map }), cfg, { record: true });
+        if (!plain.run().win || !plain.recorded || flat(plain.recorded) === flat(sim.recorded)) return null;
+      }
+  }
+
   const data: LevelData = { ...draft, cravings, basket };
   const level = parseLevel(data);
 
@@ -213,12 +257,13 @@ export function generateLevel(rng: Rng, p: GenParams): Candidate | null {
   const merges = countMerges(parseLevel(data));
   const altCount = alts.filter(Boolean).length;
   const bits = Math.log2(analysis.configs / analysis.solutions.length);
-  const score = bits + altCount * 0.7 + items * 0.08 + (frogCount - 1) * 0.6 + merges * 0.25 + (golden ? 0.2 : 0);
+  const score =
+    bits + altCount * 0.7 + filterCount * 0.5 + boxCount * 0.8 + items * 0.08 + (frogCount - 1) * 0.6 + merges * 0.25 + (golden ? 0.2 : 0);
 
   return {
     data,
     score,
-    metrics: { switches: cfg.length, alts: altCount, solutions: analysis.solutions.length, items, frogs: frogCount, merges, golden },
+    metrics: { switches: cfg.length, alts: altCount, filters: filterCount, boxes: boxCount, solutions: analysis.solutions.length, items, frogs: frogCount, merges, golden },
   };
 }
 
@@ -233,7 +278,7 @@ function countMerges(level: ReturnType<typeof parseLevel>): number {
   for (let r = 0; r < level.rows; r++)
     for (let c = 0; c < level.cols; c++) {
       const cell = level.grid[r][c];
-      const dirs = cell.kind === 'belt' || cell.kind === 'dispenser' ? [cell.dir] : cell.kind === 'switch' ? cell.outs : [];
+      const dirs = cell.kind === 'belt' || cell.kind === 'dispenser' || cell.kind === 'box' ? [cell.dir] : cell.kind === 'switch' ? cell.outs : [];
       for (const d of dirs) {
         const k = `${r + DEL[d][0]},${c + DEL[d][1]}`;
         inputs.set(k, (inputs.get(k) ?? 0) + 1);

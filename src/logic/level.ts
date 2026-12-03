@@ -25,6 +25,8 @@ export function samePos(a: Pos, b: Pos): boolean {
  * Leyenda del mapa:
  *   .  vacío            v ^ < >  cinta (hacia abajo, arriba, izquierda, derecha)
  *   s  desvío           a        desvío alterno (cambia solo tras cada ingrediente)
+ *   f  filtro (frutas a un lado, lo demás al otro)
+ *   c  caja de espera (sale hacia abajo)
  *   A–E dispensador     F–K      rana
  *   X  cesta de sobras
  */
@@ -43,11 +45,13 @@ export function parseLevel(data: LevelData): Level {
       const pos = { r, c };
       if (ch === '.' || ch === ' ') row.push({ kind: 'empty' });
       else if (BELT[ch]) row.push({ kind: 'belt', dir: BELT[ch] });
-      else if (ch === 's' || ch === 'a') {
+      else if (ch === 'c') row.push({ kind: 'box', dir: 'D' });
+      else if (ch === 's' || ch === 'a' || ch === 'f') {
         const id = switchPositions.length;
         const def = data.switches[id];
         if (!def) throw new Error(`Nivel ${data.id}: falta la definición del desvío ${id}`);
-        row.push({ kind: 'switch', id, outs: def.outs, alt: ch === 'a' || !!def.alt });
+        const filter = ch === 'f' || !!def.filter;
+        row.push({ kind: 'switch', id, outs: def.outs, alt: !filter && (ch === 'a' || !!def.alt), filter });
         switchPositions.push(pos);
       } else if (DISPENSER_IDS.includes(ch)) {
         const queue = data.dispensers[ch];
