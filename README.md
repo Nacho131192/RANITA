@@ -4,6 +4,12 @@ Puzle tranquilo para móvil: Rani, la rana, tiene un **antojo** y quiere comer l
 
 Prototipo de la **Fase 1** de la [hoja de ruta](docs/HOJA_DE_RUTA.md). Diseño en [docs/DISEÑO.md](docs/DISEÑO.md).
 
+## Jugar desde cualquier sitio
+
+**https://nacho131192.github.io/RANITA/**
+
+Cada vez que se sube un cambio a la rama `main` de GitHub, se comprueba con los tests, se construye y se publica ahí automáticamente en un par de minutos (`.github/workflows/pages.yml`).
+
 ## Ponerlo en marcha
 
 ```
