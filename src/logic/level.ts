@@ -1,0 +1,97 @@
+import type { Cell, Dir, Level, LevelData, Pos } from './types';
+
+export const DELTA: Record<Dir, Pos> = {
+  U: { r: -1, c: 0 },
+  D: { r: 1, c: 0 },
+  L: { r: 0, c: -1 },
+  R: { r: 0, c: 1 },
+};
+
+const BELT: Record<string, Dir> = { v: 'D', '^': 'U', '<': 'L', '>': 'R' };
+const DISPENSER_IDS = 'ABCDE';
+const FROG_IDS = 'FGHIJK';
+
+export function step(p: Pos, d: Dir): Pos {
+  return { r: p.r + DELTA[d].r, c: p.c + DELTA[d].c };
+}
+
+export function samePos(a: Pos, b: Pos): boolean {
+  return a.r === b.r && a.c === b.c;
+}
+
+/**
+ * Convierte el JSON de un nivel en su modelo.
+ *
+ * Leyenda del mapa:
+ *   .  vacío            v ^ < >  cinta (hacia abajo, arriba, izquierda, derecha)
+ *   s  desvío           a        desvío alterno (cambia solo tras cada ingrediente)
+ *   A–E dispensador     F–K      rana
+ *   X  cesta de sobras
+ */
+export function parseLevel(data: LevelData): Level {
+  const rows = data.map.length;
+  const cols = Math.max(...data.map.map((l) => l.length));
+  const grid: Cell[][] = [];
+  const switchPositions: Pos[] = [];
+  const dispensers: Level['dispensers'] = [];
+  const frogs: Level['frogs'] = [];
+
+  for (let r = 0; r < rows; r++) {
+    const row: Cell[] = [];
+    for (let c = 0; c < cols; c++) {
+      const ch = data.map[r][c] ?? '.';
+      const pos = { r, c };
+      if (ch === '.' || ch === ' ') row.push({ kind: 'empty' });
+      else if (BELT[ch]) row.push({ kind: 'belt', dir: BELT[ch] });
+      else if (ch === 's' || ch === 'a') {
+        const id = switchPositions.length;
+        const def = data.switches[id];
+        if (!def) throw new Error(`Nivel ${data.id}: falta la definición del desvío ${id}`);
+        row.push({ kind: 'switch', id, outs: def.outs, alt: ch === 'a' || !!def.alt });
+        switchPositions.push(pos);
+      } else if (DISPENSER_IDS.includes(ch)) {
+        const queue = data.dispensers[ch];
+        if (!queue) throw new Error(`Nivel ${data.id}: falta la cola del dispensador ${ch}`);
+        const dir = data.dispenserDirs?.[ch] ?? 'D';
+        row.push({ kind: 'dispenser', id: ch, dir });
+        dispensers.push({ id: ch, pos, dir, queue: [...queue] });
+      } else if (FROG_IDS.includes(ch)) {
+        const craving = data.cravings[ch];
+        if (!craving) throw new Error(`Nivel ${data.id}: falta el antojo de la rana ${ch}`);
+        row.push({ kind: 'frog', id: ch });
+        frogs.push({ id: ch, pos, craving: [...craving] });
+      } else if (ch === 'X') row.push({ kind: 'basket' });
+      else throw new Error(`Nivel ${data.id}: carácter desconocido "${ch}" en ${r},${c}`);
+    }
+    grid.push(row);
+  }
+
+  if (switchPositions.length !== data.switches.length) {
+    throw new Error(`Nivel ${data.id}: hay ${switchPositions.length} desvíos en el mapa y ${data.switches.length} definidos`);
+  }
+  dispensers.sort((a, b) => a.id.localeCompare(b.id));
+  frogs.sort((a, b) => a.id.localeCompare(b.id));
+
+  const start = data.start ?? switchPositions.map(() => 0);
+  const hasGolden = dispensers.some((d) => d.queue.includes('dorada'));
+
+  return {
+    id: data.id,
+    rows,
+    cols,
+    grid,
+    switchCount: switchPositions.length,
+    switchPositions,
+    dispensers,
+    frogs,
+    basket: data.basket,
+    every: data.every ?? 2,
+    start,
+    hasGolden,
+  };
+}
+
+export function cellAt(level: Level, p: Pos): Cell | undefined {
+  if (p.r < 0 || p.c < 0 || p.r >= level.rows || p.c >= level.cols) return undefined;
+  return level.grid[p.r][p.c];
+}

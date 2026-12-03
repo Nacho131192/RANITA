@@ -1,0 +1,50 @@
+# Antojitos 🐸
+
+Puzle tranquilo para móvil: Rani, la rana, tiene un **antojo** y quiere comer los ingredientes en un orden concreto. Colocas los desvíos de las cintas, pulsas **«¡A comer!»** y miras cómo todo fluye hasta su boca.
+
+Prototipo de la **Fase 1** de la [hoja de ruta](docs/HOJA_DE_RUTA.md). Diseño en [docs/DISEÑO.md](docs/DISEÑO.md).
+
+## Ponerlo en marcha
+
+```
+npm install
+npm run dev
+```
+
+- **En el ordenador:** abre la dirección `Local` que aparece (http://localhost:5173).
+- **En el móvil:** conecta el móvil a la misma red Wi-Fi y abre la dirección `Network` que aparece (por ejemplo http://192.168.0.30:5173). Si no carga, puede que el cortafuegos de Windows esté bloqueando Node: permite el acceso en redes privadas cuando lo pregunte.
+- **Atajo para probar un nivel:** añade `?nivel=7` a la dirección.
+
+## Comandos
+
+| Comando | Qué hace |
+|---|---|
+| `npm run dev` | Servidor de desarrollo (se recarga al guardar) |
+| `npm test` | Tests de la simulación y de todos los niveles |
+| `npm run niveles` | Analiza los niveles: soluciones, dificultad, problemas |
+| `npm run build` | Versión final optimizada en `dist/` |
+
+## Estructura
+
+```
+src/
+  logic/      Simulación, solucionador y tipos (TypeScript puro, sin Phaser)
+  levels/     niveles.json + cargador
+  game/       Todo lo visual: escenas, rana, sonidos, botones, guardado, textos
+  main.ts     Arranque de Phaser
+tests/        Tests (Vitest)
+scripts/      Herramientas (analizador de niveles)
+docs/         Diseño, hoja de ruta, cómo crear niveles, investigación de mercado
+```
+
+## Qué incluye el prototipo
+
+- 12 niveles con 4 mecánicas: desvíos, desvíos alternos, dos ranas y mosca dorada.
+- Rani con expresiones (respira, parpadea, sigue con la mirada, lengüetazo, «puaj», celebración).
+- Sonidos y música sintetizados (sin archivos de audio), vibración.
+- 3 estrellas por nivel: antojo cumplido · mosca dorada (o sin pistas) · a la primera.
+- Pistas automáticas (el solucionador calcula la solución más cercana a lo que tienes).
+- Tutorial del nivel 1 y consejos al aparecer cada mecánica nueva.
+- Velocidad ×2, guardado del progreso, español e inglés.
+
+El arte es provisional (dibujado con código). Para cambiarlo, basta con cargar imágenes con las mismas claves que genera `src/game/textures.ts`.
