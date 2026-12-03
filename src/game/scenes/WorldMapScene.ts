@@ -173,8 +173,12 @@ export class WorldMapScene extends Phaser.Scene {
     const th = themeOf(w.index);
     markWorldSeen(w.index);
     const news = w.intros.filter((i) => !['desvio', 'alterno', 'dosranas', 'dorada'].includes(i.mechanic));
-    const { root, box, close } = openModal(this, 600, news.length ? 640 : 480);
-    const top = news.length ? -250 : -170;
+    // Hasta 3 novedades en una fila; con más, en dos filas.
+    const perRow = news.length > 3 ? 2 : 3;
+    const rows = Math.ceil(news.length / perRow);
+    const extra = rows > 1 ? 190 : 0;
+    const { root, box, close } = openModal(this, 600, (news.length ? 640 : 480) + extra);
+    const top = (news.length ? -250 : -170) - extra / 2;
     const ribbon = this.add.graphics();
     ribbon.fillStyle(th.accentDark, 1);
     ribbon.fillRoundedRect(-200, top - 34 + 6, 400, 68, 34);
@@ -185,13 +189,15 @@ export class WorldMapScene extends Phaser.Scene {
     box.add(this.add.text(0, top + 90, t(`world_${w.key}`), textStyle(52)).setOrigin(0.5));
     box.add(this.add.text(0, top + 150, t(`worldsub_${w.key}`), textStyle(28, TEXT.soft, false)).setOrigin(0.5));
     news.forEach((n, i) => {
-      const x = (i - (news.length - 1) / 2) * 220;
-      const y = top + 270;
+      const row = Math.floor(i / perRow);
+      const inRow = Math.min(perRow, news.length - row * perRow);
+      const x = ((i % perRow) - (inRow - 1) / 2) * (perRow === 2 ? 240 : 180);
+      const y = top + 270 + row * 190;
       box.add(this.add.circle(x, y, 56, 0xffffff).setStrokeStyle(5, COLORS.gold));
       box.add(mechanicIcon(this, n.mechanic, x, y, 84));
       box.add(this.add.text(x, y + 78, t(`mech_${n.mechanic}`), textStyle(24)).setOrigin(0.5));
     });
-    box.add(new Button(this, 0, news.length ? 240 : 140, t('play'), { width: 320, height: 104, size: 44, onClick: close }));
+    box.add(new Button(this, 0, (news.length ? 240 : 140) + extra / 2, t('play'), { width: 320, height: 104, size: 44, onClick: close }));
     fixScroll(root);
     audio.golden();
   }

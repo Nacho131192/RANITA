@@ -29,7 +29,7 @@ function hash(s: string): number {
 }
 
 /** Nivel tutorial de cada mecánica: el reto solo la usa si el jugador ya ha pasado de ahí. */
-const LEARNED_AT = { caja: 9, filtro: 13, barro: 17, seta: 21, campanilla: 25, hoja: 81 };
+const LEARNED_AT = { caja: 20, filtro: 25, barro: 30, seta: 35, campanilla: 40, hoja: 81 };
 
 /**
  * Mecánicas que puede llevar el reto según el nivel por el que va el jugador
@@ -45,9 +45,9 @@ export function dailyParams(level: number): GenParams {
     rows: [6, 8],
     dispensers: [1, 3],
     switches: [3, 4],
-    altChance: level > 3 ? 0.3 : 0,
-    twoFrogsChance: level > 5 ? 0.35 : 0,
-    goldenChance: level > 7 ? 0.5 : 0,
+    altChance: level > 5 ? 0.3 : 0,
+    twoFrogsChance: level > 10 ? 0.35 : 0,
+    goldenChance: level > 15 ? 0.5 : 0,
     boxes: on('caja'),
     filters: on('filtro'),
     muds: on('barro'),

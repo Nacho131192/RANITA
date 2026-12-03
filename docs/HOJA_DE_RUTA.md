@@ -99,7 +99,7 @@
 
 ### 3.1 Niveles
 - [x] 🤝 Curva de dificultad en "dientes de sierra" (3 fáciles → 1 difícil → respiro).
-- [x] 🤖 Una **mecánica u obstáculo nuevo cada ~10 niveles**, presentado con un nivel tutorial. *(Tras la primera prueba con jugadores se adelantaron: caja 9, filtro 13, barro 17, seta 21, campanilla 25)*
+- [x] 🤖 Una **mecánica u obstáculo nuevo cada ~10 niveles**, presentado con un nivel tutorial. *(Tras la primera prueba con jugadores: una novedad cada 5 niveles hasta el 40; desde el 41, mezclas de al menos 2)*
 - [x] 🤝 60–100 niveles para el lanzamiento web, con un sistema para añadir más sin tocar código. *(100 en 5 mundos: 13 a mano + 87 del generador)*
 - [x] 🤖 Herramienta de análisis de niveles: movimientos mínimos, dificultad estimada y niveles sin solución.
 

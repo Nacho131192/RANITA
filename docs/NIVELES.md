@@ -81,15 +81,15 @@ Hay 100 niveles en 5 mundos de 20 (`src/levels/mundos.ts`). Las reglas son las m
 
 | Mundo | Niveles | Novedades (nivel tutorial) |
 |---|---|---|
-| 1 · La charca | 1–20 | desvío (1), alterno (3), dos ranas (5), mosca dorada (7), caja de espera (9), filtro (13), barro (17) |
-| 2 · El huerto | 21–40 | seta mágica (21), campanilla (25); del 31 al 40, mezclas |
-| 3 · Bosque de setas | 41–60 | mezclas (al menos una mecánica por nivel) |
-| 4 · Noche de luciérnagas | 61–80 | dos mecánicas a la vez |
+| 1 · La charca | 1–20 | desvío (1), alterno (5), dos ranas (10), mosca dorada (15), caja de espera (20) |
+| 2 · El huerto | 21–40 | filtro (25), barro (30), seta mágica (35), campanilla (40) |
+| 3 · Bosque de setas | 41–60 | mezclas de al menos 2 mecánicas |
+| 4 · Noche de luciérnagas | 61–80 | mezclas más difíciles |
 | 5 · La charca nevada | 81–100 | todo junto, la hoja y los niveles más difíciles |
 
-Las mecánicas se presentan rápido (una cada 4 niveles) para que el juego no se haga monótono. Después de su tutorial, cada una tiene 3 niveles para practicarla sola antes de mezclarse con las demás.
+Una novedad cada 5 niveles. Después de cada tutorial hay niveles para practicar esa mecánica sola. Desde el 41, cada nivel lleva al menos 2 mecánicas distintas y nunca repite la combinación del nivel anterior (opción `vary` del generador, que además reparte las mecánicas para que salgan todas).
 
-Los niveles hechos a mano (`niveles.json`) son los tutoriales (1–9, 13, 17, 21 y 25) y tienen número fijo. El generador rellena los huecos y los guarda en `src/levels/generados.json`. Las fases están en `scripts/generar-niveles.ts`: el número de niveles de cada fase tiene que cuadrar con los huecos (si no, el script avisa). El parámetro `minSpecials` obliga a que cada nivel lleve al menos esas mecánicas. El consejo de cada mecánica sale en su nivel tutorial.
+Los niveles hechos a mano (`niveles.json`) son los tutoriales y algún nivel de práctica (1, 2, 5, 6, 10, 11, 15, 16, 20, 25, 30, 35 y 40) y tienen número fijo. El generador rellena los huecos y los guarda en `src/levels/generados.json`. Las fases están en `scripts/generar-niveles.ts`: el número de niveles de cada fase tiene que cuadrar con los huecos (si no, el script avisa). `minSpecials` obliga a llevar al menos esas mecánicas distintas. El consejo de cada mecánica sale en su nivel tutorial.
 
 `npm test` comprueba además que haya 100 niveles y que ninguna mecánica aparezca antes de su tutorial.
 

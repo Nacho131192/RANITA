@@ -5,7 +5,17 @@ import { analyze } from '../src/logic/solver';
 import type { Level } from '../src/logic/types';
 
 /** Primera aparición permitida de cada mecánica (su nivel tutorial). */
-const FIRST: Record<string, number> = { caja: 9, filtro: 13, barro: 17, seta: 21, campanilla: 25 };
+const FIRST: Record<string, number> = {
+  alterno: 5,
+  dosranas: 10,
+  dorada: 15,
+  caja: 20,
+  filtro: 25,
+  barro: 30,
+  seta: 35,
+  campanilla: 40,
+};
+const SPECIALS = ['caja', 'filtro', 'barro', 'seta', 'campanilla'];
 
 function mechanicsOf(level: Level): string[] {
   const out = new Set<string>();
@@ -15,7 +25,10 @@ function mechanicsOf(level: Level): string[] {
     if (cell.kind === 'mushroom') out.add('seta');
     if (cell.kind === 'bell') out.add('campanilla');
     if (cell.kind === 'switch' && cell.filter) out.add('filtro');
+    if (cell.kind === 'switch' && cell.alt) out.add('alterno');
   }
+  if (level.frogs.length > 1) out.add('dosranas');
+  if (level.hasGolden) out.add('dorada');
   return [...out];
 }
 
@@ -32,6 +45,16 @@ describe('niveles', () => {
   it('ninguna mecánica aparece antes de su tutorial, y cada tutorial la tiene', () => {
     for (const l of LEVELS) for (const m of mechanicsOf(l)) expect(l.id, `${m} en el nivel ${l.id}`).toBeGreaterThanOrEqual(FIRST[m]);
     for (const [m, id] of Object.entries(FIRST)) expect(mechanicsOf(LEVELS[id - 1])).toContain(m);
+  });
+
+  it('desde el 41, cada nivel lleva al menos 2 mecánicas y no repite la combinación del anterior', () => {
+    let prev = '';
+    for (const l of LEVELS.filter((x) => x.id >= 41)) {
+      const sig = mechanicsOf(l).filter((m) => SPECIALS.includes(m)).sort();
+      expect(sig.length, `nivel ${l.id}`).toBeGreaterThanOrEqual(2);
+      expect(sig.join('+'), `nivel ${l.id}`).not.toBe(prev);
+      prev = sig.join('+');
+    }
   });
 
   for (const level of LEVELS) {

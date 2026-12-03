@@ -63,8 +63,26 @@ export interface GenParams {
   muds?: [number, number];
   mushrooms?: [number, number];
   bells?: [number, number];
-  /** Mínimo de mecánicas especiales (filtros, cajas, barro, setas, campanillas) por nivel. */
+  /** Mínimo de mecánicas especiales distintas (filtro, caja, barro, seta, campanilla) por nivel. */
   minSpecials?: number;
+  /** Al elegir los niveles de la fase, evitar repetir las mecánicas del nivel anterior. */
+  vary?: boolean;
+}
+
+/** Mecánicas especiales que lleva un nivel (para alternarlas). */
+export function mechanicsOf(c: Candidate): string[] {
+  const m = c.metrics;
+  return (
+    [
+      ['filtro', m.filters],
+      ['caja', m.boxes],
+      ['barro', m.muds],
+      ['seta', m.mushrooms],
+      ['campanilla', m.bells],
+    ] as const
+  )
+    .filter(([, n]) => n > 0)
+    .map(([k]) => k);
 }
 
 /** Casillas especiales que van en mitad de una bajada (letra del mapa → parámetro). */
@@ -186,8 +204,8 @@ export function generateLevel(rng: Rng, p: GenParams): Candidate | null {
     if (specialCount[ch] < (p[SPECIALS[ch]] ?? [0])[0]) return null;
   }
   const boxCount = specialCount.c;
-  const specialTotal = filterCount + Object.values(specialCount).reduce((a, b) => a + b, 0);
-  if (specialTotal < (p.minSpecials ?? 0)) return null;
+  const kindsUsed = (filterCount > 0 ? 1 : 0) + Object.values(specialCount).filter((n) => n > 0).length;
+  if (kindsUsed < (p.minSpecials ?? 0)) return null;
 
   // Salidas: ranas y cestas.
   const ends: number[] = [];
@@ -363,13 +381,43 @@ export function generateTier(seed: number, p: GenParams, count: number, poolSize
 
   const picked: Candidate[] = [];
   const used = new Set<number>();
+  const window = Math.max(4, Math.round(pool.length * 0.1));
+  const sigCount = new Map<string, number>();
+  const mechCount = new Map<string, number>();
   for (let i = 0; i < count; i++) {
     let q = 0.08 + (0.8 * i) / Math.max(1, count - 1);
     if (i % 4 === 3) q += 0.1;
-    let idx = Math.min(pool.length - 1, Math.round(q * (pool.length - 1)));
+    const target = Math.min(pool.length - 1, Math.round(q * (pool.length - 1)));
+    let idx = target;
+    if (p.vary && picked.length) {
+      // Entre los de dificultad parecida, el que menos se repita con los dos niveles anteriores
+      // y con lo que ya ha salido en la fase (así se reparten todas las mecánicas).
+      const prev = new Set(mechanicsOf(picked[picked.length - 1]));
+      const prev2 = new Set(picked.length > 1 ? mechanicsOf(picked[picked.length - 2]) : []);
+      let best = Infinity;
+      for (let k = Math.max(0, target - window); k <= Math.min(pool.length - 1, target + window); k++) {
+        if (used.has(k)) continue;
+        const mech = mechanicsOf(pool[k]);
+        const sig = mech.join('+');
+        const overlap = mech.filter((x) => prev.has(x)).length;
+        const overlap2 = mech.filter((x) => prev2.has(x)).length;
+        const same = sig === [...prev].join('+') ? 1 : 0;
+        const same2 = sig === [...prev2].join('+') ? 1 : 0;
+        const seen = mech.reduce((a, x) => a + (mechCount.get(x) ?? 0), 0);
+        const cost =
+          same * 200 + same2 * 60 + overlap * 20 + overlap2 * 8 + (sigCount.get(sig) ?? 0) * 12 + seen * 2 + Math.abs(k - target);
+        if (cost < best) {
+          best = cost;
+          idx = k;
+        }
+      }
+    }
     while (used.has(idx)) idx = (idx + 1) % pool.length;
     used.add(idx);
     picked.push(pool[idx]);
+    const mech = mechanicsOf(pool[idx]);
+    sigCount.set(mech.join('+'), (sigCount.get(mech.join('+')) ?? 0) + 1);
+    for (const x of mech) mechCount.set(x, (mechCount.get(x) ?? 0) + 1);
   }
   return picked;
 }
