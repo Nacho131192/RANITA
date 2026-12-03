@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Antojitos estilo mochi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+/* VOICE  occasion: a soft, sweet shop-window for the game's new look; the screens do the talking
+   IDEA   a wagashi box: each screen sits in its own tray of a pastel sweets box, with a paper label and a tick box
+   PICTURE the full game screen in the new style, large, then cast, sushi, title, victory and the interface kit
+   COLOUR rice-cream ground, cocoa ink, salmon coral as the accent, matcha and sakura as supports
+   TYPE   Mochiy Pop One (round, sweet lettering) + Zen Maru Gothic
+   LAYOUT laptop: header with the three switches, then full-width screens stacked; phone: same order, screens scaled */
+:root{color-scheme:light;--bg:#fff6ec;--tray:#ffe9d8;--card:#fffdf9;--ink:#5a3f37;--soft:#8a7066;--line:#f0d8c6;--coral:#ff7a6b;--matcha:#8cc58a;--sakura:#ffc2cc;--yes:#3f8f5a;--no:#c4503f}
+:root[data-theme=dark],:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3.5vw,44px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1320px;margin:0 auto}
+header{background:var(--tray);border-bottom:3px solid var(--ink)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 36px;align-items:end}
+h1{font-family:"Mochiy Pop One",system-ui,sans-serif;font-weight:400;font-size:clamp(32px,4.6vw,50px);line-height:1.08;margin:0 0 8px;text-wrap:balance}
+.lead{margin:0;color:var(--soft);max-width:60ch;font-weight:500}
+.controls{display:grid;gap:10px;justify-items:end}
+.ctl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.ctl>span{font-size:14px;font-weight:700;color:var(--soft)}
+.seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:4px;border-radius:999px;background:#fff;border:2px solid var(--ink)}
+.seg button{font:inherit;font-size:15px;font-weight:700;color:var(--ink);background:none;border:0;border-radius:999px;min-height:40px;padding:0 15px;cursor:pointer}
+.seg button:hover{background:#ffeee6}
+.seg button[aria-pressed=true]{background:var(--coral);color:#fff}
+button:focus-visible,textarea:focus-visible{outline:3px solid #5b8fd9;outline-offset:2px}
+.status{font-size:13px;color:var(--soft);display:inline-flex;gap:8px;align-items:center}
+.status::before{content:"";width:8px;height:8px;border-radius:50%;background:#c9b6aa}
+.status.ok::before{background:var(--yes)}.status.warn::before{background:#e0ad45}
+.box{background:var(--tray);border:3px solid var(--ink);border-radius:28px;padding:clamp(12px,2vw,22px);display:grid;gap:16px;margin-bottom:28px;box-shadow:0 6px 0 #5a3f3722}
+.label{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+h2{font-family:"Mochiy Pop One",sans-serif;font-weight:400;font-size:clamp(22px,2.6vw,28px);line-height:1.15;margin:0}
+.label p{margin:2px 0 0;color:var(--soft);font-size:15px;max-width:70ch}
+.screen{border-radius:18px;overflow:hidden;border:3px solid var(--ink);background:#fff;line-height:0}
+.screen svg{width:100%;height:auto;display:block}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:18px}
+.pair figure{margin:0;display:grid;gap:8px}
+.pair figcaption{font-weight:700;font-size:15px}
+.sheet{background:var(--card);border-radius:18px;border:3px solid var(--ink);line-height:0}
+.sheet svg{width:100%;height:auto;display:block}
+.vote{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start}
+.yn{display:inline-flex;border:2px solid var(--ink);border-radius:14px;overflow:hidden;background:#fff}
+.yn button{font:inherit;font-size:15px;font-weight:700;min-width:96px;min-height:46px;border:0;background:none;color:var(--ink);cursor:pointer}
+.yn button+button{border-left:2px solid var(--ink)}
+.yn .y[aria-pressed=true]{background:var(--yes);color:#fff}
+.yn .n[aria-pressed=true]{background:var(--no);color:#fff}
+textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 12px;min-height:48px;resize:vertical}
+.sum{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.rows{display:grid;gap:8px;margin-top:10px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 12px;font-size:15px}
+.row b{white-space:nowrap}
+.sum label{display:block;font-weight:700;margin-bottom:6px}
+.sum textarea{min-height:130px}
+@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}.controls{justify-items:start}.ctl{justify-content:flex-start}.sum{grid-template-columns:minmax(0,1fr)}.vote{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap top">
+    <div>
+      <h1>Antojitos, estilo mochi</h1>
+      <p class="lead">Todo el juego con el estilo que elegiste. Cambia el acabado arriba para ver cada pantalla de las dos maneras. Nada de esto está en el juego todavía.</p>
+    </div>
+    <div class="controls">
+      <div class="ctl"><span>Acabado</span><div class="seg" id="c-fin" role="group" aria-label="Acabado"></div></div>
+      <div class="ctl"><span>Sushi</span><div class="seg" id="c-cara" role="group" aria-label="Caras en el sushi"></div></div>
+      <div class="ctl"><span>Clientes</span><div class="seg" id="c-mood" role="group" aria-label="Cara de los clientes"></div></div>
+      <span class="status" id="status">Conectando…</span>
+    </div>
+  </div>
+</header>
+<main class="band"><div class="wrap" id="main"></div></main>
+<section class="band" style="background:var(--tray);border-top:3px solid var(--ink)">
+  <div class="wrap sum">
+    <div><h2>Tu elección</h2><div class="rows" id="tally"></div></div>
+    <div><label for="general">Notas generales</label><textarea id="general" placeholder="Por ejemplo: el acabado plastilina, pero con las cintas del pastel"></textarea></div>
+  </div>
+</section>
+
+<script>
+{
+const INK = '#5a3f37';
+let FIN = 'pastel', CARA = 'si', MOOD = 'idle';
+
+/* ---------- Utilidades de color y de estilo ---------- */
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, t) => '#' + hex(a).map((v, i) => Math.round(v + (hex(b)[i] - v) * t).toString(16).padStart(2, '0')).join('');
+function mk(id) {
+  const defs = [], seen = new Map();
+  const clay = FIN === 'clay';
+  return {
+    id, clay,
+    defs: () => `<defs>${defs.join('')}<filter id="${id}-bl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4"/></filter></defs>`,
+    f(color) {
+      if (!clay || !color.startsWith('#')) return color;
+      if (!seen.has(color)) {
+        const k = `${id}-g${seen.size}`;
+        seen.set(color, k);
+        defs.push(`<radialGradient id="${k}" cx=".36" cy=".28" r=".9"><stop offset="0" stop-color="${mix(color, '#ffffff', .5)}"/><stop offset=".55" stop-color="${color}"/><stop offset="1" stop-color="${mix(color, '#3a2420', .3)}"/></radialGradient>`);
+      }
+      return `url(#${seen.get(color)})`;
+    },
+    ol(w = 3) { return clay ? '' : `stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`; },
+    gloss(cx, cy, rx, ry, rot = -22, o = 1) { return `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#fff" opacity="${(clay ? .62 : .42) * o}" transform="rotate(${rot} ${cx} ${cy})"/>`; },
+    shadow(cx, cy, rx, ry = 7) { return clay ? `<ellipse cx="${cx}" cy="${cy + 3}" rx="${rx}" ry="${ry}" fill="#3a2420" opacity=".3" filter="url(#${id}-bl)"/>` : `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry * .8}" fill="${INK}" opacity=".13"/>`; },
+  };
+}
+const STAR = (x, y, r) => `M${x} ${y - r} Q${x} ${y} ${x + r} ${y} Q${x} ${y} ${x} ${y + r} Q${x} ${y} ${x - r} ${y} Q${x} ${y} ${x} ${y - r}Z`;
+const star5 = (cx, cy, R) => { let d = ''; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? R * .5 : R; d += (i ? 'L' : 'M') + (cx + Math.cos(a) * r).toFixed(1) + ' ' + (cy + Math.sin(a) * r).toFixed(1); } return d + 'Z'; };
+
+const wrap = (c, attrs, body) => `<svg ${attrs}>${c.defs()}${body}</svg>`;
+
+/* ---------- Sushi (caja local de 100 × 100) ---------- */
+const PIECES = {
+  salmon: {name: 'Salmón', rim: '#ff8a7a', top: '#ffa070'},
+  atun: {name: 'Atún', rim: '#7d9be6', top: '#e8505f'},
+  tamago: {name: 'Tamago', rim: '#f2c14e', top: '#ffd85a'},
+  pepino: {name: 'Pepino', rim: '#86c77f', top: '#86cf72'},
+  toro: {name: 'Toro (de oro)', rim: '#e0ad45', top: '#ffb6a6'},
+};
+function piece(c, k, x, y, s = 1, plate = true, face = CARA === 'si') {
+  const P = PIECES[k], ol = c.ol(2.6);
+  const rice = 'M18 60 C16 46 30 42 50 42 C70 42 84 46 82 60 C82 72 70 76 50 76 C30 76 18 72 18 60Z';
+  let top = '';
+  if (k === 'pepino') {
+    top = `<circle cx="50" cy="50" r="30" fill="${c.f('#34503f')}" ${ol}/><circle cx="50" cy="50" r="23" fill="${c.f('#fffaf0')}"/><circle cx="50" cy="47" r="10" fill="${c.f(P.top)}" ${c.ol(2)}/><circle cx="50" cy="47" r="5" fill="#d6f2c4"/>`;
+  } else if (k === 'tamago') {
+    top = `<path d="${rice}" fill="${c.f('#fffaf0')}" ${ol}/><rect x="12" y="28" width="76" height="30" rx="9" fill="${c.f(P.top)}" ${ol}/><rect x="43" y="25" width="14" height="50" rx="3" fill="${c.f('#34503f')}" ${c.ol(2)}/>`;
+  } else {
+    const slab = 'M12 52 C12 32 38 24 58 26 C80 28 92 36 90 50 C82 58 60 56 40 58 C26 60 12 60 12 52Z';
+    top = `<path d="${rice}" fill="${c.f('#fffaf0')}" ${ol}/><path d="${slab}" fill="${c.f(P.top)}" ${ol}/>`;
+    if (k === 'salmon' || k === 'toro') top += `<path d="M30 33 Q36 42 32 52 M46 29 Q52 40 48 54 M62 29 Q68 40 64 53 M77 34 Q81 42 79 50" stroke="#fff" stroke-width="3.2" fill="none" opacity=".85" stroke-linecap="round"/>`;
+    if (k === 'toro') top += `<path d="${STAR(80, 22, 9)}" fill="#ffd36a" ${c.ol(1.6)}/><path d="${STAR(20, 30, 6)}" fill="#ffd36a"/>`;
+  }
+  const fy = k === 'pepino' ? 64 : 66;
+  const fc = face ? `<circle cx="40" cy="${fy}" r="2.8" fill="${INK}"/><circle cx="60" cy="${fy}" r="2.8" fill="${INK}"/><path d="M46 ${fy + 3} Q50 ${fy + 7} 54 ${fy + 3}" stroke="${INK}" stroke-width="2.2" fill="none" stroke-linecap="round"/><ellipse cx="32" cy="${fy + 4}" rx="4.5" ry="2.6" fill="#ff9fae" opacity=".8"/><ellipse cx="68" cy="${fy + 4}" rx="4.5" ry="2.6" fill="#ff9fae" opacity=".8"/>` : '';
+  const pl = plate ? `${c.shadow(50, 84, 40, 6)}<ellipse cx="50" cy="74" rx="46" ry="17" fill="${c.f(P.rim)}" ${c.ol(2.6)}/><ellipse cx="50" cy="72" rx="36" ry="11" fill="${c.f('#fffdf8')}"/>` : c.shadow(50, 80, 36, 6);
+  return `<g transform="translate(${x} ${y}) scale(${s})">${pl}<g transform="translate(0 ${plate ? -6 : 0})">${top}${fc}${c.gloss(36, 34, 10, 4, -15, .8)}</g></g>`;
+}
+
+/* ---------- Clientes mochi (caja local de 200 × 220) ---------- */
+const CUST = {
+  tanaka: {name: 'Tanaka', who: 'Oficinista|siempre con prisa', skin: '#fff1e4'},
+  kenta: {name: 'Kenta', who: 'Cocinero de ramen|moño samurái', skin: '#f6d0a8', brow: 6.5},
+  mika: {name: 'Mika', who: 'Estudiante|flequillo y moño', skin: '#ffe9ea', lash: true},
+  haru: {name: 'Abuela Haru', who: 'La más sabia de la barra', skin: '#fbe8d8', glasses: true},
+};
+const BLOB = m => m === 'chew' ? 'M24 206 C14 140 40 62 100 58 C160 62 186 140 176 206 C140 218 60 218 24 206Z' : 'M30 206 C20 140 46 64 100 60 C154 64 180 140 170 206 C136 216 64 216 30 206Z';
+function face(c, m, o) {
+  const k = INK;
+  const B = {idle: ['M66 82 L92 80', 'M108 80 L134 82'], open: ['M66 76 Q79 66 92 76', 'M108 76 Q121 66 134 76'], chew: ['M66 80 Q79 75 92 80', 'M108 80 Q121 75 134 80'], yuck: ['M66 76 L92 86', 'M108 86 L134 76']}[m];
+  let s = m === 'yuck' ? '' : [64, 136].map(x => `<ellipse cx="${x}" cy="121" rx="12" ry="7" fill="#ffa4b0" opacity=".8"/>`).join('');
+  s += B.map(d => `<path d="${d}" stroke="${k}" stroke-width="${o.brow || 4}" stroke-linecap="round" fill="none"/>`).join('');
+  if (m === 'chew') s += `<path d="M70 102 Q80 92 90 102 M110 102 Q120 92 130 102" fill="none" stroke="${k}" stroke-width="4" stroke-linecap="round"/>`;
+  else if (m === 'yuck') s += `<path d="M71 93 L88 101 L71 109 M129 93 L112 101 L129 109" fill="none" stroke="${k}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+  else {
+    const big = m === 'open', rx = big ? 10 : 8.5, ry = big ? 12 : 10.5;
+    s += [80, 120].map(x => `<ellipse cx="${x}" cy="100" rx="${rx}" ry="${ry}" fill="${k}"/><ellipse cx="${x}" cy="${100 + ry * .45}" rx="${rx * .62}" ry="${ry * .3}" fill="#a0705a"/><circle cx="${x + 3}" cy="96" r="${big ? 4 : 3.4}" fill="#fff"/><circle cx="${x - 3.5}" cy="104" r="1.6" fill="#fff"/>`).join('');
+    if (o.lash) s += `<path d="M70 94 L64 89 M130 94 L136 89" stroke="${k}" stroke-width="3" stroke-linecap="round"/>`;
+  }
+  if (o.glasses) s += `<g fill="#ffffff" fill-opacity=".25" stroke="${k}" stroke-width="2.8"><circle cx="80" cy="100" r="15"/><circle cx="120" cy="100" r="15"/></g><path d="M95 98 Q100 94 105 98" stroke="${k}" stroke-width="2.8" fill="none"/>`;
+  if (m === 'open') s += `<ellipse cx="100" cy="132" rx="15" ry="13" fill="#7a3540" stroke="${k}" stroke-width="3"/><path d="M89 139 Q100 131 111 139 Q100 146 89 139Z" fill="#ff9aa6"/>`;
+  else if (m === 'chew') s += `<path d="M86 131 Q93 125 100 131 Q107 137 114 131" fill="none" stroke="${k}" stroke-width="3" stroke-linecap="round"/><ellipse cx="121" cy="136" rx="3" ry="2" fill="#fff" stroke="${k}" stroke-width="1"/>`;
+  else if (m === 'yuck') s += `<path d="M80 134 Q86 125 92 134 Q98 143 104 134 Q110 125 116 134 Q120 139 122 136" fill="none" stroke="${k}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M98 138 Q101 150 108 140" fill="#ff9aa6" stroke="${k}" stroke-width="2"/>`;
+  else s += `<path d="M88 128 Q100 139 112 128" fill="none" stroke="${k}" stroke-width="3" stroke-linecap="round"/>`;
+  return s;
+}
+function customer(c, key, m, x = 0, y = 0, sc = 1) {
+  const o = CUST[key], body = BLOB(m), id = `${c.id}-${key}-${Math.round(x)}-${Math.round(y)}`, ol = c.ol(3);
+  let hairBack = '', hairFront = '', clothes = '';
+  if (key === 'tanaka') {
+    clothes = `<rect x="0" y="186" width="200" height="40" fill="${c.f('#ffffff')}"/><path d="M70 186 L100 200 L130 186" fill="none" ${c.ol(2.4)}/><path d="M93 190 L107 190 L105 199 L95 199Z M95 199 L105 199 L110 216 L90 216Z" fill="${c.f('#ff6b6b')}" ${c.ol(2.2)}/>`;
+    hairFront = `<path d="M88 62 C84 44 100 34 112 42 C104 42 100 48 104 58" fill="none" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/><path d="M74 68 C80 56 92 54 97 60" fill="none" stroke="${INK}" stroke-width="2.8" stroke-linecap="round"/>`;
+  } else if (key === 'kenta') {
+    clothes = `<rect x="0" y="182" width="200" height="44" fill="${c.f('#5d74c4')}"/><path d="M68 182 L100 206 L132 182" fill="none" stroke="#fff8ee" stroke-width="7" stroke-linejoin="round"/><rect x="0" y="206" width="200" height="6" fill="#ff7a6b"/>`;
+    hairBack = `<path d="M34 168 C28 126 40 100 58 88 C56 116 54 140 58 168Z" fill="${c.f('#3b2c2a')}" ${c.ol(2.6)}/><path d="M166 168 C172 126 160 100 142 88 C144 116 146 140 142 168Z" fill="${c.f('#3b2c2a')}" ${c.ol(2.6)}/>`;
+    hairFront = `<path d="M84 66 Q100 58 116 66" stroke="${INK}" stroke-width="2" fill="none" opacity=".5"/><ellipse cx="100" cy="52" rx="20" ry="10" fill="${c.f('#3b2c2a')}" ${c.ol(2.6)}/><rect x="93" y="55" width="14" height="7" rx="2" fill="#fff8ee" ${c.ol(2)}/><path d="M112 46 Q132 36 128 56" fill="${c.f('#3b2c2a')}" ${c.ol(2.4)}/>`;
+  } else if (key === 'mika') {
+    clothes = `<rect x="0" y="186" width="200" height="40" fill="${c.f('#ff9fb4')}"/><path d="M72 186 Q86 200 100 190 Q114 200 128 186" fill="#fffaf4" ${c.ol(2.4)}/><circle cx="100" cy="206" r="4" fill="#ff6b6b"/>`;
+    hairBack = `<circle cx="100" cy="46" r="20" fill="${c.f('#3b2c2a')}" ${c.ol(2.6)}/><rect x="86" y="58" width="28" height="7" rx="3.5" fill="#ff6b6b" ${c.ol(2)}/>`;
+    hairFront = `<path d="M36 152 C30 96 60 62 100 60 C140 62 170 96 164 152 C156 124 140 106 122 106 C114 96 102 94 96 104 C82 98 60 106 48 128 C42 136 38 144 36 152Z" fill="${c.f('#3b2c2a')}" ${c.ol(2.6)}/>`;
+  } else {
+    clothes = `<rect x="0" y="182" width="200" height="44" fill="${c.f('#7fb8a4')}"/><path d="M70 182 L100 204 L130 182" fill="none" stroke="#fff8ee" stroke-width="7" stroke-linejoin="round"/><rect x="0" y="204" width="200" height="10" fill="${c.f('#f2c14e')}"/>`;
+    hairBack = `<circle cx="100" cy="46" r="19" fill="${c.f('#dcd6cd')}" ${c.ol(2.6)}/><path d="M80 34 L122 58" stroke="#ff6b6b" stroke-width="4" stroke-linecap="round"/>`;
+    hairFront = `<path d="M38 140 C36 94 62 62 100 60 C138 62 164 94 162 140 C152 112 132 96 100 96 C68 96 48 112 38 140Z" fill="${c.f('#dcd6cd')}" ${c.ol(2.6)}/><path d="M60 82 Q80 72 100 74 M100 74 Q120 72 140 82" stroke="${INK}" stroke-width="1.6" fill="none" opacity=".35"/>`;
+  }
+  const fx = `translate(100 146) scale(.95) translate(-100 -108)`;
+  let ex = '';
+  if (m === 'open') ex = `<g transform="${fx}"><path d="M204 70 L140 124 M208 82 L144 130" stroke="#c9925a" stroke-width="5" stroke-linecap="round"/></g>${piece(c, 'salmon', 108, 136, .5, false)}`;
+  if (m === 'yuck') ex = `<g transform="${fx}"><g stroke="#8aa2e6" stroke-width="2.6" stroke-linecap="round" opacity=".8">${[76, 88, 100, 112, 124].map((x, i) => `<path d="M${x} ${48 + (i % 2) * 4} L${x} ${66 + (i % 2) * 4}"/>`).join('')}</g><path d="M158 60 C151 72 151 80 158 80 C165 80 165 72 158 60Z" fill="#bfe6ff" ${c.ol(2)}/></g>`;
+  if (m === 'chew') ex = `<g fill="#ffcf6b">${[[176, 90, 9], [26, 86, 7], [180, 120, 5]].map(([a, b, r]) => `<path d="${STAR(a, b, r)}"/>`).join('')}</g>`;
+  return `<g transform="translate(${x} ${y}) scale(${sc})">${c.shadow(100, 208, 74, 8)}${hairBack}
+    <clipPath id="${id}-cp"><path d="${body}"/></clipPath>
+    <path d="${body}" fill="${c.f(o.skin)}"/>
+    <g clip-path="url(#${id}-cp)">${clothes}${m === 'yuck' ? `<rect width="200" height="186" fill="#a6d98a" opacity=".35"/>` : ''}</g>
+    ${c.clay ? '' : `<path d="${body}" fill="none" ${ol}/>`}
+    ${c.gloss(66, 92, 17, 8, -28)}${hairFront}
+    <g transform="${fx}">${face(c, m, o)}</g>${ex}</g>`;
+}
+
+/* ---------- Elementos del tablero ---------- */
+function noren(c, x, y) {
+  return `<g transform="translate(${x} ${y})">${c.shadow(0, 40, 34, 6)}<rect x="-38" y="-42" width="76" height="8" rx="4" fill="${c.f('#c9925a')}" ${c.ol(2.4)}/>
+    <path d="M-34 -36 H-2 V30 Q-18 38 -34 30Z" fill="${c.f('#7b86c9')}" ${c.ol(2.6)}/><path d="M2 -36 H34 V30 Q18 38 2 30Z" fill="${c.f('#7b86c9')}" ${c.ol(2.6)}/>
+    <circle cx="-18" cy="-2" r="10" fill="#fffaf4" ${c.ol(2)}/><circle cx="18" cy="-2" r="10" fill="#fffaf4" ${c.ol(2)}/><path d="M-22 -2 Q-18 2 -14 -2 M14 -2 Q18 2 22 -2" stroke="${INK}" stroke-width="2" fill="none" stroke-linecap="round"/></g>`;
+}
+function plateSwitch(c, x, y, dir, alt) {
+  const rot = {R: 0, D: 90, L: 180, U: -90}[dir], col = alt ? '#bcd9ff' : '#ffd2dc';
+  return `<g transform="translate(${x} ${y})">${c.shadow(0, 26, 30, 6)}<circle r="32" fill="${c.f(col)}" ${c.ol(3)}/>
+    ${alt ? `<circle r="25" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="3 7" stroke-linecap="round"/>` : `<circle r="24" fill="none" stroke="#fff" stroke-width="3" opacity=".8"/>`}
+    <path d="M-14 -7 H2 V-16 L18 0 L2 16 V7 H-14Z" transform="rotate(${rot})" fill="#fff" ${c.ol(2.8)}/>${c.gloss(-12, -14, 9, 4)}</g>`;
+}
+function campana(c, x, y) {
+  return `<g transform="translate(${x} ${y})">${c.shadow(0, 26, 30, 6)}<ellipse cx="0" cy="22" rx="32" ry="8" fill="${c.f('#e6d3c2')}" ${c.ol(2.4)}/>
+    <path d="M-26 20 C-28 -14 -12 -28 0 -28 C12 -28 28 -14 26 20Z" fill="#dff1ff" fill-opacity=".7" ${c.ol(2.6)}/><circle cy="-31" r="5" fill="${c.f('#c9925a')}" ${c.ol(2)}/>
+    <path d="M-16 8 C-18 -6 -12 -16 -4 -20" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></g>`;
+}
+function wasabi(c, x, y) {
+  return `<g transform="translate(${x} ${y})">${c.shadow(0, 24, 26, 6)}<path d="M-26 20 C-30 0 -18 -20 0 -24 C10 -30 14 -18 12 -14 C26 -10 30 8 26 20 C10 26 -10 26 -26 20Z" fill="${c.f('#9bd36f')}" ${c.ol(2.8)}/>
+    <path d="M-12 0 L-4 4 M12 0 L4 4" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/><circle cx="-8" cy="7" r="2.6" fill="${INK}"/><circle cx="8" cy="7" r="2.6" fill="${INK}"/><path d="M-4 15 Q0 12 4 15" stroke="${INK}" stroke-width="2.2" fill="none" stroke-linecap="round"/>${c.gloss(-12, -8, 6, 3)}</g>`;
+}
+function cocina(c, x, y, n) {
+  return `<g transform="translate(${x} ${y})">${c.shadow(0, 32, 34, 6)}<rect x="-32" y="-30" width="64" height="58" rx="12" fill="${c.f('#d9a873')}" ${c.ol(2.8)}/><rect x="-24" y="-22" width="48" height="26" rx="8" fill="#fff6ec" ${c.ol(2)}/>
+    <path d="M-14 -12 Q0 4 14 -12Z" fill="#fff" ${c.ol(2)}/><path d="M-6 -20 Q-4 -16 -6 -13 M2 -21 Q4 -17 2 -14" stroke="${INK}" stroke-width="1.6" fill="none" opacity=".5"/>
+    <text x="0" y="22" text-anchor="middle" font-family="Zen Maru Gothic" font-weight="900" font-size="15" fill="${INK}">${n}</text></g>`;
+}
+function bgWall(c, W, H, id) {
+  return `<defs><pattern id="${id}-wave" width="44" height="22" patternUnits="userSpaceOnUse"><path d="M0 22 A22 22 0 0 1 44 22 M8 22 A14 14 0 0 1 36 22 M16 22 A6 6 0 0 1 28 22" fill="none" stroke="#f5dcc8" stroke-width="2"/></pattern></defs>
+    <rect width="${W}" height="${H}" fill="#fff4e8"/><rect width="${W}" height="${H}" fill="url(#${id}-wave)"/>`;
+}
+function lantern(c, x, y, s = 1) {
+  return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 -40 V-26" stroke="${INK}" stroke-width="2.4"/><rect x="-12" y="-28" width="24" height="7" rx="3" fill="${c.f('#5a3f37')}"/><ellipse rx="26" ry="30" fill="${c.f('#ff9a86')}" ${c.ol(2.6)}/><path d="M-24 -8 H24 M-25 6 H25 M-20 -20 H20 M-20 20 H20" stroke="${INK}" stroke-width="1.4" opacity=".3"/><rect x="-12" y="26" width="24" height="7" rx="3" fill="${c.f('#5a3f37')}"/>${c.gloss(-10, -12, 6, 10, 0)}</g>`;
+}
+function btn(c, x, y, w, h, label, col = '#ff7a6b', size = 30, txt = '#fff') {
+  return `<g transform="translate(${x} ${y})"><rect x="${-w / 2}" y="${-h / 2 + 6}" width="${w}" height="${h}" rx="${h / 2}" fill="${mix(col, '#5a3f37', .35)}" ${c.ol(3)}/><rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="${h / 2}" fill="${c.f(col)}" ${c.ol(3)}/>
+    <rect x="${-w / 2 + 16}" y="${-h / 2 + 8}" width="${w * .45}" height="${h * .18}" rx="${h * .09}" fill="#fff" opacity="${c.clay ? .5 : .35}"/>
+    <text x="0" y="${size * .36}" text-anchor="middle" font-family="Mochiy Pop One" font-size="${size}" fill="${txt}" ${txt === '#fff' ? `stroke="${mix(col, '#5a3f37', .45)}" stroke-width="5" paint-order="stroke"` : ''}>${label}</text></g>`;
+}
+const ICONS = {
+  pista: `<path d="M0 -14 C-10 -14 -14 -6 -14 -2 C-14 4 -8 8 -7 13 H7 C8 8 14 4 14 -2 C14 -6 10 -14 0 -14Z" fill="#ffe27a" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/><rect x="-6" y="14" width="12" height="6" rx="2" fill="#cdbfb6" stroke="${INK}" stroke-width="2.2"/><path d="M-4 -4 Q0 -8 4 -4" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+  reiniciar: `<path d="M12 -6 A13 13 0 1 0 12 8" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M14 -16 L14 -4 L2 -6Z" fill="${INK}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>`,
+  velocidad: `<path d="M-14 -11 L-2 0 L-14 11 M0 -11 L12 0 L0 11" fill="none" stroke="${INK}" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>`,
+  atras: `<path d="M5 -12 L-7 0 L5 12" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`,
+  ajustes: `<circle r="8" fill="none" stroke="${INK}" stroke-width="4"/>${[0, 60, 120, 180, 240, 300].map(a => `<rect x="-3.5" y="-17" width="7" height="8" rx="2" fill="${INK}" transform="rotate(${a})"/>`).join('')}`,
+  gota: `<path d="M0 -14 C-6 -4 -11 2 -11 7 A11 11 0 0 0 11 7 C11 2 6 -4 0 -14Z" fill="#8fd0f0" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/><path d="M-5 5 Q-5 0 -2 -3" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+  hoja: `<path d="M-12 10 C-14 -6 0 -14 14 -12 C14 4 4 14 -12 10Z" fill="#8cc58a" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/><path d="M-10 8 Q2 0 10 -8" stroke="${INK}" stroke-width="2" fill="none"/>`,
+};
+function round(c, x, y, r, icon, col = '#fffaf4', badge) {
+  return `<g transform="translate(${x} ${y})"><circle cy="5" r="${r}" fill="${mix(col, '#5a3f37', .3)}" ${c.ol(3)}/><circle r="${r}" fill="${c.f(col)}" ${c.ol(3)}/>${c.gloss(-r * .35, -r * .45, r * .3, r * .14)}<g transform="scale(${r / 30})">${ICONS[icon]}</g>
+    ${badge ? `<g transform="translate(${r * .75} ${-r * .75})"><circle r="13" fill="#ff7a6b" ${c.ol(2.4)}/><text y="5" text-anchor="middle" font-family="Mochiy Pop One" font-size="14" fill="#fff">${badge}</text></g>` : ''}</g>`;
+}
+function pill(c, x, y, icon, text, w = 130) {
+  return `<g transform="translate(${x} ${y})"><rect x="${-w / 2}" y="-22" width="${w}" height="44" rx="22" fill="#fffaf4" ${c.ol(3)}/><g transform="translate(${-w / 2 + 24} 0) scale(.95)">${ICONS[icon]}</g><text x="${-w / 2 + 46}" y="7" font-family="Mochiy Pop One" font-size="19" fill="${INK}">${text}</text></g>`;
+}
+function comanda(c, x, y, w, key, list, done, seat, col) {
+  const h = 58 + Math.ceil(list.length / 4) * 58;
+  const icons = list.map((k, i) => {
+    const px = 14 + (i % 4) * 58, py = 52 + Math.floor(i / 4) * 58;
+    const isDone = i < done, next = i === done;
+    return `${next ? `<circle cx="${px + 26}" cy="${py + 26}" r="30" fill="#fff1a8" stroke="#f2c14e" stroke-width="3"/>` : ''}<g opacity="${isDone ? .4 : 1}">${piece(c, k, px, py, .52)}</g>${isDone ? `<path d="M${px + 30} ${py + 34} l8 8 l16 -18" fill="none" stroke="#3f8f5a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>` : ''}`;
+  }).join('');
+  return `<g transform="translate(${x} ${y})"><rect x="3" y="6" width="${w}" height="${h}" rx="16" fill="${INK}" opacity=".16"/><rect width="${w}" height="${h}" rx="16" fill="#fffdf8" ${c.ol(3)}/>
+    <circle cx="${w / 2}" cy="2" r="9" fill="${c.f(col)}" ${c.ol(2.4)}/>
+    <g transform="translate(10 4) scale(.2)">${customer(c, key, 'idle', 0, 0, 1)}</g>
+    <circle cx="44" cy="40" r="11" fill="${c.f(col)}" ${c.ol(2.2)}/><text x="44" y="45" text-anchor="middle" font-family="Mochiy Pop One" font-size="13" fill="#fff">${seat}</text>
+    <text x="64" y="34" font-family="Mochiy Pop One" font-size="17" fill="${INK}">Comanda</text><path d="M64 44 H${w - 14}" stroke="${INK}" stroke-width="1.6" stroke-dasharray="4 5" opacity=".35"/>${icons}</g>`;
+}
+
+/* ---------- Pantalla de juego (1280 × 720) ---------- */
+function gameScreen(id, win) {
+  const c = mk(id), cs = 80, ox = 210, oy = 118, cols = 7, rows = 5;
+  const P = (col, row) => [ox + col * cs + cs / 2, oy + row * cs + cs / 2];
+  const lines = [[[0, 0], [6.9, 0]], [[2, 0], [2, 2]], [[0, 2], [6, 2]], [[4, 2], [4, 0]], [[0, 4], [6.9, 4]], [[5, 4], [5, 2]]];
+  const pts = l => l.map(([a, b]) => P(a, b).join(' ')).join(' L');
+  const bw = cs * .62;
+  let belts = '';
+  if (!c.clay) belts += lines.map(l => `<path d="M${pts(l)}" stroke="${INK}" stroke-width="${bw + 6}" stroke-linecap="round" fill="none"/>`).join('');
+  else belts += lines.map(l => `<path d="M${pts(l)}" transform="translate(0 5)" stroke="#3a2420" stroke-opacity=".25" stroke-width="${bw}" stroke-linecap="round" fill="none"/>`).join('');
+  belts += lines.map(l => `<path d="M${pts(l)}" stroke="#8a6a60" stroke-width="${bw}" stroke-linecap="round" fill="none"/>`).join('');
+  belts += lines.map(l => `<path d="M${pts(l)}" stroke="#9c7b70" stroke-width="${bw * .5}" stroke-linecap="round" fill="none"/>`).join('');
+  if (c.clay) belts += lines.map(l => `<path d="M${pts(l)}" transform="translate(0 -${bw * .3})" stroke="#fff" stroke-opacity=".18" stroke-width="3" stroke-linecap="round" fill="none"/>`).join('');
+  const chev = [[1, 0, 'R'], [3, 0, 'R'], [5, 0, 'R'], [2, 1, 'D'], [1, 2, 'R'], [2, 2, 'R'], [5, 2, 'R'], [4, 1, 'U'], [1, 4, 'R'], [3, 4, 'R'], [4, 4, 'R'], [6, 4, 'R'], [5, 3, 'U'], [6, 0, 'R'], [4, 0, 'R']];
+  belts += chev.map(([a, b, d]) => { const [x, y] = P(a, b); return `<path d="M-7 -10 L4 0 L-7 10" transform="translate(${x} ${y}) rotate(${{R: 0, D: 90, U: -90}[d]})" stroke="#fde9d6" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>`; }).join('');
+  const pad = 20;
+  const board = `${c.clay ? `<rect x="${ox - pad}" y="${oy - pad + 10}" width="${cols * cs + pad * 2}" height="${rows * cs + pad * 2}" rx="34" fill="#3a2420" opacity=".22" filter="url(#${id}-bl)"/>` : `<rect x="${ox - pad + 4}" y="${oy - pad + 8}" width="${cols * cs + pad * 2}" height="${rows * cs + pad * 2}" rx="34" fill="${INK}" opacity=".16"/>`}
+    <rect x="${ox - pad}" y="${oy - pad}" width="${cols * cs + pad * 2}" height="${rows * cs + pad * 2}" rx="34" fill="${c.f('#f6dcc0')}" ${c.ol(3.5)}/>
+    <rect x="${ox - pad + 10}" y="${oy - pad + 10}" width="${cols * cs + pad * 2 - 20}" height="${rows * cs + pad * 2 - 20}" rx="26" fill="none" stroke="#e9c6a4" stroke-width="3"/>
+    ${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => `<path d="M${ox} ${oy + 18 + i * 46} q${cols * cs / 4} ${i % 2 ? 6 : -6} ${cols * cs / 2} 0 t${cols * cs / 2} 0" stroke="#ecc9a6" stroke-width="2" fill="none" opacity=".7"/>`).join('')}`;
+  const [s1x, s1y] = P(2, 0), [s2x, s2y] = P(4, 2), [s3x, s3y] = P(5, 4), [wx, wy] = P(3, 2), [cx2, cy2] = P(2, 4), [kx, ky] = P(6, 2);
+  const queues = [[0, ['salmon', 'atun', 'salmon']], [2, ['tamago', 'atun', 'pepino']], [4, ['pepino', 'tamago', 'salmon']]].map(([r, q]) => {
+    const [, y] = P(0, r);
+    return q.map((k, i) => `${i === 0 ? `<circle cx="${160}" cy="${y}" r="26" fill="#fffaf4" ${c.ol(2.6)}/>` : ''}${piece(c, k, 160 - i * 46 - 22, y - 24, i === 0 ? .44 : .4)}`).join('');
+  }).join('');
+  const custs = `${customer(c, 'tanaka', win ? 'chew' : MOOD, 776, 46, .76)}${customer(c, 'mika', win ? 'chew' : MOOD, 776, 366, .76)}
+    ${[[1, 104, '#ff7a6b'], [2, 424, '#7d9be6']].map(([n, y, col]) => `<circle cx="${792}" cy="${y}" r="14" fill="${c.f(col)}" ${c.ol(2.4)}/><text x="792" y="${y + 5}" text-anchor="middle" font-family="Mochiy Pop One" font-size="14" fill="#fff">${n}</text>`).join('')}`;
+  const comandas = `<rect x="980" y="22" width="286" height="358" rx="24" fill="${c.f('#e8c19a')}" ${c.ol(3)}/>
+    ${comanda(c, 994, 40, 258, 'tanaka', ['salmon', 'salmon', 'atun', 'tamago'], win ? 4 : 1, 1, '#ff7a6b')}
+    ${comanda(c, 994, 186, 258, 'mika', ['tamago', 'pepino', 'salmon', 'toro', 'atun'], win ? 5 : 0, 2, '#7d9be6')}`;
+  const hud = `<rect x="10" y="10" width="356" height="72" rx="24" fill="#fffaf4" opacity=".92" ${c.ol(3)}/>${round(c, 48, 44, 25, 'atras')}
+    <text x="86" y="56" font-family="Mochiy Pop One" font-size="32" fill="${INK}">Mesa 12</text><text x="244" y="54" font-family="Zen Maru Gothic" font-weight="900" font-size="15" fill="#a08578" letter-spacing="1">El mercado</text>`;
+  const counter = `<rect x="0" y="606" width="1280" height="114" fill="${c.f('#f0cfa8')}"/><rect x="0" y="600" width="1280" height="12" fill="${c.f('#d9a873')}"/>${c.clay ? '' : `<path d="M0 600 H1280" stroke="${INK}" stroke-width="3"/>`}`;
+  const controls = `${round(c, 66, 664, 34, 'pista', '#fffaf4', '3')}${btn(c, 250, 664, 250, 72, '¡A servir!')}${round(c, 432, 664, 30, 'reiniciar')}${round(c, 504, 664, 30, 'velocidad')}
+    <g transform="translate(560 640)"><rect width="390" height="48" rx="24" fill="#fffaf4" opacity=".9" ${c.ol(2.4)}/><text x="22" y="31" font-family="Zen Maru Gothic" font-weight="700" font-size="18" fill="${INK}">Toca un plato para cambiar su camino</text></g>
+    ${pill(c, 1110, 664, 'gota', '120', 150)}`;
+  const movers = win ? '' : `${piece(c, 'salmon', P(1, 0)[0] - 28, P(1, 0)[1] - 34, .56)}${piece(c, 'atun', P(2, 1)[0] - 28, P(2, 1)[1] - 34, .56)}${piece(c, 'tamago', P(1, 4)[0] - 28, P(1, 4)[1] - 34, .56)}`;
+  let overlay = '';
+  if (win) {
+    overlay = `<rect width="1280" height="720" fill="#5a3f37" opacity=".5"/>
+      <g transform="translate(640 372)">${c.shadow(0, 210, 250, 14)}<rect x="-290" y="-226" width="580" height="440" rx="44" fill="${c.f('#fff6ec')}" ${c.ol(4)}/>
+      <path d="M-230 -246 H230 L250 -206 L230 -166 H-230 L-250 -206Z" fill="${c.f('#ff7a6b')}" ${c.ol(4)}/>
+      <text x="0" y="-194" text-anchor="middle" font-family="Mochiy Pop One" font-size="36" fill="#fff" stroke="#c4503f" stroke-width="6" paint-order="stroke">¡Mesa completada!</text>
+      ${[-130, 0, 130].map((x, i) => `<g transform="translate(${x} ${i === 1 ? -72 : -52}) scale(${i === 1 ? 1.2 : 1})">${c.shadow(0, 50, 44, 6)}<path d="${star5(0, 0, 54)}" fill="${c.f('#ffd36a')}" ${c.ol(4)}/><circle cx="-11" cy="2" r="4" fill="${INK}"/><circle cx="11" cy="2" r="4" fill="${INK}"/><path d="M-6 10 Q0 15 6 10" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="-20" cy="11" rx="6" ry="3.5" fill="#ff9fae"/><ellipse cx="20" cy="11" rx="6" ry="3.5" fill="#ff9fae"/>${c.gloss(-14, -18, 8, 4)}</g>`).join('')}
+      <g transform="translate(-60 48)">${ICONS.gota.replace('<path', '<path transform="scale(1.4)"')}</g><text x="-34" y="62" font-family="Mochiy Pop One" font-size="36" fill="${INK}">+15</text>
+      <text x="0" y="108" text-anchor="middle" font-family="Zen Maru Gothic" font-weight="700" font-size="19" fill="#a08578">Tanaka y Mika se van muy contentos</text>
+      ${btn(c, -132, 168, 220, 66, 'Repetir', '#fffaf4', 26, INK)}${btn(c, 132, 168, 220, 66, 'Siguiente', '#8cc58a', 26)}</g>
+      ${customer(c, 'tanaka', 'chew', 70, 470, .8)}`;
+  }
+  return wrap(c, `viewBox="0 0 1280 720" role="img" aria-label="${win ? 'Mesa completada' : 'Pantalla de juego'}"`, `${bgWall(c, 1280, 720, id)}${lantern(c, 880, 52, .8)}${lantern(c, 950, 70, .6)}${counter}${board}${belts}
+    ${noren(c, ...P(0, 0))}${noren(c, ...P(0, 2))}${noren(c, ...P(0, 4))}${queues}${plateSwitch(c, s1x, s1y, 'R')}${plateSwitch(c, s2x, s2y, 'U', true)}${plateSwitch(c, s3x, s3y, 'R')}
+    ${wasabi(c, wx, wy)}${campana(c, cx2, cy2)}${cocina(c, kx, ky, '0/4')}${movers}${custs}${comandas}${hud}${controls}${overlay}`);
+}
+
+/* ---------- Pantalla de inicio ---------- */
+function titleScreen(id) {
+  const c = mk(id);
+  const flaps = Array.from({length: 8}, (_, i) => `<path d="M${i * 160 + 4} 0 H${i * 160 + 156} V96 Q${i * 160 + 80} 112 ${i * 160 + 4} 96Z" fill="${c.f(i % 2 ? '#8a94d2' : '#7b86c9')}" ${c.ol(3)}/><circle cx="${i * 160 + 80}" cy="54" r="18" fill="#fffaf4" opacity=".9"/>`).join('');
+  const seats = ['tanaka', 'kenta', 'mika', 'haru'].map((k, i) => customer(c, k, ['idle', 'chew', 'open', 'idle'][i], 170 + i * 250, 352, .92)).join('');
+  const beltPieces = ['salmon', 'tamago', 'atun', 'pepino', 'toro', 'salmon', 'atun'].map((k, i) => piece(c, k, 40 + i * 180, 616, .66)).join('');
+  return wrap(c, `viewBox="0 0 1280 720" role="img" aria-label="Pantalla de inicio"`, `${bgWall(c, 1280, 720, id)}${flaps}
+    ${lantern(c, 110, 190, 1)}${lantern(c, 1170, 190, 1)}
+    <text x="640" y="218" text-anchor="middle" font-family="Mochiy Pop One" font-size="112" fill="${c.clay ? '#ff7a6b' : '#ff7a6b'}" stroke="${INK}" stroke-width="12" paint-order="stroke" stroke-linejoin="round">Antojitos</text>
+    <text x="640" y="206" text-anchor="middle" font-family="Mochiy Pop One" font-size="112" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3" transform="translate(-4 -6)">Antojitos</text>
+    <text x="640" y="262" text-anchor="middle" font-family="Zen Maru Gothic" font-weight="900" font-size="24" fill="#a08578">Barra de sushi giratorio</text>
+    ${btn(c, 520, 330, 260, 72, 'Jugar', '#ff7a6b', 34)}
+    ${seats}
+    <rect x="0" y="560" width="1280" height="40" fill="${c.f('#e3b98d')}" ${c.ol(3)}/><rect x="0" y="600" width="1280" height="120" fill="${c.f('#8a6a60')}"/>${c.clay ? '' : `<path d="M0 600 H1280" stroke="${INK}" stroke-width="3"/>`}
+    <rect x="0" y="618" width="1280" height="84" fill="#9c7b70"/>${beltPieces}
+    ${pill(c, 120, 52, 'hoja', 'Racha 5', 160)}${pill(c, 1060, 52, 'gota', '120', 140)}${round(c, 1214, 52, 28, 'ajustes')}
+    ${btn(c, 790, 330, 240, 64, 'Plato del día', '#fffaf4', 24, INK)}`);
+}
+
+/* ---------- Hoja de interfaz ---------- */
+function uiSheet(id) {
+  const c = mk(id);
+  const lab = (x, y, t) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Zen Maru Gothic" font-weight="700" font-size="16" fill="#a08578">${t}</text>`;
+  const stars = n => [0, 1, 2].map(i => `<path d="${star5(i * 46 - 46, 0, 20)}" fill="${i < n ? c.f('#ffd36a') : '#efe2d6'}" ${c.ol(2.6)}/>`).join('');
+  return wrap(c, `viewBox="0 0 1280 470" role="img" aria-label="Piezas de la interfaz"`, `<rect width="1280" height="470" fill="#fffdf9"/>
+    ${btn(c, 170, 70, 240, 70, '¡A servir!')}${lab(170, 136, 'Botón principal')}
+    ${btn(c, 450, 70, 220, 62, 'Repetir', '#fffaf4', 24, INK)}${lab(450, 136, 'Botón secundario')}
+    ${btn(c, 710, 70, 220, 62, 'Siguiente', '#8cc58a', 24)}${lab(710, 136, 'Seguir adelante')}
+    ${round(c, 900, 68, 32, 'pista', '#fffaf4', '3')}${round(c, 990, 68, 30, 'reiniciar')}${round(c, 1070, 68, 30, 'velocidad')}${round(c, 1150, 68, 30, 'atras')}${round(c, 1230, 68, 30, 'ajustes')}${lab(1065, 136, 'Botones redondos')}
+    ${comanda(c, 30, 180, 258, 'kenta', ['salmon', 'atun', 'tamago'], 0, 1, '#ff7a6b')}${lab(160, 330, 'Comanda: la siguiente pieza brilla')}
+    ${comanda(c, 320, 180, 258, 'haru', ['pepino', 'salmon', 'atun'], 2, 2, '#7d9be6')}${lab(450, 330, 'Con piezas ya servidas')}
+    ${pill(c, 700, 210, 'gota', '120', 140)}${lab(700, 262, 'Gotas')}
+    ${pill(c, 880, 210, 'hoja', 'Racha 5', 170)}${lab(880, 262, 'Racha')}
+    <g transform="translate(1110 210)">${stars(3)}</g>${lab(1110, 262, 'Estrellas de la mesa')}
+    ${plateSwitch(c, 670, 370, 'R')}${plateSwitch(c, 760, 370, 'D', true)}${lab(715, 440, 'Plato giratorio y alterno')}
+    ${campana(c, 870, 370)}${wasabi(c, 950, 374)}${lab(910, 440, 'Campana y wasabi')}
+    ${noren(c, 1050, 370)}${cocina(c, 1150, 370, '2/4')}${lab(1100, 440, 'Noren y cocina')}
+    <g transform="translate(300 390)">${stars(1)}</g>${lab(300, 440, 'Mesa con 1 estrella')}<g transform="translate(110 390)">${stars(2)}</g>${lab(110, 440, 'Con 2 estrellas')}
+    <path d="M30 160 H1250" stroke="#f0d8c6" stroke-width="2"/>`);
+}
+
+/* ---------- Hoja de clientes y de sushi ---------- */
+function castSheet(id) {
+  const c = mk(id);
+  return wrap(c, `viewBox="0 0 1280 400" role="img" aria-label="Los clientes"`, `<rect width="1280" height="400" fill="#fffdf9"/>
+    ${Object.keys(CUST).map((k, i) => `${customer(c, k, MOOD, 40 + i * 310, 30, 1.18)}<text x="${158 + i * 310}" y="330" text-anchor="middle" font-family="Mochiy Pop One" font-size="24" fill="${INK}">${CUST[k].name}</text><text x="${158 + i * 310}" y="358" text-anchor="middle" font-family="Zen Maru Gothic" font-weight="700" font-size="16" fill="#a08578">${CUST[k].who.split('|').join(', ')}</text>`).join('')}`);
+}
+function sushiSheet(id) {
+  const c = mk(id), ks = Object.keys(PIECES);
+  return wrap(c, `viewBox="0 0 1280 300" role="img" aria-label="El sushi"`, `<rect width="1280" height="300" fill="#fffdf9"/>
+    ${ks.map((k, i) => `${piece(c, k, 60 + i * 246, 30, 1.6)}<text x="${140 + i * 246}" y="232" text-anchor="middle" font-family="Mochiy Pop One" font-size="22" fill="${INK}">${PIECES[k].name}</text>
+      ${piece(c, k, 104 + i * 246, 246, .5)}<text x="${165 + i * 246}" y="276" font-family="Zen Maru Gothic" font-weight="700" font-size="13" fill="#a08578">en el móvil</text>`).join('')}`);
+}
+
+/* ---------- Secciones, votos y guardado ---------- */
+const SECTIONS = [
+  {key: 'juego', title: 'Pantalla de juego', desc: 'Una mesa completa: noren con sus colas, cintas, platos giratorios (el azul es alterno), wasabi, campana, cocina, dos clientes, comandas y botones.', draw: () => `<div class="screen">${gameScreen('gs', false)}</div>`},
+  {key: 'clientes', title: 'Los cuatro clientes', desc: 'Tanaka, Kenta, Mika y la abuela Haru como mochis. Cambia «Clientes» arriba para ver sus cuatro caras.', draw: () => `<div class="sheet">${castSheet('cs')}</div>`},
+  {key: 'sushi', title: 'El sushi', desc: 'Cada pieza va en un plato de su color para distinguirla de un vistazo. Abajo, a tamaño de móvil. Prueba con cara y sin cara.', draw: () => `<div class="sheet">${sushiSheet('ss')}</div>`},
+  {key: 'pantallas', title: 'Inicio y mesa completada', desc: 'La portada con los cuatro clientes en la barra, y el aviso al ganar una mesa.', draw: () => `<div class="pair"><figure><figcaption>Pantalla de inicio</figcaption><div class="screen">${titleScreen('ts')}</div></figure><figure><figcaption>Mesa completada</figcaption><div class="screen">${gameScreen('ws', true)}</div></figure></div>`},
+  {key: 'interfaz', title: 'Piezas de la interfaz', desc: 'Botones, comandas, contadores, estrellas y las casillas especiales del tablero.', draw: () => `<div class="sheet">${uiSheet('ui')}</div>`},
+];
+const state = {votes: {}, notes: {}, acabado: null, caras: null, general: ''};
+let ref = null, saveT = null;
+const esc = t => String(t).replace(/[&<>"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[ch]));
+const statusEl = document.getElementById('status');
+const setStatus = (t, k) => { statusEl.textContent = t; statusEl.className = 'status ' + (k || ''); };
+function save() {
+  try { localStorage.setItem('antojitos-mochi', JSON.stringify(state)); } catch (e) {}
+  clearTimeout(saveT);
+  saveT = setTimeout(async () => {
+    if (!ref) return;
+    try { await ref.set({...state, at: new Date().toISOString()}); setStatus('Guardado', 'ok'); }
+    catch (e) { setStatus('No se ha podido guardar en línea; queda en este navegador', 'warn'); }
+  }, 500);
+}
+function apply(d) {
+  if (!d || typeof d !== 'object') return;
+  state.votes = d.votes && typeof d.votes === 'object' ? d.votes : {};
+  state.notes = d.notes && typeof d.notes === 'object' ? d.notes : {};
+  state.acabado = typeof d.acabado === 'string' ? d.acabado : null;
+  state.caras = typeof d.caras === 'string' ? d.caras : null;
+  state.general = typeof d.general === 'string' ? d.general : '';
+}
+function paint() { SECTIONS.forEach(s => { document.getElementById('art-' + s.key).innerHTML = s.draw(); }); }
+function tally() {
+  const fin = {pastel: 'Pastel con línea', clay: 'Plastilina'}[state.acabado], car = {si: 'con cara', no: 'sin cara'}[state.caras];
+  const rows = [['Acabado elegido', fin || 'sin elegir'], ['Sushi', car || 'sin elegir'], ...SECTIONS.map(s => [s.title, state.votes[s.key] === 'si' ? 'Me gusta' : state.votes[s.key] === 'no' ? 'Cambiar' : 'sin votar'])];
+  document.getElementById('tally').innerHTML = rows.map(([a, b]) => `<div class="row"><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('')
+    + `<div class="row"><span>Quedarme con el acabado y el sushi que estoy viendo</span><b><button type="button" id="keep" class="pickbtn" style="font:inherit;font-weight:700;border:2px solid ${INK};border-radius:10px;background:#ff7a6b;color:#fff;min-height:40px;padding:0 12px;cursor:pointer">Elegir</button></b></div>`;
+  document.getElementById('keep').onclick = () => { state.acabado = FIN; state.caras = CARA; tally(); save(); };
+}
+function render() {
+  document.getElementById('main').innerHTML = SECTIONS.map(s => `<section class="box"><div class="label"><div><h2>${s.title}</h2><p>${s.desc}</p></div></div><div id="art-${s.key}"></div>
+    <div class="vote"><span class="yn" role="group" aria-label="${s.title}"><button type="button" class="y" data-v="si" aria-pressed="${state.votes[s.key] === 'si'}">Me gusta</button><button type="button" class="n" data-v="no" aria-pressed="${state.votes[s.key] === 'no'}">Cambiar</button></span>
+    <textarea id="nota-${s.key}" aria-label="Notas sobre ${s.title}" placeholder="Qué cambiarías aquí"></textarea></div></section>`).join('');
+  SECTIONS.forEach(s => {
+    const box = document.getElementById('art-' + s.key).parentElement;
+    box.querySelector('.yn').addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      state.votes[s.key] = state.votes[s.key] === b.dataset.v ? null : b.dataset.v;
+      box.querySelectorAll('.yn button').forEach(x => x.setAttribute('aria-pressed', String(state.votes[s.key] === x.dataset.v)));
+      tally(); save();
+    });
+    const ta = box.querySelector('textarea');
+    ta.value = state.notes[s.key] || '';
+    ta.addEventListener('input', () => { state.notes[s.key] = ta.value; save(); });
+  });
+  const g = document.getElementById('general');
+  g.value = state.general;
+  g.oninput = () => { state.general = g.value; save(); };
+  paint(); tally();
+}
+function seg(el, items, get, setv) {
+  el.innerHTML = items.map(([k, l]) => `<button type="button" data-k="${k}" aria-pressed="${get() === k}">${l}</button>`).join('');
+  el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setv(b.dataset.k); el.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.k === get()))); paint(); });
+}
+seg(document.getElementById('c-fin'), [['pastel', 'Pastel con línea'], ['clay', 'Plastilina']], () => FIN, v => { FIN = v; });
+seg(document.getElementById('c-cara'), [['si', 'Con cara'], ['no', 'Sin cara']], () => CARA, v => { CARA = v; });
+seg(document.getElementById('c-mood'), [['idle', 'Esperando'], ['open', 'Boca abierta'], ['chew', 'Masticando'], ['yuck', '¡Puaj!']], () => MOOD, v => { MOOD = v; });
+try { apply(JSON.parse(localStorage.getItem('antojitos-mochi') || 'null')); } catch (e) {}
+render();
+
+(async () => {
+  const timer = setTimeout(() => setStatus('Sin conexión: lo que marques se guarda en este navegador', 'warn'), 10000);
+  let db = null;
+  try { db = window.claude?.use ? await window.claude.use('db') : null; } catch (e) { db = null; }
+  if (!db) { clearTimeout(timer); setStatus('Lo que marques se guarda solo en este navegador', 'warn'); return; }
+  ref = db.doc('decisiones/mochi');
+  try {
+    const snap = await ref.get();
+    clearTimeout(timer);
+    if (snap.exists) { apply(snap.data()); render(); }
+    setStatus('Conectado: lo que marques se guarda solo', 'ok');
+  } catch (e) { clearTimeout(timer); setStatus('No se ha podido leer lo guardado; sigue en este navegador', 'warn'); }
+})();
+}
+</script>
+</body>
+</html>
