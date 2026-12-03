@@ -13,17 +13,19 @@ import { audio, vibrate } from '../audio';
 import { newNoren } from '../collection';
 import { Customer } from '../Customer';
 import { t, type StringKey } from '../i18n';
-import { addDrops, currentNoren, dailyCount, freeHintsLeft, isDone, nextLevel, payHint, recordDaily, recordStars } from '../storage';
+import { addDrops, adornos, bonusHints, currentNoren, dailyCount, freeHintsLeft, isDone, nextLevel, payHint, recordDaily, recordStars } from '../storage';
 import { ING_SIZE } from '../textures';
 import { COLORS, H, TEXT, W, displayStyle, textStyle } from '../theme';
 import { Button, goTo, iconButton, panel, secondaryButton } from '../ui';
-import { ambient, LINK_COLORS, themeOf, worldBackground, type WorldTheme } from '../worlds';
+import { ambient, LINK_COLORS, playerTheme, worldBackground, type WorldTheme } from '../worlds';
 
 type Phase = 'plan' | 'run' | 'end';
 
 const ANGLE: Record<Dir, number> = { R: 0, D: 90, L: 180, U: -90 };
 const DELTA_XY: Record<Dir, [number, number]> = { R: [1, 0], D: [0, 1], L: [-1, 0], U: [0, -1] };
 const BASE_INTERVAL = 420;
+/** Hueco a la derecha de los consejos para los adornos de la barra. */
+const DECOR_ROOM = 200;
 const FAST_INTERVAL = 170;
 
 /** Zonas de la pantalla (horizontal, 1280 × 720). */
@@ -139,7 +141,7 @@ export class GameScene extends Phaser.Scene {
       this.level = LEVELS.find((l) => l.id === data.levelId) ?? LEVELS[0];
       this.worldIndex = worldOf(this.level.id).index;
     }
-    this.th = themeOf(this.worldIndex);
+    this.th = playerTheme(this.worldIndex);
     this.phase = 'plan';
     this.switchState = [...this.level.start];
     this.attempts = 0;
@@ -174,6 +176,7 @@ export class GameScene extends Phaser.Scene {
     this.drawTickets();
     this.drawQueues();
     this.drawControls();
+    this.drawDecor();
     this.createParticles();
     this.showTutorial();
     // Toques generosos: vale con tocar cerca de un plato giratorio (importante en pantallas pequeñas).
@@ -553,6 +556,14 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
+  /** Adornos comprados en la tienda, en la barra, abajo a la derecha. */
+  private drawDecor() {
+    adornos().forEach((id, i) => {
+      const img = this.add.image(W - DECOR_ROOM / 2 - 46 + i * 92, H - 44, `decor-${id}`).setScale(86 / 160).setDepth(6);
+      this.tweens.add({ targets: img, scaleY: img.scaleY * 1.03, duration: 1400 + i * 300, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    });
+  }
+
   /** Controles abajo a la izquierda: pista, servir y velocidad. */
   private drawControls() {
     this.hintButton = iconButton(this, 48, CONTROLS_Y, '💡', () => this.useHint(), 64);
@@ -621,7 +632,7 @@ export class GameScene extends Phaser.Scene {
   /** Consejo en la franja de abajo, a la derecha de los controles (no tapa el tablero). */
   private showTip(key: StringKey) {
     this.tipBox?.destroy();
-    const w = W - 440;
+    const w = W - 440 - DECOR_ROOM;
     const x = 430 + w / 2;
     const y = CONTROLS_Y;
     const box = this.add.container(x, y).setDepth(30);
@@ -646,7 +657,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   private toast(text: string) {
-    const c = this.add.container(430 + (W - 440) / 2, CONTROLS_Y + 10).setDepth(70);
+    const c = this.add.container(430 + (W - 440 - DECOR_ROOM) / 2, CONTROLS_Y + 10).setDepth(70);
     const label = this.add.text(0, 0, text, { ...textStyle(28), wordWrap: { width: 560 } }).setOrigin(0.5);
     const h = label.height + 30;
     const bg = this.add.graphics();
@@ -693,16 +704,19 @@ export class GameScene extends Phaser.Scene {
   private updateHintBadge() {
     this.hintBadge?.destroy();
     const free = freeHintsLeft();
+    const bonus = bonusHints();
     const c = this.add.container(this.hintButton.x + 40, this.hintButton.y - 36).setDepth(5);
-    const label = this.add.text(free ? 0 : 10, 0, free ? t('hintsLeft', { n: free }) : String(HINT_COST), { ...displayStyle(16, TEXT.white), stroke: '#5a3f37', strokeThickness: 4 }).setOrigin(0.5);
-    const w = label.width + (free ? 22 : 44);
+    const text = free ? t('hintsLeft', { n: free }) : bonus ? t('hintsBonus', { n: bonus }) : String(HINT_COST);
+    const paid = !free && !bonus;
+    const label = this.add.text(paid ? 10 : 0, 0, text, { ...displayStyle(16, TEXT.white), stroke: '#5a3f37', strokeThickness: 4 }).setOrigin(0.5);
+    const w = label.width + (paid ? 44 : 22);
     const bg = this.add.graphics();
-    bg.fillStyle(free ? COLORS.primary : 0x6fb8e6, 1);
+    bg.fillStyle(free ? COLORS.primary : bonus ? COLORS.green : 0x6fb8e6, 1);
     bg.fillRoundedRect(-w / 2, -18, w, 36, 18);
     bg.lineStyle(2.6, COLORS.ink, 1);
     bg.strokeRoundedRect(-w / 2, -18, w, 36, 18);
     c.add([bg, label]);
-    if (!free) c.add(this.add.image(-w / 2 + 16, 0, 'drop').setScale(0.28));
+    if (paid) c.add(this.add.image(-w / 2 + 16, 0, 'drop').setScale(0.28));
     this.hintBadge = c;
     c.setVisible(this.hintButton.visible);
   }

@@ -6,7 +6,8 @@
 // se aplasta y vuelve oscilando cada vez menos, como una gominola. La parte de arriba
 // se balancea con un poco de retraso y la sombra se encoge cuando salta.
 import Phaser from 'phaser';
-import { CUSTOMER_BOX, FACE_BOX, MOUTH, SEAT, TOP_BOX, type CustomerKey, type Expr, type Mood } from './art';
+import { ACCESSORIES, CUSTOMER_BOX, FACE_BOX, MOUTH, SEAT, TOP_BOX, type CustomerKey, type Expr, type Mood } from './art';
+import { wornBy } from './storage';
 
 /** Las texturas se cargan al doble de tamaño. */
 const TEX = 2;
@@ -40,6 +41,9 @@ export class Customer extends Phaser.GameObjects.Container {
   private seq: Phaser.Time.TimerEvent[] = [];
   private shake = 0;
   private onUpdate: (time: number, delta: number) => void;
+  /** Complemento puesto (por delante y, si tiene, por detrás del cuerpo). */
+  private acc: Phaser.GameObjects.Image[] = [];
+  private accId: string | null = null;
 
   /** `height` es la altura en pantalla del dibujo completo. */
   constructor(scene: Phaser.Scene, x: number, y: number, key: CustomerKey, height: number) {
@@ -62,8 +66,37 @@ export class Customer extends Phaser.GameObjects.Container {
 
     this.onUpdate = (_t, delta) => this.tick(Math.min(delta, 50) / 1000);
     scene.events.on(Phaser.Scenes.Events.UPDATE, this.onUpdate);
+    this.setAccessory(wornBy(key));
     this.scheduleBlink();
     this.scheduleFidget();
+  }
+
+  /** Pone un complemento de la tienda (o lo quita con null). Va pegado al cuerpo y se mueve con él. */
+  setAccessory(id: string | null) {
+    this.acc.forEach((o) => o.destroy());
+    this.acc = [];
+    this.accId = id && ACCESSORIES[id] ? id : null;
+    if (!this.accId) return this;
+    const a = ACCESSORIES[this.accId];
+    const [bx, by, bw, bh] = a.box;
+    const x = (bx + bw / 2 - 100) * this.k;
+    const y = (by + bh / 2 - FOOT_Y) * this.k;
+    const s = this.k / TEX;
+    if (a.back) {
+      const back = this.scene.add.image(x, y, `acc-${this.accId}-back`).setScale(s);
+      this.rig.addAt(back, 0);
+      this.acc.push(back);
+    }
+    if (a.front) {
+      const front = this.scene.add.image(x, y, `acc-${this.accId}`).setScale(s);
+      this.rig.add(front);
+      this.acc.push(front);
+    }
+    return this;
+  }
+
+  accessory() {
+    return this.accId;
   }
 
   // ---------------------------------------------------------------- Física

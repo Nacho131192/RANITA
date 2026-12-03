@@ -3,9 +3,19 @@
 import { WORLDS } from '../levels/mundos';
 import { STREAK_NOREN } from '../logic/economy';
 import type { StringKey } from './i18n';
-import { dailyCount, isDone, load, streak, totalStars } from './storage';
+import { itemsOf } from './catalog';
+import { dailyCount, isDone, load, owns, streak, totalStars } from './storage';
 
 export type NorenId =
+  | 'fresa'
+  | 'nubes'
+  | 'onigiri'
+  | 'rayas'
+  | 'gatito'
+  | 'dragon'
+  | 'fuegos'
+  | 'estrellas'
+  | 'carpa'
   | 'clasico'
   | 'olas'
   | 'sakura'
@@ -45,6 +55,8 @@ export const NOREN: Noren[] = [
   { id: 'oro', how: 'how_stars', n: 250, unlocked: () => totalStars() >= 250 },
   // Hitos de racha (cuenta la mejor racha, así no se pierden).
   ...STREAK_NOREN.map((s) => ({ id: s.noren as NorenId, how: 'how_streak' as StringKey, n: s.days, unlocked: () => streak().best >= s.days })),
+  // Los de la tienda: se tienen al comprarlos.
+  ...itemsOf('noren').map((i) => ({ id: i.id as NorenId, how: 'how_shop' as StringKey, unlocked: () => owns(i.id) })),
 ];
 
 export function unlockedNoren(): NorenId[] {

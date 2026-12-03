@@ -3,6 +3,7 @@ import { audio } from './game/audio';
 import { BootScene } from './game/scenes/BootScene';
 import { GameScene } from './game/scenes/GameScene';
 import { MenuScene } from './game/scenes/MenuScene';
+import { ShopScene } from './game/scenes/ShopScene';
 import { WardrobeScene } from './game/scenes/WardrobeScene';
 import { WorldMapScene } from './game/scenes/WorldMapScene';
 import { WorldsScene } from './game/scenes/WorldsScene';
@@ -27,7 +28,7 @@ const game = new Phaser.Game({
     height: H,
   },
   render: { antialias: true },
-  scene: [BootScene, MenuScene, WorldsScene, WorldMapScene, WardrobeScene, GameScene],
+  scene: [BootScene, MenuScene, WorldsScene, WorldMapScene, WardrobeScene, ShopScene, GameScene],
 });
 
 // Al girar el móvil, o cuando la barra del navegador aparece o se esconde, el

@@ -1,0 +1,56 @@
+{
+  "complementos": [
+    { "id": "gorro", "precio": 150, "nombre": { "es": "Gorro de cocinero", "en": "Chef hat" } },
+    { "id": "lazo", "precio": 120, "nombre": { "es": "Lazo", "en": "Bow" } },
+    { "id": "gafas", "precio": 180, "nombre": { "es": "Gafas de sol", "en": "Sunglasses" } },
+    { "id": "bufanda", "precio": 140, "nombre": { "es": "Bufanda", "en": "Scarf" } },
+    { "id": "flores", "precio": 200, "nombre": { "es": "Corona de flores", "en": "Flower crown" } },
+    { "id": "hachimaki", "precio": 120, "nombre": { "es": "Cinta hachimaki", "en": "Hachimaki headband" } },
+    { "id": "gato", "precio": 160, "nombre": { "es": "Orejitas de gato", "en": "Cat ears" } },
+    { "id": "paja", "precio": 220, "nombre": { "es": "Sombrero de paja", "en": "Straw hat" } },
+    { "id": "gorra", "precio": 120, "nombre": { "es": "Gorra", "en": "Cap" } },
+    { "id": "conejo", "precio": 160, "nombre": { "es": "Orejas de conejo", "en": "Bunny ears" } },
+    { "id": "pajarita", "precio": 120, "nombre": { "es": "Pajarita", "en": "Bow tie" } },
+    { "id": "boina", "precio": 140, "nombre": { "es": "Boina", "en": "Beret" } },
+    { "id": "auriculares", "precio": 180, "nombre": { "es": "Auriculares", "en": "Headphones" } },
+    { "id": "pompon", "precio": 150, "nombre": { "es": "Gorro de lana", "en": "Woolly hat" } },
+    { "id": "corona", "precio": 450, "especial": true, "nombre": { "es": "Corona de rey", "en": "King's crown" } },
+    { "id": "aureola", "precio": 500, "especial": true, "nombre": { "es": "Aureola dorada", "en": "Golden halo" } },
+    { "id": "alas", "precio": 550, "especial": true, "nombre": { "es": "Alas de mariposa", "en": "Butterfly wings" } },
+    { "id": "kimono", "precio": 400, "especial": true, "nombre": { "es": "Kimono de fiesta", "en": "Festival kimono" } },
+    { "id": "mago", "precio": 480, "especial": true, "nombre": { "es": "Sombrero de mago", "en": "Wizard hat" } },
+    { "id": "kabuto", "precio": 600, "especial": true, "nombre": { "es": "Casco samurái", "en": "Samurai helmet" } },
+    { "id": "kitsune", "precio": 420, "especial": true, "nombre": { "es": "Máscara de zorro", "en": "Fox mask" } }
+  ],
+  "decoracion": [
+    { "id": "neko", "tipo": "adorno", "precio": 300, "nombre": { "es": "Gato de la suerte", "en": "Lucky cat" } },
+    { "id": "bonsai", "tipo": "adorno", "precio": 250, "nombre": { "es": "Bonsái", "en": "Bonsai" } },
+    { "id": "farolillos", "tipo": "adorno", "precio": 220, "nombre": { "es": "Guirnalda de farolillos", "en": "Lantern garland" } },
+    { "id": "suculenta", "tipo": "adorno", "precio": 200, "nombre": { "es": "Suculenta", "en": "Succulent" } },
+    { "id": "te", "tipo": "adorno", "precio": 180, "nombre": { "es": "Taza de té", "en": "Cup of tea" } },
+    { "id": "abanico", "tipo": "adorno", "precio": 220, "nombre": { "es": "Abanico uchiwa", "en": "Uchiwa fan" } },
+    { "id": "pecera", "tipo": "adorno", "precio": 600, "especial": true, "nombre": { "es": "Pecera con koi", "en": "Koi bowl" } },
+    { "id": "cerezo", "tipo": "adorno", "precio": 650, "especial": true, "nombre": { "es": "Cerezo en flor", "en": "Cherry blossom" } },
+    { "id": "fuente", "tipo": "adorno", "precio": 700, "especial": true, "nombre": { "es": "Fuente de bambú", "en": "Bamboo fountain" } },
+    { "id": "luna", "tipo": "adorno", "precio": 500, "especial": true, "nombre": { "es": "Lámpara de luna", "en": "Moon lamp" } },
+    { "id": "cintas-menta", "tipo": "cintas", "precio": 200, "nombre": { "es": "Cintas color menta", "en": "Mint belts" } },
+    { "id": "cintas-rosa", "tipo": "cintas", "precio": 250, "nombre": { "es": "Cintas rosa sakura", "en": "Sakura pink belts" } },
+    { "id": "cintas-lavanda", "tipo": "cintas", "precio": 250, "nombre": { "es": "Cintas lavanda", "en": "Lavender belts" } },
+    { "id": "tablero-oscuro", "tipo": "tablero", "precio": 350, "nombre": { "es": "Barra de madera oscura", "en": "Dark wood bar" } }
+  ],
+  "noren": [
+    { "id": "fresa", "precio": 250, "nombre": { "es": "Noren de fresas", "en": "Strawberry noren" } },
+    { "id": "nubes", "precio": 250, "nombre": { "es": "Noren de nubes", "en": "Cloud noren" } },
+    { "id": "onigiri", "precio": 300, "nombre": { "es": "Noren de onigiri", "en": "Onigiri noren" } },
+    { "id": "rayas", "precio": 250, "nombre": { "es": "Noren de rayas", "en": "Striped noren" } },
+    { "id": "gatito", "precio": 250, "nombre": { "es": "Noren de gatito", "en": "Kitten noren" } },
+    { "id": "dragon", "precio": 500, "especial": true, "nombre": { "es": "Noren del dragón", "en": "Dragon noren" } },
+    { "id": "fuegos", "precio": 450, "especial": true, "nombre": { "es": "Noren de fuegos artificiales", "en": "Fireworks noren" } },
+    { "id": "estrellas", "precio": 400, "especial": true, "nombre": { "es": "Noren de noche estrellada", "en": "Starry night noren" } },
+    { "id": "carpa", "precio": 480, "especial": true, "nombre": { "es": "Noren de la carpa dorada", "en": "Golden carp noren" } }
+  ],
+  "pistas": [
+    { "id": "pistas-3", "cantidad": 3, "precio": 40, "nombre": { "es": "3 pistas", "en": "3 hints" } },
+    { "id": "pistas-10", "cantidad": 10, "precio": 120, "nombre": { "es": "10 pistas", "en": "10 hints" } }
+  ]
+}

@@ -12,6 +12,14 @@ export const LEAF_COST = 60;
 export const MAX_LEAVES = 2;
 /** Gotas por completar el reto del día. */
 export const DAILY_REWARD = 25;
+/** Gotas por ver un anuncio en la tienda, y cuántas veces al día. */
+export const AD_DROPS = 20;
+export const AD_DROPS_PER_DAY = 3;
+
+/** Anuncios por gotas que quedan hoy (`state` guarda el día y cuántos se han visto). */
+export function adDropsLeft(state: { day: string; used: number }, today: string): number {
+  return state.day === today ? Math.max(0, AD_DROPS_PER_DAY - state.used) : AD_DROPS_PER_DAY;
+}
 
 /** Regalo de cada día de la semana de racha (el 7.º es el grande). */
 export const CALENDAR = [10, 15, 20, 25, 30, 40, 80];

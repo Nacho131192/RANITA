@@ -2,6 +2,8 @@
 // Las reglas del juego son las mismas en todos; solo cambia el aspecto.
 import Phaser from 'phaser';
 import { WORLDS, type Mechanic, type WorldKey } from '../levels/mundos';
+import { BELT_SKINS, BOARD_SKINS } from './art';
+import { cintas, tablero } from './storage';
 import { ING_SIZE } from './textures';
 import { COLORS, H, W } from './theme';
 
@@ -53,6 +55,16 @@ export const THEMES: Record<WorldKey, WorldTheme> = {
 
 export function themeOf(worldIndex: number): WorldTheme {
   return THEMES[WORLDS[Math.max(0, Math.min(WORLDS.length - 1, worldIndex))].key];
+}
+
+/** El tema del restaurante con lo comprado en la tienda (color de cintas y madera del tablero). */
+export function playerTheme(worldIndex: number): WorldTheme {
+  const th = { ...themeOf(worldIndex) };
+  const belt = BELT_SKINS[cintas() ?? ''];
+  if (belt) Object.assign(th, { belt: belt.belt, beltTrack: belt.track, chevron: belt.chevron });
+  const board = BOARD_SKINS[tablero() ?? ''];
+  if (board) Object.assign(th, board);
+  return th;
 }
 
 /** Color de cada campanilla (fūrin) y su plato giratorio enlazado. */

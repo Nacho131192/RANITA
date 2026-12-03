@@ -236,20 +236,24 @@ export class MenuScene extends Phaser.Scene {
       .setShadow(0, 2, th.dark ? '#000000' : '#ffffff', 4, false, true);
 
     // Baldosas: restaurantes, plato del día y noren.
-    const y = 606;
-    const size = 160;
-    new Tile(this, LX - 180, y, t('worlds'), (c) => this.drawWorldsIcon(c), () => goTo(this, 'Worlds'), size);
-    const daily = new Tile(this, LX, y, t('daily'), (c) => {
+    const y = 612;
+    const size = 140;
+    const gap = 152;
+    new Tile(this, LX - gap * 1.5, y, t('worlds'), (c) => this.drawWorldsIcon(c), () => goTo(this, 'Worlds'), size);
+    const daily = new Tile(this, LX - gap * 0.5, y, t('daily'), (c) => {
       const g = this.add.graphics();
       this.drawCalendar(g, 0, 0, 0.8);
       c.add(g);
     }, () => goTo(this, 'Game', { daily: true }), size);
     if (!dailyDoneToday()) daily.setBadge(t('dailyNew'));
-    const wardrobe = new Tile(this, LX + 180, y, t('wardrobe'), (c) => {
+    const wardrobe = new Tile(this, LX + gap * 0.5, y, t('wardrobe'), (c) => {
       c.add(this.add.image(0, 4, `noren-${currentNoren()}`).setScale(0.62));
     }, () => goTo(this, 'Wardrobe'), size);
     const fresh = newNoren().length;
     if (fresh) wardrobe.setBadge(String(fresh));
+    new Tile(this, LX + gap * 1.5, y, t('shop'), (c) => {
+      c.add(this.add.image(0, 2, 'decor-neko').setScale(0.6));
+    }, () => goTo(this, 'Shop'), size);
 
     this.cameras.main.fadeIn(250, 243, 239, 231);
 

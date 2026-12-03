@@ -220,6 +220,10 @@ export const returnSvg = () =>
 
 // ---------------------------------------------------------------- Noren (cortinas de la cocina)
 
+const FIREWORKS = ([[-4, -4, '#ffd36a', 7], [5, 5, '#ff8fab', 5]] as const)
+  .map(([x, y, col, r]) => `<g transform="translate(${x} ${y})">${Array.from({ length: 8 }, (_, i) => `<path d="M0 0 L${(Math.cos((i * Math.PI) / 4) * r).toFixed(1)} ${(Math.sin((i * Math.PI) / 4) * r).toFixed(1)}" stroke="${col}" stroke-width="1.6" stroke-linecap="round"/>`).join('')}<circle r="1.4" fill="#fff"/></g>`)
+  .join('');
+
 interface NorenArt {
   cloth: string;
   emblem: string;
@@ -238,6 +242,16 @@ const NOREN: Record<NorenId, NorenArt> = {
   girasol: { cloth: '#ffc46b', emblem: petals('#fff1c4', '#8a5a2c') },
   arcoiris: { cloth: '#fffaf4', emblem: ['#ff6b6b', '#ffa94d', '#ffe066', '#8ce99a', '#74c0fc'].map((c, i) => `<path d="M-8 4 A${8 - i * 1.4} ${8 - i * 1.4} 0 0 1 ${8 - i * 2.8} 4" transform="translate(${i * 1.4} 0)" fill="none" stroke="${c}" stroke-width="1.4"/>`).join('') },
   fuji: { cloth: '#7da7d6', emblem: `<path d="M-9 6 L-2 -6 L2 -6 L9 6 Z" fill="#e8eef4"/><path d="M-2 -6 L2 -6 L4 -2 L1 -3 L0 -1 L-1 -3 L-4 -2 Z" fill="#ffffff"/><circle cx="6" cy="-6" r="2.4" fill="#c8452f"/>` },
+  // Noren de la tienda.
+  fresa: { cloth: '#ffb3c6', emblem: `<path d="M0 -8 C8 -8 10 2 0 10 C-10 2 -8 -8 0 -8Z" fill="#ff6b6b" ${OL(1.6)}/><path d="M-5 -9 L0 -5 L5 -9" stroke="#5f9e5c" stroke-width="2.4" fill="none"/>` },
+  nubes: { cloth: '#9ec3e6', emblem: `<path d="M-9 4 C-12 -2 -6 -6 -2 -3 C0 -9 8 -8 8 -2 C12 -2 12 4 8 4Z" fill="#fffaf4" ${OL(1.4)}/>` },
+  onigiri: { cloth: '#8cc58a', emblem: `<path d="M0 -9 C4 -9 10 4 8 7 C6 9 -6 9 -8 7 C-10 4 -4 -9 0 -9Z" fill="#fffaf4" ${OL(1.4)}/><rect x="-5" y="2" width="10" height="7" fill="#34503f"/>` },
+  rayas: { cloth: '#ff9a86', emblem: `<path d="M-9 -6 H9 M-9 0 H9 M-9 6 H9" stroke="#fffaf4" stroke-width="3" stroke-linecap="round"/>` },
+  gatito: { cloth: '#d9cfc6', emblem: `<path d="M-8 -2 L-7 -10 L-2 -5 H2 L7 -10 L8 -2 C8 6 -8 6 -8 -2Z" fill="#fffaf4" ${OL(1.4)}/><circle cx="-3" cy="-1" r="1" fill="${INK}"/><circle cx="3" cy="-1" r="1" fill="${INK}"/>` },
+  dragon: { cloth: '#5d74c4', emblem: `<path d="M-9 8 C-12 0 -4 -2 -2 2 C0 6 8 4 6 -2 C4 -8 -4 -8 -2 -12" stroke="#8cc58a" stroke-width="3.4" fill="none" stroke-linecap="round"/><circle cx="-2" cy="-12" r="3.4" fill="#8cc58a" ${OL(1.2)}/><path d="M-4 -15 L-6 -18 M0 -15 L1 -19" stroke="#ffd36a" stroke-width="1.4"/><circle cx="7" cy="8" r="2.4" fill="#ffd36a"/>` },
+  fuegos: { cloth: '#4a4f8f', emblem: `${FIREWORKS}` },
+  estrellas: { cloth: '#2f3463', emblem: `<circle cx="-4" cy="-4" r="5" fill="#fff1c4"/><circle cx="-2" cy="-6" r="4.4" fill="#2f3463"/><path d="${sparkle(5, -6, 2.6)}" fill="#ffd36a"/><path d="${sparkle(6, 4, 3)}" fill="#ffd36a"/><path d="${sparkle(-5, 7, 2.2)}" fill="#ffd36a"/>` },
+  carpa: { cloth: '#7fc4ad', emblem: `<g transform="rotate(-20)"><path d="M-9 0 C-5 -7 5 -7 8 0 C5 7 -5 7 -9 0Z" fill="#ffd36a" ${OL(1.3)}/><path d="M8 0 L13 -5 L13 5Z" fill="#ffd36a" ${OL(1.2)}/><circle cx="-5" cy="-1.5" r="1" fill="${INK}"/><path d="M-1 -4 Q1 0 -1 4 M3 -4 Q5 0 3 4" stroke="#f2b23a" stroke-width="1"/></g><path d="M-8 8 Q-4 6 0 8" stroke="#fffaf4" stroke-width="1.4" fill="none"/>` },
 };
 function petals(fill: string, center: string) {
   let s = '';
@@ -247,6 +261,7 @@ function petals(fill: string, center: string) {
   }
   return s + `<circle r="2" fill="${center}"/>`;
 }
+export const NOREN_ART_IDS = Object.keys(NOREN);
 export function norenSvg(id: NorenId): string {
   const n = NOREN[id] ?? NOREN.clasico;
   return svg(-28, -26, 56, 52, `<ellipse cx="0" cy="23" rx="22" ry="3" fill="${INK}" opacity=".13"/>
@@ -358,3 +373,89 @@ export function svgUrl(svgText: string): string {
   for (const b of bytes) bin += String.fromCharCode(b);
   return 'data:image/svg+xml;base64,' + btoa(bin);
 }
+
+// ---------------------------------------------------------------- Tienda: complementos de los clientes
+// Se dibujan en las mismas unidades que el cliente (0..200, 0..220). `box` es el trozo que ocupan
+// (para cargar una textura pequeña) y `back` lo que va detrás del cuerpo (las alas).
+
+const FLOWER = (x: number, y: number, col: string, r = 5) =>
+  `<g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map((a) => `<circle cx="${(Math.cos((a * Math.PI) / 180) * r).toFixed(1)}" cy="${(Math.sin((a * Math.PI) / 180) * r).toFixed(1)}" r="${r}" fill="${col}" ${OL(1.6)}/>`).join('')}<circle r="${r * 0.6}" fill="#ffcf6b"/></g>`;
+
+export interface AccessoryArt {
+  box: [number, number, number, number];
+  front: string;
+  back?: string;
+}
+export const ACCESSORIES: Record<string, AccessoryArt> = {
+  gorro: { box: [40, 14, 120, 80], front: `<path d="M64 78 C48 72 50 46 70 46 C70 26 94 20 104 32 C116 18 142 28 136 46 C154 48 152 72 136 78Z" fill="#fff" ${OL(3)}/><rect x="62" y="66" width="76" height="18" rx="7" fill="#fff" ${OL(3)}/><path d="M88 50 Q92 60 88 66 M112 48 Q116 58 112 66" stroke="${INK}" stroke-width="2" fill="none" opacity=".35"/>` },
+  lazo: { box: [98, 48, 74, 54], front: `<g transform="translate(136 74) rotate(18)"><path d="M0 0 C-10 -16 -30 -14 -28 2 C-26 16 -10 12 0 0Z M0 0 C10 -16 30 -14 28 2 C26 16 10 12 0 0Z" fill="#ff8fab" ${OL(2.6)}/><circle r="6" fill="#ff6b8a" ${OL(2.4)}/><path d="M-20 -2 Q-14 -6 -8 -2 M8 -2 Q14 -6 20 -2" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/></g>` },
+  gafas: { box: [56, 120, 88, 38], front: `<g transform="${FACE_T}"><rect x="64" y="90" width="32" height="22" rx="10" fill="#3b2c2a" ${OL(2.6)}/><rect x="104" y="90" width="32" height="22" rx="10" fill="#3b2c2a" ${OL(2.6)}/><path d="M96 98 Q100 94 104 98" stroke="${INK}" stroke-width="3" fill="none"/><path d="M70 96 L78 96 M110 96 L118 96" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/></g>` },
+  bufanda: { box: [22, 166, 156, 54], front: `<path d="M30 174 Q100 192 170 174 L172 194 Q100 212 28 194Z" fill="#ff7a6b" ${OL(3)}/><path d="M60 184 L60 202 M100 190 L100 208 M140 184 L140 202" stroke="#fff" stroke-width="5" opacity=".75"/><path d="M134 188 L144 218 L160 214 L152 186Z" fill="#ff7a6b" ${OL(2.6)}/>` },
+  flores: { box: [48, 50, 104, 46], front: [[62, 84], [76, 70], [92, 63], [108, 63], [124, 70], [138, 84]].map(([x, y], i) => FLOWER(x, y, ['#ffb3c6', '#fff1a8', '#c7e6ff'][i % 3])).join('') },
+  hachimaki: { box: [38, 74, 144, 50], front: `<path d="M46 92 Q100 76 154 92 L156 106 Q100 90 44 106Z" fill="#fffaf4" ${OL(2.6)}/><circle cx="100" cy="90" r="6" fill="#ff6b6b"/><path d="M154 96 L176 88 L172 104Z M156 100 L174 112 L164 118Z" fill="#fffaf4" ${OL(2.2)}/>` },
+  gato: { box: [46, 42, 108, 56], front: `<path d="M54 92 L62 50 L88 70Z" fill="#fff1e4" ${OL(3)}/><path d="M146 92 L138 50 L112 70Z" fill="#fff1e4" ${OL(3)}/><path d="M62 82 L66 60 L80 72Z M138 82 L134 60 L120 72Z" fill="#ffb3c6"/>` },
+  paja: { box: [24, 26, 152, 62], front: `<ellipse cx="100" cy="68" rx="72" ry="15" fill="#f2d08a" ${OL(3)}/><path d="M64 66 C64 30 136 30 136 66Z" fill="#f2d08a" ${OL(3)}/><path d="M66 58 Q100 66 134 58 L134 66 Q100 74 66 66Z" fill="#ff6b6b"/><path d="M50 70 Q100 80 150 70" stroke="#d9b066" stroke-width="2" fill="none"/>` },
+  gorra: { box: [54, 36, 122, 56], front: `<path d="M60 78 C58 42 142 42 140 78Z" fill="#7d9be6" ${OL(3)}/><path d="M112 74 Q150 68 172 80 Q142 88 112 80Z" fill="#6a86d4" ${OL(2.8)}/><circle cx="100" cy="46" r="5" fill="#7d9be6" ${OL(2.4)}/><path d="M82 52 Q86 64 84 76 M118 52 Q114 64 116 76" stroke="${INK}" stroke-width="2" fill="none" opacity=".3"/>` },
+  conejo: { box: [54, 6, 92, 84], front: `<path d="M78 72 C64 30 70 10 82 12 C94 14 94 40 90 70Z" fill="#fffaf4" ${OL(3)}/><path d="M80 62 C74 36 76 22 82 22 C88 24 88 42 86 60Z" fill="#ffc2d1"/><path d="M122 72 C136 30 130 10 118 12 C106 14 106 40 110 70Z" fill="#fffaf4" ${OL(3)}/><path d="M120 62 C126 36 124 22 118 22 C112 24 112 42 114 60Z" fill="#ffc2d1"/><path d="M60 84 Q100 58 140 84" stroke="#ff8fab" stroke-width="6" fill="none" stroke-linecap="round"/>` },
+  pajarita: { box: [70, 166, 60, 38], front: `<path d="M100 184 L76 172 L78 198Z M100 184 L124 172 L122 198Z" fill="#7d9be6" ${OL(2.8)}/><circle cx="100" cy="184" r="6" fill="#5d74c4" ${OL(2.4)}/><circle cx="86" cy="180" r="2" fill="#fff"/><circle cx="114" cy="190" r="2" fill="#fff"/>` },
+  boina: { box: [44, 32, 110, 58], front: `<path d="M56 80 C46 58 78 44 106 46 C138 48 156 62 146 78 Q100 90 56 80Z" fill="#ff7a6b" ${OL(3)}/><path d="M102 46 L104 36" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>${gloss(78, 60, 12, 4)}` },
+  auriculares: { box: [26, 40, 148, 96], front: `<path d="M46 112 C38 44 162 44 154 112" stroke="#8a6a60" stroke-width="9" fill="none" stroke-linecap="round"/><rect x="30" y="96" width="24" height="36" rx="10" fill="#ff7a6b" ${OL(3)}/><rect x="146" y="96" width="24" height="36" rx="10" fill="#ff7a6b" ${OL(3)}/>` },
+  pompon: { box: [48, 26, 104, 70], front: `<path d="M56 86 C52 44 148 44 144 86Z" fill="#8cc58a" ${OL(3)}/><rect x="52" y="76" width="96" height="16" rx="8" fill="#7ab378" ${OL(2.8)}/>${[64, 76, 88, 100, 112, 124, 136].map((x) => `<path d="M${x} 78 V90" stroke="${INK}" stroke-width="1.6" opacity=".3"/>`).join('')}<circle cx="100" cy="42" r="12" fill="#fffaf4" ${OL(2.8)}/>` },
+  corona: { box: [52, 26, 96, 62], front: `<path d="M62 82 L58 44 L80 62 L100 34 L120 62 L142 44 L138 82Z" fill="#ffd36a" ${OL(3)}/><rect x="60" y="72" width="80" height="12" rx="5" fill="#f2b23a" ${OL(2.6)}/><circle cx="80" cy="78" r="4" fill="#ff5a6e"/><circle cx="100" cy="78" r="4.5" fill="#7d9be6"/><circle cx="120" cy="78" r="4" fill="#8cc58a"/>${[[58, 44], [100, 34], [142, 44]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#fff1a8" ${OL(2)}/>`).join('')}${gloss(78, 58, 6, 3)}` },
+  aureola: { box: [54, 14, 92, 40], front: `<ellipse cx="100" cy="40" rx="38" ry="10" fill="none" stroke="#fff1a8" stroke-width="16" opacity=".6"/><ellipse cx="100" cy="40" rx="36" ry="9" fill="none" stroke="#ffd36a" stroke-width="7"/><ellipse cx="100" cy="40" rx="36" ry="9" fill="none" stroke="${INK}" stroke-width="1.6" opacity=".5"/>${[[62, 26, 5], [140, 28, 5], [100, 20, 4]].map(([x, y, r]) => `<path d="${sparkle(x, y, r)}" fill="#ffd36a"/>`).join('')}` },
+  alas: {
+    box: [0, 80, 200, 116],
+    front: '',
+    back: [1, -1].map((sx) => `<g transform="translate(100 0) scale(${sx} 1) translate(-100 0)"><ellipse cx="30" cy="118" rx="30" ry="26" transform="rotate(-25 30 118)" fill="#c7b3ff" ${OL(3)}/><ellipse cx="34" cy="164" rx="22" ry="17" transform="rotate(20 34 164)" fill="#ffc2e0" ${OL(3)}/><circle cx="24" cy="112" r="6" fill="#fffaf4" opacity=".8"/><circle cx="30" cy="164" r="5" fill="#fffaf4" opacity=".8"/></g>`).join(''),
+  },
+  kimono: { box: [22, 166, 156, 54], front: `<path d="M30 206 C26 192 25 182 27 172 Q100 188 173 172 C175 182 174 192 170 206 C136 216 64 216 30 206Z" fill="#ff8fab" ${OL(3)}/>${[[50, 188], [80, 200], [124, 198], [152, 186]].map(([x, y]) => FLOWER(x, y, '#fffaf4', 3)).join('')}<path d="M76 176 L100 198 L124 176" stroke="#fffaf4" stroke-width="7" fill="none" stroke-linejoin="round"/><path d="M28 196 Q100 210 172 196 L171 206 Q100 220 29 206Z" fill="#ffd36a" ${OL(2.6)}/>` },
+  mago: { box: [40, 0, 120, 86], front: `<ellipse cx="100" cy="72" rx="58" ry="12" fill="#5d74c4" ${OL(3)}/><path d="M70 70 C80 40 96 18 112 4 C114 30 126 52 132 70Z" fill="#5d74c4" ${OL(3)}/><path d="M72 64 Q102 72 130 64" stroke="#ffd36a" stroke-width="5" fill="none"/>${[[96, 40, 6], [112, 26, 5], [114, 52, 4]].map(([x, y, r]) => `<path d="${sparkle(x, y, r)}" fill="#ffd36a"/>`).join('')}` },
+  kabuto: { box: [30, 6, 140, 112], front: `<path d="M84 60 C72 34 66 18 72 10 C84 20 92 40 98 56Z" fill="#ffd36a" ${OL(2.6)}/><path d="M116 60 C128 34 134 18 128 10 C116 20 108 40 102 56Z" fill="#ffd36a" ${OL(2.6)}/><path d="M52 92 C50 50 150 50 148 92Z" fill="#8a6a60" ${OL(3)}/><path d="M50 88 L34 114 L60 102Z M150 88 L166 114 L140 102Z" fill="#6e5148" ${OL(2.6)}/><circle cx="100" cy="64" r="8" fill="#ff5a6e" ${OL(2.4)}/><path d="M60 84 Q100 74 140 84" stroke="#ffd36a" stroke-width="3" fill="none"/>${gloss(76, 66, 10, 4)}` },
+  kitsune: { box: [112, 46, 62, 70], front: `<g transform="translate(142 84) rotate(22)"><path d="M-20 -6 L-17 -32 L-6 -15 L6 -15 L17 -32 L20 -6 C20 12 8 24 0 26 C-8 24 -20 12 -20 -6Z" fill="#fffaf4" ${OL(2.8)}/><path d="M-14 -24 L-10 -16 M14 -24 L10 -16" stroke="#ff5a6e" stroke-width="3" stroke-linecap="round"/><path d="M-13 0 Q-7 -5 -3 0 M3 0 Q7 -5 13 0" stroke="#ff5a6e" stroke-width="3" fill="none" stroke-linecap="round"/><circle cy="14" r="3" fill="${INK}"/><path d="M-4 -10 Q0 -14 4 -10" stroke="#ff5a6e" stroke-width="2.4" fill="none"/></g>` },
+};
+/** Trozo del complemento (por delante o por detrás del cuerpo), recortado a su caja. */
+export function accessorySvg(id: string, part: 'front' | 'back'): string {
+  const a = ACCESSORIES[id];
+  const [x, y, w, h] = a.box;
+  return svg(x, y, w, h, part === 'front' ? a.front : (a.back ?? ''));
+}
+/** Miniatura para la tienda: Tanaka con el complemento puesto. */
+export function accessoryThumbSvg(id: string): string {
+  const a = ACCESSORIES[id];
+  const base = customerSvg('tanaka', 'idle').replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
+  return svg(-100, -110, 200, 220, `<g transform="translate(-100 -110)">${a.back ?? ''}</g>${base}<g transform="translate(-100 -110)">${a.front}</g>`);
+}
+
+// ---------------------------------------------------------------- Tienda: decoración (caja de 100 × 100)
+
+const beltSwatch = (main: string, track: string, chev: string) =>
+  `<rect x="8" y="34" width="84" height="34" rx="17" fill="${INK}"/><rect x="11" y="37" width="78" height="28" rx="14" fill="${main}"/><rect x="11" y="46" width="78" height="10" fill="${track}"/>${[28, 50, 72].map((x) => `<path d="M${x - 4} 44 L${x + 4} 51 L${x - 4} 58" stroke="${chev}" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}`;
+const sh = (cx: number, cy: number, rx: number) => shadow(cx, cy, rx, 4);
+const DECOR: Record<string, string> = {
+  neko: `${sh(50, 92, 32)}<path d="M24 90 C18 50 28 30 50 30 C72 30 82 50 76 90Z" fill="#fffaf4" ${OL(3)}/><path d="M28 40 L32 18 L46 32Z M72 40 L68 18 L54 32Z" fill="#fffaf4" ${OL(3)}/><path d="M32 34 L34 24 L40 31Z M68 34 L66 24 L60 31Z" fill="#ffb3c6"/><circle cx="40" cy="50" r="3" fill="${INK}"/><circle cx="60" cy="50" r="3" fill="${INK}"/><path d="M46 58 Q50 62 54 58" stroke="${INK}" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M74 66 C84 56 86 40 80 34 C76 30 70 36 72 44" fill="#fffaf4" ${OL(3)}/><rect x="30" y="64" width="40" height="8" rx="4" fill="#ff6b6b" ${OL(2)}/><circle cx="50" cy="78" r="8" fill="#ffd36a" ${OL(2.4)}/>`,
+  bonsai: `${sh(50, 92, 30)}<path d="M26 72 H74 L68 92 H32Z" fill="#c97b5d" ${OL(3)}/><path d="M50 72 C48 60 54 52 46 44" stroke="#8a6a60" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="34" cy="40" r="16" fill="#8cc58a" ${OL(3)}/><circle cx="60" cy="32" r="19" fill="#9bd36f" ${OL(3)}/><circle cx="72" cy="50" r="12" fill="#8cc58a" ${OL(3)}/>${gloss(54, 24, 7, 3)}`,
+  farolillos: `<path d="M4 20 Q50 40 96 20" stroke="${INK}" stroke-width="2.4" fill="none"/>${([[20, 30, '#ff9a86'], [50, 36, '#ffd36a'], [80, 30, '#8fd0f0']] as const).map(([x, y, col]) => `<g transform="translate(${x} ${y + 18})"><rect x="-6" y="-20" width="12" height="5" rx="2" fill="${INK}"/><ellipse rx="13" ry="16" fill="${col}" ${OL(2.6)}/><path d="M-12 -4 H12 M-12 5 H12" stroke="${INK}" stroke-width="1.4" opacity=".3"/></g>`).join('')}`,
+  suculenta: `${sh(50, 92, 24)}<path d="M30 66 H70 L66 90 H34Z" fill="#f2c14e" ${OL(3)}/>${[[-30, 14], [30, 14], [-60, 10], [60, 10], [0, 18]].map(([a, l]) => { const x = 50 + Math.sin((a * Math.PI) / 180) * l * 0.7; const y = 58 - Math.cos((a * Math.PI) / 180) * l * 0.7; return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="7" ry="${l}" transform="rotate(${a} ${x.toFixed(1)} ${y.toFixed(1)})" fill="#9bd3a6" ${OL(2.4)}/>`; }).join('')}`,
+  te: `${sh(50, 92, 28)}<path d="M24 52 H76 C76 76 64 88 50 88 C36 88 24 76 24 52Z" fill="#fffaf4" ${OL(3)}/><ellipse cx="50" cy="52" rx="26" ry="6" fill="#9bd36f" ${OL(2.6)}/><path d="M38 64 Q50 70 62 64" stroke="#7d9be6" stroke-width="3" fill="none"/><path d="M40 40 Q34 32 40 24 M52 40 Q46 30 52 20 M64 40 Q58 32 64 24" stroke="${INK}" stroke-width="2.4" fill="none" opacity=".35" stroke-linecap="round"/>`,
+  abanico: `<rect x="46" y="58" width="8" height="34" rx="4" fill="#c9925a" ${OL(2.4)}/><circle cx="50" cy="42" r="30" fill="#fffaf4" ${OL(3)}/><circle cx="50" cy="42" r="22" fill="#ff9fb4"/><path d="M28 42 H72 M50 20 V64 M34 26 L66 58 M66 26 L34 58" stroke="#fffaf4" stroke-width="1.8" opacity=".7"/><circle cx="50" cy="42" r="7" fill="#fffaf4" ${OL(2)}/>`,
+  pecera: `${sh(50, 94, 34)}<path d="M18 36 C6 56 14 88 50 92 C86 88 94 56 82 36Z" fill="#cde9ff" fill-opacity=".85" ${OL(3)}/><path d="M16 52 C30 46 70 58 84 50 C88 70 80 88 50 90 C20 88 12 70 16 52Z" fill="#8fd0f0" opacity=".7"/><ellipse cx="50" cy="34" rx="33" ry="6" fill="#fff" fill-opacity=".6" ${OL(2.6)}/><g transform="translate(46 70) rotate(-12)"><path d="M-14 0 C-8 -9 8 -9 12 0 C8 9 -8 9 -14 0Z" fill="#ff8a5c" ${OL(2)}/><path d="M12 0 L22 -7 L22 7Z" fill="#ff8a5c" ${OL(2)}/><circle cx="-7" cy="-2" r="1.6" fill="${INK}"/><circle cx="2" cy="-3" r="3" fill="#fffaf4"/></g><path d="M64 60 Q70 54 66 48" stroke="#fff" stroke-width="2" fill="none"/>${gloss(28, 54, 4, 12, 0, 0.8)}`,
+  cerezo: `${sh(50, 94, 28)}<path d="M32 76 H68 L64 92 H36Z" fill="#7b86c9" ${OL(3)}/><path d="M50 76 C50 62 44 52 36 44 M50 66 C56 56 64 50 70 40" stroke="#8a6a60" stroke-width="6" fill="none" stroke-linecap="round"/>${[[30, 36, 16], [52, 26, 18], [72, 34, 15], [44, 46, 12], [64, 48, 11]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#ffc2d1" ${OL(2.6)}/>`).join('')}${[[26, 30], [50, 20], [70, 30], [58, 40]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="#ff8fab"/>`).join('')}<path d="M80 70 C84 66 88 70 84 74Z M18 64 C22 60 26 64 22 68Z" fill="#ffc2d1" ${OL(1.4)}/>`,
+  fuente: `${sh(50, 94, 38)}<ellipse cx="56" cy="82" rx="34" ry="10" fill="#b9c4cf" ${OL(3)}/><ellipse cx="56" cy="80" rx="26" ry="6" fill="#8fd0f0"/><rect x="18" y="40" width="8" height="46" rx="3" fill="#9bd36f" ${OL(2.4)}/><path d="M14 46 L60 30" stroke="${INK}" stroke-width="15" stroke-linecap="round"/><path d="M14 46 L60 30" stroke="#9bd36f" stroke-width="10" stroke-linecap="round"/><path d="M28 41 L28 34 M44 36 L44 29" stroke="#7ab378" stroke-width="2"/><path d="M62 34 Q66 50 62 66" stroke="#8fd0f0" stroke-width="3" fill="none" stroke-dasharray="3 5" stroke-linecap="round"/><circle cx="62" cy="72" r="2.4" fill="#8fd0f0"/>`,
+  luna: `<circle cx="50" cy="42" r="40" fill="#fff1a8" opacity=".35"/>${sh(50, 94, 26)}<rect x="30" y="80" width="40" height="12" rx="5" fill="#c9925a" ${OL(2.6)}/><circle cx="50" cy="48" r="30" fill="#fff6cf" ${OL(3)}/><circle cx="40" cy="40" r="6" fill="#f2dfa0"/><circle cx="60" cy="56" r="8" fill="#f2dfa0"/><circle cx="58" cy="36" r="3.5" fill="#f2dfa0"/>${gloss(36, 30, 8, 4)}`,
+  'cintas-menta': beltSwatch('#7fc4ad', '#9ad6c2', '#effaf5'),
+  'cintas-rosa': beltSwatch('#f59bb4', '#ffbccd', '#fff3f6'),
+  'cintas-lavanda': beltSwatch('#a895d8', '#c2b4e8', '#f5f1ff'),
+  'tablero-oscuro': `<rect x="10" y="18" width="80" height="64" rx="14" fill="#b98d6e" ${OL(3)}/><rect x="17" y="25" width="66" height="50" rx="9" fill="none" stroke="#a37958" stroke-width="2.4"/>${[38, 50, 62].map((y) => `<path d="M18 ${y} Q50 ${y - 4} 82 ${y}" stroke="#a37958" stroke-width="1.6" fill="none"/>`).join('')}`,
+};
+export const DECOR_IDS = Object.keys(DECOR);
+export const decorSvg = (id: string) => svg(0, 0, 100, 100, DECOR[id] ?? '');
+/** Colores de las cintas que se compran en la tienda (cinta, carril central y flechas). */
+export const BELT_SKINS: Record<string, { belt: number; track: number; chevron: number }> = {
+  'cintas-menta': { belt: 0x7fc4ad, track: 0x9ad6c2, chevron: 0xeffaf5 },
+  'cintas-rosa': { belt: 0xf59bb4, track: 0xffbccd, chevron: 0xfff3f6 },
+  'cintas-lavanda': { belt: 0xa895d8, track: 0xc2b4e8, chevron: 0xf5f1ff },
+};
+/** Madera del tablero comprada en la tienda. */
+export const BOARD_SKINS: Record<string, { panel: number; panelEdge: number }> = {
+  'tablero-oscuro': { panel: 0xc69a78, panelEdge: 0xa37958 },
+};

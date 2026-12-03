@@ -7,6 +7,11 @@ import {
   clocheFrontSvg,
   CUSTOMER_KEYS,
   customerSvg,
+  ACCESSORIES,
+  accessorySvg,
+  accessoryThumbSvg,
+  DECOR_IDS,
+  decorSvg,
   customerBodySvg,
   customerFaceSvg,
   customerShadowSvg,
@@ -71,6 +76,14 @@ export class BootScene extends Phaser.Scene {
       for (const e of EXPRS) svg(`cust-${c}-face-${e}`, customerFaceSvg(c, e), FACE_BOX.w * 2, FACE_BOX.h * 2);
     }
     svg('cust-shadow', customerShadowSvg(), 320, 40);
+    // Tienda: complementos (por delante y por detrás), miniaturas y decoración.
+    for (const [id, a] of Object.entries(ACCESSORIES)) {
+      const [, , w, h] = a.box;
+      svg(`acc-${id}`, accessorySvg(id, 'front'), w * 2, h * 2);
+      if (a.back) svg(`acc-${id}-back`, accessorySvg(id, 'back'), w * 2, h * 2);
+      svg(`thumb-${id}`, accessoryThumbSvg(id), 200, 220);
+    }
+    for (const id of DECOR_IDS) svg(`decor-${id}`, decorSvg(id), 160, 160);
     for (const p of PIECE_KEYS) svg(`ing-${p}`, pieceSvg(p), 128, 128);
     for (const k of ICON_KEYS) svg(`icon-${k}`, iconSvg(k), 96, 96);
     // Nombres antiguos que usan las pantallas.

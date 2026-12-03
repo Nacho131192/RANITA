@@ -8,13 +8,12 @@ import { COLORS, DISPLAY, H, TEXT, textStyle } from '../theme';
 import { goTo, iconButton } from '../ui';
 import { ambient, hex, themeOf, worldBackground } from '../worlds';
 
-const CARD = 150;
 const GAP = 14;
-const COLS = 5;
 
 /** La colección de noren: la cortina por la que salen los platos de la cocina. */
 export class WardrobeScene extends Phaser.Scene {
   private preview!: Phaser.GameObjects.Image;
+  private cardSize = 150;
   private previewName!: Phaser.GameObjects.Text;
   private cards: { item: Noren; frame: Phaser.GameObjects.Graphics; tag: Phaser.GameObjects.Text }[] = [];
   private sparkles!: Phaser.GameObjects.Particles.ParticleEmitter;
@@ -62,7 +61,13 @@ export class WardrobeScene extends Phaser.Scene {
 
     const left = 470;
     const top = 130;
-    NOREN.forEach((item, i) => {
+    // Los de la tienda solo salen aquí cuando ya son tuyos (sin comprar están en la tienda).
+    const list = NOREN.filter((n) => n.how !== 'how_shop' || n.unlocked());
+    const many = list.length > 15;
+    const COLS = many ? 6 : 5;
+    const CARD = many ? 122 : 150;
+    this.cardSize = CARD;
+    list.forEach((item, i) => {
       const col = i % COLS;
       const row = Math.floor(i / COLS);
       const x = left + col * (CARD + GAP) + CARD / 2;
@@ -75,6 +80,7 @@ export class WardrobeScene extends Phaser.Scene {
   }
 
   private card(item: Noren, x: number, y: number, isNew: boolean) {
+    const CARD = this.cardSize;
     const unlocked = item.unlocked();
     const c = this.add.container(x, y);
     const bg = this.add.graphics();
@@ -85,7 +91,7 @@ export class WardrobeScene extends Phaser.Scene {
     bg.lineStyle(2.5, 0x5a3f37, 1);
     bg.strokeRoundedRect(-CARD / 2, -CARD / 2, CARD, CARD + 14, 16);
     const frame = this.add.graphics();
-    const art = this.add.image(0, -18, `noren-${item.id}`).setScale(0.78);
+    const art = this.add.image(0, -18 * (CARD / 150), `noren-${item.id}`).setScale(0.78 * (CARD / 150));
     if (!unlocked) art.setAlpha(0.22);
     const name = this.add.text(0, CARD / 2 - 26, t(`noren_${item.id}` as StringKey), textStyle(17, unlocked ? TEXT.dark : TEXT.soft)).setOrigin(0.5);
     const how = t(item.how, { n: item.n ?? 0, w: item.world !== undefined ? t(`world_${WORLDS[item.world].key}`) : '' });
@@ -121,10 +127,11 @@ export class WardrobeScene extends Phaser.Scene {
   /** Marca el noren que está colgado. */
   private refresh() {
     const worn = currentNoren();
+    const CARD = this.cardSize;
     for (const { item, frame, tag } of this.cards) {
       frame.clear();
       if (item.id === worn) {
-        frame.lineStyle(6, 0x4f8a5a, 1);
+        frame.lineStyle(6, COLORS.greenDark, 1);
         frame.strokeRoundedRect(-CARD / 2, -CARD / 2, CARD, CARD + 14, 16);
         tag.setText(t('wearing')).setColor('#3a7a4a');
       } else if (item.unlocked()) {

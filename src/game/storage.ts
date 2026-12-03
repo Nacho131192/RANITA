@@ -1,6 +1,7 @@
 // Guardado de la partida y de los ajustes en el navegador (localStorage).
 import { dateKey } from '../logic/daily';
-import { DAILY_REWARD, FREE_HINTS_PER_DAY, HINT_COST, LEAF_COST, MAX_LEAVES, claimDay, newStreak, winReward, type Streak } from '../logic/economy';
+import { buy, toggleAdorno as toggleAdornoRule, type ShopItem } from '../logic/shop';
+import { AD_DROPS, adDropsLeft as adLeft, DAILY_REWARD, FREE_HINTS_PER_DAY, HINT_COST, LEAF_COST, MAX_LEAVES, claimDay, newStreak, winReward, type Streak } from '../logic/economy';
 
 export interface SaveData {
   version: 4;
@@ -20,6 +21,19 @@ export interface SaveData {
   hints: { day: string; used: number };
   /** Racha de días seguidos. */
   streak: Streak;
+  /** Tienda: lo comprado (ids del catálogo) y lo que está puesto. */
+  owned: string[];
+  /** Complemento que lleva cada cliente (por su clave). */
+  wear: Record<string, string>;
+  /** Adornos en la barra (hasta dos). */
+  adornos: string[];
+  /** Color de cintas y madera del tablero elegidos (null: los del restaurante). */
+  cintas: string | null;
+  tablero: string | null;
+  /** Pistas compradas en la tienda (se gastan después de las gratis del día). */
+  bonusHints: number;
+  /** Anuncios vistos hoy a cambio de gotas. */
+  adDrops: { day: string; used: number };
 }
 
 const KEY = 'antojitos.save.v4';
@@ -38,6 +52,13 @@ function defaults(): SaveData {
     drops: 30,
     hints: { day: '', used: 0 },
     streak: newStreak(),
+    owned: [],
+    wear: {},
+    adornos: [],
+    cintas: null,
+    tablero: null,
+    bonusHints: 0,
+    adDrops: { day: '', used: 0 },
   };
 }
 
@@ -50,7 +71,7 @@ export function load(): SaveData {
     const raw = localStorage.getItem(KEY);
     const parsed = raw ? (JSON.parse(raw) as SaveData) : null;
     if (parsed && parsed.version === 4) {
-      cache = { ...d, ...parsed, settings: { ...d.settings, ...parsed.settings } };
+      cache = { ...d, ...parsed, settings: { ...d.settings, ...parsed.settings }, wear: { ...parsed.wear } };
     } else {
       // Partida de una versión anterior: los niveles han cambiado (en la 4, mesas más difíciles y sin cintas de sobra),
       // así que se empiezan de nuevo. Se conservan los ajustes, las gotas, la racha y los retos hechos.
@@ -209,7 +230,7 @@ export function freeHintsLeft(): number {
  * Intenta pagar una pista: primero las gratis del día, luego con gotas.
  * Devuelve cómo se pagó o null si no hay con qué.
  */
-export function payHint(): 'free' | 'drops' | null {
+export function payHint(): 'free' | 'bonus' | 'drops' | null {
   const data = load();
   const today = dateKey();
   if (data.hints.day !== today) data.hints = { day: today, used: 0 };
@@ -217,6 +238,11 @@ export function payHint(): 'free' | 'drops' | null {
     data.hints.used++;
     save();
     return 'free';
+  }
+  if (data.bonusHints > 0) {
+    data.bonusHints--;
+    save();
+    return 'bonus';
   }
   if (data.drops >= HINT_COST) {
     data.drops -= HINT_COST;
@@ -249,4 +275,86 @@ export function buyLeaf(): boolean {
   data.streak.leaves++;
   save();
   return true;
+}
+
+// ---------------------------------------------------------------- Tienda
+
+export function owns(id: string): boolean {
+  return load().owned.includes(id);
+}
+
+export function bonusHints(): number {
+  return load().bonusHints;
+}
+
+/** Compra con gotas. Devuelve null si ha ido bien, o por qué no se ha podido. */
+export function buyItem(item: ShopItem): { reason: 'owned' | 'poor'; missing?: number } | null {
+  const data = load();
+  const r = buy({ drops: data.drops, owned: data.owned, hints: data.bonusHints }, item);
+  if (!r.ok) return { reason: r.reason, missing: r.missing };
+  data.drops = r.drops;
+  data.owned = r.owned;
+  data.bonusHints = r.hints;
+  if (item.cat === 'noren' && !data.seenNoren.includes(item.id)) data.seenNoren.push(item.id);
+  save();
+  return null;
+}
+
+/** Complemento que lleva un cliente (o null). */
+export function wornBy(customer: string): string | null {
+  return load().wear[customer] ?? null;
+}
+
+/** Pone un complemento a un cliente (o se lo quita con null). Un complemento solo lo lleva uno a la vez. */
+export function setWear(customer: string, id: string | null) {
+  const data = load();
+  for (const k of Object.keys(data.wear)) if (data.wear[k] === id) delete data.wear[k];
+  if (id) data.wear[customer] = id;
+  else delete data.wear[customer];
+  save();
+}
+
+export function adornos(): string[] {
+  return load().adornos;
+}
+
+export function toggleAdorno(id: string) {
+  const data = load();
+  data.adornos = toggleAdornoRule(data.adornos, id);
+  save();
+}
+
+export function cintas(): string | null {
+  return load().cintas;
+}
+
+export function setCintas(id: string | null) {
+  load().cintas = id;
+  save();
+}
+
+export function tablero(): string | null {
+  return load().tablero;
+}
+
+export function setTablero(id: string | null) {
+  load().tablero = id;
+  save();
+}
+
+/** Anuncios por gotas que quedan hoy. */
+export function adDropsLeft(): number {
+  return adLeft(load().adDrops, dateKey());
+}
+
+/** Tras ver un anuncio entero: suma las gotas (si quedan anuncios hoy). */
+export function claimAdDrops(): number {
+  const data = load();
+  const today = dateKey();
+  if (adLeft(data.adDrops, today) <= 0) return 0;
+  if (data.adDrops.day !== today) data.adDrops = { day: today, used: 0 };
+  data.adDrops.used++;
+  data.drops += AD_DROPS;
+  save();
+  return AD_DROPS;
 }

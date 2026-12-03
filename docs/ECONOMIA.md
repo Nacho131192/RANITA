@@ -11,6 +11,7 @@ Todo lo que se gana y se gasta en el juego. Las cifras están en `src/logic/econ
 | Reto del día (una vez al día) | 25 |
 | Regalo diario (calendario de 7 días) | 10, 15, 20, 25, 30, 40 y 80 |
 | Ver un anuncio al ganar (si hay anuncios) | el doble de lo ganado |
+| Ver un anuncio en la tienda (hasta 3 al día) | 20 |
 | Partida nueva | 30 de bienvenida |
 
 Repetir un nivel sin mejorar no da gotas, para que no compense repetir siempre el mismo.
@@ -19,6 +20,7 @@ Repetir un nivel sin mejorar no da gotas, para que no compense repetir siempre e
 |---|---|
 | Pista (cuando se acaban las 3 gratis del día) | 15 |
 | Hoja de descanso (máximo 2 guardadas) | 60 |
+| Tienda: complementos, decoración, noren y packs de pistas | 40–700 (ver `TIENDA.md`) |
 
 Si no quedan pistas gratis ni gotas, y la plataforma tiene anuncios, se puede ver un anuncio a cambio de una pista.
 
