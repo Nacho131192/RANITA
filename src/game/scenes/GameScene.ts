@@ -35,7 +35,7 @@ const CONTROLS_Y = H - 38;
 const TICKETS_W = 250;
 const TICKETS_X = W - TICKETS_W - 8;
 /** Tamaño de las piezas y grosor de las cintas, en proporción a la casilla. */
-const PIECE = 0.68;
+const PIECE = 0.8;
 const BELT = 0.58;
 
 /** Color de la etiqueta que une cada comanda con su cliente. */
@@ -234,12 +234,12 @@ export class GameScene extends Phaser.Scene {
     const customers = this.level.customers;
     const w = TICKETS_W;
     const gap = 14;
-    const top0 = 12;
+    const top0 = 30;
     const bottom = CONTROLS_Y - 44;
-    let icon = 40;
+    let icon = 54;
     const perRow = (ic: number) => Math.max(1, Math.floor((w - 24) / (ic + 6)));
     const heightFor = (n: number, ic: number) => 46 + Math.ceil(n / perRow(ic)) * (ic + 8) + 6;
-    while (icon > 26 && customers.reduce((a, c) => a + heightFor(c.craving.length, icon), 0) + gap * (customers.length - 1) > bottom - top0) icon -= 2;
+    while (icon > 32 && customers.reduce((a, c) => a + heightFor(c.craving.length, icon), 0) + gap * (customers.length - 1) > bottom - top0) icon -= 2;
     // Un tablón de corcho detrás de las comandas.
     const totalH = customers.reduce((a, c) => a + heightFor(c.craving.length, icon), 0) + gap * (customers.length - 1);
     const board = this.add.graphics();
@@ -519,7 +519,7 @@ export class GameScene extends Phaser.Scene {
   private drawQueues() {
     this.queueIcons.forEach((o) => o.destroy());
     this.queueIcons = [];
-    const qs = Math.min(38, this.cell * 0.4);
+    const qs = Math.min(46, this.cell * 0.62);
     const perRow = this.queuePerRow();
     for (const d of this.level.dispensers) {
       const queue = this.sim ? this.sim.queues.get(d.id)! : d.queue;

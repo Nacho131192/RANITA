@@ -53,11 +53,8 @@
 
 ## Siguientes pasos (en este orden)
 
-1. **Revisar en el móvil la última versión** (comandas a la derecha, tablero más grande, movimiento continuo). Preguntar al usuario:
-   - ¿Se leen bien las comandas?
-   - ¿Le convence la velocidad de las piezas?
-   - ¿Se corta algo en la pantalla de su móvil?
-2. **Decidir qué hacer con Mika** (votó «No»): quitarla, rediseñarla o dejarla.
+1. **Hecho (3 dic):** Nacho revisó el móvil: comandas legibles, velocidad perfecta, nada cortado. Se separaron las comandas del borde de arriba y se agrandaron los iconos de las comandas, las colas y las piezas. **Mika se queda**: se harán gráficos nuevos para todo el juego.
+2. **Diseño de niveles (pendiente de aprobar):** los compañeros de Nacho dicen que es divertido pero a veces demasiado fácil, y que hay cintas que sobran (tramos largos rectos sin sentido). Hasta la mesa 40 casi todas tienen 1 solo plato giratorio (acertar a la primera es tirar una moneda).
 3. **Segunda prueba con 3–5 personas** sin explicarles nada (la hace el usuario). Fijarse en si entienden el juego en los primeros minutos, hasta qué mesa llegan, dónde se atascan y si piden «una más». Los cambios de tema y de ritmo no se han probado todavía con nadie.
 4. **Ajustar según la prueba:** dificultad, tutoriales que no se entiendan (vigilar el **wasabi**, que es el más sutil) y equilibrio de gotas y pistas.
 5. **Analítica básica** (GameAnalytics, gratis): en qué mesa abandona la gente y cuántos vuelven al día siguiente.
