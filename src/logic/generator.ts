@@ -1,0 +1,282 @@
+// Generador automático de niveles.
+//
+// Idea: se construye al azar una red de cintas que solo bajan o van de lado
+// (así no puede haber bucles), se eligen al azar los ingredientes y una
+// combinación de desvíos, y se "graba" qué recibe cada rana con esa
+// combinación: eso es su antojo. Por construcción el nivel tiene solución;
+// después el solucionador comprueba que sea la única (o casi), que todos los
+// desvíos importen y mide la dificultad.
+import { parseLevel } from './level';
+import { Simulation, simulate } from './simulation';
+import { allConfigs, analyze } from './solver';
+import type { Dir, Ingredient, LevelData } from './types';
+
+export class Rng {
+  private s: number;
+  constructor(seed: number) {
+    this.s = seed >>> 0;
+  }
+  /** Número entre 0 y 1 (mulberry32: rápido y reproducible). */
+  next(): number {
+    let t = (this.s = (this.s + 0x6d2b79f5) >>> 0);
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+  int(min: number, max: number): number {
+    return min + Math.floor(this.next() * (max - min + 1));
+  }
+  chance(p: number): boolean {
+    return this.next() < p;
+  }
+  pick<T>(arr: readonly T[]): T {
+    return arr[Math.floor(this.next() * arr.length)];
+  }
+  shuffle<T>(arr: T[]): T[] {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(this.next() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+}
+
+export interface GenParams {
+  cols: [number, number];
+  rows: [number, number];
+  dispensers: [number, number];
+  switches: [number, number];
+  /** Probabilidad de que un desvío sea alterno. */
+  altChance: number;
+  twoFrogsChance: number;
+  goldenChance: number;
+  kinds: Ingredient[];
+  /** Ingredientes por dispensador. */
+  items: [number, number];
+  /** Máximo de combinaciones ganadoras admitidas. */
+  maxSolutions: number;
+}
+
+export interface Candidate {
+  data: LevelData;
+  score: number;
+  metrics: { switches: number; alts: number; solutions: number; items: number; frogs: number; merges: number; golden: boolean };
+}
+
+const SWITCH_OUTS: [Dir, Dir][] = [
+  ['L', 'R'],
+  ['R', 'L'],
+  ['L', 'D'],
+  ['D', 'L'],
+  ['R', 'D'],
+  ['D', 'R'],
+];
+
+/** Intenta generar un nivel; devuelve null si el intento no sirve (es normal: se reintenta). */
+export function generateLevel(rng: Rng, p: GenParams): Candidate | null {
+  const cols = rng.int(...p.cols);
+  const rows = rng.int(...p.rows);
+  const grid: string[][] = Array.from({ length: rows }, () => Array<string>(cols).fill('.'));
+  const outs = new Map<string, [Dir, Dir]>();
+  let switchesLeft = rng.int(...p.switches);
+  const minSwitches = p.switches[0];
+
+  /** `from`: lado por el que entra el ingrediente (para que un desvío nunca lo devuelva por donde vino). */
+  const flowDown = (r: number, c: number, from: Dir = 'U'): boolean => {
+    if (c < 0 || c >= cols) return false;
+    const ch = grid[r][c];
+    if (r === rows - 1) {
+      if (ch === '.') grid[r][c] = 'E';
+      return grid[r][c] === 'E';
+    }
+    if (ch !== '.') return !'ABCDE'.includes(ch); // se une a una cinta existente
+    if (switchesLeft > 0 && r <= rows - 3 && rng.chance(0.5)) {
+      switchesLeft--;
+      const o = rng.pick(SWITCH_OUTS.filter((x) => !x.includes(from)));
+      grid[r][c] = rng.chance(p.altChance) ? 'a' : 's';
+      outs.set(`${r},${c}`, o);
+      return o.every((d) => (d === 'D' ? flowDown(r + 1, c) : flowSide(r, c, d)));
+    }
+    grid[r][c] = 'v';
+    return flowDown(r + 1, c);
+  };
+
+  const flowSide = (r: number, c: number, d: Dir): boolean => {
+    const dx = d === 'L' ? -1 : 1;
+    const k = rng.int(1, 3);
+    let cc = c;
+    for (let i = 1; i <= k; i++) {
+      cc += dx;
+      if (cc < 0 || cc >= cols) return false;
+      const ch = grid[r][cc];
+      if (ch !== '.') {
+        // No se une por un lado a una cinta en sentido contrario, a un dispensador
+        // ni a otro desvío (dos desvíos enfrentados hacen rebotar los ingredientes).
+        if (ch === (d === 'L' ? '>' : '<') || 'ABCDEsa'.includes(ch)) return false;
+        return true;
+      }
+      if (i < k) grid[r][cc] = d === 'L' ? '<' : '>';
+      else return flowDown(r, cc, d === 'L' ? 'R' : 'L');
+    }
+    return true;
+  };
+
+  // Dispensadores en la fila de arriba, separados si se puede.
+  const nDisp = Math.min(rng.int(...p.dispensers), Math.ceil(cols / 2));
+  const colsShuffled = rng.shuffle([...Array(cols).keys()]);
+  const chosen: number[] = [];
+  for (const c of colsShuffled) if (chosen.length < nDisp && chosen.every((o) => Math.abs(o - c) >= 2)) chosen.push(c);
+  if (chosen.length < nDisp) return null;
+  chosen.sort((a, b) => a - b);
+  const letters = 'ABCDE';
+  chosen.forEach((c, i) => (grid[0][c] = letters[i]));
+  for (const c of chosen) if (!flowDown(1, c)) return null;
+  if (outs.size < minSwitches) return null;
+
+  // Salidas: ranas y cestas.
+  const ends: number[] = [];
+  for (let c = 0; c < cols; c++) if (grid[rows - 1][c] === 'E') ends.push(c);
+  if (ends.length < 2) return null;
+  const frogCount = ends.length >= 3 && rng.chance(p.twoFrogsChance) ? 2 : 1;
+  const frogCols = rng.shuffle([...ends]).slice(0, frogCount).sort((a, b) => a - b);
+  frogCols.forEach((c, i) => (grid[rows - 1][c] = 'FG'[i]));
+  for (const c of ends) if (grid[rows - 1][c] === 'E') grid[rows - 1][c] = 'X';
+
+  // Desvíos en orden de lectura.
+  const switches: LevelData['switches'] = [];
+  const alts: boolean[] = [];
+  for (let r = 0; r < rows; r++)
+    for (let c = 0; c < cols; c++)
+      if (grid[r][c] === 's' || grid[r][c] === 'a') {
+        switches.push({ outs: outs.get(`${r},${c}`)! });
+        alts.push(grid[r][c] === 'a');
+      }
+
+  // Ingredientes.
+  const kinds = rng.shuffle([...p.kinds]).slice(0, rng.int(2, Math.min(3, p.kinds.length)));
+  const dispensers: Record<string, Ingredient[]> = {};
+  chosen.forEach((_, i) => {
+    const n = rng.int(...p.items);
+    const pure = rng.chance(0.4) ? rng.pick(kinds) : null;
+    dispensers[letters[i]] = Array.from({ length: n }, () => pure ?? rng.pick(kinds));
+  });
+  const golden = rng.chance(p.goldenChance);
+  if (golden) {
+    const q = dispensers[letters[rng.int(0, chosen.length - 1)]];
+    q.splice(rng.int(1, q.length), 0, 'dorada');
+  }
+
+  const draft: LevelData = {
+    id: 0,
+    map: grid.map((row) => row.join('')),
+    switches,
+    dispensers,
+    cravings: Object.fromEntries(frogCols.map((_, i) => ['FG'[i], [] as Ingredient[]])),
+    basket: 99,
+  };
+
+  // Combinación "pensada" y grabación de lo que recibe cada rana.
+  const cfg = switches.map(() => rng.int(0, 1));
+  const sim = new Simulation(parseLevel(draft), cfg, { record: true });
+  const out = sim.run();
+  if (!out.win || !sim.recorded) return null;
+  if (golden && !sim.golden) return null;
+  const maxCraving = frogCount === 2 ? 5 : 8;
+  const cravings: Record<string, Ingredient[]> = {};
+  for (const [id, list] of sim.recorded) {
+    if (list.length < 2 || list.length > maxCraving) return null;
+    cravings[id] = list;
+  }
+  const basket = sim.basketCount;
+  if (basket === 0 && frogCount === 1) return null; // sin nada que separar no hay puzle
+
+  const data: LevelData = { ...draft, cravings, basket };
+  const level = parseLevel(data);
+
+  // Todos los desvíos tienen que importar: cambiar cualquiera hace perder.
+  for (let i = 0; i < cfg.length; i++) {
+    const alt = [...cfg];
+    alt[i] = 1 - alt[i];
+    if (simulate(level, alt).win) return null;
+  }
+
+  // Posición inicial: la combinación perdedora más alejada de la solución.
+  const losing = allConfigs(cfg.length).filter((c) => !simulate(level, c).win);
+  losing.sort((a, b) => hamming(b, cfg) - hamming(a, cfg));
+  data.start = losing[0];
+
+  const analysis = analyze(parseLevel(data));
+  if (analysis.problems.length) return null;
+  if (analysis.solutions.length > p.maxSolutions) return null;
+
+  const items = Object.values(dispensers).reduce((a, q) => a + q.length, 0);
+  const merges = countMerges(parseLevel(data));
+  const altCount = alts.filter(Boolean).length;
+  const bits = Math.log2(analysis.configs / analysis.solutions.length);
+  const score = bits + altCount * 0.7 + items * 0.08 + (frogCount - 1) * 0.6 + merges * 0.25 + (golden ? 0.2 : 0);
+
+  return {
+    data,
+    score,
+    metrics: { switches: cfg.length, alts: altCount, solutions: analysis.solutions.length, items, frogs: frogCount, merges, golden },
+  };
+}
+
+function hamming(a: number[], b: number[]) {
+  return a.reduce((acc, v, i) => acc + (v !== b[i] ? 1 : 0), 0);
+}
+
+/** Casillas a las que llegan ingredientes desde más de un lado (cruces que complican el orden). */
+function countMerges(level: ReturnType<typeof parseLevel>): number {
+  const inputs = new Map<string, number>();
+  const DEL: Record<Dir, [number, number]> = { U: [-1, 0], D: [1, 0], L: [0, -1], R: [0, 1] };
+  for (let r = 0; r < level.rows; r++)
+    for (let c = 0; c < level.cols; c++) {
+      const cell = level.grid[r][c];
+      const dirs = cell.kind === 'belt' || cell.kind === 'dispenser' ? [cell.dir] : cell.kind === 'switch' ? cell.outs : [];
+      for (const d of dirs) {
+        const k = `${r + DEL[d][0]},${c + DEL[d][1]}`;
+        inputs.set(k, (inputs.get(k) ?? 0) + 1);
+      }
+    }
+  let merges = 0;
+  for (const [k, n] of inputs) {
+    const [r, c] = k.split(',').map(Number);
+    const kind = level.grid[r]?.[c]?.kind;
+    if (n > 1 && kind !== 'basket' && kind !== 'frog') merges++;
+  }
+  return merges;
+}
+
+/**
+ * Genera una tanda de niveles de una "fase" de dificultad y elige `count`
+ * repartidos de más fácil a más difícil, con un pico cada 4 niveles
+ * (curva en dientes de sierra: tres asequibles, uno retador).
+ */
+export function generateTier(seed: number, p: GenParams, count: number, poolSize = 160, maxAttempts = 200000): Candidate[] {
+  const rng = new Rng(seed);
+  const pool: Candidate[] = [];
+  const seen = new Set<string>();
+  for (let i = 0; i < maxAttempts && pool.length < poolSize; i++) {
+    const cand = generateLevel(rng, p);
+    if (!cand) continue;
+    const key = cand.data.map.join('|');
+    if (seen.has(key)) continue;
+    seen.add(key);
+    pool.push(cand);
+  }
+  if (pool.length < count) throw new Error(`Solo se generaron ${pool.length} niveles válidos (se pedían ${count})`);
+  pool.sort((a, b) => a.score - b.score);
+
+  const picked: Candidate[] = [];
+  const used = new Set<number>();
+  for (let i = 0; i < count; i++) {
+    let q = 0.08 + (0.8 * i) / Math.max(1, count - 1);
+    if (i % 4 === 3) q += 0.1;
+    let idx = Math.min(pool.length - 1, Math.round(q * (pool.length - 1)));
+    while (used.has(idx)) idx = (idx + 1) % pool.length;
+    used.add(idx);
+    picked.push(pool[idx]);
+  }
+  return picked;
+}

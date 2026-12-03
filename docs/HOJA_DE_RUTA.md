@@ -98,10 +98,10 @@
 ## Fase 3 — Contenido y progresión
 
 ### 3.1 Niveles
-- [ ] 🤝 Curva de dificultad en "dientes de sierra" (3 fáciles → 1 difícil → respiro).
+- [x] 🤝 Curva de dificultad en "dientes de sierra" (3 fáciles → 1 difícil → respiro).
 - [ ] 🤖 Una **mecánica u obstáculo nuevo cada ~10 niveles**, presentado con un nivel tutorial.
-- [ ] 🤝 60–100 niveles para el lanzamiento web, con un sistema para añadir más sin tocar código.
-- [ ] 🤖 Herramienta de análisis de niveles: movimientos mínimos, dificultad estimada y niveles sin solución.
+- [ ] 🤝 60–100 niveles para el lanzamiento web, con un sistema para añadir más sin tocar código. *(52 hechos: 12 a mano + 40 del generador automático)*
+- [x] 🤖 Herramienta de análisis de niveles: movimientos mínimos, dificultad estimada y niveles sin solución.
 
 ### 3.2 Meta-progresión y retención
 - [x] 🤖 Mapa o lista de niveles con estrellas (1–3 según el rendimiento).

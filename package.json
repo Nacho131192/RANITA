@@ -10,7 +10,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "niveles": "vite-node scripts/analizar-niveles.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "generar": "vite-node scripts/generar-niveles.ts"
   },
   "dependencies": {
     "phaser": "^3.90.0"

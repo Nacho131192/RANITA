@@ -63,3 +63,22 @@ npm run niveles -- 3 011
 ```
 
 `npm test` también falla si algún nivel tiene problemas.
+
+## Niveles automáticos
+
+Los niveles 1–12 están hechos a mano (`niveles.json`): son los tutoriales y presentan cada mecánica. Del 13 en adelante los crea el generador y se guardan en `src/levels/generados.json`.
+
+```
+npm run generar
+```
+
+Cómo funciona (`src/logic/generator.ts`):
+
+1. Construye al azar una red de cintas que solo bajan o van de lado, así que nunca hay bucles. Ningún desvío devuelve un ingrediente por donde vino ni apunta de lado a otro desvío.
+2. Reparte ingredientes al azar y elige una combinación de desvíos. Con ella «graba» qué recibe cada rana: ese es su antojo. Por eso el nivel siempre tiene solución.
+3. Lo descarta si hay más de una o dos soluciones, si algún desvío no importa (cambiarlo no hace perder), si no hay nada que separar o si el antojo es demasiado largo.
+4. La posición inicial es la combinación perdedora más alejada de la solución.
+5. Puntúa la dificultad: combinaciones posibles frente a soluciones, desvíos alternos, número de ingredientes, ranas y cruces.
+6. De cada fase genera ~160 candidatos y elige los que tocan, de fácil a difícil, con un pico cada 4 niveles (dientes de sierra).
+
+Las fases, cuántos niveles tiene cada una y qué se permite en ellas se configuran al principio de `scripts/generar-niveles.ts`. Es reproducible: con las mismas semillas salen siempre los mismos niveles. Para cambiar un nivel concreto que no guste, cambia la semilla de su fase o copia el nivel a `niveles.json` y edítalo a mano.

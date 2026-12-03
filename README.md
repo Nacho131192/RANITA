@@ -22,6 +22,7 @@ npm run dev
 | `npm run dev` | Servidor de desarrollo (se recarga al guardar) |
 | `npm test` | Tests de la simulación y de todos los niveles |
 | `npm run niveles` | Analiza los niveles: soluciones, dificultad, problemas |
+| `npm run generar` | Genera los niveles automáticos (13 en adelante) |
 | `npm run build` | Versión final optimizada en `dist/` |
 
 ## Estructura
@@ -29,7 +30,7 @@ npm run dev
 ```
 src/
   logic/      Simulación, solucionador y tipos (TypeScript puro, sin Phaser)
-  levels/     niveles.json + cargador
+  levels/     niveles.json (a mano) + generados.json (automáticos) + cargador
   game/       Todo lo visual: escenas, rana, sonidos, botones, guardado, textos
   main.ts     Arranque de Phaser
 tests/        Tests (Vitest)
@@ -39,7 +40,8 @@ docs/         Diseño, hoja de ruta, cómo crear niveles, investigación de merc
 
 ## Qué incluye el prototipo
 
-- 12 niveles con 4 mecánicas: desvíos, desvíos alternos, dos ranas y mosca dorada.
+- 52 niveles: 12 hechos a mano que presentan las mecánicas (desvíos, desvíos alternos, dos ranas y mosca dorada) y 40 creados por el generador automático, de dificultad escalonada.
+- Pensado para el móvil: tableros de 7 columnas como máximo y toques generosos (vale con tocar cerca de un desvío).
 - Rani con expresiones (respira, parpadea, sigue con la mirada, lengüetazo, «puaj», celebración).
 - Sonidos y música sintetizados (sin archivos de audio), vibración.
 - 3 estrellas por nivel: antojo cumplido · mosca dorada (o sin pistas) · a la primera.

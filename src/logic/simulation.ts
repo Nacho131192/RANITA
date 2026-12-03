@@ -34,8 +34,16 @@ export class Simulation {
   result: Outcome | null = null;
   private nextId = 0;
 
-  constructor(level: Level, switchState: number[]) {
+  /**
+   * Modo grabación (lo usa el generador de niveles): las ranas aceptan todo y
+   * se apunta lo que recibe cada una, en orden. Así el antojo se deduce de una
+   * combinación de desvíos que, por construcción, es solución.
+   */
+  readonly recorded: Map<string, Ingredient[]> | null;
+
+  constructor(level: Level, switchState: number[], opts: { record?: boolean } = {}) {
     this.level = level;
+    this.recorded = opts.record ? new Map(level.frogs.map((f) => [f.id, []])) : null;
     this.switchState = [...switchState];
     this.queues = new Map(level.dispensers.map((d) => [d.id, [...d.queue]]));
     this.progress = new Map(level.frogs.map((f) => [f.id, 0]));
@@ -102,7 +110,7 @@ export class Simulation {
     if (!this.done) {
       const empty = this.items.length === 0 && [...this.queues.values()].every((q) => q.length === 0);
       if (empty) {
-        const fed = this.level.frogs.every((f) => this.progress.get(f.id) === f.craving.length);
+        const fed = this.recorded !== null || this.level.frogs.every((f) => this.progress.get(f.id) === f.craving.length);
         if (fed) this.win(events);
         else this.fail('hungry', events);
       } else if (this.tick >= MAX_TICKS) {
@@ -143,6 +151,12 @@ export class Simulation {
   private feedFrog(item: Item, frogId: string, events: SimEvent[]) {
     const frog = this.level.frogs.find((f) => f.id === frogId)!;
     const p = this.progress.get(frogId)!;
+    if (this.recorded) {
+      if (item.kind === 'dorada') this.golden = true;
+      else this.recorded.get(frogId)!.push(item.kind);
+      events.push({ type: 'eat', item: item.id, frog: frogId, from: item.pos, progress: p, golden: item.kind === 'dorada' });
+      return;
+    }
     if (item.kind === 'dorada') {
       this.golden = true;
       events.push({ type: 'eat', item: item.id, frog: frogId, from: item.pos, progress: p, golden: true });

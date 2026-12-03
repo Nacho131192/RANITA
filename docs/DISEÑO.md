@@ -40,6 +40,8 @@ Una rana glotona tiene un **antojo**: quiere comer unos ingredientes **en un ord
 | 51–60 | **Dos ranas** | Cada una con su antojo; repartir bien |
 | 61+ | Combinaciones | Mezcla de todo con dificultad en dientes de sierra |
 
+> **Actualización (prototipo v0.1):** las cuatro primeras mecánicas se presentan ya en los niveles 1–12, hechos a mano. Por decisión del usuario, las nuevas no esperarán al final: la **caja de espera** aparecerá hacia el nivel 18–20 y el **filtro** hacia el 28–30, y el generador las mezclará a partir de ahí.
+
 ## La mascota: la rana
 - Redonda, verde, mofletes rosados, ojos grandes encima de la cabeza; contorno grueso, estilo plano pastel.
 - **Expresiones:** esperando (parpadea, mira el bocadillo) · anticipación (abre la boca cuando algo se acerca) · feliz (lengüetazo) · «puaj» · celebrando (eructo + corazón) · dormida (en el menú si no juegas).

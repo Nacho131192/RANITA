@@ -1,102 +1,14 @@
 [
-  {
-    "id": 1,
-    "map": ["..A..", "..v..", ".vsv.", ".v.v.", ".X.F."],
-    "switches": [{ "outs": ["L", "R"] }],
-    "dispensers": { "A": ["fresa", "fresa", "fresa"] },
-    "cravings": { "F": ["fresa", "fresa", "fresa"] },
-    "basket": 3
-  },
-  {
-    "id": 2,
-    "map": [".A...B.", ".v...v.", "vs>v<sv", "v..v..v", "X..F..X"],
-    "switches": [{ "outs": ["L", "R"] }, { "outs": ["L", "R"] }],
-    "dispensers": { "A": ["fresa", "fresa", "fresa"], "B": ["mosca", "mosca", "mosca"] },
-    "cravings": { "F": ["fresa", "fresa", "fresa"] },
-    "basket": 3
-  },
-  {
-    "id": 3,
-    "map": [".A..B..C.", ".v..sX.v.", "vs..v..sv", "v>>>v<<<v", "v...v...v", "X...F...X"],
-    "switches": [{ "outs": ["R", "D"] }, { "outs": ["L", "D"] }, { "outs": ["R", "D"] }],
-    "dispensers": { "A": ["fresa", "fresa"], "B": ["mosca", "mosca"], "C": ["arandano", "arandano"] },
-    "cravings": { "F": ["fresa", "arandano", "fresa", "arandano"] },
-    "basket": 2,
-    "start": [1, 0, 0]
-  },
-  {
-    "id": 4,
-    "map": ["..A..", "..v..", ".vav.", ".v.v.", ".X.F."],
-    "switches": [{ "outs": ["L", "R"] }],
-    "dispensers": { "A": ["mosca", "fresa", "mosca", "fresa", "mosca", "fresa"] },
-    "cravings": { "F": ["fresa", "fresa", "fresa"] },
-    "basket": 3,
-    "start": [1]
-  },
-  {
-    "id": 5,
-    "map": ["....A....", "....v....", "vs<<a>>sv", "vv.....vv", "v>>>v<<<v", "X...F...X"],
-    "switches": [{ "outs": ["L", "D"] }, { "outs": ["L", "R"] }, { "outs": ["R", "D"] }],
-    "dispensers": { "A": ["mosca", "fresa", "mosca", "fresa", "mosca", "fresa"] },
-    "cravings": { "F": ["fresa", "fresa", "fresa"] },
-    "basket": 3
-  },
-  {
-    "id": 6,
-    "map": ["..A..", "..v..", ".vav.", ".v.v.", ".F.G."],
-    "switches": [{ "outs": ["L", "R"] }],
-    "dispensers": { "A": ["fresa", "arandano", "fresa", "arandano"] },
-    "cravings": { "F": ["arandano", "arandano"], "G": ["fresa", "fresa"] },
-    "basket": 0
-  },
-  {
-    "id": 7,
-    "map": ["....A.B..", "....v.sX.", "vs<<a>>sv", "vv.....vv", "v>>>v<<<v", "X...F...X"],
-    "switches": [{ "outs": ["R", "D"] }, { "outs": ["L", "D"] }, { "outs": ["L", "R"] }, { "outs": ["R", "D"] }],
-    "dispensers": { "A": ["mosca", "fresa", "mosca", "fresa", "mosca", "fresa"], "B": ["dorada"] },
-    "cravings": { "F": ["fresa", "fresa", "fresa"] },
-    "basket": 3
-  },
-  {
-    "id": 8,
-    "map": ["..A...B..", "..>>v<<..", "vs<<a>>sv", "vv.....vv", "v>>>v<<<v", "X...F...X"],
-    "switches": [{ "outs": ["L", "D"] }, { "outs": ["L", "R"] }, { "outs": ["R", "D"] }],
-    "dispensers": { "A": ["fresa", "fresa", "fresa"], "B": ["mosca", "mosca", "mosca"] },
-    "cravings": { "F": ["fresa", "fresa", "fresa"] },
-    "basket": 3,
-    "start": [0, 1, 0]
-  },
-  {
-    "id": 9,
-    "map": ["....A....", "....v....", "vs<<a>>sv", "vv.....vv", "XF.....GX"],
-    "switches": [{ "outs": ["L", "D"] }, { "outs": ["L", "R"] }, { "outs": ["R", "D"] }],
-    "dispensers": { "A": ["fresa", "arandano", "fresa", "arandano", "fresa", "arandano"] },
-    "cravings": { "F": ["arandano", "arandano", "arandano"], "G": ["fresa", "fresa", "fresa"] },
-    "basket": 0
-  },
-  {
-    "id": 10,
-    "map": [".....A...", ".....v...", ".va<<a>v.", ".v>v...v.", ".F.G...X."],
-    "switches": [{ "outs": ["L", "D"] }, { "outs": ["L", "R"] }],
-    "dispensers": { "A": ["fresa", "mosca", "arandano", "mosca", "fresa", "mosca", "arandano", "mosca"] },
-    "cravings": { "F": ["fresa", "fresa"], "G": ["arandano", "arandano"] },
-    "basket": 4,
-    "start": [1, 1]
-  },
-  {
-    "id": 11,
-    "map": ["..A...B.C", "..>>v<<vs", "vs<<a>>sv", "vv.....vv", "XF.....GX"],
-    "switches": [{ "outs": ["D", "L"] }, { "outs": ["L", "D"] }, { "outs": ["L", "R"] }, { "outs": ["R", "D"] }],
-    "dispensers": { "A": ["fresa", "fresa", "fresa"], "B": ["arandano", "arandano", "arandano"], "C": ["dorada"] },
-    "cravings": { "F": ["arandano", "arandano", "arandano"], "G": ["fresa", "fresa", "fresa"] },
-    "basket": 0
-  },
-  {
-    "id": 12,
-    "map": ["..A...B..", "..>>v<<..", "vs<<a>>av", "vv.....vv", "XF.....GX"],
-    "switches": [{ "outs": ["L", "D"] }, { "outs": ["L", "R"] }, { "outs": ["D", "R"] }],
-    "dispensers": { "A": ["fresa", "fresa", "fresa", "fresa"], "B": ["mosca", "arandano", "mosca", "arandano"] },
-    "cravings": { "F": ["fresa", "fresa", "fresa", "fresa"], "G": ["arandano", "arandano"] },
-    "basket": 2
-  }
+  {"id": 1, "map": ["..A..", "..v..", ".vsv.", ".v.v.", ".X.F."], "switches": [{"outs": ["L", "R"]}], "dispensers": {"A": ["fresa", "fresa", "fresa"]}, "cravings": {"F": ["fresa", "fresa", "fresa"]}, "basket": 3},
+  {"id": 2, "map": [".A...B.", ".v...v.", "vs>v<sv", "v..v..v", "X..F..X"], "switches": [{"outs": ["L", "R"]}, {"outs": ["L", "R"]}], "dispensers": {"A": ["fresa", "fresa", "fresa"], "B": ["mosca", "mosca", "mosca"]}, "cravings": {"F": ["fresa", "fresa", "fresa"]}, "basket": 3},
+  {"id": 3, "map": [".A.B.C.", ".v.sXv.", "vs.v.sv", "v>>v<<v", "v..v..v", "X..F..X"], "switches": [{"outs": ["R", "D"]}, {"outs": ["L", "D"]}, {"outs": ["R", "D"]}], "dispensers": {"A": ["fresa", "fresa"], "B": ["mosca", "mosca"], "C": ["arandano", "arandano"]}, "cravings": {"F": ["fresa", "arandano", "fresa", "arandano"]}, "basket": 2, "start": [1, 0, 0]},
+  {"id": 4, "map": ["..A..", "..v..", ".vav.", ".v.v.", ".X.F."], "switches": [{"outs": ["L", "R"]}], "dispensers": {"A": ["mosca", "fresa", "mosca", "fresa", "mosca", "fresa"]}, "cravings": {"F": ["fresa", "fresa", "fresa"]}, "basket": 3, "start": [1]},
+  {"id": 5, "map": ["...A...", "...v...", "vs<a>sv", "vv...vv", "v>>v<<v", "X..F..X"], "switches": [{"outs": ["L", "D"]}, {"outs": ["L", "R"]}, {"outs": ["R", "D"]}], "dispensers": {"A": ["mosca", "fresa", "mosca", "fresa", "mosca", "fresa"]}, "cravings": {"F": ["fresa", "fresa", "fresa"]}, "basket": 3},
+  {"id": 6, "map": ["..A..", "..v..", ".vav.", ".v.v.", ".F.G."], "switches": [{"outs": ["L", "R"]}], "dispensers": {"A": ["fresa", "arandano", "fresa", "arandano"]}, "cravings": {"F": ["arandano", "arandano"], "G": ["fresa", "fresa"]}, "basket": 0},
+  {"id": 7, "map": ["...A.B.", "...v.sX", "vs<a>sv", "vv...vv", "v>>v<<v", "X..F..X"], "switches": [{"outs": ["R", "D"]}, {"outs": ["L", "D"]}, {"outs": ["L", "R"]}, {"outs": ["R", "D"]}], "dispensers": {"A": ["mosca", "fresa", "mosca", "fresa", "mosca", "fresa"], "B": ["dorada"]}, "cravings": {"F": ["fresa", "fresa", "fresa"]}, "basket": 3},
+  {"id": 8, "map": [".A...B.", ".>>v<<.", "vs<a>sv", "vv...vv", "v>>v<<v", "X..F..X"], "switches": [{"outs": ["L", "D"]}, {"outs": ["L", "R"]}, {"outs": ["R", "D"]}], "dispensers": {"A": ["fresa", "fresa", "fresa"], "B": ["mosca", "mosca", "mosca"]}, "cravings": {"F": ["fresa", "fresa", "fresa"]}, "basket": 3, "start": [0, 1, 0]},
+  {"id": 9, "map": ["...A...", "...v...", "vs<a>sv", "vv...vv", "XF...GX"], "switches": [{"outs": ["L", "D"]}, {"outs": ["L", "R"]}, {"outs": ["R", "D"]}], "dispensers": {"A": ["fresa", "arandano", "fresa", "arandano", "fresa", "arandano"]}, "cravings": {"F": ["arandano", "arandano", "arandano"], "G": ["fresa", "fresa", "fresa"]}, "basket": 0},
+  {"id": 10, "map": ["....A..", "....v..", "va<<a>v", "v>v...v", "F.G...X"], "switches": [{"outs": ["L", "D"]}, {"outs": ["L", "R"]}], "dispensers": {"A": ["fresa", "mosca", "arandano", "mosca", "fresa", "mosca", "arandano", "mosca"]}, "cravings": {"F": ["fresa", "fresa"], "G": ["arandano", "arandano"]}, "basket": 4, "start": [1, 1]},
+  {"id": 11, "map": [".A..BC.", ".>>v<sv", "vs<a>sv", "vv...vv", "XF...GX"], "switches": [{"outs": ["R", "D"]}, {"outs": ["L", "D"]}, {"outs": ["L", "R"]}, {"outs": ["R", "D"]}], "dispensers": {"A": ["fresa", "fresa", "fresa"], "B": ["arandano", "arandano", "arandano"], "C": ["dorada"]}, "cravings": {"F": ["arandano", "arandano", "arandano"], "G": ["fresa", "fresa", "fresa"]}, "basket": 0},
+  {"id": 12, "map": [".A...B.", ".>>v<<.", "vs<a>av", "vv...vv", "XF...GX"], "switches": [{"outs": ["L", "D"]}, {"outs": ["L", "R"]}, {"outs": ["D", "R"]}], "dispensers": {"A": ["fresa", "fresa", "fresa", "fresa"], "B": ["mosca", "arandano", "mosca", "arandano"]}, "cravings": {"F": ["fresa", "fresa", "fresa", "fresa"], "G": ["arandano", "arandano"]}, "basket": 2}
 ]

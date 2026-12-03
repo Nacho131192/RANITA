@@ -105,18 +105,53 @@ export class GameScene extends Phaser.Scene {
     this.drawControls();
     this.createParticles();
     this.showTutorial();
+    // Toques generosos: vale con tocar cerca de un desvío (importante en pantallas pequeñas).
+    this.input.on('pointerdown', (p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
+      if (over.length > 0 || this.phase !== 'plan' || this.overlay) return;
+      const id = this.nearestSwitch(p.worldX, p.worldY);
+      if (id !== null) this.toggleSwitch(id);
+    });
     this.cameras.main.fadeIn(250, 223, 240, 218);
   }
 
   // ---------------------------------------------------------------- Diseño
 
+  /** Bocadillos de los antojos: en una fila si caben; si no, uno debajo de otro. */
+  private bubbleLayout() {
+    const frogs = this.level.frogs;
+    const widthFor = (len: number, icon: number) => 84 + len * (icon + 6);
+    for (const icon of [60, 54, 48, 42]) {
+      const widths = frogs.map((f) => widthFor(f.craving.length, icon));
+      const total = widths.reduce((a, b) => a + b, 0) + 16 * (frogs.length - 1);
+      if (total <= 700) {
+        let x = (W - total) / 2;
+        const boxes = widths.map((w) => {
+          const box = { x: x + w / 2, y: 166, w, icon };
+          x += w + 16;
+          return box;
+        });
+        return { boxes, bottom: 166 + 44 };
+      }
+    }
+    const boxes = frogs.map((f, i) => ({ x: W / 2, y: 166 + i * 98, w: widthFor(f.craving.length, 48), icon: 48 }));
+    return { boxes, bottom: boxes[boxes.length - 1].y + 44 };
+  }
+
+  /** Cuántos iconos de la cola caben por fila sin pisar al dispensador vecino. */
+  private queuePerRow(col: number) {
+    const others = this.level.dispensers.map((d) => Math.abs(d.pos.c - col)).filter((d) => d > 0);
+    const gap = others.length ? Math.min(...others) : 99;
+    return Math.max(1, Math.min(4, gap * 2));
+  }
+
   private layout() {
     const lv = this.level;
-    const bubblesBottom = 130 + lv.frogs.length * 104;
-    const queueH = 90;
-    const top = bubblesBottom + queueH;
-    const bottom = H - 290;
-    this.cell = Math.floor(Math.min(680 / lv.cols, (bottom - top) / lv.rows, 130));
+    const queueRows = Math.max(...lv.dispensers.map((d) => Math.ceil(d.queue.length / this.queuePerRow(d.pos.c))));
+    const top = this.bubbleLayout().bottom + 34 + queueRows * 44;
+    const bottom = H - 270;
+    const maxW = W - 24;
+    // El tablero aprovecha todo el ancho (con un pequeño margen para el marco).
+    this.cell = Math.floor(Math.min(maxW / (lv.cols + 0.36), (bottom - top) / (lv.rows + 0.2), 130));
     this.ox = Math.round((W - this.cell * lv.cols) / 2);
     this.oy = Math.round(top + (bottom - top - this.cell * lv.rows) / 2);
   }
@@ -136,21 +171,20 @@ export class GameScene extends Phaser.Scene {
   }
 
   private drawBubbles() {
+    const { boxes } = this.bubbleLayout();
     this.level.frogs.forEach((f, i) => {
-      const y = 170 + i * 104;
-      const iconSize = Math.min(64, 520 / f.craving.length);
-      const w = 120 + f.craving.length * (iconSize + 8);
-      panel(this, W / 2, y, w, 88, COLORS.panel, 44);
+      const { x: bx, y, w, icon: iconSize } = boxes[i];
+      panel(this, bx, y, w, 88, COLORS.panel, 44);
       const pal = FROG_PALETTES[i % FROG_PALETTES.length];
-      const face = this.add.circle(W / 2 - w / 2 + 50, y, 28, pal.body).setStrokeStyle(4, pal.dark);
-      this.add.circle(face.x - 11, face.y - 20, 9, 0xffffff).setStrokeStyle(3, pal.dark);
-      this.add.circle(face.x + 11, face.y - 20, 9, 0xffffff).setStrokeStyle(3, pal.dark);
+      const face = this.add.circle(bx - w / 2 + 44, y + 4, 24, pal.body).setStrokeStyle(4, pal.dark);
+      this.add.circle(face.x - 10, face.y - 18, 8, 0xffffff).setStrokeStyle(3, pal.dark);
+      this.add.circle(face.x + 10, face.y - 18, 8, 0xffffff).setStrokeStyle(3, pal.dark);
       const icons: Phaser.GameObjects.Image[] = [];
       const checks: Phaser.GameObjects.Text[] = [];
       f.craving.forEach((ing, k) => {
-        const x = W / 2 - w / 2 + 100 + k * (iconSize + 8) + iconSize / 2;
+        const x = bx - w / 2 + 78 + k * (iconSize + 6) + iconSize / 2;
         icons.push(this.add.image(x, y, `ing-${ing}`).setScale(iconSize / ING_SIZE));
-        checks.push(this.add.text(x + iconSize * 0.25, y + iconSize * 0.2, '✓', textStyle(30, '#3a9a3a')).setOrigin(0.5).setVisible(false));
+        checks.push(this.add.text(x + iconSize * 0.25, y + iconSize * 0.2, '✓', textStyle(28, '#3a9a3a')).setOrigin(0.5).setVisible(false));
       });
       this.frogs.set(f.id, { frog: null as unknown as Frog, icons, checks, craving: f.craving });
     });
@@ -249,8 +283,6 @@ export class GameScene extends Phaser.Scene {
         root.add(this.add.circle(Math.cos(a) * cs * 0.31, Math.sin(a) * cs * 0.31, cs * 0.03, 0xffffff, 0.8));
       }
     }
-    root.setSize(cs, cs).setInteractive({ useHandCursor: true });
-    root.on('pointerdown', () => this.toggleSwitch(id));
     this.switches[id] = { root, arrow, outs, alt };
     (root as Phaser.GameObjects.Container & { ghost?: Phaser.GameObjects.Image }).ghost = ghost;
     this.updateSwitchView(id, false);
@@ -273,6 +305,20 @@ export class GameScene extends Phaser.Scene {
     this.tweens.add({ targets: sv.root, scale: { from: 1.15, to: 1 }, duration: 180, ease: 'Quad.easeOut' });
   }
 
+  /** El desvío más cercano al toque, si está a menos de ~0,85 casillas. */
+  private nearestSwitch(x: number, y: number): number | null {
+    let best: number | null = null;
+    let bestD = Math.max(this.cell * 0.85, 52);
+    this.switches.forEach((sv, i) => {
+      const d = Phaser.Math.Distance.Between(x, y, sv.root.x, sv.root.y);
+      if (d < bestD) {
+        bestD = d;
+        best = i;
+      }
+    });
+    return best;
+  }
+
   private toggleSwitch(id: number) {
     if (this.phase !== 'plan' || this.overlay) return;
     this.switchState[id] = 1 - this.switchState[id];
@@ -291,7 +337,7 @@ export class GameScene extends Phaser.Scene {
       const queue = this.sim ? this.sim.queues.get(d.id)! : d.queue;
       const { x } = this.at(d.pos);
       const baseY = this.oy - this.cell * 0.18 - 14 - qs / 2;
-      const perRow = 4;
+      const perRow = this.queuePerRow(d.pos.c);
       queue.forEach((ing, k) => {
         const row = Math.floor(k / perRow);
         const inRow = Math.min(perRow, queue.length - row * perRow);
@@ -445,7 +491,6 @@ export class GameScene extends Phaser.Scene {
     this.goButton.setText(t('stop')).setColors(COLORS.secondary, COLORS.panelEdge, TEXT.dark);
     this.hintButton.setVisible(false);
     this.speedButton.setVisible(true);
-    this.switches.forEach((s) => s.root.disableInteractive());
     this.animateChevrons(true);
     this.startTimer();
     this.runStep();
@@ -498,10 +543,7 @@ export class GameScene extends Phaser.Scene {
       fv.icons.forEach((i) => i.clearTint().setAlpha(1));
     });
     this.markNext();
-    this.switches.forEach((s, i) => {
-      s.root.setInteractive({ useHandCursor: true });
-      this.updateSwitchView(i, true);
-    });
+    this.switches.forEach((_, i) => this.updateSwitchView(i, true));
     this.updateBaskets(0);
     this.drawQueues();
     this.goButton.setText(t('go')).setColors(COLORS.primary, COLORS.primaryDark, TEXT.white);
