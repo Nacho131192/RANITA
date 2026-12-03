@@ -337,8 +337,8 @@ export function mechanicIcon(scene: Phaser.Scene, mech: Mechanic, x: number, y: 
       break;
     case 'filtro':
       c.add(scene.add.circle(0, 0, size * 0.45, COLORS.switchFilter));
-      c.add(img('ing-fresa', 0.45).setX(-size * 0.17));
-      c.add(img('ing-mosca', 0.45).setX(size * 0.17));
+      c.add(img('ing-mosca', 0.45).setX(-size * 0.17));
+      c.add(img('ing-caracol', 0.45).setX(size * 0.17));
       break;
     case 'barro':
       c.add(img('mud'));

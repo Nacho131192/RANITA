@@ -17,39 +17,73 @@ export function createTextures(scene: Phaser.Scene) {
   const S = ING_SIZE;
   const c = S / 2;
 
-  // Fresa
-  make(scene, 'ing-fresa', S, S, (g) => {
-    g.fillStyle(0xb8323a, 1);
-    g.fillEllipse(c, c + 10, 92, 96);
-    g.fillStyle(0xef4b52, 1);
-    g.fillEllipse(c, c + 8, 84, 88);
-    g.fillTriangle(c - 42, c, c + 42, c, c, c + 54);
-    g.fillStyle(0xff8a8f, 0.7);
-    g.fillEllipse(c - 18, c - 4, 22, 30);
-    g.fillStyle(0xffe7a3, 1);
-    for (const [x, y] of [[-20, 10], [0, 4], [20, 10], [-10, 28], [10, 28], [0, 46], [-26, -6], [26, -6]]) g.fillEllipse(c + x, c + y, 6, 9);
-    g.fillStyle(0x4f9e3c, 1);
-    g.fillTriangle(c - 30, c - 34, c, c - 26, c - 8, c - 48);
-    g.fillTriangle(c + 30, c - 34, c, c - 26, c + 8, c - 48);
-    g.fillTriangle(c - 14, c - 30, c + 14, c - 30, c, c - 56);
-    g.fillStyle(0x3b7a2c, 1);
-    g.fillRoundedRect(c - 4, c - 62, 8, 18, 4);
+  // Mariquita
+  make(scene, 'ing-mariquita', S, S, (g) => {
+    // Patitas
+    g.lineStyle(5, 0x2a2a2a, 1);
+    for (const y of [-2, 18, 38]) {
+      g.lineBetween(c - 40, c + y, c - 50, c + y + 8);
+      g.lineBetween(c + 40, c + y, c + 50, c + y + 8);
+    }
+    // Cabeza
+    g.fillStyle(0x2a2a2a, 1);
+    g.fillEllipse(c, c - 34, 50, 38);
+    g.fillStyle(0xffffff, 1);
+    g.fillCircle(c - 11, c - 38, 9);
+    g.fillCircle(c + 11, c - 38, 9);
+    g.fillStyle(0x2a2a2a, 1);
+    g.fillCircle(c - 10, c - 37, 4);
+    g.fillCircle(c + 12, c - 37, 4);
+    // Caparazón
+    g.fillStyle(0xb8282f, 1);
+    g.fillEllipse(c, c + 14, 92, 86);
+    g.fillStyle(0xe8414a, 1);
+    g.fillEllipse(c, c + 12, 86, 80);
+    g.lineStyle(4, 0x2a2a2a, 1);
+    g.lineBetween(c, c - 26, c, c + 52);
+    g.fillStyle(0x2a2a2a, 1);
+    for (const [x, y, r] of [[-22, -2, 9], [22, -2, 9], [-26, 26, 8], [26, 26, 8], [-12, 42, 6], [12, 42, 6]]) g.fillCircle(c + x, c + y, r);
+    g.fillStyle(0xffffff, 0.5);
+    g.fillEllipse(c - 24, c - 6, 14, 22);
   });
 
-  // Arándano
-  make(scene, 'ing-arandano', S, S, (g) => {
-    g.fillStyle(0x3c4fa8, 1);
-    g.fillCircle(c, c + 4, 48);
-    g.fillStyle(0x5d73d6, 1);
-    g.fillCircle(c, c + 2, 44);
-    g.fillStyle(0x9aaaf0, 0.7);
-    g.fillEllipse(c - 16, c - 14, 22, 16);
-    g.fillStyle(0x2c3a80, 1);
-    for (let i = 0; i < 5; i++) {
-      const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
-      g.fillTriangle(c, c - 28, c + Math.cos(a) * 14, c - 28 + Math.sin(a) * 14, c + Math.cos(a + 0.6) * 8, c - 28 + Math.sin(a + 0.6) * 8);
+  // Caracol (no vuela)
+  make(scene, 'ing-caracol', S, S, (g) => {
+    // Cuerpo
+    g.fillStyle(0xbf9a63, 1);
+    g.fillRoundedRect(c - 52, c + 18, 108, 30, 15);
+    g.fillStyle(0xe8c99a, 1);
+    g.fillRoundedRect(c - 50, c + 18, 104, 24, 12);
+    // Cuernos con ojos
+    g.lineStyle(6, 0xe8c99a, 1);
+    g.lineBetween(c + 40, c + 22, c + 34, c - 6);
+    g.lineBetween(c + 48, c + 22, c + 54, c - 4);
+    g.fillStyle(0xffffff, 1);
+    g.fillCircle(c + 34, c - 8, 8);
+    g.fillCircle(c + 54, c - 6, 8);
+    g.fillStyle(0x2a2a2a, 1);
+    g.fillCircle(c + 36, c - 8, 4);
+    g.fillCircle(c + 56, c - 6, 4);
+    g.fillStyle(0x3d2b2b, 1);
+    g.fillCircle(c + 46, c + 30, 3);
+    // Concha en espiral
+    g.fillStyle(0x9a5a2a, 1);
+    g.fillCircle(c - 8, c - 2, 42);
+    g.fillStyle(0xd98b4a, 1);
+    g.fillCircle(c - 8, c - 4, 38);
+    g.lineStyle(6, 0x9a5a2a, 1);
+    g.beginPath();
+    for (let k = 0; k <= 60; k++) {
+      const a = (k / 60) * Math.PI * 4.2;
+      const r = 4 + (k / 60) * 30;
+      const x = c - 8 + Math.cos(a) * r;
+      const y = c - 4 + Math.sin(a) * r;
+      if (k === 0) g.moveTo(x, y);
+      else g.lineTo(x, y);
     }
-    g.fillCircle(c, c - 28, 6);
+    g.strokePath();
+    g.fillStyle(0xffffff, 0.45);
+    g.fillEllipse(c - 26, c - 22, 14, 20);
   });
 
   // Mosca

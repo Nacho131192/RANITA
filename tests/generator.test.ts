@@ -12,7 +12,7 @@ const params: GenParams = {
   altChance: 0.4,
   twoFrogsChance: 0.3,
   goldenChance: 0.3,
-  kinds: ['fresa', 'arandano', 'mosca'],
+  kinds: ['mosca', 'mariquita', 'caracol'],
   items: [3, 5],
   maxSolutions: 2,
 };

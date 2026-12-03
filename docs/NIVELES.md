@@ -9,8 +9,8 @@ Todos los niveles están en [`src/levels/niveles.json`](../src/levels/niveles.js
   "id": 1,
   "map": ["..A..", "..v..", ".vsv.", ".v.v.", ".X.F."],
   "switches": [{ "outs": ["L", "R"] }],
-  "dispensers": { "A": ["fresa", "fresa", "fresa"] },
-  "cravings": { "F": ["fresa", "fresa", "fresa"] },
+  "dispensers": { "A": ["mosca", "mosca", "mosca"] },
+  "cravings": { "F": ["mosca", "mosca", "mosca"] },
   "basket": 3,
   "start": [0]
 }
@@ -23,7 +23,7 @@ Todos los niveles están en [`src/levels/niveles.json`](../src/levels/niveles.js
 | `dispensers` | Lo que suelta cada dispensador, en orden |
 | `cravings` | El antojo de cada rana, en orden |
 | `basket` | Cuántos ingredientes caben en la cesta de sobras (todas las cestas comparten el contador) |
-| `start` | *(opcional)* Cómo están los desvíos al empezar; por defecto todos a 0 (su primera salida). En un filtro, 0 = las frutas por la primera salida |
+| `start` | *(opcional)* Cómo están los desvíos al empezar; por defecto todos a 0 (su primera salida). En un filtro, 0 = lo que vuela sale por la primera salida |
 | `every` | *(opcional)* Cada cuántos pasos puede soltar un dispensador; por defecto 2 |
 | `dispenserDirs` | *(opcional)* Hacia dónde suelta cada dispensador; por defecto abajo |
 | `bells` | *(si hay campanillas)* Número del desvío que mueve cada campanilla, en orden de lectura (el primer desvío es el 0) |
@@ -36,7 +36,7 @@ Todos los niveles están en [`src/levels/niveles.json`](../src/levels/niveles.js
 | `v` `^` `<` `>` | cinta hacia abajo, arriba, izquierda, derecha |
 | `s` | desvío normal (el jugador elige su salida) |
 | `a` | desvío alterno (cambia de salida solo tras cada ingrediente) |
-| `f` | filtro: las frutas salen por un lado y lo demás (moscas, hojas, mosca dorada) por el otro; el jugador elige el lado |
+| `f` | filtro: lo que vuela (mosca, mariquita, mosca dorada) sale por un lado y lo que no (caracol, hoja) por el otro; el jugador elige el lado |
 | `c` | caja de espera (sale hacia abajo) |
 | `m` | barro (sale hacia abajo) |
 | `h` | seta mágica (sale hacia abajo) |
@@ -45,7 +45,7 @@ Todos los niveles están en [`src/levels/niveles.json`](../src/levels/niveles.js
 | `F`–`K` | rana (la `F` es Rani; la `G`, la segunda rana) |
 | `X` | cesta de sobras |
 
-Ingredientes: `fresa`, `arandano`, `mosca`, `hoja`, `dorada` (la mosca dorada es un extra: no cuenta para el antojo ni para la cesta).
+Ingredientes: `mosca`, `mariquita`, `caracol`, `hoja`, `dorada` (la mosca dorada es un extra: no cuenta para el antojo ni para la cesta).
 
 ## Reglas de la simulación
 
@@ -53,9 +53,9 @@ Ingredientes: `fresa`, `arandano`, `mosca`, `hoja`, `dorada` (la mosca dorada es
 - Cuando dos cintas se juntan y llegan a la vez, pasa primero el ingrediente más antiguo.
 - Un desvío alterno cambia de lado justo después de que pase cada ingrediente (incluida la mosca dorada).
 - Caja de espera: el primer ingrediente que entra en una caja vacía se queda dentro. El siguiente pasa de largo y, en cuanto sale, la caja suelta el guardado detrás de él. Resultado: cada pareja sale al revés. Si ya no va a llegar nada más, la caja suelta lo que tenga.
-- Filtro: reparte según el ingrediente (frutas = fresa y arándano). Nunca cambia solo.
+- Filtro: reparte según si el ingrediente vuela (mosca, mariquita y mosca dorada) o no (caracol y hoja). Nunca cambia solo.
 - Barro: el ingrediente que entra se queda un paso más. Solo importa cuando dos cintas se juntan: cambia quién llega antes al cruce.
-- Seta mágica: convierte la fresa en arándano y el arándano en fresa. Lo demás pasa igual.
+- Seta mágica: convierte la mosca en mariquita y la mariquita en mosca. Lo demás pasa igual.
 - Campanilla: cada ingrediente que pasa por ella cambia de lado el desvío enlazado (en el juego, los dos llevan un aro del mismo color).
 - Se pierde si una rana recibe algo que no toca, si una rana llena recibe más, si la cesta se desborda, si algo cae al vacío o si al final alguna rana sigue con hambre.
 

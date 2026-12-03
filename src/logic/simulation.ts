@@ -1,5 +1,5 @@
 import { cellAt, samePos, step } from './level';
-import { isFruit, transformed, type Dir, type FailReason, type Ingredient, type Level, type Outcome, type Pos, type SimEvent } from './types';
+import { flies, transformed, type Dir, type FailReason, type Ingredient, type Level, type Outcome, type Pos, type SimEvent } from './types';
 
 interface Item {
   id: number;
@@ -30,11 +30,11 @@ const MAX_TICKS = 400;
  * pareja. Si ya no queda nada más por llegar, la caja suelta lo que tenga.
  *
  * Barro: el ingrediente que entra se queda un paso más (cambia quién llega
- * antes a un cruce). Seta mágica: convierte fresa ↔ arándano. Campanilla: al
+ * antes a un cruce). Seta mágica: convierte mosca ↔ mariquita. Campanilla: al
  * pasar un ingrediente, cambia de lado el desvío enlazado.
  *
- * Filtro: un desvío que reparte según el ingrediente (frutas a un lado, lo demás
- * al otro). El jugador elige hacia qué lado van las frutas; no cambia solo.
+ * Filtro: un desvío que reparte según el ingrediente (lo que vuela a un
+ * lado, lo demás al otro). El jugador elige hacia qué lado va lo que vuela; no cambia solo.
  * Mismo planteamiento ⇒ mismo resultado, siempre.
  */
 export class Simulation {
@@ -182,9 +182,9 @@ export class Simulation {
     if (cell.kind === 'belt' || cell.kind === 'dispenser' || cell.kind === 'box' || cell.kind === 'mud' || cell.kind === 'mushroom' || cell.kind === 'bell')
       dir = cell.dir;
     else if (cell.kind === 'switch' && cell.filter) {
-      // Estado 0: las frutas por outs[0]. Estado 1: las frutas por outs[1].
-      const fruitSide = this.switchState[cell.id];
-      dir = cell.outs[isFruit(item.kind) ? fruitSide : 1 - fruitSide];
+      // Estado 0: lo que vuela sale por outs[0]. Estado 1: por outs[1].
+      const flyerSide = this.switchState[cell.id];
+      dir = cell.outs[flies(item.kind) ? flyerSide : 1 - flyerSide];
       switchId = cell.id;
     } else if (cell.kind === 'switch') {
       dir = cell.outs[this.switchState[cell.id]];

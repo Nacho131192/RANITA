@@ -51,8 +51,8 @@ interface SwitchView {
   arrow: Phaser.GameObjects.Image;
   outs: [Dir, Dir];
   alt: boolean;
-  /** Filtro: iconos de fruta y de bicho, cada uno hacia el lado por el que sale. */
-  filter?: { fruit: Phaser.GameObjects.Image; bug: Phaser.GameObjects.Image };
+  /** Filtro: iconos de lo que vuela (mosca) y de lo que no (caracol), cada uno hacia el lado por el que sale. */
+  filter?: { flyer: Phaser.GameObjects.Image; crawler: Phaser.GameObjects.Image };
 }
 
 export class GameScene extends Phaser.Scene {
@@ -362,15 +362,15 @@ export class GameScene extends Phaser.Scene {
     const arrow = this.add.image(0, 0, 'arrow').setScale((cs * 0.62) / 96);
     root.add([disc, top, ghost, arrow]);
     if (filter) {
-      // En vez de una flecha, dos iconos: la fruta y el bicho, cada uno hacia su salida.
+      // En vez de una flecha, dos iconos: la mosca (vuela) y el caracol (no vuela), cada uno hacia su salida.
       ghost.setVisible(false);
       arrow.setVisible(false);
       root.add(this.add.circle(0, 0, cs * 0.06, 0xffffff, 0.9));
       const icon = (key: string) => this.add.image(0, 0, key).setScale((cs * 0.38) / ING_SIZE);
-      const fruit = icon('ing-fresa');
-      const bug = icon('ing-mosca');
-      root.add([fruit, bug]);
-      this.switches[id] = { root, arrow, outs, alt, filter: { fruit, bug } };
+      const flyer = icon('ing-mosca');
+      const crawler = icon('ing-caracol');
+      root.add([flyer, crawler]);
+      this.switches[id] = { root, arrow, outs, alt, filter: { flyer, crawler } };
       this.updateSwitchView(id, false);
       return;
     }
@@ -388,7 +388,7 @@ export class GameScene extends Phaser.Scene {
   private updateSwitchView(id: number, animate: boolean, state = this.switchState[id]) {
     const sv = this.switches[id];
     if (sv.filter) {
-      // Estado 0: las frutas por outs[0]; estado 1: por outs[1].
+      // Estado 0: lo que vuela sale por outs[0]; estado 1: por outs[1].
       const off = this.cell * 0.2;
       const place = (img: Phaser.GameObjects.Image, d: Dir) => {
         const x = DELTA_XY[d][0] * off;
@@ -396,8 +396,8 @@ export class GameScene extends Phaser.Scene {
         if (animate) this.tweens.add({ targets: img, x, y, duration: 200, ease: 'Back.easeOut' });
         else img.setPosition(x, y);
       };
-      place(sv.filter.fruit, sv.outs[state]);
-      place(sv.filter.bug, sv.outs[1 - state]);
+      place(sv.filter.flyer, sv.outs[state]);
+      place(sv.filter.crawler, sv.outs[1 - state]);
       if (animate) this.tweens.add({ targets: sv.root, scale: { from: 1.15, to: 1 }, duration: 180, ease: 'Quad.easeOut' });
       return;
     }

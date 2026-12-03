@@ -25,7 +25,7 @@ export function samePos(a: Pos, b: Pos): boolean {
  * Leyenda del mapa:
  *   .  vacío            v ^ < >  cinta (hacia abajo, arriba, izquierda, derecha)
  *   s  desvío           a        desvío alterno (cambia solo tras cada ingrediente)
- *   f  filtro (frutas a un lado, lo demás al otro)
+ *   f  filtro (lo que vuela a un lado, lo demás al otro)
  *   c  caja de espera   m  barro   h  seta mágica   b  campanilla (todas salen hacia abajo)
  *   A–E dispensador     F–K      rana
  *   X  cesta de sobras

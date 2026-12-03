@@ -9,7 +9,7 @@
 import { exitsOf, parseLevel } from './level';
 import { Simulation, simulate } from './simulation';
 import { allConfigs, analyze } from './solver';
-import { isFruit, type Dir, type Ingredient, type LevelData } from './types';
+import { flies, type Dir, type Ingredient, type LevelData } from './types';
 
 export class Rng {
   private s: number;
@@ -212,9 +212,9 @@ export function generateLevel(rng: Rng, p: GenParams): Candidate | null {
     bells.push(rng.pick(normal.length ? normal : switches.map((_, k) => k)));
   }
 
-  // Ingredientes. Con filtros tiene que haber frutas y algo que no lo sea.
+  // Ingredientes. Con filtros tiene que haber algo que vuele y algo que no.
   const kinds = rng.shuffle([...p.kinds]).slice(0, rng.int(2, Math.min(3, p.kinds.length)));
-  if (filterCount > 0 && (kinds.every(isFruit) || !kinds.some(isFruit))) return null;
+  if (filterCount > 0 && (kinds.every(flies) || !kinds.some(flies))) return null;
   const dispensers: Record<string, Ingredient[]> = {};
   chosen.forEach((_, i) => {
     const n = rng.int(...p.items);

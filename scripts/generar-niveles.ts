@@ -9,7 +9,7 @@ import { TOTAL_LEVELS } from '../src/levels/mundos';
 import { generateTier, type GenParams } from '../src/logic/generator';
 
 const BASE: Omit<GenParams, 'cols' | 'rows' | 'dispensers' | 'switches' | 'altChance' | 'twoFrogsChance' | 'goldenChance'> = {
-  kinds: ['fresa', 'arandano', 'mosca'],
+  kinds: ['mosca', 'mariquita', 'caracol'],
   items: [3, 5],
   maxSolutions: 2,
 };
@@ -23,7 +23,7 @@ const BASE: Omit<GenParams, 'cols' | 'rows' | 'dispensers' | 'switches' | 'altCh
 const EASY: Partial<GenParams> = { cols: [5, 6], rows: [5, 7], dispensers: [1, 2], altChance: 0.2, twoFrogsChance: 0.15, goldenChance: 0.15 };
 const MID: Partial<GenParams> = { items: [3, 6], cols: [5, 7], rows: [6, 8], dispensers: [1, 3], altChance: 0.3, twoFrogsChance: 0.3, goldenChance: 0.25 };
 const HARD: Partial<GenParams> = {
-  kinds: ['fresa', 'arandano', 'mosca', 'hoja'],
+  kinds: ['mosca', 'mariquita', 'caracol', 'hoja'],
   items: [3, 6],
   cols: [6, 7],
   rows: [6, 8],

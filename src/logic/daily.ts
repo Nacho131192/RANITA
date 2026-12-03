@@ -35,7 +35,7 @@ function hash(s: string): number {
 export function dailyParams(world: number): GenParams {
   const on = (w: number): [number, number] => (world >= w ? [0, 1] : [0, 0]);
   return {
-    kinds: world >= 4 ? ['fresa', 'arandano', 'mosca', 'hoja'] : ['fresa', 'arandano', 'mosca'],
+    kinds: world >= 4 ? ['mosca', 'mariquita', 'caracol', 'hoja'] : ['mosca', 'mariquita', 'caracol'],
     items: [3, 5],
     maxSolutions: 1,
     cols: [5, 7],

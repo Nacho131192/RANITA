@@ -36,7 +36,7 @@ Una rana glotona tiene un **antojo**: quiere comer unos ingredientes **en un ord
 | 11–20 | **Desvío alterno** | Cambia de dirección solo después de cada ingrediente: obliga a pensar en secuencias |
 | 21–30 | **Golosina dorada** | Objetivo opcional para la 3.ª estrella |
 | 31–40 | **Caja de espera** | Guarda un ingrediente y lo suelta cuando pasa el siguiente: permite reordenar |
-| 41–50 | **Filtro** | Solo deja pasar un tipo (frutas / bichos) |
+| 41–50 | **Filtro** | Separa lo que vuela de lo que no |
 | 51–60 | **Dos ranas** | Cada una con su antojo; repartir bien |
 | 61+ | Combinaciones | Mezcla de todo con dificultad en dientes de sierra |
 
@@ -76,7 +76,7 @@ Una rana glotona tiene un **antojo**: quiere comer unos ingredientes **en un ord
 - Textos traducibles desde el día 1 (español + inglés).
 
 ## Lo que queda para el prototipo (Fase 1)
-Tamaño exacto del tablero, ritmo de los dispensadores, capacidad de la cesta, ingredientes concretos (empezamos con 🍓 fresa, 🪰 mosca, 🫐 arándano) y arte provisional con formas simples.
+Tamaño exacto del tablero, ritmo de los dispensadores, capacidad de la cesta, ingredientes concretos (ahora todo bichos: mosca, mariquita y caracol, más la hoja) y arte provisional con formas simples.
 
 ## Pendientes del usuario
 - Comprobar el nombre «Antojitos» en tiendas y marcas antes de usarlo en público (Fase 0.2).

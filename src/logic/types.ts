@@ -3,21 +3,21 @@
 
 export type Dir = 'U' | 'D' | 'L' | 'R';
 
-export type Ingredient = 'fresa' | 'arandano' | 'mosca' | 'hoja' | 'dorada';
+export type Ingredient = 'mosca' | 'mariquita' | 'caracol' | 'hoja' | 'dorada';
 
 /** Ingredientes "normales" (todos menos la mosca dorada, que es un extra). */
-export const NORMAL_INGREDIENTS: Ingredient[] = ['fresa', 'arandano', 'mosca', 'hoja'];
+export const NORMAL_INGREDIENTS: Ingredient[] = ['mosca', 'mariquita', 'caracol', 'hoja'];
 
-/** Frutas: lo que deja pasar un filtro en modo «frutas». Todo lo demás (moscas, hojas) va al otro lado. */
-export const FRUITS: Ingredient[] = ['fresa', 'arandano'];
+/** Bichos que vuelan: el filtro los manda a un lado y todo lo demás (caracol, hoja) al otro. */
+export const FLYERS: Ingredient[] = ['mosca', 'mariquita', 'dorada'];
 
-export function isFruit(i: Ingredient): boolean {
-  return FRUITS.includes(i);
+export function flies(i: Ingredient): boolean {
+  return FLYERS.includes(i);
 }
 
 /** Lo que hace la seta mágica con cada ingrediente. */
 export function transformed(i: Ingredient): Ingredient {
-  return i === 'fresa' ? 'arandano' : i === 'arandano' ? 'fresa' : i;
+  return i === 'mosca' ? 'mariquita' : i === 'mariquita' ? 'mosca' : i;
 }
 
 export interface Pos {
@@ -30,7 +30,7 @@ export type Cell =
   | { kind: 'belt'; dir: Dir }
   /**
    * Desvío. Normal: el jugador elige la salida. Alterno (`alt`): cambia solo tras
-   * cada ingrediente. Filtro (`filter`): estado 0 → las frutas salen por outs[0]
+   * cada ingrediente. Filtro (`filter`): estado 0 → lo que vuela sale por outs[0]
    * y el resto por outs[1]; estado 1 → al revés.
    */
   | { kind: 'switch'; id: number; outs: [Dir, Dir]; alt: boolean; filter: boolean }
@@ -38,7 +38,7 @@ export type Cell =
   | { kind: 'box'; dir: Dir }
   /** Barro: el ingrediente tarda un paso más en cruzarlo. */
   | { kind: 'mud'; dir: Dir }
-  /** Seta mágica: convierte la fresa en arándano y el arándano en fresa (lo demás no cambia). */
+  /** Seta mágica: convierte la mosca en mariquita y la mariquita en mosca (lo demás no cambia). */
   | { kind: 'mushroom'; dir: Dir }
   /** Campanilla: cada ingrediente que pasa por ella cambia de lado el desvío enlazado (`link`). */
   | { kind: 'bell'; dir: Dir; link: number }
