@@ -1,8 +1,8 @@
 // Los clientes de la barra: dibujo (texturas SVG de art.ts) y sus reacciones.
 import Phaser from 'phaser';
-import { CUSTOMER_BOX, MOUTH, type CustomerKey, type Mood } from './art';
+import { CUSTOMER_BOX, MOUTH, SEAT, type CustomerKey, type Mood } from './art';
 
-/** Escala de textura: los dibujos se cargan al doble de tamaño (320 × 400 px). */
+/** Escala de textura: los dibujos se cargan al doble de tamaño (400 × 440 px). */
 const TEX = 2;
 
 export class Customer extends Phaser.GameObjects.Container {
@@ -29,10 +29,10 @@ export class Customer extends Phaser.GameObjects.Container {
     return { x: this.x + MOUTH.x * k * (this.img.flipX ? -1 : 1), y: this.y + MOUTH.y * k };
   }
 
-  /** Distancia horizontal de la boca al centro del dibujo, con la escala actual. */
-  static mouthOffset(height: number) {
+  /** Dónde termina su cinta respecto al centro del dibujo (su costado izquierdo, a la altura de la boca). */
+  static seatOffset(height: number) {
     const k = height / CUSTOMER_BOX.h;
-    return { x: MOUTH.x * k, y: MOUTH.y * k };
+    return { x: SEAT.x * k, y: SEAT.y * k };
   }
 
   setMood(m: Mood) {

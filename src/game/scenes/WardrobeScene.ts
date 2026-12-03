@@ -4,7 +4,7 @@ import { audio, vibrate } from '../audio';
 import { NOREN, newNoren, type Noren } from '../collection';
 import { t, type StringKey } from '../i18n';
 import { currentNoren, markNorenSeen, nextLevel, setNoren } from '../storage';
-import { COLORS, H, TEXT, textStyle } from '../theme';
+import { COLORS, DISPLAY, H, TEXT, textStyle } from '../theme';
 import { goTo, iconButton } from '../ui';
 import { ambient, hex, themeOf, worldBackground } from '../worlds';
 
@@ -34,14 +34,14 @@ export class WardrobeScene extends Phaser.Scene {
     plate.fillStyle(0xfffdf6, th.dark ? 0.14 : 0.85);
     plate.fillRoundedRect(8, 8, 660, 96, 20);
     iconButton(this, 50, 50, '‹', () => goTo(this, 'Menu'), 72);
-    this.add.text(110, 22, t('wardrobeTitle'), { ...textStyle(34, th.ink), fontFamily: '"Shippori Mincho", serif', fontStyle: '800' });
+    this.add.text(110, 22, t('wardrobeTitle'), { ...textStyle(34, th.ink), fontFamily: DISPLAY, fontStyle: 'normal' });
     this.add.text(112, 70, t('wardrobeSub'), textStyle(17, th.inkSoft, false));
 
     // La cortina elegida, grande, colgada sobre la entrada de la cocina.
     const px = 230;
     const py = 380;
     const door = this.add.graphics();
-    door.fillStyle(0x2b2522, 1);
+    door.fillStyle(0x5a3f37, 1);
     door.fillRect(px - 150, py - 150, 300, 330);
     door.fillStyle(0x3a3330, 1);
     door.fillRect(px - 136, py - 120, 272, 300);
@@ -82,7 +82,7 @@ export class WardrobeScene extends Phaser.Scene {
     bg.fillRoundedRect(-CARD / 2 + 3, -CARD / 2 + 6, CARD, CARD + 14, 16);
     bg.fillStyle(unlocked ? 0xfffdf6 : 0xece6da, 1);
     bg.fillRoundedRect(-CARD / 2, -CARD / 2, CARD, CARD + 14, 16);
-    bg.lineStyle(2.5, 0x2b2522, 1);
+    bg.lineStyle(2.5, 0x5a3f37, 1);
     bg.strokeRoundedRect(-CARD / 2, -CARD / 2, CARD, CARD + 14, 16);
     const frame = this.add.graphics();
     const art = this.add.image(0, -18, `noren-${item.id}`).setScale(0.78);

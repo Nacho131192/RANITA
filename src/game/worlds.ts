@@ -12,6 +12,8 @@ export interface WorldTheme {
   panelEdge: number;
   /** Cinta transportadora. */
   belt: number;
+  /** Carril central de la cinta, algo más claro. */
+  beltTrack: number;
   beltEdge: number;
   chevron: number;
   /** Color de acento (nodos del mapa, cintas de título). */
@@ -28,24 +30,24 @@ export interface WorldTheme {
 
 export const THEMES: Record<WorldKey, WorldTheme> = {
   mercado: {
-    key: 'mercado', panel: 0xefe2c8, panelEdge: 0xb89c70, belt: 0x3a3330, beltEdge: 0x1d1917, chevron: 0x8a7f76,
-    accent: 0xc8452f, accentDark: 0x8f2d1e, ink: '#2b2522', inkSoft: '#6c625a', dark: false, wall: 0xf3efe7,
+    key: 'mercado', panel: 0xf6dcc0, panelEdge: 0xe9c6a4, belt: 0x8a6a60, beltTrack: 0x9c7b70, beltEdge: 0x5a3f37, chevron: 0xfde9d6,
+    accent: 0xff7a6b, accentDark: 0xd65a4c, ink: '#5a3f37', inkSoft: '#a08578', dark: false, wall: 0xfff4e8,
   },
   barrio: {
-    key: 'barrio', panel: 0xecd5b4, panelEdge: 0x8a5a34, belt: 0x3a3330, beltEdge: 0x1d1917, chevron: 0x9a8a7a,
-    accent: 0xe0703a, accentDark: 0xa84d22, ink: '#3a2618', inkSoft: '#7a5a42', dark: false, wall: 0xefe1cf,
+    key: 'barrio', panel: 0xf8d9c2, panelEdge: 0xeabea0, belt: 0x8a6a60, beltTrack: 0x9c7b70, beltEdge: 0x5a3f37, chevron: 0xfde9d6,
+    accent: 0xff8a6b, accentDark: 0xd6664c, ink: '#5a3f37', inkSoft: '#a08578', dark: false, wall: 0xffefe2,
   },
   jardin: {
-    key: 'jardin', panel: 0xeee2c4, panelEdge: 0x8a7350, belt: 0x343a30, beltEdge: 0x1a1e18, chevron: 0x8a9a7c,
-    accent: 0x4f8a5a, accentDark: 0x2f5f3a, ink: '#28331f', inkSoft: '#5f6f52', dark: false, wall: 0xeef0e4,
+    key: 'jardin', panel: 0xf1e2bf, panelEdge: 0xdcc596, belt: 0x7f6a5c, beltTrack: 0x93806f, beltEdge: 0x5a3f37, chevron: 0xf3ecd6,
+    accent: 0x6fae6c, accentDark: 0x4f8a4c, ink: '#5a3f37', inkSoft: '#8a7f66', dark: false, wall: 0xf1f8ea,
   },
   noche: {
-    key: 'noche', panel: 0x6b4a34, panelEdge: 0x2e1f16, belt: 0x241c18, beltEdge: 0x0e0b09, chevron: 0xb08a5a,
-    accent: 0xe0452f, accentDark: 0x9e2a1a, ink: '#fff1dc', inkSoft: '#c9b9a8', dark: true, wall: 0x1f2547,
+    key: 'noche', panel: 0xd9b48f, panelEdge: 0xc29873, belt: 0x6e5148, beltTrack: 0x80625a, beltEdge: 0x3a2a26, chevron: 0xfde2c4,
+    accent: 0xff7a6b, accentDark: 0xd65a4c, ink: '#fff1e4', inkSoft: '#d9c9e0', dark: true, wall: 0x2f3463,
   },
   nieve: {
-    key: 'nieve', panel: 0xf1e8d8, panelEdge: 0x9c8466, belt: 0x3a3a40, beltEdge: 0x1c1c22, chevron: 0x9aa4b0,
-    accent: 0x3f86bf, accentDark: 0x2a5f8a, ink: '#2a3a4a', inkSoft: '#647a8e', dark: false, wall: 0xeef4f8,
+    key: 'nieve', panel: 0xf3e6d6, panelEdge: 0xdccab3, belt: 0x7f7186, beltTrack: 0x928599, beltEdge: 0x5a3f37, chevron: 0xf2eefa,
+    accent: 0x6fa8dc, accentDark: 0x4f86ba, ink: '#5a3f37', inkSoft: '#8a8fa8', dark: false, wall: 0xeef6fb,
   },
 };
 
@@ -118,8 +120,8 @@ export function mechanicIcon(scene: Phaser.Scene, mech: Mechanic, x: number, y: 
   switch (mech) {
     case 'desvio':
     case 'alterno': {
-      c.add(scene.add.circle(0, 0, size * 0.42, mech === 'desvio' ? COLORS.switchFixed : COLORS.switchAlt).setStrokeStyle(3, 0x2b2522));
-      c.add(scene.add.image(0, 0, 'arrow').setScale((size * 0.62) / 96));
+      c.add(scene.add.circle(0, 0, size * 0.42, mech === 'desvio' ? COLORS.switchFixed : COLORS.switchAlt).setStrokeStyle(3, COLORS.ink));
+      c.add(scene.add.image(0, 0, 'arrow').setScale((size * 0.8) / 96));
       break;
     }
     case 'clientes':
@@ -133,7 +135,7 @@ export function mechanicIcon(scene: Phaser.Scene, mech: Mechanic, x: number, y: 
       c.add([img('crate-back', 0.9), img('crate-front', 0.9)]);
       break;
     case 'filtro':
-      c.add(scene.add.circle(0, 0, size * 0.44, COLORS.switchFilter).setStrokeStyle(3, 0x2b2522));
+      c.add(scene.add.circle(0, 0, size * 0.44, COLORS.switchFilter).setStrokeStyle(3, COLORS.ink));
       c.add(img('ing-salmon', 0.42).setX(-size * 0.18));
       c.add(img('ing-tamago', 0.42).setX(size * 0.18));
       break;

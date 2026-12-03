@@ -4,7 +4,7 @@ import { audio } from '../audio';
 import { t } from '../i18n';
 import { isDone, isUnlocked, nextLevel, starsBetween, totalStars } from '../storage';
 import { drawStar } from '../textures';
-import { COLORS, H, TEXT, W, textStyle } from '../theme';
+import { COLORS, DISPLAY, H, TEXT, W, textStyle } from '../theme';
 import { chip, goTo, iconButton } from '../ui';
 import { ambient, themeOf, worldBackground } from '../worlds';
 
@@ -24,7 +24,7 @@ export class WorldsScene extends Phaser.Scene {
     const th = themeOf(current);
 
     iconButton(this, 50, 50, '‹', () => goTo(this, 'Menu'), 72);
-    this.add.text(W / 2, 50, t('worlds'), { ...textStyle(40, th.ink), fontFamily: '"Shippori Mincho", serif', fontStyle: '800' }).setOrigin(0.5);
+    this.add.text(W / 2, 50, t('worlds'), { ...textStyle(40, th.ink), fontFamily: DISPLAY, fontStyle: 'normal' }).setOrigin(0.5);
     chip(this, W - 150, 50, (g, x, y) => drawStar(g, x, y, 22, 10, COLORS.star), `${totalStars()}`);
 
     const gap = 20;
@@ -43,12 +43,12 @@ export class WorldsScene extends Phaser.Scene {
     g.fillRoundedRect(-CW / 2 + 4, -CH / 2 + 10, CW, CH, 22);
     g.fillStyle(0xfffdf6, 1);
     g.fillRoundedRect(-CW / 2, -CH / 2, CW, CH, 22);
-    g.lineStyle(3, 0x2b2522, 1);
+    g.lineStyle(3, 0x5a3f37, 1);
     g.strokeRoundedRect(-CW / 2, -CH / 2, CW, CH, 22);
     // Cabecera del color del restaurante, como una cortina noren.
     g.fillStyle(th.accent, 1);
     g.fillRoundedRect(-CW / 2, -CH / 2, CW, 170, { tl: 22, tr: 22, bl: 0, br: 0 });
-    g.lineStyle(3, 0x2b2522, 1);
+    g.lineStyle(3, 0x5a3f37, 1);
     g.lineBetween(-CW / 2, -CH / 2 + 170, CW / 2, -CH / 2 + 170);
     g.lineBetween(0, -CH / 2 + 30, 0, -CH / 2 + 170);
     c.add(g);
@@ -57,7 +57,7 @@ export class WorldsScene extends Phaser.Scene {
     c.add(emblem);
 
     c.add(this.add.text(0, -CH / 2 + 200, t('worldN', { n: i + 1 }).toUpperCase(), textStyle(14, TEXT.soft)).setOrigin(0.5).setLetterSpacing(2));
-    c.add(this.add.text(0, -CH / 2 + 238, t(`world_${w.key}`), { ...textStyle(24, TEXT.dark), wordWrap: { width: CW - 24 }, fontFamily: '"Shippori Mincho", serif', fontStyle: '800' }).setOrigin(0.5, 0.5));
+    c.add(this.add.text(0, -CH / 2 + 238, t(`world_${w.key}`), { ...textStyle(24, TEXT.dark), wordWrap: { width: CW - 24 }, fontFamily: DISPLAY, fontStyle: 'normal' }).setOrigin(0.5, 0.5));
     c.add(this.add.text(0, -CH / 2 + 290, t(`worldsub_${w.key}`), { ...textStyle(16, TEXT.soft, false), wordWrap: { width: CW - 30 } }).setOrigin(0.5, 0));
 
     if (unlocked) {
@@ -111,7 +111,7 @@ export class WorldsScene extends Phaser.Scene {
 
   /** Dibujo que representa cada restaurante. */
   private drawEmblem(g: Phaser.GameObjects.Graphics, i: number, x: number, y: number) {
-    g.lineStyle(3, 0x2b2522, 1);
+    g.lineStyle(3, 0x5a3f37, 1);
     switch (i) {
       case 0: // pescado del mercado
         g.fillStyle(0xfffdf6, 1);
@@ -119,7 +119,7 @@ export class WorldsScene extends Phaser.Scene {
         g.strokeEllipse(x - 6, y, 92, 44);
         g.fillTriangle(x + 36, y, x + 60, y - 22, x + 60, y + 22);
         g.strokeTriangle(x + 36, y, x + 60, y - 22, x + 60, y + 22);
-        g.fillStyle(0x2b2522, 1);
+        g.fillStyle(0x5a3f37, 1);
         g.fillCircle(x - 34, y - 4, 4);
         g.lineBetween(x - 22, y - 14, x - 18, y + 14);
         break;
@@ -127,7 +127,7 @@ export class WorldsScene extends Phaser.Scene {
         g.fillStyle(0xfff1dc, 1);
         g.fillEllipse(x, y, 64, 82);
         g.strokeEllipse(x, y, 64, 82);
-        g.fillStyle(0x2b2522, 1);
+        g.fillStyle(0x5a3f37, 1);
         g.fillRect(x - 16, y - 48, 32, 8);
         g.fillRect(x - 16, y + 40, 32, 8);
         g.lineBetween(x - 30, y - 16, x + 30, y - 16);
@@ -146,7 +146,7 @@ export class WorldsScene extends Phaser.Scene {
       case 3: // luna y farolillo rojo
         g.fillStyle(0xf6ecd2, 1);
         g.fillCircle(x - 18, y - 10, 30);
-        g.fillStyle(0x2c3e66, 1);
+        g.fillStyle(0x4a4f8f, 1);
         g.fillCircle(x - 4, y - 18, 26);
         g.fillStyle(0xe0452f, 1);
         g.fillEllipse(x + 30, y + 18, 34, 44);

@@ -14,8 +14,8 @@ import { newNoren } from '../collection';
 import { Customer } from '../Customer';
 import { t, type StringKey } from '../i18n';
 import { addDrops, currentNoren, dailyCount, freeHintsLeft, isDone, nextLevel, payHint, recordDaily, recordStars } from '../storage';
-import { drawStar, ING_SIZE } from '../textures';
-import { COLORS, H, TEXT, W, textStyle } from '../theme';
+import { ING_SIZE } from '../textures';
+import { COLORS, H, TEXT, W, displayStyle, textStyle } from '../theme';
 import { Button, goTo, iconButton, panel, secondaryButton } from '../ui';
 import { ambient, LINK_COLORS, themeOf, worldBackground, type WorldTheme } from '../worlds';
 
@@ -39,7 +39,7 @@ const PIECE = 0.8;
 const BELT = 0.58;
 
 /** Color de la etiqueta que une cada comanda con su cliente. */
-const SEAT_COLORS = [0xc8452f, 0x2c3e66, 0x4f8a5a];
+const SEAT_COLORS = [0xff7a6b, 0x7d9be6, 0x8cc58a];
 
 /** Consejo de cada mecánica, que sale en su nivel tutorial (ver src/levels/mundos.ts). */
 const TIPS: Record<Mechanic, StringKey> = {
@@ -60,6 +60,8 @@ interface SeatView {
   key: CustomerKey;
   icons: Phaser.GameObjects.Image[];
   checks: Phaser.GameObjects.Text[];
+  /** Halo amarillo detrás de la próxima pieza que espera. */
+  glows: Phaser.GameObjects.Arc[];
   craving: Ingredient[];
 }
 
@@ -117,7 +119,7 @@ export class GameScene extends Phaser.Scene {
   private reward = 0;
   private overlay: Phaser.GameObjects.Container | null = null;
   private tipBox: Phaser.GameObjects.Container | null = null;
-  private hand: Phaser.GameObjects.Text | null = null;
+  private hand: Phaser.GameObjects.Image | null = null;
   private sparkles!: Phaser.GameObjects.Particles.ParticleEmitter;
   private hearts!: Phaser.GameObjects.Particles.ParticleEmitter;
   private confetti!: Phaser.GameObjects.Particles.ParticleEmitter;
@@ -201,11 +203,11 @@ export class GameScene extends Phaser.Scene {
     // Si dos se sientan en filas muy juntas, se escalonan (uno más atrás) y hace falta más sitio.
     const rows = lv.customers.map((c) => c.pos.r).sort((a, b) => a - b);
     this.crowded = rows.some((r, i) => i > 0 && r - rows[i - 1] < 2);
-    const extra = this.crowded ? 3.2 : 1.7;
+    const extra = this.crowded ? 3.2 : 1.9;
     const byWidth = (TICKETS_X - LEFT_MARGIN - 16) / (lv.cols + extra);
     const byHeight = (BOARD_BOTTOM - BOARD_TOP) / (lv.rows + 0.3);
     this.cell = Math.floor(Math.min(byWidth, byHeight, 128));
-    this.custH = this.cell * 2.3;
+    this.custH = Math.min(this.cell * 2.1, 200);
     const total = this.cell * (lv.cols + extra);
     this.ox = Math.round(LEFT_MARGIN + (TICKETS_X - LEFT_MARGIN - 16 - total) / 2);
     this.oy = Math.round(BOARD_TOP + (BOARD_BOTTOM - BOARD_TOP - this.cell * lv.rows) / 2);
@@ -217,16 +219,18 @@ export class GameScene extends Phaser.Scene {
 
   private drawHud() {
     const title = this.daily ? t('daily') : t('level', { n: this.level.id });
-    const label = this.add.text(82, 38, title, { ...textStyle(28, this.th.ink), fontFamily: '"Shippori Mincho", serif', fontStyle: '800' }).setOrigin(0, 0.5);
+    const label = this.add.text(82, 36, title, displayStyle(28, TEXT.dark)).setOrigin(0, 0.5);
     let right = label.x + label.width;
     if (!this.daily) {
-      const sub = this.add.text(right + 14, 40, t(`world_${WORLDS[this.worldIndex].key}`).toUpperCase(), textStyle(13, this.th.inkSoft)).setOrigin(0, 0.5).setLetterSpacing(2);
+      const sub = this.add.text(right + 14, 39, t(`world_${WORLDS[this.worldIndex].key}`), textStyle(15, TEXT.soft)).setOrigin(0, 0.5);
       right = sub.x + sub.width;
     }
     const plate = this.add.graphics().setDepth(-1);
-    plate.fillStyle(0xfffdf6, this.th.dark ? 0.14 : 0.85);
-    plate.fillRoundedRect(6, 6, right + 18, 64, 18);
-    iconButton(this, 40, 38, '‹', () => this.leave('map'), 58);
+    plate.fillStyle(0xfffaf4, 0.94);
+    plate.fillRoundedRect(6, 6, right + 18, 62, 24);
+    plate.lineStyle(3, COLORS.ink, 1);
+    plate.strokeRoundedRect(6, 6, right + 18, 62, 24);
+    iconButton(this, 40, 37, '‹', () => this.leave('map'), 50);
   }
 
   /** Comandas en una columna a la derecha: una por cliente, en orden, fuera del tablero. */
@@ -240,40 +244,40 @@ export class GameScene extends Phaser.Scene {
     const perRow = (ic: number) => Math.max(1, Math.floor((w - 24) / (ic + 6)));
     const heightFor = (n: number, ic: number) => 46 + Math.ceil(n / perRow(ic)) * (ic + 8) + 6;
     while (icon > 32 && customers.reduce((a, c) => a + heightFor(c.craving.length, icon), 0) + gap * (customers.length - 1) > bottom - top0) icon -= 2;
-    // Un tablón de corcho detrás de las comandas.
+    // Una tablilla de madera detrás de las comandas.
     const totalH = customers.reduce((a, c) => a + heightFor(c.craving.length, icon), 0) + gap * (customers.length - 1);
     const board = this.add.graphics();
-    board.fillStyle(0x000000, 0.12);
-    board.fillRoundedRect(TICKETS_X - 6, top0 - 6 + 6, w + 12, totalH + 12, 14);
-    board.fillStyle(0xc9a06a, 0.95);
-    board.fillRoundedRect(TICKETS_X - 6, top0 - 6, w + 12, totalH + 12, 14);
-    board.lineStyle(3, 0x2b2522, 1);
-    board.strokeRoundedRect(TICKETS_X - 6, top0 - 6, w + 12, totalH + 12, 14);
+    board.fillStyle(COLORS.ink, 0.16);
+    board.fillRoundedRect(TICKETS_X - 10 + 4, top0 - 14 + 8, w + 20, totalH + 26, 24);
+    board.fillStyle(0xe8c19a, 1);
+    board.fillRoundedRect(TICKETS_X - 10, top0 - 14, w + 20, totalH + 26, 24);
+    board.lineStyle(3, COLORS.ink, 1);
+    board.strokeRoundedRect(TICKETS_X - 10, top0 - 14, w + 20, totalH + 26, 24);
     let y = top0;
     customers.forEach((c, i) => {
       const seat = this.seats.get(c.id)!;
       const h = heightFor(c.craving.length, icon);
       const box = this.add.container(TICKETS_X + w / 2, y);
       const paper = this.add.graphics();
-      paper.fillStyle(0x000000, 0.14);
-      paper.fillRect(-w / 2 + 4, 5, w - 8, h);
-      paper.fillStyle(0xfffdf6, 1);
-      paper.fillRect(-w / 2 + 4, 0, w - 8, h);
-      paper.lineStyle(2.5, 0x2b2522, 1);
-      paper.strokeRect(-w / 2 + 4, 0, w - 8, h);
-      paper.lineStyle(1, 0x2b2522, 0.35);
-      for (let lx = -w / 2 + 14; lx < w / 2 - 14; lx += 6) paper.lineBetween(lx, 40, lx + 3, 40);
+      paper.fillStyle(COLORS.ink, 0.16);
+      paper.fillRoundedRect(-w / 2 + 6, 5, w - 8, h, 16);
+      paper.fillStyle(0xfffdf8, 1);
+      paper.fillRoundedRect(-w / 2 + 4, 0, w - 8, h, 16);
+      paper.lineStyle(3, COLORS.ink, 1);
+      paper.strokeRoundedRect(-w / 2 + 4, 0, w - 8, h, 16);
+      paper.lineStyle(1.6, COLORS.ink, 0.3);
+      for (let lx = -w / 2 + 66; lx < w / 2 - 16; lx += 9) paper.lineBetween(lx, 40, lx + 4, 40);
       // Chincheta del color de su cliente.
       paper.fillStyle(SEAT_COLORS[i % SEAT_COLORS.length], 1);
-      paper.fillCircle(0, 2, 8);
-      paper.lineStyle(2, 0x2b2522, 1);
-      paper.strokeCircle(0, 2, 8);
+      paper.fillCircle(0, 1, 8);
+      paper.lineStyle(2.4, COLORS.ink, 1);
+      paper.strokeCircle(0, 1, 8);
       box.add(paper);
       // Cara del cliente, su número y el título.
-      const face = this.add.image(-w / 2 + 28, 22, `cust-${seat.key}-idle`).setScale(46 / 400).setOrigin(0.5, 0.45);
-      const tag = this.add.circle(-w / 2 + 48, 30, 10, SEAT_COLORS[i % SEAT_COLORS.length]).setStrokeStyle(2, 0x2b2522);
-      const tagNum = this.add.text(tag.x, tag.y, String(i + 1), textStyle(13, TEXT.white)).setOrigin(0.5);
-      const label = this.add.text(-w / 2 + 66, 22, t('order').toUpperCase(), textStyle(14, '#2b2522')).setOrigin(0, 0.5).setLetterSpacing(2);
+      const face = this.add.image(-w / 2 + 30, 22, `cust-${seat.key}-idle`).setScale(52 / 440).setOrigin(0.5, 0.5);
+      const tag = this.add.circle(-w / 2 + 48, 32, 10, SEAT_COLORS[i % SEAT_COLORS.length]).setStrokeStyle(2.4, COLORS.ink);
+      const tagNum = this.add.text(tag.x, tag.y, String(i + 1), displayStyle(12, TEXT.white)).setOrigin(0.5);
+      const label = this.add.text(-w / 2 + 66, 22, t('order'), displayStyle(17)).setOrigin(0, 0.5);
       box.add([face, tag, tagNum, label]);
       const per = perRow(icon);
       c.craving.forEach((ing, k) => {
@@ -281,13 +285,15 @@ export class GameScene extends Phaser.Scene {
         const col = k % per;
         const ix = -w / 2 + 16 + col * (icon + 6) + icon / 2;
         const iy = 46 + row * (icon + 8) + icon / 2;
+        const glow = this.add.circle(ix, iy, icon * 0.56, 0xfff1a8).setStrokeStyle(3, 0xf2c14e).setVisible(false);
         const img = this.add.image(ix, iy, `ing-${ing}`).setScale(icon / ING_SIZE);
-        const check = this.add.text(ix + icon * 0.28, iy + icon * 0.2, '✓', textStyle(22, '#3a9a3a')).setOrigin(0.5).setVisible(false);
-        box.add([img, check]);
+        const check = this.add.text(ix + icon * 0.24, iy + icon * 0.16, '✓', { ...textStyle(Math.round(icon * 0.55), '#3f8f5a'), stroke: '#fffdf8', strokeThickness: 6 }).setOrigin(0.5).setVisible(false);
+        box.add([glow, img, check]);
         seat.icons.push(img);
         seat.checks.push(check);
+        seat.glows.push(glow);
       });
-      box.setAngle(i % 2 ? 0.8 : -0.8);
+      box.setAngle(i % 2 ? 0.6 : -0.6);
       y += h + gap;
     });
     this.markNext();
@@ -316,20 +322,23 @@ export class GameScene extends Phaser.Scene {
     const bw = cs * lv.cols + pad * 2;
     const bh = cs * lv.rows + pad * 2;
     // La barra: madera con sombra y un canto oscuro.
-    g.fillStyle(0x000000, this.th.dark ? 0.35 : 0.14);
-    g.fillRoundedRect(this.ox - pad + 6, this.oy - pad + 14, bw, bh, 18);
-    g.fillStyle(this.th.panelEdge, 1);
-    g.fillRoundedRect(this.ox - pad - 5, this.oy - pad - 5 + 6, bw + 10, bh + 10, 20);
+    const rad = Math.min(34, cs * 0.4);
+    g.fillStyle(COLORS.ink, this.th.dark ? 0.35 : 0.16);
+    g.fillRoundedRect(this.ox - pad + 4, this.oy - pad + 9, bw, bh, rad);
     g.fillStyle(this.th.panel, 1);
-    g.fillRoundedRect(this.ox - pad, this.oy - pad, bw, bh, 16);
-    g.lineStyle(1.2, this.th.panelEdge, 0.35);
+    g.fillRoundedRect(this.ox - pad, this.oy - pad, bw, bh, rad);
+    g.lineStyle(1.6, this.th.panelEdge, 0.55);
     for (let i = 0; i < lv.rows * 2; i++) {
-      const y = this.oy - pad + 10 + i * (bh / (lv.rows * 2));
+      const y = this.oy - pad + 16 + i * ((bh - 24) / (lv.rows * 2));
       g.beginPath();
-      g.moveTo(this.ox - pad + 8, y);
-      for (let k = 1; k <= 8; k++) g.lineTo(this.ox - pad + 8 + ((bw - 16) * k) / 8, y + Math.sin(k + i) * 3);
+      g.moveTo(this.ox - pad + 14, y);
+      for (let k = 1; k <= 8; k++) g.lineTo(this.ox - pad + 14 + ((bw - 28) * k) / 8, y + Math.sin(k * 0.9 + i) * 3);
       g.strokePath();
     }
+    g.lineStyle(3, this.th.panelEdge, 1);
+    g.strokeRoundedRect(this.ox - pad + 9, this.oy - pad + 9, bw - 18, bh - 18, Math.max(8, rad - 9));
+    g.lineStyle(3.5, COLORS.ink, 1);
+    g.strokeRoundedRect(this.ox - pad, this.oy - pad, bw, bh, rad);
 
     // Cintas: cada casilla dibuja un tramo hacia cada lado con el que conecta.
     const track = this.add.graphics();
@@ -345,7 +354,9 @@ export class GameScene extends Phaser.Scene {
       }
       return [...set];
     };
-    for (const [color, extra] of [[this.th.beltEdge, 8], [this.th.belt, 0]] as const) {
+    // Tres pasadas: contorno cacao, la cinta y su carril central, algo más claro.
+    const layers = [[COLORS.ink, 7], [this.th.belt, 0], [this.th.beltTrack, -tw * 0.5]] as const;
+    for (const [color, extra] of layers) {
       for (let r = 0; r < lv.rows; r++) {
         for (let c = 0; c < lv.cols; c++) {
           const cell = lv.grid[r][c];
@@ -353,7 +364,7 @@ export class GameScene extends Phaser.Scene {
           const { x, y } = this.at({ r, c });
           const w = tw + extra;
           track.fillStyle(color, 1);
-          track.fillRoundedRect(x - w / 2, y - w / 2, w, w, w * 0.3);
+          track.fillRoundedRect(x - w / 2, y - w / 2, w, w, w * 0.45);
           for (const d of sides({ r, c })) {
             if (d === 'U') track.fillRect(x - w / 2, y - cs / 2, w, cs / 2);
             if (d === 'D') track.fillRect(x - w / 2, y, w, cs / 2);
@@ -367,9 +378,9 @@ export class GameScene extends Phaser.Scene {
     for (const cu of lv.customers) {
       const { x, y } = this.at(cu.pos);
       const shift = this.seatShift.get(cu.id) ?? 0;
-      for (const [color, extra] of [[this.th.beltEdge, 8], [this.th.belt, 0]] as const) {
+      for (const [color, extra] of layers) {
         track.fillStyle(color, 1);
-        track.fillRect(x - cs / 2, y - (tw + extra) / 2, cs * 0.4 + shift, tw + extra);
+        track.fillRect(x - cs / 2, y - (tw + extra) / 2, cs * 0.45 + shift, tw + extra);
       }
     }
 
@@ -379,7 +390,7 @@ export class GameScene extends Phaser.Scene {
         const cell = lv.grid[r][c];
         const { x, y } = this.at({ r, c });
         if (cell.kind === 'belt') {
-          const ch = this.add.image(x, y, 'chevron').setScale((cs * 0.42) / 64).setAngle(ANGLE[cell.dir]).setAlpha(0.8).setTint(this.th.chevron);
+          const ch = this.add.image(x, y, 'chevron').setScale((cs * 0.4) / 64).setAngle(ANGLE[cell.dir]).setAlpha(0.9).setTint(this.th.chevron);
           this.chevrons.push(ch);
         } else if (cell.kind === 'switch') {
           this.createSwitch(cell.id, x, y, cell.outs, cell.alt, cell.filter);
@@ -401,7 +412,7 @@ export class GameScene extends Phaser.Scene {
           this.jars.set(cell.id, this.add.image(x, y - cs * 0.06, `noren-${currentNoren()}`).setScale((cs * 1.05) / ING_SIZE).setDepth(6));
         } else if (cell.kind === 'basket') {
           const img = this.add.image(x, y, 'basket').setScale((cs * 0.95) / ING_SIZE);
-          const label = this.add.text(x, y + cs * 0.42, '', textStyle(Math.round(cs * 0.2), this.th.ink)).setOrigin(0.5);
+          const label = this.add.text(x, y + cs * 0.44, '', { ...displayStyle(Math.round(cs * 0.19), TEXT.dark), stroke: '#fffdf8', strokeThickness: 5 }).setOrigin(0.5);
           this.baskets.push({ img, label });
         }
       }
@@ -412,15 +423,15 @@ export class GameScene extends Phaser.Scene {
     const sorted = [...lv.customers].sort((a, b) => a.pos.r - b.pos.r);
     sorted.forEach((cu, i) => {
       const { x, y } = this.at(cu.pos);
-      const off = Customer.mouthOffset(this.custH);
+      const off = Customer.seatOffset(this.custH);
       const shift = this.seatShift.get(cu.id) ?? 0;
       const key = this.customerFor(lv.customers.indexOf(cu));
       // Los que se sientan más atrás van por detrás de los demás.
       const customer = new Customer(this, x - off.x + shift, y - off.y, key, this.custH).setDepth((shift ? 15 : 25) + i);
       const idx = lv.customers.indexOf(cu);
-      const tag = this.add.circle(customer.x + this.custH * 0.2, customer.y - this.custH * 0.42, 13, SEAT_COLORS[idx % SEAT_COLORS.length]).setStrokeStyle(2.5, 0x2b2522).setDepth(30);
-      this.add.text(tag.x, tag.y, String(idx + 1), textStyle(15, TEXT.white)).setOrigin(0.5).setDepth(31);
-      this.seats.set(cu.id, { customer, key, icons: [], checks: [], craving: cu.craving });
+      const tag = this.add.circle(customer.x + this.custH * 0.3, customer.y - this.custH * 0.2, 14, SEAT_COLORS[idx % SEAT_COLORS.length]).setStrokeStyle(2.6, COLORS.ink).setDepth(30);
+      this.add.text(tag.x, tag.y, String(idx + 1), displayStyle(14, TEXT.white)).setOrigin(0.5).setDepth(31);
+      this.seats.set(cu.id, { customer, key, icons: [], checks: [], glows: [], craving: cu.craving });
     });
   }
 
@@ -429,14 +440,17 @@ export class GameScene extends Phaser.Scene {
     const root = this.add.container(x, y);
     const color = filter ? COLORS.switchFilter : alt ? COLORS.switchAlt : COLORS.switchFixed;
     const dark = filter ? COLORS.switchFilterDark : alt ? COLORS.switchAltDark : COLORS.switchFixedDark;
-    const disc = this.add.circle(0, 4, cs * 0.4, dark);
-    const top = this.add.circle(0, 0, cs * 0.4, color);
+    const disc = this.add.circle(0, 5, cs * 0.4, dark).setStrokeStyle(3, COLORS.ink);
+    const top = this.add.circle(0, 0, cs * 0.4, color).setStrokeStyle(3, COLORS.ink);
+    const shine = this.add.ellipse(-cs * 0.15, -cs * 0.2, cs * 0.2, cs * 0.09, 0xffffff, 0.45).setAngle(-25);
     // Si una campanilla lo mueve, lleva un aro del mismo color que ella.
     const linked = this.level.grid.flat().find((c) => c.kind === 'bell' && c.link === id);
     if (linked) root.add(this.add.circle(0, 2, cs * 0.47, 0xffffff, 0).setStrokeStyle(7, this.linkColor(id)));
-    const ghost = this.add.image(0, 0, 'arrow').setScale((cs * 0.62) / 96).setAlpha(0.28);
-    const arrow = this.add.image(0, 0, 'arrow').setScale((cs * 0.62) / 96);
-    root.add([disc, top, ghost, arrow]);
+    const ghost = this.add.image(0, 0, 'arrow').setScale((cs * 0.8) / 96).setAlpha(0.25);
+    const arrow = this.add.image(0, 0, 'arrow').setScale((cs * 0.8) / 96);
+    root.add([disc, top, shine]);
+    if (!alt && !filter) root.add(this.add.circle(0, 0, cs * 0.3, 0, 0).setStrokeStyle(3, 0xffffff, 0.85));
+    root.add([ghost, arrow]);
     if (filter) {
       // En vez de una flecha, dos iconos: la mosca (vuela) y el caracol (no vuela), cada uno hacia su salida.
       ghost.setVisible(false);
@@ -453,7 +467,7 @@ export class GameScene extends Phaser.Scene {
     if (alt) {
       for (let k = 0; k < 8; k++) {
         const a = (k / 8) * Math.PI * 2;
-        root.add(this.add.circle(Math.cos(a) * cs * 0.31, Math.sin(a) * cs * 0.31, cs * 0.03, 0xffffff, 0.8));
+        root.add(this.add.circle(Math.cos(a) * cs * 0.31, Math.sin(a) * cs * 0.31, cs * 0.035, 0xffffff, 1));
       }
     }
     this.switches[id] = { root, arrow, outs, alt };
@@ -519,8 +533,10 @@ export class GameScene extends Phaser.Scene {
   private drawQueues() {
     this.queueIcons.forEach((o) => o.destroy());
     this.queueIcons = [];
-    const qs = Math.min(46, this.cell * 0.62);
     const perRow = this.queuePerRow();
+    // Tan grandes como quepan entre el borde de la pantalla y el tablero.
+    const room = this.ox - this.cell * 0.22 - 14 - 10;
+    const qs = Math.max(26, Math.min(46, this.cell * 0.62, room / perRow - 4));
     for (const d of this.level.dispensers) {
       const queue = this.sim ? this.sim.queues.get(d.id)! : d.queue;
       const { y } = this.at(d.pos);
@@ -531,7 +547,7 @@ export class GameScene extends Phaser.Scene {
         const col = k % perRow;
         const ix = baseX - col * (qs + 4);
         const iy = y + (row - (rows - 1) / 2) * (qs + 2);
-        if (k === 0) this.queueIcons.push(this.add.circle(ix, iy, qs * 0.62, 0xfffdf6, 0.95).setStrokeStyle(3, 0x2b2522));
+        if (k === 0) this.queueIcons.push(this.add.circle(ix, iy, qs * 0.62, 0xfffaf4, 1).setStrokeStyle(3, COLORS.ink));
         this.queueIcons.push(this.add.image(ix, iy, `ing-${ing}`).setScale((qs * (k === 0 ? 1 : 0.85)) / ING_SIZE));
       });
     }
@@ -540,7 +556,7 @@ export class GameScene extends Phaser.Scene {
   /** Controles abajo a la izquierda: pista, servir y velocidad. */
   private drawControls() {
     this.hintButton = iconButton(this, 48, CONTROLS_Y, '💡', () => this.useHint(), 64);
-    this.goButton = new Button(this, 220, CONTROLS_Y, t('go'), { width: 250, height: 64, size: 32, onClick: () => this.onGo() });
+    this.goButton = new Button(this, 220, CONTROLS_Y, t('go'), { width: 250, height: 64, size: 30, onClick: () => this.onGo() });
     this.updateHintBadge();
     this.speedButton = iconButton(this, 48, CONTROLS_Y, '»', () => this.toggleSpeed(), 64);
     this.speedButton.setVisible(false);
@@ -597,7 +613,7 @@ export class GameScene extends Phaser.Scene {
 
   private pointHandAt(x: number, y: number, tip: StringKey) {
     this.hand?.destroy();
-    this.hand = this.add.text(x + 20, y + 30, '👆', { fontSize: '64px' }).setOrigin(0.3, 0).setDepth(40);
+    this.hand = this.add.image(x + 24, y + 30, 'icon-mano').setScale(0.8).setOrigin(0.45, 0.05).setDepth(40);
     this.tweens.add({ targets: this.hand, y: y + 60, duration: 500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     this.showTip(tip);
   }
@@ -612,12 +628,10 @@ export class GameScene extends Phaser.Scene {
     const text = this.add.text(-w / 2 + 24, 0, t(key), { ...textStyle(20), wordWrap: { width: w - 48 }, align: 'left' }).setOrigin(0, 0.5);
     const h = Math.max(54, text.height + 16);
     const bg = this.add.graphics();
-    bg.fillStyle(0xfffdf6, 0.97);
-    bg.fillRoundedRect(-w / 2, -h / 2, w, h, 16);
-    bg.lineStyle(3, 0x2b2522, 1);
-    bg.strokeRoundedRect(-w / 2, -h / 2, w, h, 16);
-    bg.fillStyle(this.th.accent, 1);
-    bg.fillRoundedRect(-w / 2, -h / 2, 8, h, { tl: 16, bl: 16, tr: 0, br: 0 });
+    bg.fillStyle(0xfffaf4, 0.97);
+    bg.fillRoundedRect(-w / 2, -h / 2, w, h, Math.min(h / 2, 26));
+    bg.lineStyle(3, COLORS.ink, 1);
+    bg.strokeRoundedRect(-w / 2, -h / 2, w, h, Math.min(h / 2, 26));
     box.add([bg, text]);
     box.setAlpha(0);
     this.tweens.add({ targets: box, alpha: 1, duration: 300 });
@@ -636,8 +650,8 @@ export class GameScene extends Phaser.Scene {
     const label = this.add.text(0, 0, text, { ...textStyle(28), wordWrap: { width: 560 } }).setOrigin(0.5);
     const h = label.height + 30;
     const bg = this.add.graphics();
-    bg.fillStyle(COLORS.text, 0.9);
-    bg.fillRoundedRect(-300, -h / 2, 600, h, 22);
+    bg.fillStyle(COLORS.ink, 0.94);
+    bg.fillRoundedRect(-300, -h / 2, 600, h, Math.min(h / 2, 28));
     label.setColor(TEXT.white);
     c.add([bg, label]);
     this.tweens.add({ targets: c, alpha: { from: 0, to: 1 }, y: CONTROLS_Y - 4, duration: 200 });
@@ -680,11 +694,13 @@ export class GameScene extends Phaser.Scene {
     this.hintBadge?.destroy();
     const free = freeHintsLeft();
     const c = this.add.container(this.hintButton.x + 40, this.hintButton.y - 36).setDepth(5);
-    const label = this.add.text(free ? 0 : 10, 0, free ? t('hintsLeft', { n: free }) : String(HINT_COST), textStyle(20, TEXT.white)).setOrigin(0.5);
+    const label = this.add.text(free ? 0 : 10, 0, free ? t('hintsLeft', { n: free }) : String(HINT_COST), { ...displayStyle(16, TEXT.white), stroke: '#5a3f37', strokeThickness: 4 }).setOrigin(0.5);
     const w = label.width + (free ? 22 : 44);
     const bg = this.add.graphics();
-    bg.fillStyle(free ? COLORS.frogDark : 0x3f9fd9, 1);
+    bg.fillStyle(free ? COLORS.primary : 0x6fb8e6, 1);
     bg.fillRoundedRect(-w / 2, -18, w, 36, 18);
+    bg.lineStyle(2.6, COLORS.ink, 1);
+    bg.strokeRoundedRect(-w / 2, -18, w, 36, 18);
     c.add([bg, label]);
     if (!free) c.add(this.add.image(-w / 2 + 16, 0, 'drop').setScale(0.28));
     this.hintBadge = c;
@@ -695,7 +711,7 @@ export class GameScene extends Phaser.Scene {
   private noHintsDialog() {
     const box = this.openOverlay(720, ads.available() ? 520 : 430);
     const top = ads.available() ? -200 : -160;
-    box.add(this.add.text(0, top, t('hintTitle'), textStyle(40)).setOrigin(0.5));
+    box.add(this.add.text(0, top, t('hintTitle'), displayStyle(38)).setOrigin(0.5));
     box.add(this.add.text(0, top + 80, t('noHints'), { ...textStyle(24), wordWrap: { width: 620 } }).setOrigin(0.5));
     box.add(this.add.text(0, top + 150, t('earnDrops'), { ...textStyle(20, TEXT.soft, false), wordWrap: { width: 620 } }).setOrigin(0.5));
     const closeOverlay = () => {
@@ -1039,7 +1055,8 @@ export class GameScene extends Phaser.Scene {
         this.tweens.killTweensOf(icon);
         const base = (icon.getData('base') as number | undefined) ?? icon.scale;
         icon.setData('base', base).setScale(base);
-        if (k === p) this.tweens.add({ targets: icon, scale: base * 1.18, duration: 400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+        sv.glows[k]?.setVisible(k === p);
+        if (k === p) this.tweens.add({ targets: icon, scale: base * 1.12, duration: 400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
       });
     });
   }
@@ -1105,7 +1122,7 @@ export class GameScene extends Phaser.Scene {
 
   private openOverlay(width: number, height: number) {
     const c = this.add.container(0, 0).setDepth(100);
-    const dim = this.add.rectangle(W / 2, H / 2, W, H, 0x1d1917, 0.5).setInteractive();
+    const dim = this.add.rectangle(W / 2, H / 2, W, H, COLORS.ink, 0.5).setInteractive();
     c.add(dim);
     const box = this.add.container(W / 2, H / 2);
     box.add(panel(this, 0, 0, width, height));
@@ -1121,17 +1138,30 @@ export class GameScene extends Phaser.Scene {
     const box = this.openOverlay(880, 600);
     const last = !this.daily && this.level.id === LEVELS.length;
     const title = this.daily ? t('dailyWin') : last ? t('winAll') : this.worldJustDone ? t('worldDone') : t('win');
-    box.add(this.add.text(0, -246, title, { ...textStyle(46), fontFamily: '"Shippori Mincho", serif', fontStyle: '800' }).setOrigin(0.5));
-    box.add(this.add.text(0, -200, this.daily ? t('dailyCount', { n: dailyCount() }) : t('winSub'), textStyle(20, TEXT.soft, false)).setOrigin(0.5));
+    const ribbon = this.add.graphics();
+    const rw = 600;
+    ribbon.fillStyle(COLORS.primary, 1);
+    ribbon.beginPath();
+    ribbon.moveTo(-rw / 2, -326);
+    ribbon.lineTo(rw / 2, -326);
+    ribbon.lineTo(rw / 2 + 24, -286);
+    ribbon.lineTo(rw / 2, -246);
+    ribbon.lineTo(-rw / 2, -246);
+    ribbon.lineTo(-rw / 2 - 24, -286);
+    ribbon.closePath();
+    ribbon.fillPath();
+    ribbon.lineStyle(4, COLORS.ink, 1);
+    ribbon.strokePath();
+    box.add(ribbon);
+    box.add(this.add.text(0, -288, title, { ...displayStyle(title.length > 18 ? 30 : 38, TEXT.white), stroke: '#c4503f', strokeThickness: 7 }).setOrigin(0.5));
+    box.add(this.add.text(0, -212, this.daily ? t('dailyCount', { n: dailyCount() }) : t('winSub'), textStyle(20, TEXT.soft, false)).setOrigin(0.5));
     const labels: string[] = [t('starCraving'), this.level.hasGolden ? t('starGolden') : t('starNoHint'), t('starFirst')];
     const earned = [true, this.level.hasGolden ? golden : !this.usedHint, this.attempts === 0];
     labels.forEach((label, i) => {
       const x = (i - 1) * 170 - (hasNew ? 130 : 0);
       const y = i === 1 ? -110 : -96;
-      const g = this.add.graphics();
-      drawStar(g, 0, 0, 54, 24, COLORS.starOff);
-      const sg = this.add.graphics();
-      drawStar(sg, 0, 0, 54, 24, COLORS.star);
+      const g = this.add.image(0, 0, 'star-off').setScale(0.9);
+      const sg = this.add.image(0, 0, 'star-on').setScale(0.9);
       const star = this.add.container(x, y, [g, sg]);
       sg.setVisible(false);
       box.add(star);
@@ -1177,7 +1207,7 @@ export class GameScene extends Phaser.Scene {
     const withAd = ads.available();
     const x0 = withAd ? -120 : 0;
     const icon = this.add.image(x0 - 40, y, 'drop').setScale(0.5);
-    const label = this.add.text(x0 - 10, y, '+0', textStyle(38, '#2a76a8')).setOrigin(0, 0.5);
+    const label = this.add.text(x0 - 10, y, '+0', displayStyle(34, TEXT.dark)).setOrigin(0, 0.5);
     box.add([icon, label]);
     const counter = { n: 0 };
     this.tweens.add({
@@ -1214,10 +1244,10 @@ export class GameScene extends Phaser.Scene {
     // Uno de los clientes, con la cara que toca.
     const first = this.seats.values().next().value;
     const key = first?.key ?? 'tanaka';
-    const face = this.add.image(-220, -40, `cust-${key}-${reason === 'hungry' ? 'idle' : 'yuck'}`).setScale(0.62);
+    const face = this.add.image(-220, -40, `cust-${key}-${reason === 'hungry' ? 'idle' : 'yuck'}`).setScale(0.56);
     box.add(face);
     this.tweens.add({ targets: face, angle: { from: -3, to: 3 }, duration: 600, yoyo: true, repeat: -1 });
-    box.add(this.add.text(-80, -60, t(`fail_${reason}` as StringKey), { ...textStyle(34), wordWrap: { width: 400 }, align: 'left' }).setOrigin(0, 0.5));
+    box.add(this.add.text(-80, -60, t(`fail_${reason}` as StringKey), { ...displayStyle(30), wordWrap: { width: 400 }, align: 'left' }).setOrigin(0, 0.5));
     box.add(new Button(this, 80, 70, t('retry'), {
       width: 300,
       height: 88,
@@ -1228,7 +1258,7 @@ export class GameScene extends Phaser.Scene {
         this.resetToPlan();
       },
     }));
-    box.add(secondaryButton(this, 80, 164, `💡 ${t('hint')}`, () => {
+    box.add(secondaryButton(this, 80, 164, t('hint'), () => {
       this.overlay?.destroy();
       this.overlay = null;
       this.resetToPlan();

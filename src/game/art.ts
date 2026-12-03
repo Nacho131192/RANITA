@@ -1,152 +1,180 @@
 // Arte del juego dibujado como SVG desde el código (sin archivos de imagen).
 // Al arrancar, BootScene convierte cada dibujo en una textura de Phaser.
-// Estilo: trazo grueso y colores planos, con humor de anime cómico (personajes propios).
+// Estilo «mochi»: formas redondas, colores pastel, contorno color cacao y caras amables.
+// La maqueta de referencia está en maquetas/mochi.html.
 import type { NorenId } from './collection';
 
-export const INK = '#2b2522';
-const OL = `stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
+export const INK = '#5a3f37';
+const OL = (w = 3) => `stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+const gloss = (cx: number, cy: number, rx: number, ry: number, rot = -22, o = 0.42) =>
+  `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#fff" opacity="${o}" transform="rotate(${rot} ${cx} ${cy})"/>`;
+const shadow = (cx: number, cy: number, rx: number, ry = 6) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${INK}" opacity=".13"/>`;
+const sparkle = (x: number, y: number, r: number) => `M${x} ${y - r} Q${x} ${y} ${x + r} ${y} Q${x} ${y} ${x} ${y + r} Q${x} ${y} ${x - r} ${y} Q${x} ${y} ${x} ${y - r}Z`;
 
 // ---------------------------------------------------------------- Clientes
 
 export type CustomerKey = 'tanaka' | 'kenta' | 'mika' | 'haru';
 export type Mood = 'idle' | 'open' | 'chew' | 'yuck';
-export const CUSTOMER_KEYS: CustomerKey[] = ['tanaka', 'kenta', 'mika', 'haru'];
 export const MOODS: Mood[] = ['idle', 'open', 'chew', 'yuck'];
+export const CUSTOMER_KEYS: CustomerKey[] = ['tanaka', 'kenta', 'mika', 'haru'];
 
 interface CustomerArt {
   skin: string;
-  cheek: string;
-  body: string;
-  hair: string;
-  brow: string;
-  extra?: string;
+  brow?: number;
+  lash?: boolean;
+  glasses?: boolean;
+  back: string;
+  front: string;
+  clothes: string;
 }
 
+const HAIR = '#3b2c2a';
 const CUSTOMERS: Record<CustomerKey, CustomerArt> = {
   tanaka: {
-    skin: '#f5c9a0',
-    cheek: '#f29a8a',
-    body: `<path d="M-50 96 Q-62 22 -10 14 Q52 8 64 62 L66 96 Z" fill="#fbf8f2" ${OL}/>
-      <path d="M-8 16 L4 16 L1 25 L7 62 L-1 72 L-8 61 L-3 25 Z" fill="#c8452f" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>
-      <path d="M-22 16 L-8 28 M18 14 L4 28" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>`,
-    hair: `<path d="M-22 -63 Q0 -78 26 -61" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/><path d="M-14 -66 Q6 -80 30 -56" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/><path d="M24 -52 Q38 -50 38 -34 Q32 -44 22 -44 Z" fill="${INK}"/>`,
-    brow: `<path d="M-32 -48 L-14 -51" stroke="${INK}" stroke-width="4.5" stroke-linecap="round"/>`,
+    skin: '#fff1e4',
+    back: '',
+    clothes: `<rect x="0" y="186" width="200" height="40" fill="#ffffff"/><path d="M70 186 L100 200 L130 186" fill="none" ${OL(2.4)}/><path d="M93 190 L107 190 L105 199 L95 199Z M95 199 L105 199 L110 216 L90 216Z" fill="#ff6b6b" ${OL(2.2)}/>`,
+    front: `<path d="M88 62 C84 44 100 34 112 42 C104 42 100 48 104 58" fill="none" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/><path d="M74 68 C80 56 92 54 97 60" fill="none" stroke="${INK}" stroke-width="2.8" stroke-linecap="round"/>`,
   },
   kenta: {
-    skin: '#eab48a',
-    cheek: '#e58a73',
-    body: `<path d="M-58 96 Q-72 20 -10 12 Q60 6 74 60 L76 96 Z" fill="#2f4a7a" ${OL}/>
-      <path d="M-20 14 L4 46 L26 12" fill="none" stroke="#f3efe7" stroke-width="6" stroke-linejoin="round"/>
-      <path d="M-46 70 Q10 82 70 70" stroke="#c8452f" stroke-width="5" fill="none"/>`,
-    hair: `<path d="M-38 -42 Q-34 -72 2 -72 Q36 -70 40 -40 Q22 -60 -38 -42 Z" fill="${INK}"/><ellipse cx="8" cy="-78" rx="13" ry="6" fill="${INK}"/><rect x="2" y="-76" width="10" height="5" fill="#f3efe7"/><path d="M30 -40 Q40 -30 34 -16" stroke="${INK}" stroke-width="5" fill="none" stroke-linecap="round"/>`,
-    brow: `<path d="M-34 -47 L-12 -52" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>`,
+    skin: '#f6d0a8',
+    brow: 6.5,
+    clothes: `<rect x="0" y="182" width="200" height="44" fill="#5d74c4"/><path d="M68 182 L100 206 L132 182" fill="none" stroke="#fff8ee" stroke-width="7" stroke-linejoin="round"/><rect x="0" y="206" width="200" height="6" fill="#ff7a6b"/>`,
+    back: `<path d="M34 168 C28 126 40 100 58 88 C56 116 54 140 58 168Z" fill="${HAIR}" ${OL(2.6)}/><path d="M166 168 C172 126 160 100 142 88 C144 116 146 140 142 168Z" fill="${HAIR}" ${OL(2.6)}/>`,
+    front: `<path d="M84 66 Q100 58 116 66" stroke="${INK}" stroke-width="2" fill="none" opacity=".5"/><ellipse cx="100" cy="52" rx="20" ry="10" fill="${HAIR}" ${OL(2.6)}/><rect x="93" y="55" width="14" height="7" rx="2" fill="#fff8ee" ${OL(2)}/><path d="M112 46 Q132 36 128 56" fill="${HAIR}" ${OL(2.4)}/>`,
   },
   mika: {
-    skin: '#f8d6b8',
-    cheek: '#f59aa6',
-    body: `<path d="M-48 96 Q-58 24 -8 16 Q48 10 60 62 L62 96 Z" fill="#e98aa0" ${OL}/><path d="M-14 18 Q0 30 14 18" fill="none" stroke="${INK}" stroke-width="2.2"/>`,
-    hair: `<path d="M-40 -26 Q-46 -72 0 -72 Q42 -72 42 -24 L36 -6 Q30 -40 6 -50 Q-20 -38 -40 -26 Z" fill="${INK}"/><circle cx="12" cy="-80" r="13" fill="${INK}"/><rect x="4" y="-70" width="16" height="4" rx="2" fill="#c8452f"/>`,
-    brow: `<path d="M-31 -49 L-17 -50" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`,
+    skin: '#ffe9ea',
+    lash: true,
+    clothes: `<rect x="0" y="186" width="200" height="40" fill="#ff9fb4"/><path d="M72 186 Q86 200 100 190 Q114 200 128 186" fill="#fffaf4" ${OL(2.4)}/><circle cx="100" cy="206" r="4" fill="#ff6b6b"/>`,
+    back: `<circle cx="100" cy="46" r="20" fill="${HAIR}" ${OL(2.6)}/><rect x="86" y="58" width="28" height="7" rx="3.5" fill="#ff6b6b" ${OL(2)}/>`,
+    front: `<path d="M36 152 C30 96 60 62 100 60 C140 62 170 96 164 152 C156 124 140 106 122 106 C114 96 102 94 96 104 C82 98 60 106 48 128 C42 136 38 144 36 152Z" fill="${HAIR}" ${OL(2.6)}/>`,
   },
   haru: {
-    skin: '#f3d2b6',
-    cheek: '#eea0a0',
-    body: `<path d="M-50 96 Q-60 22 -8 14 Q50 8 62 62 L64 96 Z" fill="#4f8a7a" ${OL}/>
-      <path d="M-18 16 L2 40 L20 14" fill="none" stroke="#f3efe7" stroke-width="5" stroke-linejoin="round"/>
-      <rect x="-46" y="58" width="108" height="14" fill="#d9a63a" stroke="${INK}" stroke-width="2.4"/>`,
-    hair: `<path d="M-38 -38 Q-36 -70 0 -70 Q36 -70 40 -36 Q24 -56 -6 -56 Q-26 -54 -38 -38 Z" fill="#c9c4bb" stroke="${INK}" stroke-width="2.4"/><circle cx="14" cy="-78" r="12" fill="#c9c4bb" stroke="${INK}" stroke-width="2.4"/><path d="M4 -86 L26 -70" stroke="#c8452f" stroke-width="3" stroke-linecap="round"/>`,
-    brow: `<path d="M-31 -48 L-17 -49" stroke="#8a8378" stroke-width="3" stroke-linecap="round"/>`,
-    extra: `<circle cx="-22" cy="-36" r="9" fill="none" stroke="${INK}" stroke-width="2.2"/><path d="M-13 -37 L10 -40" stroke="${INK}" stroke-width="2"/>`,
+    skin: '#fbe8d8',
+    glasses: true,
+    clothes: `<rect x="0" y="182" width="200" height="44" fill="#7fb8a4"/><path d="M70 182 L100 204 L130 182" fill="none" stroke="#fff8ee" stroke-width="7" stroke-linejoin="round"/><rect x="0" y="204" width="200" height="10" fill="#f2c14e"/>`,
+    back: `<circle cx="100" cy="46" r="19" fill="#dcd6cd" ${OL(2.6)}/><path d="M80 34 L122 58" stroke="#ff6b6b" stroke-width="4" stroke-linecap="round"/>`,
+    front: `<path d="M38 140 C36 94 62 62 100 60 C138 62 164 94 162 140 C152 112 132 96 100 96 C68 96 48 112 38 140Z" fill="#dcd6cd" ${OL(2.6)}/><path d="M60 82 Q80 72 100 74 M100 74 Q120 72 140 82" stroke="${INK}" stroke-width="1.6" fill="none" opacity=".35"/>`,
   },
 };
 
-function face(ch: CustomerArt, mood: Mood) {
-  const eye = {
-    idle: `<ellipse cx="-22" cy="-36" rx="3.4" ry="4.6" fill="${INK}"/>`,
-    open: `<ellipse cx="-22" cy="-37" rx="4" ry="5.6" fill="${INK}"/><circle cx="-21" cy="-39" r="1.3" fill="#fff"/>`,
-    chew: `<path d="M-28 -34 Q-22 -41 -16 -34" fill="none" stroke="${INK}" stroke-width="3.2" stroke-linecap="round"/>`,
-    yuck: `<path d="M-27 -41 L-17 -31 M-17 -41 L-27 -31" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`,
-  }[mood];
-  const mouth = {
-    idle: `<path d="M-37 -10 Q-30 -5 -23 -9" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`,
-    open: `<ellipse cx="-33" cy="-5" rx="13" ry="15" fill="#5a1f1f" ${OL}/><ellipse cx="-31" cy="4" rx="7.5" ry="4.5" fill="#e8707a"/><path d="M-42 -14 H-26" stroke="#fff" stroke-width="2.5" opacity=".9"/>`,
-    chew: `<circle cx="-24" cy="-12" r="11" fill="${ch.skin}" stroke="${INK}" stroke-width="2.4"/><path d="M-40 -5 q3 -4 6 0 q3 4 6 0" fill="none" stroke="${INK}" stroke-width="2.8" stroke-linecap="round"/>`,
-    yuck: `<path d="M-42 -7 l4 -4 l4 4 l4 -4 l4 4" fill="none" stroke="${INK}" stroke-width="2.8" stroke-linejoin="round"/><ellipse cx="-38" cy="2" rx="5" ry="7" fill="#a8c96a" stroke="${INK}" stroke-width="2"/>`,
-  }[mood];
-  const tint =
-    mood === 'yuck'
-      ? `<circle cx="0" cy="-28" r="40" fill="#8fbf5a" opacity=".22"/><path d="M34 -64 q5 8 0 12 q-5 -4 0 -12 Z" fill="#6fb3e0" stroke="${INK}" stroke-width="1.5"/>`
-      : '';
-  const stars =
-    mood === 'chew'
-      ? `<path d="M-56 -50 l2 5 l5 1 l-4 3 l1 5 l-4 -3 l-4 3 l1 -5 l-4 -3 l5 -1 Z" fill="#f2c94c" stroke="${INK}" stroke-width="1.2"/>`
-      : '';
-  return `${eye}${ch.extra ?? ''}${mouth}${tint}${stars}`;
+const BLOB = (m: Mood) =>
+  m === 'chew'
+    ? 'M24 206 C14 140 40 62 100 58 C160 62 186 140 176 206 C140 218 60 218 24 206Z'
+    : 'M30 206 C20 140 46 64 100 60 C154 64 180 140 170 206 C136 216 64 216 30 206Z';
+
+function face(m: Mood, o: CustomerArt) {
+  const k = INK;
+  const B = {
+    idle: ['M66 82 L92 80', 'M108 80 L134 82'],
+    open: ['M66 76 Q79 66 92 76', 'M108 76 Q121 66 134 76'],
+    chew: ['M66 80 Q79 75 92 80', 'M108 80 Q121 75 134 80'],
+    yuck: ['M66 76 L92 86', 'M108 86 L134 76'],
+  }[m];
+  let s = m === 'yuck' ? '' : [64, 136].map((x) => `<ellipse cx="${x}" cy="121" rx="12" ry="7" fill="#ffa4b0" opacity=".8"/>`).join('');
+  s += B.map((d) => `<path d="${d}" stroke="${k}" stroke-width="${o.brow ?? 4}" stroke-linecap="round" fill="none"/>`).join('');
+  if (m === 'chew') s += `<path d="M70 102 Q80 92 90 102 M110 102 Q120 92 130 102" fill="none" stroke="${k}" stroke-width="4" stroke-linecap="round"/>`;
+  else if (m === 'yuck') s += `<path d="M71 93 L88 101 L71 109 M129 93 L112 101 L129 109" fill="none" stroke="${k}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+  else {
+    const big = m === 'open';
+    const rx = big ? 10 : 8.5;
+    const ry = big ? 12 : 10.5;
+    s += [80, 120]
+      .map((x) => `<ellipse cx="${x}" cy="100" rx="${rx}" ry="${ry}" fill="${k}"/><ellipse cx="${x}" cy="${100 + ry * 0.45}" rx="${rx * 0.62}" ry="${ry * 0.3}" fill="#a0705a"/><circle cx="${x + 3}" cy="96" r="${big ? 4 : 3.4}" fill="#fff"/><circle cx="${x - 3.5}" cy="104" r="1.6" fill="#fff"/>`)
+      .join('');
+    if (o.lash) s += `<path d="M70 94 L64 89 M130 94 L136 89" stroke="${k}" stroke-width="3" stroke-linecap="round"/>`;
+  }
+  if (o.glasses) s += `<g fill="#ffffff" fill-opacity=".25" stroke="${k}" stroke-width="2.8"><circle cx="80" cy="100" r="15"/><circle cx="120" cy="100" r="15"/></g><path d="M95 98 Q100 94 105 98" stroke="${k}" stroke-width="2.8" fill="none"/>`;
+  if (m === 'open') s += `<ellipse cx="100" cy="132" rx="15" ry="13" fill="#7a3540" stroke="${k}" stroke-width="3"/><path d="M89 139 Q100 131 111 139 Q100 146 89 139Z" fill="#ff9aa6"/>`;
+  else if (m === 'chew') s += `<path d="M86 131 Q93 125 100 131 Q107 137 114 131" fill="none" stroke="${k}" stroke-width="3" stroke-linecap="round"/><ellipse cx="121" cy="136" rx="3" ry="2" fill="#fff" stroke="${k}" stroke-width="1"/>`;
+  else if (m === 'yuck') s += `<path d="M80 134 Q86 125 92 134 Q98 143 104 134 Q110 125 116 134 Q120 139 122 136" fill="none" stroke="${k}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M98 138 Q101 150 108 140" fill="#ff9aa6" stroke="${k}" stroke-width="2"/>`;
+  else s += `<path d="M88 128 Q100 139 112 128" fill="none" stroke="${k}" stroke-width="3" stroke-linecap="round"/>`;
+  return s;
 }
 
-/** Cliente mirando a la izquierda. Caja de dibujo: x -80..80, y -100..100 (la boca está en -34, -6). */
+/** Cliente mochi de frente. Caja de dibujo: x -100..100, y -110..110 (centro en 0, 0). */
 export function customerSvg(key: CustomerKey, mood: Mood): string {
-  const ch = CUSTOMERS[key];
-  const head = `
-    <circle cx="34" cy="-26" r="8.5" fill="${ch.skin}" ${OL}/><path d="M32 -30 Q36 -26 32 -22" fill="none" stroke="${INK}" stroke-width="1.8"/>
-    <circle cx="0" cy="-28" r="40" fill="${ch.skin}" ${OL}/>
-    <path d="M-42 -32 Q-49 -25 -41 -19" fill="${ch.skin}" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>
-    <path d="M-18 8 Q2 16 22 6" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>
-    <ellipse cx="-12" cy="-19" rx="8" ry="5" fill="${ch.cheek}" opacity=".75"/>
-    ${ch.hair}${ch.brow}`;
-  const hand = `<path d="M-34 40 Q-52 42 -50 24" fill="none" stroke="${INK}" stroke-width="3"/><circle cx="-50" cy="24" r="7.5" fill="${ch.skin}" ${OL}/><path d="M-52 18 L-70 -4 M-47 18 L-62 -6" stroke="#8a5a34" stroke-width="2.6" stroke-linecap="round"/>`;
-  return svg(-80, -100, 160, 200, `${ch.body}${head}${face(ch, mood)}${hand}`);
+  const o = CUSTOMERS[key];
+  const body = BLOB(mood);
+  const fx = 'translate(100 146) scale(.95) translate(-100 -108)';
+  let ex = '';
+  if (mood === 'yuck')
+    ex = `<g transform="${fx}"><g stroke="#8aa2e6" stroke-width="2.6" stroke-linecap="round" opacity=".8">${[76, 88, 100, 112, 124].map((x, i) => `<path d="M${x} ${48 + (i % 2) * 4} L${x} ${66 + (i % 2) * 4}"/>`).join('')}</g><path d="M158 60 C151 72 151 80 158 80 C165 80 165 72 158 60Z" fill="#bfe6ff" ${OL(2)}/></g>`;
+  if (mood === 'chew') ex = `<g fill="#ffcf6b" stroke="${INK}" stroke-width="1.2">${[[178, 92, 10], [22, 88, 8], [182, 124, 6]].map(([a, b, r]) => `<path d="${sparkle(a, b, r)}"/>`).join('')}</g>`;
+  const inner = `${shadow(100, 210, 74, 7)}${o.back}
+    <clipPath id="b"><path d="${body}"/></clipPath>
+    <path d="${body}" fill="${o.skin}"/>
+    <g clip-path="url(#b)">${o.clothes}${mood === 'yuck' ? '<rect width="200" height="186" fill="#a6d98a" opacity=".35"/>' : ''}</g>
+    <path d="${body}" fill="none" ${OL(3)}/>
+    ${gloss(66, 92, 17, 8, -28)}${o.front}
+    <g transform="${fx}">${face(mood, o)}</g>${ex}`;
+  return svg(-100, -110, 200, 220, `<g transform="translate(-100 -110)">${inner}</g>`);
 }
-/** Posición de la boca dentro del dibujo del cliente (unidades del dibujo). */
-export const MOUTH = { x: -34, y: -6 };
-export const CUSTOMER_BOX = { w: 160, h: 200 };
+/** Posición de la boca dentro del dibujo del cliente (unidades del dibujo, desde el centro). */
+export const MOUTH = { x: 0, y: 59 };
+/** Punto del costado izquierdo donde termina su cinta (para sentarlo al final de ella). */
+export const SEAT = { x: -64, y: 48 };
+export const CUSTOMER_BOX = { w: 200, h: 220 };
 
 // ---------------------------------------------------------------- Sushi
 
 export type PieceKey = 'salmon' | 'atun' | 'tamago' | 'pepino' | 'toro';
 const PIECES: Record<PieceKey, { rim: string; top: string }> = {
-  salmon: {
-    rim: '#4f74b8',
-    top: '<path d="M-9 0 Q0 -7 9 0 Q0 3 -9 0 Z" fill="#f08a5d" stroke="#2b2522" stroke-width="1"/><path d="M-5 -2 L-3 1 M0 -3 L1 1 M5 -2 L4 1" stroke="#fde3d3" stroke-width="1"/>',
-  },
-  atun: { rim: '#c8452f', top: '<path d="M-9 0 Q0 -7 9 0 Q0 3 -9 0 Z" fill="#b3263d" stroke="#2b2522" stroke-width="1"/>' },
-  tamago: {
-    rim: '#d9a63a',
-    top: '<rect x="-8" y="-5" width="16" height="8" rx="1.5" fill="#f2c94c" stroke="#2b2522" stroke-width="1"/><rect x="-2" y="-5.5" width="4" height="9" fill="#1d1f1a"/>',
-  },
-  pepino: {
-    rim: '#5f9e5a',
-    top: '<circle cx="-4.5" cy="-1" r="4.6" fill="#1d1f1a"/><circle cx="-4.5" cy="-1" r="3.2" fill="#fbf8f2"/><circle cx="-4.5" cy="-1" r="1.6" fill="#7cc36a"/><circle cx="4.5" cy="-1" r="4.6" fill="#1d1f1a"/><circle cx="4.5" cy="-1" r="3.2" fill="#fbf8f2"/><circle cx="4.5" cy="-1" r="1.6" fill="#7cc36a"/>',
-  },
-  toro: {
-    rim: '#d9a838',
-    top: '<path d="M-9 0 Q0 -7 9 0 Q0 3 -9 0 Z" fill="#f3a6a0" stroke="#2b2522" stroke-width="1"/><path d="M-6 -2 Q0 -4 6 -2 M-6 0 Q0 -2 6 0" stroke="#fff3f0" stroke-width=".8" fill="none"/><path d="M8 -9 l1.2 3 l3 .5 l-2.3 2 l.6 3 l-2.5 -1.6 l-2.5 1.6 l.6 -3 l-2.3 -2 l3 -.5 Z" fill="#ffd54a" stroke="#2b2522" stroke-width=".6"/>',
-  },
+  salmon: { rim: '#ff8a7a', top: '#ffa070' },
+  atun: { rim: '#7d9be6', top: '#e8505f' },
+  tamago: { rim: '#f2c14e', top: '#ffd85a' },
+  pepino: { rim: '#86c77f', top: '#86cf72' },
+  toro: { rim: '#e0ad45', top: '#ffb6a6' },
 };
+/** Pieza de sushi con cara, en su plato de color. Caja: 0..100. */
 export function pieceSvg(k: PieceKey): string {
-  const p = PIECES[k];
-  const gold = k === 'toro' ? '<ellipse cx="0" cy="3" rx="16" ry="11" fill="#ffd54a" opacity=".35"/>' : '';
-  return svg(-16, -14, 32, 28, `${gold}<ellipse cx="0" cy="3" rx="14" ry="9" fill="#fbf8f2" stroke="${p.rim}" stroke-width="2.4"/><ellipse cx="0" cy="2" rx="9.5" ry="5.5" fill="#f4efe6"/>${p.top}`);
+  const P = PIECES[k];
+  const ol = OL(2.6);
+  const rice = 'M18 60 C16 46 30 42 50 42 C70 42 84 46 82 60 C82 72 70 76 50 76 C30 76 18 72 18 60Z';
+  let top = '';
+  if (k === 'pepino') {
+    top = `<circle cx="50" cy="50" r="30" fill="#34503f" ${ol}/><circle cx="50" cy="50" r="23" fill="#fffaf0"/><circle cx="50" cy="47" r="10" fill="${P.top}" ${OL(2)}/><circle cx="50" cy="47" r="5" fill="#d6f2c4"/>`;
+  } else if (k === 'tamago') {
+    top = `<path d="${rice}" fill="#fffaf0" ${ol}/><rect x="12" y="28" width="76" height="30" rx="9" fill="${P.top}" ${ol}/><rect x="43" y="25" width="14" height="50" rx="3" fill="#34503f" ${OL(2)}/>`;
+  } else {
+    const slab = 'M12 52 C12 32 38 24 58 26 C80 28 92 36 90 50 C82 58 60 56 40 58 C26 60 12 60 12 52Z';
+    top = `<path d="${rice}" fill="#fffaf0" ${ol}/><path d="${slab}" fill="${P.top}" ${ol}/>`;
+    if (k !== 'atun') top += `<path d="M30 33 Q36 42 32 52 M46 29 Q52 40 48 54 M62 29 Q68 40 64 53 M77 34 Q81 42 79 50" stroke="#fff" stroke-width="3.2" fill="none" opacity=".85" stroke-linecap="round"/>`;
+    if (k === 'toro') top += `<path d="${sparkle(80, 20, 10)}" fill="#ffd36a" ${OL(1.6)}/><path d="${sparkle(20, 28, 7)}" fill="#ffd36a" ${OL(1.2)}/>`;
+  }
+  const fy = k === 'pepino' ? 64 : 66;
+  const fc = `<circle cx="40" cy="${fy}" r="2.8" fill="${INK}"/><circle cx="60" cy="${fy}" r="2.8" fill="${INK}"/><path d="M46 ${fy + 3} Q50 ${fy + 7} 54 ${fy + 3}" stroke="${INK}" stroke-width="2.2" fill="none" stroke-linecap="round"/><ellipse cx="32" cy="${fy + 4}" rx="4.5" ry="2.6" fill="#ff9fae" opacity=".8"/><ellipse cx="68" cy="${fy + 4}" rx="4.5" ry="2.6" fill="#ff9fae" opacity=".8"/>`;
+  const glow = k === 'toro' ? `<ellipse cx="50" cy="72" rx="49" ry="22" fill="#ffd36a" opacity=".45"/>` : '';
+  const plate = `${shadow(50, 86, 40, 5)}${glow}<ellipse cx="50" cy="74" rx="46" ry="17" fill="${P.rim}" ${ol}/><ellipse cx="50" cy="72" rx="36" ry="11" fill="#fffdf8"/>`;
+  return svg(0, 0, 100, 100, `${plate}<g transform="translate(0 -6)">${top}${fc}${gloss(36, 34, 10, 4, -15, 0.34)}</g>`);
 }
 
 // ---------------------------------------------------------------- Piezas del tablero
 
-/** Wasabi (antes, el barro): tarda un paso más. */
+/** Wasabi (antes, el barro): tarda un paso más. Un mochi verde enfurruñado. */
 export const wasabiSvg = () =>
-  svg(-20, -16, 40, 32, `<ellipse cx="0" cy="6" rx="18" ry="8" fill="#e9dcc6" ${OL}/><path d="M-9 4 Q-10 -6 -2 -10 Q2 -14 6 -8 Q12 -4 9 4 Z" fill="#8fbf4a" stroke="${INK}" stroke-width="2"/><path d="M-3 -4 Q0 -7 3 -4" stroke="#c7e68f" stroke-width="1.6" fill="none"/>`);
+  svg(-40, -32, 80, 64, `${shadow(0, 26, 28, 5)}<path d="M-26 20 C-30 0 -18 -20 0 -24 C10 -30 14 -18 12 -14 C26 -10 30 8 26 20 C10 26 -10 26 -26 20Z" fill="#9bd36f" ${OL(2.8)}/>
+    <path d="M-12 0 L-4 4 M12 0 L4 4" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/><circle cx="-8" cy="7" r="2.6" fill="${INK}"/><circle cx="8" cy="7" r="2.6" fill="${INK}"/><path d="M-4 15 Q0 12 4 15" stroke="${INK}" stroke-width="2.2" fill="none" stroke-linecap="round"/>${gloss(-12, -8, 6, 3)}`);
 /** Tabla del itamae (antes, la seta): cambia salmón por atún y al revés. */
 export const boardSvg = () =>
-  svg(-22, -18, 44, 36, `<rect x="-19" y="-8" width="38" height="20" rx="3" fill="#e2c592" ${OL}/><path d="M-14 -2 H14 M-14 4 H10" stroke="#c9a46a" stroke-width="1.2"/><path d="M-6 -14 L16 -4 L18 -8 L-2 -16 Z" fill="#dfe6ea" stroke="${INK}" stroke-width="2"/><rect x="-14" y="-18" width="10" height="6" rx="2" transform="rotate(24 -9 -15)" fill="#3a3330" stroke="${INK}" stroke-width="1.6"/><path d="M12 -14 l1 2.5 l2.5 .4 l-1.9 1.7 l.5 2.5 l-2.1 -1.3 l-2.1 1.3 l.5 -2.5 l-1.9 -1.7 l2.5 -.4 Z" fill="#ffd54a" stroke="${INK}" stroke-width=".7"/>`);
+  svg(-44, -36, 88, 72, `${shadow(0, 28, 34, 5)}<rect x="-36" y="-6" width="72" height="34" rx="10" fill="#f0cfa0" ${OL(2.8)}/><path d="M-26 6 H24 M-26 16 H16" stroke="#d9a873" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M-12 -26 L30 -8 L34 -16 L-4 -32 Z" fill="#e8eef2" ${OL(2.6)}/><rect x="-30" y="-36" width="20" height="11" rx="4" transform="rotate(24 -20 -30)" fill="#8a6a60" ${OL(2.4)}/>
+    <path d="${sparkle(28, -26, 8)}" fill="#ffd36a" ${OL(1.6)}/>${gloss(-24, -2, 8, 3)}`);
 /** Fūrin (antes, la campanilla): al sonar mueve un plato giratorio lejano. */
 export const furinSvg = () =>
-  svg(-18, -24, 36, 48, `<path d="M0 -22 V-12" stroke="${INK}" stroke-width="2"/><path d="M-12 4 Q-12 -14 0 -14 Q12 -14 12 4 Z" fill="#bfe3ef" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/><path d="M-8 -4 Q0 -8 8 -4" stroke="#4f74b8" stroke-width="1.6" fill="none"/><circle cx="-3" cy="-8" r="2" fill="#c8452f"/><path d="M0 4 V12" stroke="${INK}" stroke-width="1.4"/><rect x="-5" y="12" width="10" height="10" rx="1" fill="#fbf8f2" stroke="${INK}" stroke-width="1.6"/><path d="M-2 15 H2 M-2 18 H2" stroke="#c8452f" stroke-width="1"/>`);
+  svg(-36, -48, 72, 96, `<path d="M0 -46 V-26" stroke="${INK}" stroke-width="3"/><path d="M-24 8 Q-26 -28 0 -28 Q26 -28 24 8 Z" fill="#d8efff" ${OL(3)}/>
+    <path d="M-16 -8 Q0 -16 16 -8" stroke="#7d9be6" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="-6" cy="-17" r="4" fill="#ff7a6b"/>${gloss(-12, -14, 5, 8, 0, 0.6)}
+    <path d="M0 8 V24" stroke="${INK}" stroke-width="2.4"/><rect x="-10" y="24" width="20" height="20" rx="4" fill="#fffaf4" ${OL(2.6)}/><path d="M-4 30 H4 M-4 36 H4" stroke="#ff7a6b" stroke-width="2" stroke-linecap="round"/>`);
 /** Campana de cristal (antes, la caja): guarda una pieza. La parte de atrás y la de delante van en dos texturas. */
-export const clocheBackSvg = () => svg(-22, -24, 44, 48, `<ellipse cx="0" cy="12" rx="19" ry="6" fill="#d8c8a8" ${OL}/>`);
+export const clocheBackSvg = () => svg(-44, -48, 88, 96, `${shadow(0, 30, 36, 5)}<ellipse cx="0" cy="24" rx="36" ry="10" fill="#e6d3c2" ${OL(2.6)}/>`);
 export const clocheFrontSvg = () =>
-  svg(-22, -24, 44, 48, `<path d="M-18 12 Q-18 -18 0 -18 Q18 -18 18 12" fill="#d6eef5" fill-opacity=".38" stroke="${INK}" stroke-width="2.4"/><circle cx="0" cy="-20" r="3" fill="#c8452f" stroke="${INK}" stroke-width="1.6"/><path d="M-11 -6 Q-10 -12 -5 -14" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".8"/>`);
-/** Ventanilla de devolución a la cocina (antes, la cesta). */
+  svg(-44, -48, 88, 96, `<path d="M-32 24 C-34 -18 -14 -36 0 -36 C14 -36 34 -18 32 24" fill="#dff1ff" fill-opacity=".45" ${OL(3)}/><circle cy="-40" r="6" fill="#c9925a" ${OL(2.4)}/>
+    <path d="M-20 10 C-22 -6 -15 -18 -5 -24" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".9"/>`);
+/** Ventanilla de devolución a la cocina (antes, la cesta): una cajita de madera con un cuenco. */
 export const returnSvg = () =>
-  svg(-24, -20, 48, 40, `<rect x="-21" y="-16" width="42" height="30" rx="4" fill="#3a3330" ${OL}/><rect x="-16" y="-11" width="32" height="20" rx="2" fill="#1d1917"/><path d="M-16 -11 Q0 -3 16 -11" stroke="#8a7f76" stroke-width="1.2" fill="none"/>`);
+  svg(-48, -40, 96, 80, `${shadow(0, 34, 36, 5)}<rect x="-38" y="-32" width="76" height="62" rx="14" fill="#d9a873" ${OL(3)}/><rect x="-29" y="-24" width="58" height="34" rx="9" fill="#fff6ec" ${OL(2.4)}/>
+    <path d="M-17 -12 Q0 8 17 -12Z" fill="#fff" ${OL(2.2)}/><path d="M-6 -20 Q-4 -16 -6 -13 M3 -21 Q5 -17 3 -14" stroke="${INK}" stroke-width="1.8" fill="none" opacity=".5"/>${gloss(-26, -26, 8, 3)}`);
 
 // ---------------------------------------------------------------- Noren (cortinas de la cocina)
 
@@ -155,19 +183,19 @@ interface NorenArt {
   emblem: string;
 }
 const NOREN: Record<NorenId, NorenArt> = {
-  clasico: { cloth: '#2c3e66', emblem: `<circle cx="0" cy="0" r="6" fill="none" stroke="#f3efe7" stroke-width="1.8"/>` },
-  olas: { cloth: '#2f6f8f', emblem: `<path d="M-7 3 Q-4 -4 0 0 Q4 4 7 -3" fill="none" stroke="#f3efe7" stroke-width="1.8"/><path d="M-7 -2 Q-4 -9 0 -5" fill="none" stroke="#f3efe7" stroke-width="1.2"/>` },
-  sakura: { cloth: '#d98a9b', emblem: petals('#fff2f5', '#c8452f') },
-  bambu: { cloth: '#4f7f4a', emblem: `<path d="M-2 -8 V8 M3 -8 V8" stroke="#e7f2d8" stroke-width="2"/><path d="M-2 -1 H3" stroke="#e7f2d8" stroke-width="1.4"/><path d="M3 -4 Q8 -7 9 -2" fill="none" stroke="#e7f2d8" stroke-width="1.2"/>` },
-  koi: { cloth: '#1f3a5a', emblem: `<path d="M-8 2 Q-2 -6 6 0 Q-2 6 -8 2 Z" fill="#f08a5d" stroke="#f3efe7" stroke-width="1"/><path d="M6 0 L9 -3 L9 3 Z" fill="#f08a5d"/>` },
-  momiji: { cloth: '#8a3b2c', emblem: `<path d="M0 -8 L2 -3 L7 -5 L4 0 L8 3 L2 2 L0 8 L-2 2 L-8 3 L-4 0 L-7 -5 L-2 -3 Z" fill="#f2b23a"/>` },
-  grulla: { cloth: '#f3efe7', emblem: `<path d="M-8 3 L0 -2 L8 3 L2 1 L0 6 L-2 1 Z" fill="#2b2522"/><circle cx="1" cy="-5" r="2" fill="#c8452f"/>` },
-  luna: { cloth: '#1e2348', emblem: `<circle cx="0" cy="0" r="6" fill="#f6ecd2"/><circle cx="3" cy="-2" r="5.5" fill="#1e2348"/>` },
-  nieve: { cloth: '#8fb4cf', emblem: `<path d="M0 -7 V7 M-6 -3.5 L6 3.5 M-6 3.5 L6 -3.5" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>` },
-  oro: { cloth: '#2b2522', emblem: `<circle cx="0" cy="0" r="7" fill="#d9a838"/><circle cx="0" cy="0" r="4" fill="none" stroke="#2b2522" stroke-width="1.2"/>` },
-  girasol: { cloth: '#e0a23a', emblem: petals('#fff1c4', '#8a5a2c') },
-  arcoiris: { cloth: '#f3efe7', emblem: ['#ff6b6b', '#ffa94d', '#ffe066', '#8ce99a', '#74c0fc'].map((c, i) => `<path d="M-8 4 A${8 - i * 1.4} ${8 - i * 1.4} 0 0 1 ${8 - i * 2.8} 4" transform="translate(${i * 1.4} 0)" fill="none" stroke="${c}" stroke-width="1.4"/>`).join('') },
-  fuji: { cloth: '#3f6e9a', emblem: `<path d="M-9 6 L-2 -6 L2 -6 L9 6 Z" fill="#e8eef4"/><path d="M-2 -6 L2 -6 L4 -2 L1 -3 L0 -1 L-1 -3 L-4 -2 Z" fill="#ffffff"/><circle cx="6" cy="-6" r="2.4" fill="#c8452f"/>` },
+  clasico: { cloth: '#7b86c9', emblem: `<circle cx="0" cy="0" r="6" fill="none" stroke="#f3efe7" stroke-width="1.8"/>` },
+  olas: { cloth: '#5fa8c8', emblem: `<path d="M-7 3 Q-4 -4 0 0 Q4 4 7 -3" fill="none" stroke="#f3efe7" stroke-width="1.8"/><path d="M-7 -2 Q-4 -9 0 -5" fill="none" stroke="#f3efe7" stroke-width="1.2"/>` },
+  sakura: { cloth: '#ffacbd', emblem: petals('#fff2f5', '#c8452f') },
+  bambu: { cloth: '#7dbb7a', emblem: `<path d="M-2 -8 V8 M3 -8 V8" stroke="#e7f2d8" stroke-width="2"/><path d="M-2 -1 H3" stroke="#e7f2d8" stroke-width="1.4"/><path d="M3 -4 Q8 -7 9 -2" fill="none" stroke="#e7f2d8" stroke-width="1.2"/>` },
+  koi: { cloth: '#5d74c4', emblem: `<path d="M-8 2 Q-2 -6 6 0 Q-2 6 -8 2 Z" fill="#f08a5d" stroke="#f3efe7" stroke-width="1"/><path d="M6 0 L9 -3 L9 3 Z" fill="#f08a5d"/>` },
+  momiji: { cloth: '#e07a5f', emblem: `<path d="M0 -8 L2 -3 L7 -5 L4 0 L8 3 L2 2 L0 8 L-2 2 L-8 3 L-4 0 L-7 -5 L-2 -3 Z" fill="#f2b23a"/>` },
+  grulla: { cloth: '#fffaf4', emblem: `<path d="M-8 3 L0 -2 L8 3 L2 1 L0 6 L-2 1 Z" fill="#2b2522"/><circle cx="1" cy="-5" r="2" fill="#c8452f"/>` },
+  luna: { cloth: '#4a4f8f', emblem: `<circle cx="0" cy="0" r="6" fill="#f6ecd2"/><circle cx="3" cy="-2" r="5.5" fill="#4a4f8f"/>` },
+  nieve: { cloth: '#9ec3e6', emblem: `<path d="M0 -7 V7 M-6 -3.5 L6 3.5 M-6 3.5 L6 -3.5" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>` },
+  oro: { cloth: '#6e5148', emblem: `<circle cx="0" cy="0" r="7" fill="#d9a838"/><circle cx="0" cy="0" r="4" fill="none" stroke="#2b2522" stroke-width="1.2"/>` },
+  girasol: { cloth: '#ffc46b', emblem: petals('#fff1c4', '#8a5a2c') },
+  arcoiris: { cloth: '#fffaf4', emblem: ['#ff6b6b', '#ffa94d', '#ffe066', '#8ce99a', '#74c0fc'].map((c, i) => `<path d="M-8 4 A${8 - i * 1.4} ${8 - i * 1.4} 0 0 1 ${8 - i * 2.8} 4" transform="translate(${i * 1.4} 0)" fill="none" stroke="${c}" stroke-width="1.4"/>`).join('') },
+  fuji: { cloth: '#7da7d6', emblem: `<path d="M-9 6 L-2 -6 L2 -6 L9 6 Z" fill="#e8eef4"/><path d="M-2 -6 L2 -6 L4 -2 L1 -3 L0 -1 L-1 -3 L-4 -2 Z" fill="#ffffff"/><circle cx="6" cy="-6" r="2.4" fill="#c8452f"/>` },
 };
 function petals(fill: string, center: string) {
   let s = '';
@@ -179,71 +207,99 @@ function petals(fill: string, center: string) {
 }
 export function norenSvg(id: NorenId): string {
   const n = NOREN[id] ?? NOREN.clasico;
-  return svg(-28, -26, 56, 52, `<rect x="-26" y="-24" width="52" height="6" rx="2.5" fill="#8a5a34" stroke="${INK}" stroke-width="1.8"/>
-    <rect x="-24" y="-18" width="23" height="38" fill="${n.cloth}" stroke="${INK}" stroke-width="1.8"/>
-    <rect x="1" y="-18" width="23" height="38" fill="${n.cloth}" stroke="${INK}" stroke-width="1.8"/>
-    <g transform="translate(-12.5 -2)">${n.emblem}</g><g transform="translate(12.5 -2)">${n.emblem}</g>`);
+  return svg(-28, -26, 56, 52, `<ellipse cx="0" cy="23" rx="22" ry="3" fill="${INK}" opacity=".13"/>
+    <rect x="-27" y="-24" width="54" height="6" rx="3" fill="#c9925a" ${OL(1.6)}/>
+    <path d="M-24 -18 H-1.5 V17 Q-12.5 22 -24 17Z" fill="${n.cloth}" ${OL(1.7)}/><path d="M1.5 -18 H24 V17 Q12.5 22 1.5 17Z" fill="${n.cloth}" ${OL(1.7)}/>
+    <g transform="translate(-12.75 -1)">${n.emblem}</g><g transform="translate(12.75 -1)">${n.emblem}</g>
+    ${gloss(-18, -12, 3, 1.5, 0, 0.35)}${gloss(7, -12, 3, 1.5, 0, 0.35)}`);
+}
+
+// ---------------------------------------------------------------- Iconos de la interfaz (caja de 96 × 96)
+
+export type IconKey = 'pista' | 'reiniciar' | 'velocidad' | 'lento' | 'atras' | 'adelante' | 'ajustes' | 'gota' | 'hoja' | 'llama' | 'candado' | 'mano' | 'flecha';
+const ICONS: Record<IconKey, string> = {
+  pista: `<path d="M0 -24 C-17 -24 -24 -11 -24 -3 C-24 7 -14 13 -12 22 H12 C14 13 24 7 24 -3 C24 -11 17 -24 0 -24Z" fill="#ffe27a" ${OL(4)}/><rect x="-10" y="22" width="20" height="10" rx="3" fill="#cdbfb6" ${OL(3.4)}/><path d="M-7 -7 Q0 -14 7 -7" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+  reiniciar: `<path d="M20 -10 A22 22 0 1 0 20 13" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M24 -28 L24 -7 L3 -10Z" fill="${INK}" ${OL(3)}/>`,
+  velocidad: `<path d="M-24 -19 L-4 0 L-24 19 M0 -19 L20 0 L0 19" fill="none" stroke="${INK}" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>`,
+  lento: `<path d="M-8 -19 L12 0 L-8 19" fill="none" stroke="${INK}" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>`,
+  atras: `<path d="M8 -20 L-12 0 L8 20" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`,
+  adelante: `<path d="M-8 -20 L12 0 L-8 20" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`,
+  ajustes: `<circle r="13" fill="#fffaf4" stroke="${INK}" stroke-width="6.5"/>${[0, 60, 120, 180, 240, 300].map((a) => `<rect x="-6" y="-29" width="12" height="13" rx="3.5" fill="${INK}" transform="rotate(${a})"/>`).join('')}`,
+  gota: `<path d="M0 -36 C-15 -12 -28 2 -28 16 A28 28 0 0 0 28 16 C28 2 15 -12 0 -36Z" fill="#8fd0f0" ${OL(4.5)}/><path d="M-13 13 Q-13 0 -5 -8" stroke="#fff" stroke-width="5.5" fill="none" stroke-linecap="round"/>`,
+  hoja: `<path d="M-30 24 C-34 -14 0 -34 34 -30 C34 8 10 34 -30 24Z" fill="#8cc58a" ${OL(4.5)}/><path d="M-26 20 Q4 0 26 -20" stroke="${INK}" stroke-width="3.5" fill="none" stroke-linecap="round"/>${gloss(-6, -14, 8, 4, -30, 0.5)}`,
+  llama: `<path d="M0 -38 C10 -20 30 -12 26 12 C24 30 10 38 0 38 C-14 38 -28 28 -26 8 C-24 -8 -12 -10 -10 -24 C-4 -18 -2 -12 0 -38Z" fill="#ff8a5c" ${OL(4.5)}/><path d="M0 2 C6 10 12 16 10 24 C8 32 -8 32 -10 24 C-12 14 -4 12 0 2Z" fill="#ffe066"/>`,
+  candado: `<path d="M-16 -6 V-16 A16 16 0 0 1 16 -16 V-6" fill="none" stroke="${INK}" stroke-width="7"/><rect x="-26" y="-8" width="52" height="40" rx="11" fill="#d9cfc6" ${OL(4.5)}/><circle cy="9" r="5" fill="${INK}"/><rect x="-2.5" y="10" width="5" height="10" rx="2" fill="${INK}"/>`,
+  mano: `<path d="M-6 -36 C-6 -42 6 -42 6 -36 V-6 C10 -10 20 -8 20 -2 C24 -6 32 -2 32 4 V16 C32 30 22 40 8 40 H0 C-12 40 -20 32 -24 22 L-32 6 C-34 0 -26 -4 -22 0 L-6 14Z" fill="#fff1e4" ${OL(4.2)}/><path d="M6 -6 V8 M20 -2 V10" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`,
+  flecha: `<path d="M-26 -11 H0 V-26 L28 0 L0 26 V11 H-26Z" fill="#fff" ${OL(5)}/>`,
+};
+export const ICON_KEYS = Object.keys(ICONS) as IconKey[];
+export const iconSvg = (k: IconKey) => svg(-48, -48, 96, 96, ICONS[k]);
+
+/** Estrella de la mesa, con cara (encendida) o apagada. Caja de 128 × 128. */
+export function starSvg(on: boolean): string {
+  let d = '';
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5;
+    const r = i % 2 ? 27 : 56;
+    d += (i ? 'L' : 'M') + (Math.cos(a) * r).toFixed(1) + ' ' + (Math.sin(a) * r).toFixed(1);
+  }
+  const body = `<path d="${d}Z" fill="${on ? '#ffd36a' : '#efe2d6'}" ${OL(5)}/>`;
+  const fc = on
+    ? `<circle cx="-11" cy="4" r="4.5" fill="${INK}"/><circle cx="11" cy="4" r="4.5" fill="${INK}"/><path d="M-6 13 Q0 18 6 13" stroke="${INK}" stroke-width="3.2" fill="none" stroke-linecap="round"/><ellipse cx="-21" cy="13" rx="6" ry="3.5" fill="#ff9fae"/><ellipse cx="21" cy="13" rx="6" ry="3.5" fill="#ff9fae"/>${gloss(-14, -18, 8, 4)}`
+    : '';
+  return svg(-64, -64, 128, 128, body + fc);
 }
 
 // ---------------------------------------------------------------- Fondos de los restaurantes (1280 × 720)
 
 export type WorldKey = 'mercado' | 'barrio' | 'jardin' | 'noche' | 'nieve';
 
-function lantern(x: number, y: number, s: number, color: string, glow: boolean) {
-  return `<g transform="translate(${x} ${y}) scale(${s})">${glow ? `<circle r="60" fill="${color}" opacity=".18"/>` : ''}<path d="M0 -60 V-40" stroke="${INK}" stroke-width="3"/><rect x="-14" y="-42" width="28" height="7" rx="2" fill="${INK}"/><ellipse cx="0" cy="0" rx="30" ry="38" fill="${color}" ${OL}/><path d="M-26 -14 H26 M-29 0 H29 M-26 14 H26" stroke="${INK}" stroke-width="1.6" opacity=".35"/><rect x="-14" y="35" width="28" height="7" rx="2" fill="${INK}"/></g>`;
+interface Scenery {
+  wall: string;
+  wave: string;
+  beam: string;
+  counter: string;
+  counterEdge: string;
+  extra: string;
 }
-function shoji(x: number, y: number, w: number, h: number, paper: string, frame: string) {
-  let g = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${paper}" stroke="${frame}" stroke-width="8"/>`;
-  for (let i = 1; i < 4; i++) g += `<path d="M${x + (w * i) / 4} ${y} V${y + h}" stroke="${frame}" stroke-width="3"/>`;
-  for (let i = 1; i < 5; i++) g += `<path d="M${x} ${y + (h * i) / 5} H${x + w}" stroke="${frame}" stroke-width="3"/>`;
-  return g;
+function lantern(x: number, y: number, s: number, color: string, glow = false) {
+  return `<g transform="translate(${x} ${y}) scale(${s})">${glow ? `<circle r="50" fill="${color}" opacity=".14"/>` : ''}<path d="M0 -52 V-34" stroke="${INK}" stroke-width="3"/><rect x="-14" y="-36" width="28" height="8" rx="3" fill="${INK}"/>
+    <ellipse rx="30" ry="34" fill="${color}" ${OL(3)}/><path d="M-27 -10 H27 M-29 6 H29 M-23 -22 H23 M-23 22 H23" stroke="${INK}" stroke-width="1.6" opacity=".25"/><rect x="-14" y="30" width="28" height="8" rx="3" fill="${INK}"/>${gloss(-12, -14, 7, 11, 0)}</g>`;
 }
-function counterBand(y: number, wood: string, dark: string) {
-  let grain = '';
-  for (let i = 0; i < 5; i++) grain += `<path d="M0 ${y + 24 + i * 22} Q640 ${y + 14 + i * 22} 1280 ${y + 28 + i * 22}" stroke="${dark}" stroke-width="1.5" fill="none" opacity=".35"/>`;
-  return `<rect x="0" y="${y}" width="1280" height="${720 - y}" fill="${wood}"/><rect x="0" y="${y}" width="1280" height="10" fill="${dark}"/>${grain}`;
+function flaps(color: string, alt: string, n = 8) {
+  const w = 1280 / n;
+  return Array.from({ length: n }, (_, i) => `<path d="M${i * w + 4} 0 H${i * w + w - 4} V44 Q${i * w + w / 2} 56 ${i * w + 4} 44Z" fill="${i % 2 ? alt : color}" ${OL(3)}/><circle cx="${i * w + w / 2}" cy="24" r="11" fill="#fffaf4" opacity=".85"/>`).join('');
 }
+const SCENERY: Record<WorldKey, Scenery> = {
+  mercado: {
+    wall: '#fff4e8', wave: '#f5dcc8', beam: '#c99a6b', counter: '#f0cfa8', counterEdge: '#d9a873',
+    extra: `${flaps('#7b86c9', '#8a94d2')}${lantern(1235, 300, 0.85, '#ff9a86')}`,
+  },
+  barrio: {
+    wall: '#ffefe2', wave: '#f9d6c2', beam: '#b5835e', counter: '#efc79e', counterEdge: '#cf9a6a',
+    extra: `${flaps('#ff9a86', '#ffb09f')}${lantern(1235, 300, 0.9, '#ff7a6b', true)}`,
+  },
+  jardin: {
+    wall: '#f1f8ea', wave: '#d9ecd0', beam: '#a7895f', counter: '#e8d4a8', counterEdge: '#c9a874',
+    extra: `${flaps('#8cc58a', '#a1d29a')}${Array.from({ length: 7 }, (_, i) => `<g transform="translate(${30 + i * 205} ${74 + (i % 2) * 14}) rotate(${i * 37})"><path d="M0 -12 L3 -4 L11 -6 L6 1 L12 6 L3 5 L0 12 L-3 5 L-12 6 L-6 1 L-11 -6 L-3 -4Z" fill="${['#ff9a6b', '#ffc46b', '#ff8a7a'][i % 3]}" ${OL(1.6)}/></g>`).join('')}`,
+  },
+  noche: {
+    wall: '#2f3463', wave: '#3a4074', beam: '#1f2347', counter: '#8a6a60', counterEdge: '#6e5148',
+    extra: `${flaps('#4a4f8f', '#555ba0')}<g fill="#fff6c8">${Array.from({ length: 26 }, (_, i) => `<circle cx="${(i * 197) % 1280}" cy="${90 + ((i * 113) % 470)}" r="${1.5 + (i % 3)}" opacity="${0.4 + (i % 3) * 0.2}"/>`).join('')}</g><circle cx="1180" cy="120" r="26" fill="#fff1c4" ${OL(3)}/>${lantern(1235, 300, 0.9, '#ffb36b', true)}`,
+  },
+  nieve: {
+    wall: '#eef6fb', wave: '#d6e7f2', beam: '#8aa0b4', counter: '#e9ddc8', counterEdge: '#c9b79a',
+    extra: `${flaps('#9ec3e6', '#b2d0ec')}<g fill="#ffffff" ${OL(1.4)}>${Array.from({ length: 18 }, (_, i) => `<circle cx="${(i * 151) % 1280}" cy="${80 + ((i * 89) % 500)}" r="${3 + (i % 3) * 1.5}"/>`).join('')}</g>`,
+  },
+};
 
 export function backgroundSvg(key: WorldKey): string {
-  let body = '';
-  switch (key) {
-    case 'mercado':
-      body = `<rect width="1280" height="720" fill="#f3efe7"/>${shoji(-10, 120, 260, 460, '#fbf7ee', '#b89c70')}${shoji(1030, 120, 260, 460, '#fbf7ee', '#b89c70')}
-        <rect x="0" y="0" width="1280" height="26" fill="${INK}"/><rect x="0" y="26" width="1280" height="16" fill="#b89c70"/>
-        ${counterBand(640, '#e7d7bc', '#b89c70')}`;
-      break;
-    case 'barrio':
-      body = `<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7c79a"/><stop offset="1" stop-color="#f2a98a"/></linearGradient></defs>
-        <rect width="1280" height="720" fill="#efe1cf"/><rect x="1010" y="110" width="250" height="300" fill="url(#s)" stroke="#6f4a33" stroke-width="10"/><circle cx="1150" cy="300" r="46" fill="#ffe2a8" opacity=".9"/><path d="M1010 330 L1060 280 L1110 320 L1160 270 L1260 340 V410 H1010 Z" fill="#c97b5d" opacity=".55"/>
-        <path d="M1135 110 V410 M1010 260 H1260" stroke="#6f4a33" stroke-width="6"/>
-        ${lantern(600, 120, 1, '#e8703a', true)}${lantern(880, 110, 1.1, '#e8703a', true)}
-        <rect x="0" y="0" width="1280" height="30" fill="#6f4a33"/>${counterBand(640, '#d8b48a', '#8a5a34')}`;
-      break;
-    case 'jardin':
-      body = `<rect width="1280" height="720" fill="#eef0e4"/>
-        <rect x="-10" y="90" width="300" height="520" fill="#a9c99a"/><circle cx="80" cy="240" r="90" fill="#7fa86a"/><circle cx="200" cy="330" r="80" fill="#6f9a5c"/><circle cx="60" cy="420" r="70" fill="#d98a5b" opacity=".85"/>
-        ${shoji(-10, 90, 300, 520, 'transparent', '#5c4a36')}
-        <rect x="1000" y="90" width="290" height="520" fill="#a9c99a"/><circle cx="1150" cy="220" r="100" fill="#c9673c" opacity=".85"/><circle cx="1210" cy="400" r="80" fill="#7fa86a"/>
-        ${shoji(1000, 90, 290, 520, 'transparent', '#5c4a36')}
-        <rect x="0" y="0" width="1280" height="28" fill="#5c4a36"/>${counterBand(640, '#e2cda6', '#a8875a')}`;
-      break;
-    case 'noche':
-      body = `<rect width="1280" height="720" fill="#1f2547"/>
-        <rect x="1010" y="110" width="250" height="300" fill="#10142e" stroke="#3a2a22" stroke-width="10"/>
-        ${Array.from({ length: 16 }, (_, i) => `<rect x="${1030 + (i % 4) * 55}" y="${250 + Math.floor(i / 4) * 34}" width="${20 + (i % 3) * 6}" height="${14 + (i % 2) * 8}" fill="#ffd27a" opacity="${0.35 + (i % 3) * 0.2}"/>`).join('')}
-        <circle cx="1200" cy="160" r="22" fill="#f6ecd2"/>
-        ${lantern(560, 120, 1, '#e0452f', true)}${lantern(740, 100, .85, '#e0452f', true)}${lantern(900, 130, 1.1, '#e0452f', true)}
-        <rect x="0" y="0" width="1280" height="30" fill="#0e1124"/>${counterBand(640, '#5a3e2c', '#2e1f16')}`;
-      break;
-    case 'nieve':
-      body = `<rect width="1280" height="720" fill="#eef4f8"/>
-        <rect x="-10" y="100" width="290" height="330" fill="#cfe2f1" stroke="#6b5a48" stroke-width="10"/><path d="M-10 360 Q80 320 160 350 T280 340 V430 H-10 Z" fill="#ffffff"/><path d="M60 300 L100 230 L140 300 Z" fill="#4f8a86"/><path d="M80 270 L100 236 L120 270 Z" fill="#ffffff"/>
-        <path d="M135 100 V430 M-10 260 H280" stroke="#6b5a48" stroke-width="6"/>
-        <g fill="#ffffff" opacity=".9">${Array.from({ length: 20 }, (_, i) => `<circle cx="${(i * 47) % 280}" cy="${110 + ((i * 83) % 230)}" r="${2 + (i % 3)}"/>`).join('')}</g>
-        <path d="M1060 640 q10 -30 0 -60 q-10 -30 0 -60" stroke="#ffffff" stroke-width="10" fill="none" opacity=".6" stroke-linecap="round"/><path d="M1120 640 q10 -30 0 -60 q-10 -30 0 -60" stroke="#ffffff" stroke-width="8" fill="none" opacity=".45" stroke-linecap="round"/>
-        <rect x="0" y="0" width="1280" height="28" fill="#6b5a48"/>${counterBand(640, '#e9ddc8', '#9c8466')}`;
-      break;
-  }
+  const s = SCENERY[key];
+  const body = `<defs><pattern id="w" width="56" height="28" patternUnits="userSpaceOnUse"><path d="M0 28 A28 28 0 0 1 56 28 M10 28 A18 18 0 0 1 46 28 M20 28 A8 8 0 0 1 36 28" fill="none" stroke="${s.wave}" stroke-width="2.4"/></pattern></defs>
+    <rect width="1280" height="720" fill="${s.wall}"/><rect width="1280" height="720" fill="url(#w)"/>
+    ${s.extra}
+    <rect x="0" y="640" width="1280" height="80" fill="${s.counter}"/><rect x="0" y="634" width="1280" height="12" fill="${s.counterEdge}"/><path d="M0 634 H1280" stroke="${INK}" stroke-width="3"/>
+    ${[0, 1, 2].map((i) => `<path d="M0 ${664 + i * 20} Q640 ${656 + i * 20} 1280 ${668 + i * 20}" stroke="${s.counterEdge}" stroke-width="2" fill="none" opacity=".6"/>`).join('')}`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">${body}</svg>`;
 }
 

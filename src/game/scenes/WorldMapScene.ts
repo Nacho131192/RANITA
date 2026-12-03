@@ -6,7 +6,7 @@ import { Customer } from '../Customer';
 import { t } from '../i18n';
 import { isDone, isUnlocked, markWorldSeen, starsBetween, starsOf, worldSeen } from '../storage';
 import { drawStar } from '../textures';
-import { COLORS, H, TEXT, W, textStyle } from '../theme';
+import { COLORS, DISPLAY, H, TEXT, W, textStyle } from '../theme';
 import { Button, chip, fixScroll, goTo, iconButton, openModal } from '../ui';
 import { ambient, hex, mechanicIcon, themeOf, worldBackground } from '../worlds';
 
@@ -51,7 +51,7 @@ export class WorldMapScene extends Phaser.Scene {
         const tt = s2 / n;
         const x = Phaser.Math.Linear(a.x, b.x, tt);
         const y = Phaser.Math.Linear(a.y, b.y, tt) + Math.sin(tt * Math.PI) * 20 * (k % 2 ? 1 : -1);
-        path.fillStyle(doneSeg ? th.accentDark : 0x2b2522, doneSeg ? 0.9 : 0.35);
+        path.fillStyle(doneSeg ? th.accentDark : 0x5a3f37, doneSeg ? 0.9 : 0.35);
         path.fillCircle(x, y, 6);
       }
     }
@@ -77,9 +77,9 @@ export class WorldMapScene extends Phaser.Scene {
       g.fillCircle(3, 7, r);
       g.fillStyle(fill, 1);
       g.fillCircle(0, 0, r);
-      g.lineStyle(3, 0x2b2522, 1);
+      g.lineStyle(3, 0x5a3f37, 1);
       g.strokeCircle(0, 0, r);
-      g.lineStyle(2, 0x2b2522, 0.35);
+      g.lineStyle(2, 0x5a3f37, 0.35);
       g.strokeCircle(0, 0, r - 9);
       if (current) {
         g.lineStyle(6, th.accent, 1);
@@ -88,7 +88,7 @@ export class WorldMapScene extends Phaser.Scene {
       node.add(g);
 
       if (unlocked) {
-        const label = this.add.text(0, -2, String(id), textStyle(last ? 40 : 34, stars > 0 ? TEXT.white : '#2b2522')).setOrigin(0.5);
+        const label = this.add.text(0, -2, String(id), textStyle(last ? 40 : 34, stars > 0 ? TEXT.white : '#5a3f37')).setOrigin(0.5);
         if (stars > 0) label.setStroke(hex(th.accentDark), 6);
         node.add(label);
         const sg = this.add.graphics();
@@ -135,7 +135,7 @@ export class WorldMapScene extends Phaser.Scene {
     band.fillRect(0, HEADER - 20, W, 6);
     iconButton(this, 50, 48, '‹', () => goTo(this, 'Worlds'), 72).setScrollFactor(0).setDepth(11);
     this.add.text(110, 18, t('worldN', { n: w.index + 1 }).toUpperCase(), textStyle(14, TEXT.soft)).setScrollFactor(0).setDepth(11).setLetterSpacing(2);
-    this.add.text(110, 38, t(`world_${w.key}`), { ...textStyle(30, '#2b2522'), fontFamily: '"Shippori Mincho", serif', fontStyle: '800' }).setScrollFactor(0).setDepth(11);
+    this.add.text(110, 38, t(`world_${w.key}`), { ...textStyle(30, '#5a3f37'), fontFamily: DISPLAY, fontStyle: 'normal' }).setScrollFactor(0).setDepth(11);
     chip(this, W - 160, 48, (g, x, y) => drawStar(g, x, y, 20, 9, COLORS.star), `${starsBetween(w.first, w.last)}/${count * 3}`)
       .setScrollFactor(0)
       .setDepth(11)
@@ -179,7 +179,7 @@ export class WorldMapScene extends Phaser.Scene {
     ribbon.fillRoundedRect(-200, top - 34, 400, 68, 34);
     box.add(ribbon);
     box.add(this.add.text(0, top, t('worldN', { n: w.index + 1 }).toUpperCase(), textStyle(30, TEXT.white)).setOrigin(0.5));
-    box.add(this.add.text(0, top + 84, t(`world_${w.key}`), { ...textStyle(46), fontFamily: '"Shippori Mincho", serif', fontStyle: '800' }).setOrigin(0.5));
+    box.add(this.add.text(0, top + 84, t(`world_${w.key}`), { ...textStyle(46), fontFamily: DISPLAY, fontStyle: 'normal' }).setOrigin(0.5));
     box.add(this.add.text(0, top + 140, t(`worldsub_${w.key}`), textStyle(24, TEXT.soft, false)).setOrigin(0.5));
     news.forEach((n, i) => {
       const row = Math.floor(i / perRow);

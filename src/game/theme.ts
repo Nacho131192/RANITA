@@ -4,53 +4,64 @@ export const W = 1280;
 export const H = 720;
 
 export const COLORS = {
-  bg: 0xdff0da,
-  bgDark: 0xc8e4c0,
-  panel: 0xfffaf0,
-  panelEdge: 0xe8dcc4,
-  belt: 0xcbb9a4,
-  beltEdge: 0xa8937c,
-  chevron: 0xfff6e8,
-  switchFixed: 0xc8452f,
-  switchFixedDark: 0x8f2d1e,
-  switchAlt: 0x2c3e66,
-  switchAltDark: 0x1b2742,
-  switchFilter: 0xe2c592,
-  switchFilterDark: 0xa8875a,
+  /** Contorno color cacao de todos los dibujos y botones. */
+  ink: 0x5a3f37,
+  bg: 0xfff4e8,
+  bgDark: 0xf5dcc8,
+  panel: 0xfff6ec,
+  panelEdge: 0xe8c9a8,
+  belt: 0x8a6a60,
+  beltEdge: 0x5a3f37,
+  chevron: 0xfde9d6,
+  switchFixed: 0xffd2dc,
+  switchFixedDark: 0xe0a6b4,
+  switchAlt: 0xbcd9ff,
+  switchAltDark: 0x8fb4e6,
+  switchFilter: 0xfbe3b0,
+  switchFilterDark: 0xe0bf7a,
   crate: 0xe2b77c,
   crateDark: 0xa9784a,
   crateInside: 0x7a5434,
-  frog: 0x7fcf6a,
-  frogDark: 0x4e9b45,
-  frogBelly: 0xc4ebb0,
+  frog: 0x8cc58a,
+  frogDark: 0x5f9e5c,
+  frogBelly: 0xd6efcf,
   frog2: 0xf2b45a,
   frog2Dark: 0xbf8432,
   frog2Belly: 0xfbe0b0,
-  cheek: 0xff9fb0,
-  basket: 0xd9a066,
+  cheek: 0xffa4b0,
+  basket: 0xd9a873,
   basketDark: 0xa8723f,
   jar: 0xffd36e,
   jarDark: 0xd9a838,
-  text: 0x3d3a35,
+  text: 0x5a3f37,
   white: 0xffffff,
-  primary: 0xff8a65,
-  primaryDark: 0xd8653f,
-  secondary: 0xfffaf0,
-  star: 0xffc83d,
-  starOff: 0xd8d2c4,
-  danger: 0xe2604a,
+  primary: 0xff7a6b,
+  primaryDark: 0xd65a4c,
+  secondary: 0xfffaf4,
+  green: 0x8cc58a,
+  greenDark: 0x5f9e5c,
+  star: 0xffd36a,
+  starOff: 0xefe2d6,
+  danger: 0xff6b6b,
   gold: 0xffcf3a,
 };
 
 export const TEXT = {
-  dark: '#3d3a35',
-  soft: '#7a7366',
+  dark: '#5a3f37',
+  soft: '#a08578',
   white: '#ffffff',
-  danger: '#d9503a',
+  danger: '#e0503f',
 };
 
-export const FONT = '"Trebuchet MS", "Segoe UI", "Helvetica Neue", Arial, sans-serif';
+/** Letra del texto (redondeada) y de los títulos (gordita, de pastelería). Se cargan en index.html. */
+export const FONT = '"Zen Maru Gothic", "Trebuchet MS", "Segoe UI", Arial, sans-serif';
+export const DISPLAY = '"Mochiy Pop One", "Zen Maru Gothic", "Trebuchet MS", sans-serif';
 
 export function textStyle(size: number, color = TEXT.dark, bold = true): Phaser.Types.GameObjects.Text.TextStyle {
-  return { fontFamily: FONT, fontSize: `${size}px`, color, fontStyle: bold ? 'bold' : 'normal', align: 'center' };
+  return { fontFamily: FONT, fontSize: `${size}px`, color, fontStyle: bold ? '900' : '700', align: 'center' };
+}
+
+/** Títulos y botones: letra gordita. */
+export function displayStyle(size: number, color = TEXT.dark): Phaser.Types.GameObjects.Text.TextStyle {
+  return { fontFamily: DISPLAY, fontSize: `${size}px`, color, fontStyle: 'normal', align: 'center' };
 }

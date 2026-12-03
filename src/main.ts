@@ -11,10 +11,15 @@ import { H, W } from './game/theme';
 // El audio solo puede arrancar tras un toque del usuario.
 window.addEventListener('pointerdown', () => audio.unlock());
 
+// Las letras del juego se cargan antes de dibujar nada (si no, los textos saldrían con otra letra).
+const fontsReady = Promise.all(['400 20px "Mochiy Pop One"', '700 20px "Zen Maru Gothic"', '900 20px "Zen Maru Gothic"'].map((f) => document.fonts.load(f))).catch(() => undefined);
+const timeout = new Promise((r) => setTimeout(r, 2500));
+await Promise.race([fontsReady, timeout]);
+
 const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
-  backgroundColor: 0xf3efe7,
+  backgroundColor: 0xfff4e8,
   scale: {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,

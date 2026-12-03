@@ -3,12 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-    <meta name="theme-color" content="#f3efe7" />
+    <meta name="theme-color" content="#fff4e8" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <title>Antojitos</title>
     <style>
-      html, body { margin: 0; height: 100%; background: #f3efe7; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; }
+      /* Letras del juego, incluidas en el propio juego (licencia SIL Open Font License, ver public/fonts). */
+      @font-face { font-family: 'Mochiy Pop One'; font-weight: 400; font-display: block; src: url(./fonts/mochiy-pop-one.woff2) format('woff2'); }
+      @font-face { font-family: 'Zen Maru Gothic'; font-weight: 700; font-display: block; src: url(./fonts/zen-maru-700.woff2) format('woff2'); }
+      @font-face { font-family: 'Zen Maru Gothic'; font-weight: 900; font-display: block; src: url(./fonts/zen-maru-900.woff2) format('woff2'); }
+      html, body { margin: 0; height: 100%; background: #fff4e8; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; }
       /* El juego ocupa solo la zona visible: lejos de la muesca, de las esquinas redondeadas
          y de la barra de inicio del móvil (las «zonas seguras» que da el navegador). */
       #game {
@@ -20,10 +24,10 @@
       }
       canvas { display: block; }
       /* El juego es horizontal: en un móvil en vertical se pide girarlo. */
-      #rotate { display: none; position: fixed; inset: 0; z-index: 10; background: #f3efe7; color: #2b2522;
-        font: 600 20px "Trebuchet MS", system-ui, sans-serif; text-align: center; flex-direction: column; align-items: center; justify-content: center; gap: 22px; }
-      #rotate .phone { width: 56px; height: 96px; border: 6px solid #2b2522; border-radius: 12px; animation: turn 2.2s ease-in-out infinite; }
-      #rotate small { color: #6c625a; font-weight: 400; }
+      #rotate { display: none; position: fixed; inset: 0; z-index: 10; background: #fff4e8; color: #5a3f37;
+        font: 700 20px "Zen Maru Gothic", system-ui, sans-serif; text-align: center; flex-direction: column; align-items: center; justify-content: center; gap: 22px; }
+      #rotate .phone { width: 56px; height: 96px; border: 6px solid #5a3f37; border-radius: 12px; animation: turn 2.2s ease-in-out infinite; }
+      #rotate small { color: #a08578; font-weight: 400; }
       @keyframes turn { 0%, 30% { transform: rotate(0deg); } 60%, 100% { transform: rotate(-90deg); } }
       @media (orientation: portrait) and (max-width: 900px) { #rotate { display: flex; } }
     </style>

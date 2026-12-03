@@ -22,12 +22,12 @@ import {
   worldSeen,
 } from '../storage';
 import { drawStar } from '../textures';
-import { COLORS, H, TEXT, W, textStyle } from '../theme';
+import { COLORS, DISPLAY, H, TEXT, W, textStyle } from '../theme';
 import { Button, chip, goTo, iconButton, openModal, secondaryButton, Tile } from '../ui';
 import { ambient, hex, themeOf, worldBackground } from '../worlds';
 
 /** Colores de las letras del título. */
-const LOGO_COLORS = [0xc8452f, 0x2c3e66, 0xd9a63a, 0x4f8a5a, 0xc8452f, 0x2c3e66];
+const LOGO_COLORS = [0xff7a6b, 0x7d9be6, 0xf2c14e, 0x8cc58a, 0xff9fb4, 0x7d9be6];
 /** Centro de la columna izquierda (título, jugar y accesos). */
 const LX = 330;
 
@@ -110,7 +110,7 @@ export class MenuScene extends Phaser.Scene {
       c.add(this.add.text(0, h / 2 - 22, `${amount}`, textStyle(24, done ? TEXT.soft : TEXT.dark)).setOrigin(0.5));
       if (done) {
         const ok = this.add.graphics();
-        ok.fillStyle(0x4f8a5a, 1);
+        ok.fillStyle(COLORS.greenDark, 1);
         ok.fillCircle(w / 2 - 18, -h / 2 + 18, 16);
         ok.lineStyle(5, 0xffffff, 1);
         ok.beginPath();
@@ -263,9 +263,9 @@ export class MenuScene extends Phaser.Scene {
     const size = 92;
     const letters = word.split('').map((ch, i) =>
       this.add
-        .text(0, 190, ch, { ...textStyle(size, hex(LOGO_COLORS[i % LOGO_COLORS.length])), fontFamily: '"Shippori Mincho", serif', fontStyle: '800', stroke: '#fffdf6', strokeThickness: 12 })
+        .text(0, 190, ch, { ...textStyle(size, hex(LOGO_COLORS[i % LOGO_COLORS.length])), fontFamily: DISPLAY, fontStyle: 'normal', stroke: '#5a3f37', strokeThickness: 14 })
         .setOrigin(0.5)
-        .setShadow(0, 6, dark ? '#000000' : '#2b2522', 0, true, false),
+        .setShadow(0, 6, dark ? '#000000' : '#5a3f37', 0, true, false),
     );
     const total = letters.reduce((a, l) => a + l.width - 10, 0);
     let x = LX - total / 2;
@@ -285,12 +285,14 @@ export class MenuScene extends Phaser.Scene {
     const x0 = 660;
     const x1 = W + 40;
     const g = this.add.graphics();
-    g.fillStyle(0x1d1917, 1);
-    g.fillRect(x0, beltY - 26, x1 - x0, 52);
-    g.fillStyle(0x3a3330, 1);
-    g.fillRect(x0, beltY - 22, x1 - x0, 44);
-    g.fillStyle(0x8a7f76, 1);
-    for (let x = x0 + 6; x < x1; x += 22) g.fillRect(x, beltY - 1, 8, 2);
+    g.fillStyle(COLORS.ink, 1);
+    g.fillRoundedRect(x0, beltY - 28, x1 - x0 + 40, 56, 28);
+    g.fillStyle(COLORS.belt, 1);
+    g.fillRoundedRect(x0 + 3, beltY - 25, x1 - x0 + 34, 50, 25);
+    g.fillStyle(0x9c7b70, 1);
+    g.fillRect(x0 + 10, beltY - 12, x1 - x0 + 20, 24);
+    g.fillStyle(COLORS.chevron, 0.9);
+    for (let x = x0 + 30; x < x1; x += 46) g.fillTriangle(x, beltY - 8, x + 10, beltY, x, beltY + 8);
     const noren = this.add.image(x0 + 6, beltY - 16, `noren-${currentNoren()}`).setScale(0.95).setDepth(5);
     void noren;
     // Clientes sentados detrás de la cinta, mirando hacia la izquierda (hacia la cocina).
@@ -332,7 +334,7 @@ export class MenuScene extends Phaser.Scene {
   }
 
   private drawCalendar(g: Phaser.GameObjects.Graphics, x: number, y: number, s: number) {
-    g.fillStyle(0xd8cdb2, 1);
+    g.fillStyle(0xe8c9a8, 1);
     g.fillRoundedRect(x - 44 * s, y - 36 * s, 88 * s, 84 * s, 14 * s);
     g.fillStyle(0xffffff, 1);
     g.fillRoundedRect(x - 44 * s, y - 40 * s, 88 * s, 82 * s, 14 * s);
@@ -351,9 +353,9 @@ export class MenuScene extends Phaser.Scene {
 
   private drawWorldsIcon(c: Phaser.GameObjects.Container) {
     const g = this.add.graphics();
-    const colors = [0xc8452f, 0xe0703a, 0x4f8a5a, 0x2a3266, 0x3f86bf];
+    const colors = [0xff7a6b, 0xffa86b, 0x8cc58a, 0x7b86c9, 0x6fa8dc];
     // Camino de puntos y cinco farolillos (los cinco restaurantes).
-    g.lineStyle(5, 0xd8cdb2, 1);
+    g.lineStyle(5, 0xe8c9a8, 1);
     const pts = [[-50, 34], [-20, 12], [14, 26], [40, 0], [18, -30]];
     for (let i = 0; i < pts.length - 1; i++) g.lineBetween(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]);
     pts.forEach(([x, y], i) => {
@@ -383,7 +385,7 @@ export class MenuScene extends Phaser.Scene {
       const draw = (animate: boolean) => {
         const on = settings()[tg.key];
         track.clear();
-        track.fillStyle(on ? 0x4f8a5a : COLORS.starOff, 1);
+        track.fillStyle(on ? COLORS.green : COLORS.starOff, 1);
         track.fillRoundedRect(-50, -30, 100, 60, 30);
         const x = on ? 20 : -20;
         if (animate) this.tweens.add({ targets: knob, x, duration: 160, ease: 'Back.easeOut' });

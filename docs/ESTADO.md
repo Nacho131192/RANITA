@@ -18,6 +18,7 @@
 | Mecánicas | Plato giratorio, plato giratorio alterno, varios clientes (hasta 3), toro (pieza de oro opcional), campana de cristal, itamae (filtro pescado/no pescado), wasabi (retrasa), tabla del itamae (salmón ↔ atún), campanilla (gira un plato lejano) |
 | Ritmo | Una novedad cada 5 mesas hasta la 40, con mesas de práctica entre medias; desde la 41, al menos 2 mecánicas por mesa y sin repetir combinación seguida |
 | Restaurantes | El mercado (1–20), Barra del barrio (21–40), Casa de té del jardín (41–60), Izakaya de noche (61–80), El onsen nevado (81–100) |
+| Estilo | Mochi kawaii: pastel, contorno color cacao, clientes mochi de frente y sushi con cara en platos de color. Letras Mochiy Pop One y Zen Maru Gothic (gratis, incluidas en el juego) |
 | Clientes | Tanaka, Kenta, Mika y la abuela Haru, que se turnan; 4 caras cada uno (esperando, boca abierta, masticando, ¡puaj!) |
 | Pantalla de juego | Comandas en una columna a la derecha (tablón de corcho); noren y colas de platos a la izquierda; clientes a la derecha del tablero; botones y consejos abajo. Movimiento de piezas a velocidad constante |
 | Pantallas | Menú (con la barra en marcha), restaurantes, mapa de cada restaurante (se desliza hacia la derecha), colección de noren, ajustes, plato del día |
@@ -40,7 +41,7 @@
 
 - Maqueta de la barra de sushi (https://claude.ai/artifact/5xF6CVwhbWUmLhnFhNce4L): horizontal, varios clientes, comanda de papel. Clientes: **Tanaka sí, Kenta sí, Mika no** (Haru se añadió después, sin votar). **Pendiente:** Mika se incluyó entre los clientes aunque tenía un «No»; preguntar si se quita, se rediseña o se deja.
 - **Estilo de los gráficos nuevos** (https://claude.ai/artifact/56BXt3dcf7EqHFzdSWCH9w): Tanaka dibujado en 10 estilos (manga, ukiyo-e, plano, mochi, línea clara, papel, tinta y acuarela, pixel, plastilina, risografía), con sus 4 caras. **Pendiente:** que Nacho elija; los votos se guardan en la página (`decisiones/estilos`). El código de la maqueta está en `maquetas/estilos-tanaka.src.html` (`index.html` lleva además el Tanaka actual incrustado). Luego se rehace con ese estilo todo el arte del juego (clientes, sushi, noren y fondos).
-- **Juego en estilo mochi** (https://claude.ai/artifact/8RNV3YDB2uA4DCk62Z54M5): Nacho eligió en el chat el estilo **mochi kawaii** (aunque en la página de estilos marcó la plastilina). Maqueta con pantalla de juego, los 4 clientes, sushi con platos de color, inicio, mesa completada e interfaz, en dos acabados (pastel con línea y plastilina) y sushi con o sin cara. Código en `maquetas/mochi.html`. Votos en `decisiones/mochi`. **Pendiente:** elegir acabado y caras; después, rehacer el arte del juego (`src/game/art.ts` y escenas).
+- **Juego en estilo mochi** (https://claude.ai/artifact/8RNV3YDB2uA4DCk62Z54M5): elegido **pastel con línea y sushi con cara**; Nacho aprobó todo lo demás. **Hecho (3 dic):** todo el juego pasado a ese estilo (clientes, sushi, tablero, cintas, platos giratorios, comandas, botones, ventanas, menú, fondos y letras). Código de la maqueta en `maquetas/mochi.html`.
 - Estética de la rana (https://claude.ai/artifact/GaVyUU1wWo7RVgja3FiabT): ya descartada.
 - Seis temas (https://claude.ai/artifact/HCeRxGSh46LVwkufW92FFE): sin votos; se eligió el sushi por conversación.
 
@@ -57,12 +58,13 @@
 
 1. **Hecho (3 dic):** Nacho revisó el móvil: comandas legibles, velocidad perfecta, nada cortado. Se separaron las comandas del borde de arriba y se agrandaron los iconos de las comandas, las colas y las piezas. **Mika se queda**: se harán gráficos nuevos para todo el juego (ver la página de estilos).
 2. **Hecho (3 dic): niveles más difíciles y sin cintas de sobra.** Los compañeros de Nacho decían que a veces era demasiado fácil y que había cintas sin sentido. Ahora: tableros recortados a la medida del puzle, ninguna cinta por la que no pase nada, ningún noren que vaya directo a la cocina, más platos giratorios (2–3 en el restaurante 1, 3–4 en el 2, 3–5 en el 3, 4–5 en el 4 y 4–6 en el 5), una sola solución desde el restaurante 2, al menos un cruce de cintas y hay que cambiar 2 platos o más (3 desde el restaurante 4). El guardado pasa a la versión 4: el progreso empieza de nuevo y se conservan gotas, racha y ajustes. **Pendiente:** que Nacho y sus compañeros digan si ahora la dificultad está bien o se pasa.
-3. **Segunda prueba con 3–5 personas** sin explicarles nada (la hace el usuario). Fijarse en si entienden el juego en los primeros minutos, hasta qué mesa llegan, dónde se atascan y si piden «una más». Los cambios de tema y de ritmo no se han probado todavía con nadie.
-4. **Ajustar según la prueba:** dificultad, tutoriales que no se entiendan (vigilar el **wasabi**, que es el más sutil) y equilibrio de gotas y pistas.
-5. **Analítica básica** (GameAnalytics, gratis): en qué mesa abandona la gente y cuántos vuelven al día siguiente.
-6. **Pulido para publicar:** icono del juego, pantalla de carga, vídeo de 15 segundos para la ficha y ajustes finos de sonido y música, que siguen siendo los de la rana.
-7. **Publicar en CrazyGames** (gratis): el usuario crea la cuenta de desarrollador y envía el juego; se integra su código, lo que activa los anuncios con recompensa que ya están preparados. Empezar con su lanzamiento de prueba (unas 2 semanas) para medir.
-8. **Más adelante**, según los datos: mecánicas nuevas para los restaurantes 3 a 5 (ahora no traen novedades propias), más clientes, decoración de la barra y, si va bien, Google Play.
+3. **Hecho (3 dic): arte nuevo en estilo mochi** en todo el juego. **Pendiente:** que Nacho lo revise en el móvil. Quedan por pasar al estilo nuevo detalles menores: los dibujos de las tarjetas de restaurantes (pantalla «Restaurantes»), los nodos del mapa y el icono y la pantalla de carga.
+4. **Segunda prueba con 3–5 personas** sin explicarles nada (la hace el usuario). Fijarse en si entienden el juego en los primeros minutos, hasta qué mesa llegan, dónde se atascan y si piden «una más». Los cambios de tema y de ritmo no se han probado todavía con nadie.
+5. **Ajustar según la prueba:** dificultad, tutoriales que no se entiendan (vigilar el **wasabi**, que es el más sutil) y equilibrio de gotas y pistas.
+6. **Analítica básica** (GameAnalytics, gratis): en qué mesa abandona la gente y cuántos vuelven al día siguiente.
+7. **Pulido para publicar:** icono del juego, pantalla de carga, vídeo de 15 segundos para la ficha y ajustes finos de sonido y música, que siguen siendo los de la rana.
+8. **Publicar en CrazyGames** (gratis): el usuario crea la cuenta de desarrollador y envía el juego; se integra su código, lo que activa los anuncios con recompensa que ya están preparados. Empezar con su lanzamiento de prueba (unas 2 semanas) para medir.
+9. **Más adelante**, según los datos: mecánicas nuevas para los restaurantes 3 a 5 (ahora no traen novedades propias), más clientes, decoración de la barra y, si va bien, Google Play.
 
 ## Cosas que conviene saber al tocar el código
 

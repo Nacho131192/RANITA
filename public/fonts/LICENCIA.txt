@@ -1,0 +1,9 @@
+Letras incluidas en el juego:
+
+- Mochiy Pop One (Fontworks Inc.)
+- Zen Maru Gothic (Yoshimichi Ohira)
+
+Las dos se distribuyen con la licencia SIL Open Font License 1.1, que permite
+usarlas e incluirlas gratis en juegos y aplicaciones, también comerciales:
+https://openfontlicense.org
+Descargadas de Google Fonts (solo los caracteres latinos).
