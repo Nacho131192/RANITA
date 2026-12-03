@@ -22,10 +22,12 @@ export const WORLDS: World[] = [
     last: 20,
     intros: [
       { level: 1, mechanic: 'desvio' },
-      { level: 4, mechanic: 'alterno' },
-      { level: 6, mechanic: 'dosranas' },
+      { level: 3, mechanic: 'alterno' },
+      { level: 5, mechanic: 'dosranas' },
       { level: 7, mechanic: 'dorada' },
-      { level: 16, mechanic: 'caja' },
+      { level: 9, mechanic: 'caja' },
+      { level: 13, mechanic: 'filtro' },
+      { level: 17, mechanic: 'barro' },
     ],
   },
   {
@@ -34,12 +36,12 @@ export const WORLDS: World[] = [
     first: 21,
     last: 40,
     intros: [
-      { level: 21, mechanic: 'filtro' },
-      { level: 31, mechanic: 'barro' },
+      { level: 21, mechanic: 'seta' },
+      { level: 25, mechanic: 'campanilla' },
     ],
   },
-  { index: 2, key: 'bosque', first: 41, last: 60, intros: [{ level: 41, mechanic: 'seta' }] },
-  { index: 3, key: 'noche', first: 61, last: 80, intros: [{ level: 61, mechanic: 'campanilla' }] },
+  { index: 2, key: 'bosque', first: 41, last: 60, intros: [] },
+  { index: 3, key: 'noche', first: 61, last: 80, intros: [] },
   { index: 4, key: 'nieve', first: 81, last: 100, intros: [] },
 ];
 

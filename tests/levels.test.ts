@@ -5,7 +5,7 @@ import { analyze } from '../src/logic/solver';
 import type { Level } from '../src/logic/types';
 
 /** Primera aparición permitida de cada mecánica (su nivel tutorial). */
-const FIRST: Record<string, number> = { caja: 16, filtro: 21, barro: 31, seta: 41, campanilla: 61 };
+const FIRST: Record<string, number> = { caja: 9, filtro: 13, barro: 17, seta: 21, campanilla: 25 };
 
 function mechanicsOf(level: Level): string[] {
   const out = new Set<string>();

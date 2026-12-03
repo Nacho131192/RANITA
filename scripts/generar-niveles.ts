@@ -41,39 +41,24 @@ const tier = (name: string, seed: number, count: number, params: Partial<GenPara
   params: { ...BASE, ...EASY, switches: [2, 3], ...params } as GenParams,
 });
 
+const ALL: Partial<GenParams> = { filters: [0, 1], boxes: [0, 1], muds: [0, 1], mushrooms: [0, 1], bells: [0, 1] };
+
 const TIERS: Tier[] = [
-  // Mundo 1 · La charca (1–20). Tutoriales 1–12 y 16 (caja).
-  tier('Charca: lo básico (13–15)', 101, 3, {}),
-  tier('Charca: cajas (17–20)', 102, 4, { boxes: [1, 1], rows: [6, 8] }),
-  // Mundo 2 · El huerto (21–40). Tutoriales 21 (filtro) y 31 (barro).
-  tier('Huerto: filtros (22–30)', 201, 9, { ...MID, filters: [1, 1], boxes: [0, 1], switches: [2, 3] }),
-  tier('Huerto: barro (32–40)', 202, 9, { ...MID, dispensers: [2, 3], muds: [1, 1], filters: [0, 1], switches: [2, 3] }),
-  // Mundo 3 · El bosque de setas (41–60). Tutorial 41 (seta).
-  tier('Bosque: setas (42–51)', 301, 10, { ...MID, mushrooms: [1, 1], boxes: [0, 1], switches: [2, 3] }),
-  tier('Bosque: mezcla (52–60)', 302, 9, { ...MID, mushrooms: [1, 2], filters: [0, 1], muds: [0, 1], switches: [3, 4] }),
-  // Mundo 4 · Noche de luciérnagas (61–80). Tutorial 61 (campanilla).
-  tier('Noche: campanillas (62–71)', 401, 10, { ...MID, bells: [1, 1], switches: [2, 3] }),
-  tier('Noche: mezcla (72–80)', 402, 9, { ...MID, bells: [1, 2], mushrooms: [0, 1], boxes: [0, 1], switches: [3, 4] }),
-  // Mundo 5 · La charca nevada (81–100). Todo junto: el gran final.
-  tier('Nieve: todo junto (81–90)', 501, 10, {
-    ...HARD,
-    switches: [3, 4],
-    filters: [0, 1],
-    boxes: [0, 1],
-    muds: [0, 1],
-    mushrooms: [0, 1],
-    bells: [0, 1],
-  }),
-  tier('Nieve: maestros (91–100)', 502, 10, {
-    ...HARD,
-    maxSolutions: 1,
-    switches: [4, 5],
-    filters: [0, 2],
-    boxes: [0, 1],
-    muds: [0, 1],
-    mushrooms: [0, 1],
-    bells: [0, 1],
-  }),
+  // Mundo 1 · La charca (1–20). Tutoriales: desvío 1, alterno 3, dos ranas 5, dorada 7, caja 9, filtro 13, barro 17.
+  tier('Charca: cajas (10–12)', 101, 3, { boxes: [1, 1], rows: [6, 8] }),
+  tier('Charca: filtros (14–16)', 102, 3, { filters: [1, 1], boxes: [0, 1], rows: [6, 8] }),
+  tier('Charca: barro (18–20)', 103, 3, { ...MID, dispensers: [2, 3], muds: [1, 1], switches: [2, 3] }),
+  // Mundo 2 · El huerto (21–40). Tutoriales: seta 21, campanilla 25.
+  tier('Huerto: setas (22–24)', 201, 3, { ...MID, mushrooms: [1, 1], switches: [2, 3] }),
+  tier('Huerto: campanillas (26–30)', 202, 5, { ...MID, bells: [1, 1], switches: [2, 3] }),
+  tier('Huerto: mezcla (31–40)', 203, 10, { ...MID, ...ALL, switches: [2, 3], minSpecials: 1 }),
+  // Mundo 3 · El bosque de setas (41–60): todo mezclado, un poco más.
+  tier('Bosque: mezcla (41–60)', 301, 20, { ...MID, ...ALL, switches: [3, 4], minSpecials: 1 }),
+  // Mundo 4 · Noche de luciérnagas (61–80): dos mecánicas a la vez.
+  tier('Noche: dobles (61–80)', 401, 20, { ...MID, ...ALL, switches: [3, 4], altChance: 0.35, twoFrogsChance: 0.4, minSpecials: 2 }),
+  // Mundo 5 · La charca nevada (81–100). El gran final.
+  tier('Nieve: todo junto (81–90)', 501, 10, { ...HARD, ...ALL, switches: [3, 4], minSpecials: 2 }),
+  tier('Nieve: maestros (91–100)', 502, 10, { ...HARD, ...ALL, filters: [0, 2], maxSolutions: 1, switches: [4, 5], minSpecials: 2 }),
 ];
 
 /** Números de nivel libres (los manuales ya tienen el suyo). */

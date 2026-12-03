@@ -63,6 +63,8 @@ export interface GenParams {
   muds?: [number, number];
   mushrooms?: [number, number];
   bells?: [number, number];
+  /** Mínimo de mecánicas especiales (filtros, cajas, barro, setas, campanillas) por nivel. */
+  minSpecials?: number;
 }
 
 /** Casillas especiales que van en mitad de una bajada (letra del mapa → parámetro). */
@@ -184,6 +186,8 @@ export function generateLevel(rng: Rng, p: GenParams): Candidate | null {
     if (specialCount[ch] < (p[SPECIALS[ch]] ?? [0])[0]) return null;
   }
   const boxCount = specialCount.c;
+  const specialTotal = filterCount + Object.values(specialCount).reduce((a, b) => a + b, 0);
+  if (specialTotal < (p.minSpecials ?? 0)) return null;
 
   // Salidas: ranas y cestas.
   const ends: number[] = [];

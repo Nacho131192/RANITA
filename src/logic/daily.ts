@@ -28,35 +28,38 @@ function hash(s: string): number {
   return h >>> 0;
 }
 
+/** Nivel tutorial de cada mecánica: el reto solo la usa si el jugador ya ha pasado de ahí. */
+const LEARNED_AT = { caja: 9, filtro: 13, barro: 17, seta: 21, campanilla: 25, hoja: 81 };
+
 /**
- * Mecánicas que puede llevar el reto según hasta dónde ha llegado el jugador
- * (`world`: 0 = la charca … 4 = la nieve). Así nunca le sale algo que no conoce.
+ * Mecánicas que puede llevar el reto según el nivel por el que va el jugador
+ * (`level`: el primer nivel que le falta). Así nunca le sale algo que no conoce.
  */
-export function dailyParams(world: number): GenParams {
-  const on = (w: number): [number, number] => (world >= w ? [0, 1] : [0, 0]);
+export function dailyParams(level: number): GenParams {
+  const on = (m: keyof typeof LEARNED_AT): [number, number] => (level > LEARNED_AT[m] ? [0, 1] : [0, 0]);
   return {
-    kinds: world >= 4 ? ['mosca', 'mariquita', 'caracol', 'hoja'] : ['mosca', 'mariquita', 'caracol'],
+    kinds: level > LEARNED_AT.hoja ? ['mosca', 'mariquita', 'caracol', 'hoja'] : ['mosca', 'mariquita', 'caracol'],
     items: [3, 5],
     maxSolutions: 1,
     cols: [5, 7],
     rows: [6, 8],
     dispensers: [1, 3],
     switches: [3, 4],
-    altChance: 0.3,
-    twoFrogsChance: 0.35,
-    goldenChance: 0.5,
-    boxes: on(0),
-    filters: on(1),
-    muds: on(1),
-    mushrooms: on(2),
-    bells: on(3),
+    altChance: level > 3 ? 0.3 : 0,
+    twoFrogsChance: level > 5 ? 0.35 : 0,
+    goldenChance: level > 7 ? 0.5 : 0,
+    boxes: on('caja'),
+    filters: on('filtro'),
+    muds: on('barro'),
+    mushrooms: on('seta'),
+    bells: on('campanilla'),
   };
 }
 
 /** El nivel del día. Busca uno de dificultad media (ni regalado ni durísimo). */
-export function dailyLevelData(key: string, world: number): LevelData {
+export function dailyLevelData(key: string, level: number): LevelData {
   const rng = new Rng(hash(`antojitos:${key}`));
-  const p = dailyParams(world);
+  const p = dailyParams(level);
   let fallback: LevelData | null = null;
   for (let i = 0; i < 60000; i++) {
     const cand = generateLevel(rng, p);
@@ -68,6 +71,6 @@ export function dailyLevelData(key: string, world: number): LevelData {
   return { ...fallback, id: DAILY_ID };
 }
 
-export function dailyLevel(key: string, world: number): Level {
-  return parseLevel(dailyLevelData(key, world));
+export function dailyLevel(key: string, level: number): Level {
+  return parseLevel(dailyLevelData(key, level));
 }

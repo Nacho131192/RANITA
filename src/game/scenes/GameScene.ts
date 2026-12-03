@@ -107,8 +107,9 @@ export class GameScene extends Phaser.Scene {
     this.daily = !!data.daily;
     if (this.daily) {
       // El reto del día usa las mecánicas del mundo al que ha llegado el jugador.
-      this.worldIndex = worldOf(nextLevel(TOTAL_LEVELS)).index;
-      this.level = dailyLevel(dateKey(), this.worldIndex);
+      const reached = nextLevel(TOTAL_LEVELS);
+      this.worldIndex = worldOf(reached).index;
+      this.level = dailyLevel(dateKey(), reached);
     } else {
       this.level = LEVELS.find((l) => l.id === data.levelId) ?? LEVELS[0];
       this.worldIndex = worldOf(this.level.id).index;
