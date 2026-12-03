@@ -1,6 +1,7 @@
 // El armario de Rani: sombreros que se ganan jugando (sin compras ni prisas).
 import { WORLDS } from '../levels/mundos';
-import { dailyCount, isDone, load, totalStars } from './storage';
+import { STREAK_HATS } from '../logic/economy';
+import { dailyCount, isDone, load, streak, totalStars } from './storage';
 import type { StringKey } from './i18n';
 
 export type HatId =
@@ -13,7 +14,10 @@ export type HatId =
   | 'lana'
   | 'hoja'
   | 'chef'
-  | 'corona';
+  | 'corona'
+  | 'girasol'
+  | 'arcoiris'
+  | 'luna';
 
 export interface Hat {
   id: HatId;
@@ -38,6 +42,8 @@ export const HATS: Hat[] = [
   { id: 'gorro', how: 'how_world', world: 3, unlocked: worldDone(3) },
   { id: 'lana', how: 'how_world', world: 4, unlocked: worldDone(4) },
   { id: 'corona', how: 'how_stars', n: 250, unlocked: () => totalStars() >= 250 },
+  // Hitos de racha (cuenta la mejor racha, así no se pierden).
+  ...STREAK_HATS.map((s) => ({ id: s.hat as HatId, how: 'how_streak' as StringKey, n: s.days, unlocked: () => streak().best >= s.days })),
 ];
 
 export function unlockedHats(): HatId[] {

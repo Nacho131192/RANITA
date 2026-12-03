@@ -5,7 +5,22 @@ import { newHats } from '../collection';
 import { Frog } from '../Frog';
 import { drawHat } from '../hats';
 import { t } from '../i18n';
-import { currentHat, dailyCount, dailyDoneToday, nextLevel, resetProgress, setSetting, settings, totalStars, worldSeen } from '../storage';
+import { CALENDAR, LEAF_COST, MAX_LEAVES, checkStreak } from '../../logic/economy';
+import { dateKey } from '../../logic/daily';
+import {
+  buyLeaf,
+  claimToday,
+  currentHat,
+  dailyDoneToday,
+  drops,
+  nextLevel,
+  resetProgress,
+  setSetting,
+  settings,
+  streak,
+  totalStars,
+  worldSeen,
+} from '../storage';
 import { drawStar, ING_SIZE } from '../textures';
 import { COLORS, TEXT, W, textStyle } from '../theme';
 import { Button, chip, goTo, iconButton, openModal, secondaryButton, Tile } from '../ui';
@@ -15,8 +30,174 @@ import { ambient, hex, themeOf, worldBackground } from '../worlds';
 const LOGO_COLORS = [0xff8a65, 0xffc83d, 0x7fcf6a, 0x5fc2bd, 0xff9fb0, 0x8fa4ff];
 
 export class MenuScene extends Phaser.Scene {
+  private dropsChip!: Phaser.GameObjects.Container;
+  private streakChip!: Phaser.GameObjects.Container;
+
   constructor() {
     super('Menu');
+  }
+
+  /** Pastilla con una imagen y un número; se puede tocar. */
+  private iconChip(x: number, key: string, text: string, onTap: () => void) {
+    const c = chip(this, x, 66, () => undefined, text);
+    c.add(this.add.image(-2, 0, key).setScale(0.48));
+    c.setSize(150, 64).setInteractive({ useHandCursor: true });
+    c.on('pointerup', () => {
+      audio.click();
+      onTap();
+    });
+    return c;
+  }
+
+  private setChip(c: Phaser.GameObjects.Container, text: string) {
+    (c.list[2] as Phaser.GameObjects.Text).setText(text);
+    this.tweens.add({ targets: c, scale: { from: 1.25, to: 1 }, duration: 300, ease: 'Back.easeOut' });
+  }
+
+  // ---------------------------------------------------------------- Regalo diario y racha
+
+  /** Ventana del regalo diario: calendario de 7 días, racha y hojas de descanso. */
+  private openGift() {
+    const s = streak();
+    const today = dateKey();
+    const check = checkStreak(s, today);
+    const claimed = check.kind === 'claimed';
+    // Casillas ya recogidas en la semana actual y la que toca hoy.
+    const base = claimed ? s.count - 1 : check.kind === 'continue' || check.kind === 'saved' ? s.count : 0;
+    const todayIdx = base % CALENDAR.length;
+    const shownCount = claimed ? s.count : base;
+
+    const { box, close } = openModal(this, 640, 980);
+    box.add(this.add.text(0, -430, t('giftTitle'), textStyle(50)).setOrigin(0.5));
+    const flame = this.add.image(-120, -362, 'flame').setScale(0.6);
+    const streakText = this.add.text(-84, -362, shownCount === 1 ? t('streakOne') : t('streakDays', { n: shownCount }), textStyle(32, '#d9603a')).setOrigin(0, 0.5);
+    box.add([flame, streakText]);
+    this.tweens.add({ targets: flame, scaleY: 0.68, duration: 400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+
+    let msg = '';
+    if (check.kind === 'saved') msg = t('streakSaved');
+    if (check.kind === 'lost' && check.previous > 1) msg = t('streakLost', { n: s.best });
+    if (msg) box.add(this.add.text(0, -308, msg, { ...textStyle(22, TEXT.soft), wordWrap: { width: 560 } }).setOrigin(0.5));
+
+    // Calendario: 4 arriba y 3 abajo (el 7.º, más grande).
+    const cells: Phaser.GameObjects.Container[] = [];
+    CALENDAR.forEach((amount, i) => {
+      const big = i === 6;
+      const row = i < 4 ? 0 : 1;
+      const x = row === 0 ? (i - 1.5) * 136 : [-185, -49, 136][i - 4];
+      const y = row === 0 ? -190 : -40;
+      const w = big ? 220 : 122;
+      const h = 132;
+      const c = this.add.container(x, y);
+      const done = i < todayIdx || (claimed && i === todayIdx);
+      const isToday = i === todayIdx;
+      const g = this.add.graphics();
+      g.fillStyle(big ? 0xd9a838 : 0xe0d8c8, 1);
+      g.fillRoundedRect(-w / 2, -h / 2 + 6, w, h, 22);
+      g.fillStyle(big ? 0xfff0b8 : done ? 0xeaf6e2 : 0xffffff, 1);
+      g.fillRoundedRect(-w / 2, -h / 2, w, h, 22);
+      if (isToday && !claimed) {
+        g.lineStyle(6, COLORS.gold, 1);
+        g.strokeRoundedRect(-w / 2, -h / 2, w, h, 22);
+      }
+      c.add(g);
+      c.add(this.add.text(0, -h / 2 + 20, t('dayN', { n: i + 1 }), textStyle(20, TEXT.soft)).setOrigin(0.5));
+      if (big) {
+        c.add(this.add.image(-40, 10, 'drop').setScale(0.75));
+        c.add(this.add.image(40, 14, 'leaf').setScale(0.55));
+      } else c.add(this.add.image(0, 4, 'drop').setScale(0.55).setAlpha(done ? 0.45 : 1));
+      c.add(this.add.text(0, h / 2 - 22, `${amount}`, textStyle(24, done ? TEXT.soft : TEXT.dark)).setOrigin(0.5));
+      if (done) {
+        const ok = this.add.graphics();
+        ok.fillStyle(COLORS.frog, 1);
+        ok.fillCircle(w / 2 - 18, -h / 2 + 18, 16);
+        ok.lineStyle(5, 0xffffff, 1);
+        ok.beginPath();
+        ok.moveTo(w / 2 - 26, -h / 2 + 18);
+        ok.lineTo(w / 2 - 19, -h / 2 + 25);
+        ok.lineTo(w / 2 - 9, -h / 2 + 11);
+        ok.strokePath();
+        c.add(ok);
+      }
+      if (isToday && !claimed) this.tweens.add({ targets: c, scale: 1.06, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      box.add(c);
+      cells.push(c);
+    });
+
+    // Hojas de descanso.
+    const leavesY = 100;
+    const leafLine = this.add.text(-250, leavesY, t('leaves', { n: s.leaves, m: MAX_LEAVES }), textStyle(26)).setOrigin(0, 0.5);
+    box.add([this.add.image(-280, leavesY, 'leaf').setScale(0.5), leafLine]);
+    box.add(this.add.text(-250, leavesY + 50, t('leafHelp'), { ...textStyle(19, TEXT.soft, false), wordWrap: { width: 300 }, align: 'left' }).setOrigin(0, 0.5));
+    const buy = secondaryButton(this, 175, leavesY + 30, t('buyLeaf', { n: LEAF_COST }), () => {
+      if (streak().leaves >= MAX_LEAVES) return;
+      if (!buyLeaf()) {
+        this.tweens.add({ targets: buy, x: buy.x + 8, duration: 50, yoyo: true, repeat: 3 });
+        audio.yuck();
+        return;
+      }
+      audio.golden();
+      leafLine.setText(t('leaves', { n: streak().leaves, m: MAX_LEAVES }));
+      this.setChip(this.dropsChip, `${drops()}`);
+    }, 250);
+    buy.label.setFontSize(22).setX(-12);
+    buy.add(this.add.image(buy.label.width / 2 + 6, -4, 'drop').setScale(0.3));
+    if (s.leaves >= MAX_LEAVES) buy.setAlpha(0.5);
+    box.add(buy);
+
+    box.add(this.add.text(0, 215, t('streakHatsInfo'), { ...textStyle(21, TEXT.soft), wordWrap: { width: 560 } }).setOrigin(0.5));
+    box.add(this.add.text(0, 248, t('streakBest', { n: Math.max(s.best, shownCount) }), textStyle(19, TEXT.soft, false)).setOrigin(0.5));
+
+    const btnY = 345;
+    if (claimed) {
+      box.add(this.add.text(0, 290, t('comeBack', { n: (todayIdx + 1) % CALENDAR.length + 1 }), textStyle(22, TEXT.soft)).setOrigin(0.5));
+      box.add(new Button(this, 0, btnY + 20, t('close'), { width: 300, height: 100, size: 40, onClick: close }));
+      return;
+    }
+    const claimBtn = new Button(this, 0, btnY + 20, t('claim'), {
+      width: 360,
+      height: 110,
+      size: 46,
+      onClick: () => {
+        const r = claimToday();
+        claimBtn.disableInteractive();
+        const cell = cells[todayIdx];
+        audio.win();
+        // Las gotas vuelan hasta el contador.
+        for (let k = 0; k < 8; k++) {
+          const d = this.add.image(W / 2 + cell.x, this.scale.height / 2 + cell.y, 'drop').setScale(0.4).setDepth(300);
+          this.tweens.add({
+            targets: d,
+            x: this.dropsChip.x - 2,
+            y: this.dropsChip.y,
+            scale: 0.25,
+            delay: k * 70,
+            duration: 650,
+            ease: 'Cubic.easeIn',
+            onComplete: () => d.destroy(),
+          });
+        }
+        this.time.delayedCall(1200, () => {
+          this.setChip(this.dropsChip, `${drops()}`);
+          this.setChip(this.streakChip, `${r.streak.count}`);
+          close();
+          if (r.leafGift) this.toast(t('leafGift'));
+        });
+      },
+    });
+    claimBtn.pulse();
+    box.add(claimBtn);
+  }
+
+  private toast(text: string) {
+    const c = this.add.container(W / 2, 1010).setDepth(250);
+    const label = this.add.text(0, 0, text, textStyle(28, TEXT.white)).setOrigin(0.5);
+    const w = label.width + 60;
+    const bg = this.add.graphics();
+    bg.fillStyle(COLORS.text, 0.9);
+    bg.fillRoundedRect(-w / 2, -32, w, 64, 32);
+    c.add([bg, label]);
+    this.tweens.add({ targets: c, alpha: 0, delay: 2200, duration: 300, onComplete: () => c.destroy() });
   }
 
   create() {
@@ -27,9 +208,10 @@ export class MenuScene extends Phaser.Scene {
     ambient(this, world.index);
     audio.setWorld(world.index);
 
-    // Barra superior: estrellas, retos del día y ajustes.
-    chip(this, 66, 66, (g, x, y) => drawStar(g, x, y, 22, 10, COLORS.star), `${totalStars()}`);
-    chip(this, 236, 66, (g, x, y) => this.drawCalendar(g, x, y, 0.42), `${dailyCount()}`);
+    // Barra superior: estrellas, gotas, racha y ajustes.
+    chip(this, 60, 66, (g, x, y) => drawStar(g, x, y, 22, 10, COLORS.star), `${totalStars()}`);
+    this.dropsChip = this.iconChip(214, 'drop', `${drops()}`, () => this.openGift());
+    this.streakChip = this.iconChip(384, 'flame', `${streak().count}`, () => this.openGift());
     const gear = iconButton(this, W - 66, 66, '', () => this.openSettings());
     gear.add(this.add.image(0, -3, 'gear').setScale(0.55));
     this.tweens.add({ targets: gear.list[gear.list.length - 1], angle: 360, duration: 12000, repeat: -1 });
@@ -87,6 +269,9 @@ export class MenuScene extends Phaser.Scene {
     if (fresh) wardrobe.setBadge(String(fresh));
 
     this.cameras.main.fadeIn(250, 255, 250, 240);
+
+    // Si hoy aún no ha recogido el regalo, se lo enseñamos (una vez al día, nunca más).
+    if (checkStreak(streak(), dateKey()).kind !== 'claimed') this.time.delayedCall(600, () => this.openGift());
   }
 
   /** Título con letras de colores que botan una detrás de otra. */

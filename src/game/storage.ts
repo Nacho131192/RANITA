@@ -1,5 +1,6 @@
 // Guardado de la partida y de los ajustes en el navegador (localStorage).
 import { dateKey } from '../logic/daily';
+import { DAILY_REWARD, FREE_HINTS_PER_DAY, HINT_COST, LEAF_COST, MAX_LEAVES, claimDay, newStreak, winReward, type Streak } from '../logic/economy';
 
 export interface SaveData {
   version: 2;
@@ -13,6 +14,12 @@ export interface SaveData {
   dailyDone: string[];
   /** Mundos cuya presentación ya se ha mostrado. */
   seenWorlds: number[];
+  /** Gotas de rocío (la moneda del juego). */
+  drops: number;
+  /** Pistas gratis usadas hoy. */
+  hints: { day: string; used: number };
+  /** Racha de días seguidos. */
+  streak: Streak;
 }
 
 const KEY = 'antojitos.save.v2';
@@ -28,6 +35,9 @@ function defaults(): SaveData {
     seenHats: ['ninguno'],
     dailyDone: [],
     seenWorlds: [],
+    drops: 30,
+    hints: { day: '', used: 0 },
+    streak: newStreak(),
   };
 }
 
@@ -65,10 +75,15 @@ export function starsOf(levelId: number): number {
   return load().stars[levelId] ?? 0;
 }
 
-export function recordStars(levelId: number, stars: number) {
+/** Guarda las estrellas y devuelve las gotas ganadas. */
+export function recordStars(levelId: number, stars: number): number {
   const data = load();
-  if (stars > (data.stars[levelId] ?? 0)) data.stars[levelId] = stars;
+  const prev = data.stars[levelId] ?? 0;
+  const reward = winReward(prev, stars);
+  if (stars > prev) data.stars[levelId] = stars;
+  data.drops += reward;
   save();
+  return reward;
 }
 
 /** Se desbloquea el nivel siguiente al último completado. */
@@ -112,6 +127,9 @@ export function resetProgress() {
   data.hat = 'ninguno';
   data.seenHats = ['ninguno'];
   data.seenWorlds = [];
+  data.drops = 30;
+  data.hints = { day: '', used: 0 };
+  data.streak = newStreak();
   save();
 }
 
@@ -121,11 +139,15 @@ export function dailyDoneToday(): boolean {
   return load().dailyDone.includes(dateKey());
 }
 
-export function recordDaily() {
+/** Marca el reto de hoy como hecho y devuelve las gotas ganadas (solo la primera vez). */
+export function recordDaily(): number {
   const data = load();
   const k = dateKey();
-  if (!data.dailyDone.includes(k)) data.dailyDone.push(k);
+  if (data.dailyDone.includes(k)) return 0;
+  data.dailyDone.push(k);
+  data.drops += DAILY_REWARD;
   save();
+  return DAILY_REWARD;
 }
 
 export function dailyCount(): number {
@@ -157,4 +179,67 @@ export function markWorldSeen(i: number) {
   const data = load();
   if (!data.seenWorlds.includes(i)) data.seenWorlds.push(i);
   save();
+}
+
+// ---------------------------------------------------------------- Gotas y pistas
+
+export function drops(): number {
+  return load().drops;
+}
+
+export function addDrops(n: number) {
+  load().drops += n;
+  save();
+}
+
+/** Pistas gratis que quedan hoy. */
+export function freeHintsLeft(): number {
+  const h = load().hints;
+  return h.day === dateKey() ? Math.max(0, FREE_HINTS_PER_DAY - h.used) : FREE_HINTS_PER_DAY;
+}
+
+/**
+ * Intenta pagar una pista: primero las gratis del día, luego con gotas.
+ * Devuelve cómo se pagó o null si no hay con qué.
+ */
+export function payHint(): 'free' | 'drops' | null {
+  const data = load();
+  const today = dateKey();
+  if (data.hints.day !== today) data.hints = { day: today, used: 0 };
+  if (data.hints.used < FREE_HINTS_PER_DAY) {
+    data.hints.used++;
+    save();
+    return 'free';
+  }
+  if (data.drops >= HINT_COST) {
+    data.drops -= HINT_COST;
+    save();
+    return 'drops';
+  }
+  return null;
+}
+
+// ---------------------------------------------------------------- Racha
+
+export function streak(): Streak {
+  return load().streak;
+}
+
+/** Recoge el regalo de hoy (si toca) y suma sus gotas. */
+export function claimToday() {
+  const data = load();
+  const r = claimDay(data.streak, dateKey());
+  data.streak = r.streak;
+  data.drops += r.drops;
+  save();
+  return r;
+}
+
+export function buyLeaf(): boolean {
+  const data = load();
+  if (data.drops < LEAF_COST || data.streak.leaves >= MAX_LEAVES) return false;
+  data.drops -= LEAF_COST;
+  data.streak.leaves++;
+  save();
+  return true;
 }

@@ -11,7 +11,9 @@ import { Frog, FROG_PALETTES } from '../Frog';
 import { t, type StringKey } from '../i18n';
 import { newHats } from '../collection';
 import { drawHat, hatMid } from '../hats';
-import { currentHat, dailyCount, isDone, nextLevel, recordDaily, recordStars } from '../storage';
+import { HINT_COST } from '../../logic/economy';
+import { ads } from '../ads';
+import { addDrops, currentHat, dailyCount, freeHintsLeft, isDone, nextLevel, payHint, recordDaily, recordStars } from '../storage';
 import { drawStar, ING_SIZE } from '../textures';
 import { COLORS, H, TEXT, W, textStyle } from '../theme';
 import { Button, goTo, iconButton, panel, secondaryButton } from '../ui';
@@ -88,6 +90,8 @@ export class GameScene extends Phaser.Scene {
   private goButton!: Button;
   private speedButton!: Button;
   private hintButton!: Button;
+  private hintBadge: Phaser.GameObjects.Container | null = null;
+  private reward = 0;
   private overlay: Phaser.GameObjects.Container | null = null;
   private tipBox: Phaser.GameObjects.Container | null = null;
   private hand: Phaser.GameObjects.Text | null = null;
@@ -460,6 +464,7 @@ export class GameScene extends Phaser.Scene {
   private drawControls() {
     this.goButton = new Button(this, W / 2, H - 100, t('go'), { width: 380, height: 112, size: 48, onClick: () => this.onGo() });
     this.hintButton = iconButton(this, 90, H - 100, '💡', () => this.useHint(), 96);
+    this.updateHintBadge();
     this.speedButton = iconButton(this, W - 90, H - 100, '»', () => this.toggleSpeed(), 96);
     this.speedButton.setVisible(false);
   }
@@ -554,6 +559,7 @@ export class GameScene extends Phaser.Scene {
 
   // ---------------------------------------------------------------- Pistas y velocidad
 
+  /** Pide una pista: gratis (3 al día), con gotas o, si no hay, viendo un anuncio. */
   private useHint() {
     if (this.phase !== 'plan' || this.overlay) return;
     const h = hint(this.level, this.switchState);
@@ -561,6 +567,17 @@ export class GameScene extends Phaser.Scene {
       this.toast(t('hintOk'));
       return;
     }
+    const paid = payHint();
+    if (!paid) {
+      this.noHintsDialog();
+      return;
+    }
+    if (paid === 'drops') this.toast(`-${HINT_COST} ${t('drops').toLowerCase()}`);
+    this.applyHint(h);
+  }
+
+  private applyHint(h: { switchId: number; state: number }) {
+    this.updateHintBadge();
     this.usedHint = true;
     this.switchState[h.switchId] = h.state;
     this.updateSwitchView(h.switchId, true);
@@ -569,6 +586,66 @@ export class GameScene extends Phaser.Scene {
     this.tweens.add({ targets: ring, scale: 1.3, alpha: 0, duration: 500, repeat: 2, onComplete: () => ring.destroy() });
     this.sparkles.explode(14, sv.x, sv.y);
     audio.golden();
+  }
+
+  /** Globito del botón de pista: pistas gratis que quedan o su precio en gotas. */
+  private updateHintBadge() {
+    this.hintBadge?.destroy();
+    const free = freeHintsLeft();
+    const c = this.add.container(this.hintButton.x + 40, this.hintButton.y - 44).setDepth(5);
+    const label = this.add.text(free ? 0 : 10, 0, free ? t('hintsLeft', { n: free }) : String(HINT_COST), textStyle(20, TEXT.white)).setOrigin(0.5);
+    const w = label.width + (free ? 22 : 44);
+    const bg = this.add.graphics();
+    bg.fillStyle(free ? COLORS.frogDark : 0x3f9fd9, 1);
+    bg.fillRoundedRect(-w / 2, -18, w, 36, 18);
+    c.add([bg, label]);
+    if (!free) c.add(this.add.image(-w / 2 + 16, 0, 'drop').setScale(0.28));
+    this.hintBadge = c;
+    c.setVisible(this.hintButton.visible);
+  }
+
+  /** Sin pistas gratis ni gotas: ofrecer un anuncio (si hay) o explicar cómo conseguir gotas. */
+  private noHintsDialog() {
+    const box = this.openOverlay(ads.available() ? 560 : 470);
+    box.add(this.add.text(0, -190, t('hintTitle'), textStyle(44)).setOrigin(0.5));
+    box.add(this.add.text(0, -100, t('noHints'), { ...textStyle(26), wordWrap: { width: 520 } }).setOrigin(0.5));
+    box.add(this.add.text(0, -10, t('earnDrops'), { ...textStyle(22, TEXT.soft, false), wordWrap: { width: 520 } }).setOrigin(0.5));
+    const closeOverlay = () => {
+      this.overlay?.destroy();
+      this.overlay = null;
+    };
+    let y = 100;
+    if (ads.available()) {
+      box.add(
+        new Button(this, 0, y, `▶ ${t('watchAd')}`, {
+          width: 420,
+          height: 100,
+          size: 34,
+          color: 0x3f9fd9,
+          edge: 0x2a76a8,
+          onClick: () => this.watchAd(() => {
+            closeOverlay();
+            const h = hint(this.level, this.switchState);
+            if (h) this.applyHint(h);
+          }),
+        }),
+      );
+      y += 115;
+    }
+    box.add(secondaryButton(this, 0, y, t('close'), closeOverlay, 260));
+  }
+
+  /** Muestra un anuncio con recompensa y llama a `onReward` si se ve entero. */
+  private watchAd(onReward: () => void) {
+    const cover = this.add.container(0, 0).setDepth(400);
+    cover.add(this.add.rectangle(W / 2, H / 2, W, H, 0x000000, 0.75).setInteractive());
+    if (ads.isTest()) cover.add(this.add.text(W / 2, H / 2, t('adPlaying'), textStyle(36, TEXT.white)).setOrigin(0.5));
+    audio.click();
+    void ads.rewarded().then((ok) => {
+      cover.destroy();
+      if (ok) onReward();
+      else this.toast(t('adFailed'));
+    });
   }
 
   private toggleSpeed() {
@@ -599,6 +676,7 @@ export class GameScene extends Phaser.Scene {
     this.sim = new Simulation(this.level, this.switchState);
     this.goButton.setText(t('stop')).setColors(COLORS.secondary, COLORS.panelEdge, TEXT.dark);
     this.hintButton.setVisible(false);
+    this.hintBadge?.setVisible(false);
     this.speedButton.setVisible(true);
     this.animateChevrons(true);
     this.startTimer();
@@ -657,6 +735,7 @@ export class GameScene extends Phaser.Scene {
     this.drawQueues();
     this.goButton.setText(t('go')).setColors(COLORS.primary, COLORS.primaryDark, TEXT.white);
     this.hintButton.setVisible(true);
+    this.hintBadge?.setVisible(true);
     this.speedButton.setVisible(false);
   }
 
@@ -910,8 +989,7 @@ export class GameScene extends Phaser.Scene {
     const stars = 1 + (this.level.hasGolden ? (golden ? 1 : 0) : this.usedHint ? 0 : 1) + (this.attempts === 0 ? 1 : 0);
     const before = new Set(newHats());
     const worldWasDone = !this.daily && isDone(WORLDS[this.worldIndex].last);
-    if (this.daily) recordDaily();
-    else recordStars(this.level.id, stars);
+    this.reward = this.daily ? recordDaily() : recordStars(this.level.id, stars);
     this.unlockedNow = newHats().filter((h) => !before.has(h));
     this.worldJustDone = !this.daily && !worldWasDone && this.level.id === WORLDS[this.worldIndex].last;
     this.time.delayedCall(500, () => {
@@ -950,7 +1028,7 @@ export class GameScene extends Phaser.Scene {
 
   private showWin(stars: number, golden: boolean) {
     const hasHat = this.unlockedNow.length > 0;
-    const box = this.openOverlay(hasHat ? 860 : 660);
+    const box = this.openOverlay(hasHat ? 960 : 720);
     if (hasHat) box.setY(H / 2 + 20);
     const last = !this.daily && this.level.id === LEVELS.length;
     const title = this.daily ? t('dailyWin') : last ? t('winAll') : this.worldJustDone ? t('worldDone') : t('win');
@@ -958,7 +1036,7 @@ export class GameScene extends Phaser.Scene {
     box.add(this.add.text(0, top, title, { ...textStyle(title.length > 16 ? 44 : 64), wordWrap: { width: 520 } }).setOrigin(0.5));
     if (hasHat) {
       // Sombrero nuevo: se enseña con su dibujo y un botón al armario.
-      const y = 150;
+      const y = 200;
       const g = this.add.graphics({ x: -150, y: y - hatMid(this.unlockedNow[0]) * 0.75 }).setScale(0.75);
       drawHat(g, this.unlockedNow[0]);
       box.add(this.add.circle(-150, y, 60, 0xfff3c4).setStrokeStyle(5, COLORS.gold));
@@ -995,9 +1073,10 @@ export class GameScene extends Phaser.Scene {
       }
     });
     void stars;
-    const by = hasHat ? 262 : 150;
+    const by = hasHat ? 312 : 200;
+    if (this.reward > 0) this.showReward(box, 92);
     if (this.daily) {
-      if (!hasHat) box.add(this.add.text(0, 72, t('dailyCount', { n: dailyCount() }), textStyle(26, TEXT.soft)).setOrigin(0.5));
+      if (!hasHat) box.add(this.add.text(0, 135, t('dailyCount', { n: dailyCount() }), textStyle(22, TEXT.soft)).setOrigin(0.5));
       box.add(new Button(this, 0, by + 20, t('menu'), { width: 380, height: 108, size: 46, onClick: () => this.leave('menu') }));
       box.add(secondaryButton(this, 0, by + 130, hasHat ? t('seeWardrobe') : t('replay'), () => (hasHat ? this.leave('wardrobe') : this.leave('daily')), 300));
       return;
@@ -1013,6 +1092,43 @@ export class GameScene extends Phaser.Scene {
     box.add(
       secondaryButton(this, 140, by + 115, hasHat ? t('wardrobe') : t('levels'), () => this.leave(hasHat ? 'wardrobe' : 'map'), 220),
     );
+  }
+
+  /** Gotas ganadas: cuenta hacia arriba y, si hay anuncios, botón para doblarlas. */
+  private showReward(box: Phaser.GameObjects.Container, y: number) {
+    const withAd = ads.available();
+    const x0 = withAd ? -120 : 0;
+    const icon = this.add.image(x0 - 40, y, 'drop').setScale(0.5);
+    const label = this.add.text(x0 - 10, y, '+0', textStyle(38, '#2a76a8')).setOrigin(0, 0.5);
+    box.add([icon, label]);
+    const counter = { n: 0 };
+    this.tweens.add({
+      targets: counter,
+      n: this.reward,
+      delay: 900,
+      duration: 700,
+      onUpdate: () => label.setText(t('dropsWon', { n: Math.round(counter.n) })),
+      onComplete: () => this.tweens.add({ targets: icon, scale: { from: 0.7, to: 0.5 }, duration: 250 }),
+    });
+    if (withAd) {
+      const btn = new Button(this, 130, y, `▶ x2`, {
+        width: 170,
+        height: 70,
+        size: 30,
+        color: 0x3f9fd9,
+        edge: 0x2a76a8,
+        onClick: () =>
+          this.watchAd(() => {
+            addDrops(this.reward);
+            this.reward *= 2;
+            label.setText(t('dropsWon', { n: this.reward }));
+            this.sparkles.explode(14, W / 2 + x0, H / 2 + y);
+            audio.golden();
+            btn.destroy();
+          }),
+      });
+      box.add(btn);
+    }
   }
 
   private showFail(reason: FailReason) {

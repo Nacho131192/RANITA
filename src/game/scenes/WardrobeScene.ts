@@ -31,9 +31,9 @@ export class WardrobeScene extends Phaser.Scene {
     this.add.text(W / 2, 66, t('wardrobeTitle'), textStyle(46, th.ink)).setOrigin(0.5);
 
     // Rani en su nenúfar, como en un probador.
-    this.add.ellipse(W / 2, 430, 420, 120, 0xffffff, th.dark ? 0.12 : 0.45);
-    this.add.image(W / 2, 400, 'lilypad').setScale(2.1, 0.9);
-    this.frog = new Frog(this, W / 2, 320).setScale(1.5);
+    this.add.ellipse(W / 2, 380, 380, 110, 0xffffff, th.dark ? 0.12 : 0.45);
+    this.add.image(W / 2, 355, 'lilypad').setScale(1.9, 0.8);
+    this.frog = new Frog(this, W / 2, 285).setScale(1.35);
     this.frog.setHat(currentHat());
     this.sparkles = this.add.particles(0, 0, 'sparkle', {
       speed: { min: 80, max: 260 },
@@ -46,15 +46,15 @@ export class WardrobeScene extends Phaser.Scene {
     const fresh = newHats();
     markHatsSeen(HATS.filter((h) => h.unlocked()).map((h) => h.id));
 
-    const cols = 3;
-    const cw = 206;
-    const ch = 176;
+    const cols = 4;
+    const cw = 162;
+    const ch = 164;
     HATS.forEach((hat, i) => {
       const col = i % cols;
       const row = Math.floor(i / cols);
       const inRow = Math.min(cols, HATS.length - row * cols);
       const x = W / 2 + (col - (inRow - 1) / 2) * (cw + 14);
-      const y = 610 + row * (ch + 14);
+      const y = 530 + row * (ch + 12);
       this.card(hat, x, y, cw, ch, fresh.includes(hat.id));
     });
     this.refresh();
@@ -70,7 +70,7 @@ export class WardrobeScene extends Phaser.Scene {
     bg.fillStyle(unlocked ? COLORS.panel : 0xece6da, 1);
     bg.fillRoundedRect(-w / 2, -h / 2, w, h, 28);
     const frame = this.add.graphics();
-    const art = this.add.graphics({ x: 0, y: -22 - hatMid(hat.id) * 0.7 }).setScale(0.7);
+    const art = this.add.graphics({ x: 0, y: -26 - hatMid(hat.id) * 0.58 }).setScale(0.58);
     drawHat(art, hat.id);
     if (hat.id === 'ninguno') {
       art.lineStyle(8, 0xd8d2c4, 1);
@@ -78,11 +78,11 @@ export class WardrobeScene extends Phaser.Scene {
       art.lineBetween(-24, 4, 24, -44);
     }
     if (!unlocked) art.setAlpha(0.18);
-    const name = this.add.text(0, h / 2 - 50, t(`hat_${hat.id}` as never), textStyle(22, unlocked ? TEXT.dark : TEXT.soft)).setOrigin(0.5);
+    const name = this.add.text(0, h / 2 - 52, t(`hat_${hat.id}` as never), { ...textStyle(19, unlocked ? TEXT.dark : TEXT.soft), wordWrap: { width: w - 12 } }).setOrigin(0.5);
     const how = t(hat.how, { n: hat.n ?? 0, w: hat.world !== undefined ? t(`world_${WORLDS[hat.world].key}`) : '' });
-    const tag = this.add.text(0, h / 2 - 22, unlocked ? '' : how, { ...textStyle(16, TEXT.soft, false), wordWrap: { width: w - 20 } }).setOrigin(0.5);
+    const tag = this.add.text(0, h / 2 - 20, unlocked ? '' : how, { ...textStyle(14, TEXT.soft, false), wordWrap: { width: w - 14 } }).setOrigin(0.5);
     c.add([bg, frame, art, name, tag]);
-    if (!unlocked) c.add(this.add.image(w / 2 - 30, -h / 2 + 30, 'lock').setScale(0.4));
+    if (!unlocked) c.add(this.add.image(w / 2 - 24, -h / 2 + 24, 'lock').setScale(0.34));
     if (isNew) {
       const b = this.add.text(-w / 2 + 14, -h / 2 + 12, t('new'), textStyle(18, TEXT.white)).setBackgroundColor(hex(COLORS.danger)).setPadding(8, 4, 8, 4);
       c.add(b);
@@ -98,7 +98,7 @@ export class WardrobeScene extends Phaser.Scene {
       setHat(hat.id);
       this.frog.setHat(hat.id);
       this.frog.celebrate();
-      this.sparkles.explode(16, W / 2, 230);
+      this.sparkles.explode(16, W / 2, 200);
       audio.golden();
       vibrate(10);
       this.time.delayedCall(800, () => this.frog.setMood('idle'));
@@ -116,7 +116,7 @@ export class WardrobeScene extends Phaser.Scene {
       frame.clear();
       if (hat.id === worn) {
         frame.lineStyle(7, COLORS.frog, 1);
-        frame.strokeRoundedRect(-103, -88, 206, 176, 28);
+        frame.strokeRoundedRect(-81, -82, 162, 164, 28);
         tag.setText(t('wearing')).setColor('#3a9a3a');
       } else if (hat.unlocked()) {
         tag.setText('');

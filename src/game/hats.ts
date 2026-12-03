@@ -156,13 +156,64 @@ export function drawHat(g: Phaser.GameObjects.Graphics, id: HatId | string) {
       for (const [x, y] of [[-40, -46], [0, -56], [40, -46]]) g.fillCircle(x, y, 4);
       break;
     }
+    case 'girasol': {
+      // Girasol grande de lado, como una horquilla.
+      g.lineStyle(6, 0x5fae55, 1);
+      g.lineBetween(20, 0, 10, -26);
+      g.fillStyle(0xf2b428, 1);
+      for (let k = 0; k < 12; k++) {
+        const a = (k / 12) * Math.PI * 2;
+        g.fillEllipse(0 + Math.cos(a) * 28, -40 + Math.sin(a) * 28, 22, 22);
+      }
+      g.fillStyle(0xffd45e, 1);
+      for (let k = 0; k < 12; k++) {
+        const a = (k / 12) * Math.PI * 2 + 0.26;
+        g.fillCircle(Math.cos(a) * 24, -40 + Math.sin(a) * 24, 9);
+      }
+      g.fillStyle(0x8a5a2c, 1);
+      g.fillCircle(0, -40, 18);
+      g.fillStyle(0x6a4220, 1);
+      for (const [x, y] of [[-6, -44], [6, -38], [-2, -34], [8, -46]]) g.fillCircle(x, y, 3);
+      break;
+    }
+    case 'arcoiris': {
+      const cols = [0xff6b6b, 0xffa94d, 0xffe066, 0x8ce99a, 0x74c0fc, 0xb197fc];
+      cols.forEach((c, i) => {
+        g.lineStyle(7, c, 1);
+        g.beginPath();
+        g.arc(0, 10, 58 - i * 7, Math.PI, 0, false);
+        g.strokePath();
+      });
+      g.fillStyle(0xffffff, 1);
+      for (const x of [-56, 56]) {
+        g.fillCircle(x, 6, 14);
+        g.fillCircle(x - 12, 10, 10);
+        g.fillCircle(x + 12, 10, 10);
+      }
+      break;
+    }
+    case 'luna': {
+      g.fillStyle(0xd9a838, 1);
+      g.fillRoundedRect(-50, -10, 100, 14, 7);
+      g.fillStyle(0xffe680, 0.35);
+      g.fillCircle(0, -46, 40);
+      g.fillStyle(0xfff3b0, 1);
+      g.fillCircle(0, -46, 28);
+      g.fillStyle(0xffd45e, 1);
+      g.fillCircle(12, -54, 24);
+      g.fillStyle(0xfff3b0, 1);
+      g.fillCircle(-6, -46, 24);
+      g.fillStyle(0xffffff, 1);
+      for (const [x, y, r] of [[-38, -30, 5], [36, -24, 4], [30, -70, 4], [-30, -64, 3]]) g.fillCircle(x, y, r);
+      break;
+    }
     default:
       break;
   }
 }
 
 /** Altura del centro de cada dibujo (para centrarlo en una ficha o un círculo). */
-const HAT_MID: Record<string, number> = { lazo: -7, flores: -6, paja: -15, seta: -21, gorro: -38, lana: -35, hoja: -26, chef: -43, corona: -28 };
+const HAT_MID: Record<string, number> = { lazo: -7, flores: -6, paja: -15, seta: -21, gorro: -38, lana: -35, hoja: -26, chef: -43, corona: -28, girasol: -40, arcoiris: -22, luna: -44 };
 
 export function hatMid(id: string): number {
   return HAT_MID[id] ?? -20;

@@ -106,7 +106,7 @@
 ### 3.2 Meta-progresión y retención
 - [x] 🤖 Mapa o lista de niveles con estrellas (1–3 según el rendimiento).
 - [x] 🤖 Sistema de colección o decoración para la mascota. *(Armario con 10 sombreros)*
-- [x] 🤖 **Reto diario** (mismo nivel para todos cada día). *(Se cuentan los días jugados; no hay racha que se pierda)*
+- [x] 🤖 **Reto diario** (mismo nivel para todos cada día). *(Más racha de días seguidos con hojas de descanso y regalo diario: ver `docs/ECONOMIA.md`)*
 - [x] 🤖 Guardado de la partida (localStorage en la web; más adelante, en el dispositivo con copia en la nube opcional).
 - [x] 🤖 Ajustes: sonido, música, vibración, idioma y reiniciar progreso.
 

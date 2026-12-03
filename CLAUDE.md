@@ -9,5 +9,6 @@ Puzle móvil cozy (Phaser 3 + TypeScript + Vite). El usuario habla español y no
 - Comprobaciones: `npm run typecheck` y `npm test`.
 - Probar en el navegador: `npm run dev` y `?nivel=N` (nivel), `?reto` (reto del día), `?mundo=N` (mapa) o `?escena=Wardrobe` (cualquier pantalla). Si el panel del navegador está oculto, Phaser no avanza: usa `game.step(t, 16)` desde la consola para avanzar el tiempo (`window.game` está expuesto).
 - Arte dibujado con código: `src/game/textures.ts`, sombreros en `src/game/hats.ts`, fondos y colores de cada mundo en `src/game/worlds.ts`. Sonidos sintetizados en `src/game/audio.ts`. Guardado en `src/game/storage.ts` (versión 2).
+- Economía (gotas, pistas, racha, anuncios con recompensa): `docs/ECONOMIA.md`; reglas en `src/logic/economy.ts`, anuncios en `src/game/ads.ts` (`?anuncios=prueba` para probar).
 - Textos de la interfaz en `src/game/i18n.ts` (es/en), nunca escritos a mano en las escenas.
 - Publicación: el usuario autoriza subir siempre a `main` directamente (cada push a `main` publica en GitHub Pages: https://nacho131192.github.io/RANITA/). Si la sesión trabaja en otra rama, sube también a `main` cuando la entrega esté verificada. Autor de commits: Nacho131192 con su email noreply de GitHub.
