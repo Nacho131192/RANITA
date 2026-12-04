@@ -1,6 +1,6 @@
 // Uso: npx vite-node scripts/portadas-crazygames.ts <carpeta>  (luego se pasan a PNG con Playwright).
 // Genera el SVG de las portadas de CrazyGames (se rasterizan con Playwright).
-import { customerSvg, pieceSvg, norenSvg, accessorySvg, ACCESSORIES, INK } from '../src/game/art';
+import { customerSvg, pieceSvg, accessorySvg, ACCESSORIES, INK } from '../src/game/art';
 import { writeFileSync } from 'node:fs';
 const inner = (s: string) => s.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
 const vb = (s: string) => s.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
