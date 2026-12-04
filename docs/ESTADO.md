@@ -65,6 +65,8 @@
 
 - **4 dic: pantalla de juego más grande** (lo pidió Nacho tras probarlo con compañeros): tablero hasta un ~5 % mayor (mejor uso del margen de arriba y abajo y algo menos de hueco para los clientes), comandas con piezas más grandes (hasta 70 px, 2–3 por fila), colas de los noren con 2 piezas por fila (más grandes; pasan a 3–4 por fila solo si no caben) y el farolillo del fondo, que estorbaba en medio, colgado en la esquina de arriba a la derecha, encima de las comandas.
 
+- **4 dic: tutoriales más claros.** En las mesas que estrenan algo (1, 5, 10, 15, 20, 25, 30, 35 y 40) sale primero una tarjeta grande «¡Novedad!» con el dibujo del elemento, su nombre y qué hace (`learn_*` en `i18n.ts`); hay que pulsar «¡Entendido!» para jugar. Luego una mano y un aro dorado que late señalan el elemento en el tablero, y el consejo de abajo es más grande (letra 24, con el dibujo al lado), con los mismos colores.
+
 ## Siguientes pasos (en este orden)
 
 Lista acordada con Nacho el 3 de diciembre. Lo ya hecho este día: revisión en el móvil, niveles más difíciles sin cintas de sobra, arte mochi con clientes animados, tienda con gotas, misiones del día, bote de propinas, oferta del día y el arreglo de la mesa 7 (los clientes tapaban las cocinas).

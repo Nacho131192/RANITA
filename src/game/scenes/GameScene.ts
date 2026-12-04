@@ -18,7 +18,7 @@ import { addDrops, adornos, bonusHints, missions, recordEvent, currentNoren, dai
 import { ING_SIZE } from '../textures';
 import { COLORS, H, TEXT, W, displayStyle, textStyle } from '../theme';
 import { Button, goTo, iconButton, panel, secondaryButton } from '../ui';
-import { ambient, LINK_COLORS, playerTheme, worldBackground, type WorldTheme } from '../worlds';
+import { ambient, LINK_COLORS, mechanicIcon, playerTheme, worldBackground, type WorldTheme } from '../worlds';
 
 type Phase = 'plan' | 'run' | 'end';
 
@@ -125,6 +125,7 @@ export class GameScene extends Phaser.Scene {
   private overlay: Phaser.GameObjects.Container | null = null;
   private tipBox: Phaser.GameObjects.Container | null = null;
   private hand: Phaser.GameObjects.Image | null = null;
+  private tutorialRing: Phaser.GameObjects.Arc | null = null;
   private sparkles!: Phaser.GameObjects.Particles.ParticleEmitter;
   private hearts!: Phaser.GameObjects.Particles.ParticleEmitter;
   private confetti!: Phaser.GameObjects.Particles.ParticleEmitter;
@@ -167,6 +168,7 @@ export class GameScene extends Phaser.Scene {
     this.overlay = null;
     this.tipBox = null;
     this.hand = null;
+    this.tutorialRing = null;
   }
 
   create() {
@@ -556,7 +558,11 @@ export class GameScene extends Phaser.Scene {
     this.updateSwitchView(id, true);
     audio.plate();
     vibrate(8);
-    if (this.level.id === 1 && this.hand) this.pointHandAt(this.goButton.x, this.goButton.y - 20, 'tip_go');
+    if (this.level.id === 1 && this.hand) {
+      this.tutorialRing?.destroy();
+      this.tutorialRing = null;
+      this.pointHandAt(this.goButton.x, this.goButton.y - 20, 'tip_go');
+    }
   }
 
   /** Lo que saldrá de cada noren, en fila a su izquierda (el primero, el más cercano). */
@@ -634,49 +640,150 @@ export class GameScene extends Phaser.Scene {
 
   // ---------------------------------------------------------------- Tutorial y consejos
 
+  /**
+   * Mesas donde se estrena algo: primero una tarjeta grande que explica la novedad (hay que
+   * cerrarla para jugar); después, la mano y un aro que late señalan el elemento en el tablero,
+   * y el consejo se queda abajo.
+   */
   private showTutorial() {
     if (this.daily) return;
     const mech = introAt(this.level.id);
     if (!mech) return;
-    const key = TIPS[mech];
-    if (this.level.id === 1) {
-      const sw = this.switches[0].root;
-      this.pointHandAt(sw.x, sw.y, key);
-    } else {
-      this.showTip(key);
+    this.time.delayedCall(350, () => this.introCard(mech, () => this.pointAtNew(mech)));
+  }
+
+  private introCard(mech: Mechanic, then: () => void) {
+    const box = this.openOverlay(820, 470);
+    const rib = this.add.graphics();
+    const rw = 340;
+    rib.fillStyle(COLORS.primary, 1);
+    rib.beginPath();
+    rib.moveTo(-rw / 2, -272);
+    rib.lineTo(rw / 2, -272);
+    rib.lineTo(rw / 2 + 22, -236);
+    rib.lineTo(rw / 2, -200);
+    rib.lineTo(-rw / 2, -200);
+    rib.lineTo(-rw / 2 - 22, -236);
+    rib.closePath();
+    rib.fillPath();
+    rib.lineStyle(4, COLORS.ink, 1);
+    rib.strokePath();
+    box.add(rib);
+    box.add(this.add.text(0, -237, t('newThing'), { ...displayStyle(32, TEXT.white), stroke: '#c4503f', strokeThickness: 7 }).setOrigin(0.5));
+    // El dibujo de la novedad, grande, sobre un plato que late.
+    const art = this.add.container(-230, -20);
+    art.add(this.add.circle(0, 0, 118, 0xfff1d6).setStrokeStyle(4, COLORS.ink));
+    art.add(this.add.circle(0, 0, 104, 0xffffff, 0).setStrokeStyle(4, 0xffd36a));
+    art.add(mechanicIcon(this, mech, 0, 0, 170));
+    box.add(art);
+    this.tweens.add({ targets: art, scale: { from: 0.96, to: 1.04 }, duration: 800, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    const name = this.add.text(-70, -160, t(`mech_${mech}` as StringKey), { ...displayStyle(34), wordWrap: { width: 440 }, align: 'left' }).setOrigin(0, 0);
+    const body = this.add.text(-70, name.y + name.height + 12, t(`learn_${mech}` as StringKey), { ...textStyle(23, TEXT.dark), wordWrap: { width: 440 }, align: 'left', lineSpacing: 6 }).setOrigin(0, 0);
+    // Si con dos líneas de título no cabe, el texto se hace un poco más pequeño.
+    if (body.y + body.height > 116) body.setFontSize(20);
+    box.add([name, body]);
+    const ok = new Button(this, 0, 168, t('gotIt'), {
+      width: 300,
+      height: 84,
+      size: 34,
+      onClick: () => {
+        this.overlay?.destroy();
+        this.overlay = null;
+        then();
+      },
+    });
+    box.add(ok);
+    ok.pulse();
+    audio.golden();
+  }
+
+  /** Dónde está en el tablero lo que se estrena en esta mesa. */
+  private newThingAt(mech: Mechanic): { x: number; y: number } | null {
+    const lv = this.level;
+    const find = (pred: (c: (typeof lv.grid)[number][number]) => boolean) => {
+      for (let r = 0; r < lv.rows; r++) for (let c = 0; c < lv.cols; c++) if (pred(lv.grid[r][c])) return this.at({ r, c });
+      return null;
+    };
+    const sw = (pred: (c: { alt: boolean; filter: boolean }) => boolean) =>
+      find((c) => c.kind === 'switch' && pred({ alt: !!c.alt, filter: !!c.filter }));
+    switch (mech) {
+      case 'desvio':
+        return sw(() => true);
+      case 'alterno':
+        return sw((c) => c.alt);
+      case 'filtro':
+        return sw((c) => c.filter);
+      case 'caja':
+        return find((c) => c.kind === 'box');
+      case 'barro':
+        return find((c) => c.kind === 'mud');
+      case 'seta':
+        return find((c) => c.kind === 'mushroom');
+      case 'campanilla':
+        return find((c) => c.kind === 'bell');
+      case 'clientes':
+        return { x: TICKETS_X + TICKETS_W / 2, y: TICKETS_TOP + 40 };
+      case 'toro': {
+        const d = lv.dispensers.find((dd) => dd.queue.includes('toro'));
+        if (!d) return null;
+        const { qs } = this.queueLayout(d);
+        return { x: this.ox - this.cell * 0.22 - 14 - qs / 2, y: this.at(d.pos).y };
+      }
     }
   }
 
-  private pointHandAt(x: number, y: number, tip: StringKey) {
+  private pointAtNew(mech: Mechanic) {
+    const p = this.newThingAt(mech);
+    if (p) {
+      const ring = this.add.circle(p.x, p.y, this.cell * 0.55).setStrokeStyle(6, 0xffd36a).setDepth(39);
+      this.tweens.add({ targets: ring, scale: { from: 0.9, to: 1.25 }, alpha: { from: 1, to: 0.15 }, duration: 800, repeat: -1 });
+      this.tutorialRing = ring;
+    }
+    if (p) this.pointHandAt(p.x, p.y, TIPS[mech], mech);
+    else this.showTip(TIPS[mech], mech);
+  }
+
+  private pointHandAt(x: number, y: number, tip: StringKey, mech?: Mechanic) {
     this.hand?.destroy();
     this.hand = this.add.image(x + 24, y + 30, 'icon-mano').setScale(0.8).setOrigin(0.45, 0.05).setDepth(40);
     this.tweens.add({ targets: this.hand, y: y + 60, duration: 500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    this.showTip(tip);
+    this.showTip(tip, mech);
   }
 
-  /** Consejo en la franja de abajo, a la derecha de los controles (no tapa el tablero). */
-  private showTip(key: StringKey) {
+  /**
+   * Consejo en la franja de abajo, a la derecha de los controles (no tapa el tablero).
+   * Con letra grande, el dibujo de la novedad al lado y un saltito al aparecer, para que se lea.
+   */
+  private showTip(key: StringKey, mech?: Mechanic) {
     this.tipBox?.destroy();
-    const w = W - 440 - DECOR_ROOM;
-    const x = 430 + w / 2;
-    const y = CONTROLS_Y;
+    const w = W - 430 - DECOR_ROOM + 60;
+    const x = 424 + w / 2;
+    const iconW = mech ? 64 : 0;
+    const text = this.add.text(-w / 2 + 22 + iconW, 0, t(key), { ...textStyle(24), wordWrap: { width: w - 44 - iconW }, align: 'left', lineSpacing: 2 }).setOrigin(0, 0.5);
+    const h = Math.max(64, text.height + 20);
+    // Que nunca se salga por abajo: si tiene varias líneas, sube.
+    const y = Math.min(CONTROLS_Y, H - 6 - h / 2);
     const box = this.add.container(x, y).setDepth(30);
-    const text = this.add.text(-w / 2 + 24, 0, t(key), { ...textStyle(20), wordWrap: { width: w - 48 }, align: 'left' }).setOrigin(0, 0.5);
-    const h = Math.max(54, text.height + 16);
     const bg = this.add.graphics();
-    bg.fillStyle(0xfffaf4, 0.97);
-    bg.fillRoundedRect(-w / 2, -h / 2, w, h, Math.min(h / 2, 26));
-    bg.lineStyle(3, COLORS.ink, 1);
-    bg.strokeRoundedRect(-w / 2, -h / 2, w, h, Math.min(h / 2, 26));
-    box.add([bg, text]);
-    box.setAlpha(0);
-    this.tweens.add({ targets: box, alpha: 1, duration: 300 });
+    bg.fillStyle(COLORS.ink, 0.16);
+    bg.fillRoundedRect(-w / 2 + 3, -h / 2 + 5, w, h, Math.min(h / 2, 24));
+    bg.fillStyle(0xfffaf4, 0.98);
+    bg.fillRoundedRect(-w / 2, -h / 2, w, h, Math.min(h / 2, 24));
+    bg.lineStyle(3.5, COLORS.ink, 1);
+    bg.strokeRoundedRect(-w / 2, -h / 2, w, h, Math.min(h / 2, 24));
+    box.add(bg);
+    if (mech) box.add(mechanicIcon(this, mech, -w / 2 + 14 + iconW / 2, 0, 52));
+    box.add(text);
+    box.setScale(0.8).setAlpha(0);
+    this.tweens.add({ targets: box, alpha: 1, scale: 1, duration: 320, ease: 'Back.easeOut' });
     this.tipBox = box;
   }
 
   private hideTips() {
     this.tipBox?.destroy();
     this.tipBox = null;
+    this.tutorialRing?.destroy();
+    this.tutorialRing = null;
     this.hand?.destroy();
     this.hand = null;
   }
