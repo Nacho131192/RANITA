@@ -45,7 +45,9 @@ document.addEventListener('fullscreenchange', refit);
 // En el móvil (Android), el primer toque pone el juego a pantalla completa y en horizontal:
 // desaparecen las barras del navegador y el juego se ve más grande. En iPhone no se puede;
 // allí se consigue añadiéndolo a la pantalla de inicio.
-const wantsFullscreen = matchMedia('(pointer: coarse)').matches && document.fullscreenEnabled && !matchMedia('(display-mode: standalone)').matches;
+// Dentro de otra web (CrazyGames, Poki…) no: la pantalla completa la pone la propia web y sus normas prohíben hacerla por nuestra cuenta.
+const embedded = window.self !== window.top;
+const wantsFullscreen = !embedded && matchMedia('(pointer: coarse)').matches && document.fullscreenEnabled && !matchMedia('(display-mode: standalone)').matches;
 if (wantsFullscreen) {
   const goFull = () => {
     if (document.fullscreenElement) return;

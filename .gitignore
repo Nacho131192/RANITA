@@ -5,3 +5,5 @@ dist/
 Thumbs.db
 .vite/
 coverage/
+publicar/*.zip
+publicar/*.mp4
