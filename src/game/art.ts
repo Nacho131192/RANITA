@@ -213,10 +213,14 @@ export const clocheBackSvg = () => svg(-44, -48, 88, 96, `${shadow(0, 30, 36, 5)
 export const clocheFrontSvg = () =>
   svg(-44, -48, 88, 96, `<path d="M-32 24 C-34 -18 -14 -36 0 -36 C14 -36 34 -18 32 24" fill="#dff1ff" fill-opacity=".45" ${OL(3)}/><circle cy="-40" r="6" fill="#c9925a" ${OL(2.4)}/>
     <path d="M-20 10 C-22 -6 -15 -18 -5 -24" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".9"/>`);
-/** Ventanilla de devolución a la cocina (antes, la cesta): una cajita de madera con un cuenco. */
+/** Barreño de madera donde se friegan los platos que nadie ha pedido (antes, la cesta). */
+const plateIn = (col: string) => `<ellipse cx="0" cy="0" rx="20" ry="6" fill="${col}" ${OL(2.2)}/><ellipse cx="0" cy="-1" rx="13" ry="3.2" fill="#fffdf8"/>`;
 export const returnSvg = () =>
-  svg(-48, -40, 96, 80, `${shadow(0, 34, 36, 5)}<rect x="-38" y="-32" width="76" height="62" rx="14" fill="#d9a873" ${OL(3)}/><rect x="-29" y="-24" width="58" height="34" rx="9" fill="#fff6ec" ${OL(2.4)}/>
-    <path d="M-17 -12 Q0 8 17 -12Z" fill="#fff" ${OL(2.2)}/><path d="M-6 -20 Q-4 -16 -6 -13 M3 -21 Q5 -17 3 -14" stroke="${INK}" stroke-width="1.8" fill="none" opacity=".5"/>${gloss(-26, -26, 8, 3)}`);
+  svg(-48, -40, 96, 80, `${shadow(0, 34, 40)}<path d="M-40 -6 L-32 30 Q0 38 32 30 L40 -6Z" fill="#c9925a" ${OL(3)}/><path d="M-36 8 Q0 14 36 8 M-34 20 Q0 26 34 20" stroke="#a87443" stroke-width="2.4" fill="none"/>
+    <ellipse cx="0" cy="-6" rx="40" ry="11" fill="#bfe6ff" ${OL(3)}/>
+    <g transform="translate(-6 -12) rotate(-14)">${plateIn('#ff8a7a')}</g><g transform="translate(10 -16) rotate(10)">${plateIn('#7d9be6')}</g>
+    ${([[-28, -10, 7], [-18, -16, 6], [24, -12, 8], [32, -18, 5], [16, -24, 5], [-8, -26, 4]] as const).map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" ${OL(1.8)}/>${r > 5 ? `<circle cx="${x - r * 0.35}" cy="${y - r * 0.35}" r="${r * 0.25}" fill="#dff1ff"/>` : ''}`).join('')}
+    ${gloss(-22, 14, 4, 10, 0, 0.4)}`);
 
 // ---------------------------------------------------------------- Noren (cortinas de la cocina)
 

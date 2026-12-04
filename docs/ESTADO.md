@@ -61,6 +61,8 @@
 
 - **4 dic: pantalla del móvil.** El juego sigue midiendo 16:9; en móviles más alargados (o tablets) la página de alrededor continúa el fondo del restaurante (pared, cortinas y barra), alineado con el del juego (`setBackdrop`/`positionBackdrop` en `src/game/worlds.ts`). En Android, el primer toque pone pantalla completa y horizontal (`src/main.ts`); en iPhone no se puede, solo añadiéndolo a la pantalla de inicio.
 
+- **4 dic: barreño de fregar.** Donde van los platos que nadie pide ahora hay un barreño de madera con espuma y platos (Nacho eligió el 1 de seis opciones, `maquetas/barrenos.png`). Al llenarse dice «¡El barreño se ha llenado!».
+
 ## Siguientes pasos (en este orden)
 
 Lista acordada con Nacho el 3 de diciembre. Lo ya hecho este día: revisión en el móvil, niveles más difíciles sin cintas de sobra, arte mochi con clientes animados, tienda con gotas, misiones del día, bote de propinas, oferta del día y el arreglo de la mesa 7 (los clientes tapaban las cocinas).
@@ -80,6 +82,6 @@ Lista acordada con Nacho el 3 de diciembre. Lo ya hecho este día: revisión en 
 
 - Las reglas están en `src/logic/` (sin Phaser, con pruebas). Lo visual está en `src/game/`.
 - Los niveles se guardan **en vertical** y se juegan **girados** (`src/logic/orientation.ts`). En `scripts/generar-niveles.ts`, `cols` son las filas en pantalla y `rows` las columnas.
-- Hay nombres internos heredados de la rana: `dispenser` = noren, `basket` = devolución a cocina, `box` = campana de cristal, `mud` = wasabi, `mushroom` = tabla del itamae, `bell` = campanilla, `filter` = itamae, `golden`/`toro` = pieza de oro, `customer` = cliente.
+- Hay nombres internos heredados de la rana: `dispenser` = noren, `basket` = barreño de fregar (antes, devolución a cocina), `box` = campana de cristal, `mud` = wasabi, `mushroom` = tabla del itamae, `bell` = campanilla, `filter` = itamae, `golden`/`toro` = pieza de oro, `customer` = cliente.
 - El guardado va por la versión 4 (`src/game/storage.ts`). Si cambian otra vez los niveles, subir la versión y conservar ajustes, gotas y racha.
 - Para revisar pantallas sin móvil: `npm run dev` y abrir `?nivel=N`, `?mundo=N`, `?reto` o `?escena=Wardrobe`. En la nube hay Chromium con Playwright para hacer capturas (probar a 844 × 390, tamaño de móvil en horizontal).
