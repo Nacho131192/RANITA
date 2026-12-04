@@ -13,7 +13,7 @@ Todo lo que se gana y se gasta en el juego. Las cifras están en `src/logic/econ
 | Reto del día (una vez al día) | 10 |
 | Regalo diario (calendario de 7 días) | 5, 5, 10, 10, 15, 20 y 40 |
 | Ver un anuncio al ganar (si hay anuncios) | el doble de lo ganado |
-| Ver un anuncio en la tienda (hasta 3 al día) | 10 |
+| Ver un anuncio en la tienda (hasta 3 al día) | 20 |
 | Misiones del día (una fácil, una media y una difícil) | 8, 12 y 20 |
 | Bote de propinas (se llena en 8 horas) | hasta 12 |
 | Premio semanal: 15 misiones en una semana (de lunes a domingo) | gorro de nigiri |

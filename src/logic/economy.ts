@@ -13,7 +13,7 @@ export const MAX_LEAVES = 2;
 /** Gotas por completar el reto del día. */
 export const DAILY_REWARD = 10;
 /** Gotas por ver un anuncio en la tienda, y cuántas veces al día. */
-export const AD_DROPS = 10;
+export const AD_DROPS = 20;
 export const AD_DROPS_PER_DAY = 3;
 
 /** Anuncios por gotas que quedan hoy (`state` guarda el día y cuántos se han visto). */
