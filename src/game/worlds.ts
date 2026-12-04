@@ -2,7 +2,7 @@
 // Las reglas del juego son las mismas en todos; solo cambia el aspecto.
 import Phaser from 'phaser';
 import { WORLDS, type Mechanic, type WorldKey } from '../levels/mundos';
-import { BELT_SKINS, BOARD_SKINS } from './art';
+import { backgroundColors, backgroundTileSvg, wallTileSvg, BELT_SKINS, BOARD_SKINS } from './art';
 import { cintas, tablero } from './storage';
 import { ING_SIZE } from './textures';
 import { COLORS, H, W } from './theme';
@@ -78,6 +78,7 @@ export function hex(n: number): string {
 /** Fondo del restaurante (imagen de 1280 × 720 que cubre la pantalla). */
 export function worldBackground(scene: Phaser.Scene, worldIndex: number) {
   const key = WORLDS[Math.max(0, Math.min(WORLDS.length - 1, worldIndex))].key;
+  setBackdrop(key);
   return scene.add.image(W / 2, H / 2, `bg-${key}`).setDepth(-10).setScrollFactor(0);
 }
 
@@ -163,4 +164,39 @@ export function mechanicIcon(scene: Phaser.Scene, mech: Mechanic, x: number, y: 
   }
   void ING_SIZE;
   return c;
+}
+
+// ---------------------------------------------------------------- Fondo alrededor del juego
+
+/**
+ * El juego mide 16:9 y los móviles suelen ser más alargados: en lugar de franjas lisas,
+ * la página de alrededor continúa el fondo del restaurante (pared, cortinas y barra),
+ * alineado con el del juego.
+ */
+let backdropKey = '';
+let backdropUrl = '';
+let wallUrl = '';
+export function setBackdrop(key: WorldKey) {
+  if (key === backdropKey) return positionBackdrop();
+  backdropKey = key;
+  backdropUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(backgroundTileSvg(key));
+  wallUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(wallTileSvg(key));
+  positionBackdrop();
+}
+
+export function positionBackdrop() {
+  const canvas = document.querySelector('#game canvas');
+  if (!canvas || !backdropKey) return;
+  const r = canvas.getBoundingClientRect();
+  if (!r.height) return;
+  const k = r.height / H;
+  const { wall, counter } = backgroundColors(backdropKey as WorldKey);
+  const split = r.top + 637 * k;
+  const st = document.documentElement.style;
+  // Capas, de arriba abajo: la franja con cortinas y barra, la barra que sigue hacia abajo y la pared.
+  st.backgroundImage = `url("${backdropUrl}"), linear-gradient(transparent ${split}px, ${counter} ${split}px), url("${wallUrl}")`;
+  st.backgroundSize = `${1120 * k}px ${r.height}px, 100% 100%, ${56 * k}px ${28 * k}px`;
+  st.backgroundPosition = `${r.left}px ${r.top}px, 0 0, ${r.left}px ${r.top}px`;
+  st.backgroundRepeat = 'repeat-x, no-repeat, repeat';
+  st.backgroundColor = wall;
 }

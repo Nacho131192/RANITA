@@ -8,6 +8,7 @@ import { WardrobeScene } from './game/scenes/WardrobeScene';
 import { WorldMapScene } from './game/scenes/WorldMapScene';
 import { WorldsScene } from './game/scenes/WorldsScene';
 import { H, W } from './game/theme';
+import { positionBackdrop } from './game/worlds';
 
 // El audio solo puede arrancar tras un toque del usuario.
 window.addEventListener('pointerdown', () => audio.unlock());
@@ -33,7 +34,28 @@ const game = new Phaser.Game({
 
 // Al girar el móvil, o cuando la barra del navegador aparece o se esconde, el
 // hueco visible cambia de tamaño: se vuelve a encajar el juego.
-const refit = () => setTimeout(() => game.scale.refresh(), 120);
+const refit = () => setTimeout(() => {
+  game.scale.refresh();
+  setTimeout(positionBackdrop, 50);
+}, 120);
+game.scale.on('resize', () => setTimeout(positionBackdrop, 30));
+window.addEventListener('resize', refit);
+document.addEventListener('fullscreenchange', refit);
+
+// En el móvil (Android), el primer toque pone el juego a pantalla completa y en horizontal:
+// desaparecen las barras del navegador y el juego se ve más grande. En iPhone no se puede;
+// allí se consigue añadiéndolo a la pantalla de inicio.
+const wantsFullscreen = matchMedia('(pointer: coarse)').matches && document.fullscreenEnabled && !matchMedia('(display-mode: standalone)').matches;
+if (wantsFullscreen) {
+  const goFull = () => {
+    if (document.fullscreenElement) return;
+    document.documentElement
+      .requestFullscreen({ navigationUI: 'hide' })
+      .then(() => (screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> }).lock?.('landscape'))
+      .catch(() => undefined);
+  };
+  window.addEventListener('pointerup', goFull, { once: true });
+}
 window.addEventListener('orientationchange', refit);
 window.visualViewport?.addEventListener('resize', refit);
 

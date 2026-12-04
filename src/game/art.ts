@@ -350,6 +350,40 @@ const SCENERY: Record<WorldKey, Scenery> = {
   },
 };
 
+/** Colores de las cortinas de arriba de cada restaurante. */
+const FLAPS: Record<WorldKey, [string, string]> = {
+  mercado: ['#7b86c9', '#8a94d2'],
+  barrio: ['#ff9a86', '#ffb09f'],
+  jardin: ['#8cc58a', '#a1d29a'],
+  noche: ['#4a4f8f', '#555ba0'],
+  nieve: ['#9ec3e6', '#b2d0ec'],
+};
+
+/**
+ * Trozo del fondo que se repite a los lados del juego cuando la pantalla del móvil es más
+ * alargada que el juego: pared, cortinas y barra, sin los adornos. 1120 de ancho, que encaja
+ * con el dibujo de la pared (cada 56) y con las cortinas (cada 160).
+ */
+export function backgroundTileSvg(key: WorldKey): string {
+  const s = SCENERY[key];
+  const [c1, c2] = FLAPS[key];
+  const flapsRow = Array.from({ length: 7 }, (_, i) => `<path d="M${i * 160 + 4} 0 H${i * 160 + 156} V44 Q${i * 160 + 80} 56 ${i * 160 + 4} 44Z" fill="${i % 2 ? c2 : c1}" ${OL(3)}/><circle cx="${i * 160 + 80}" cy="24" r="11" fill="#fffaf4" opacity=".85"/>`).join('');
+  const body = `<defs><pattern id="w" width="56" height="28" patternUnits="userSpaceOnUse"><path d="M0 28 A28 28 0 0 1 56 28 M10 28 A18 18 0 0 1 46 28 M20 28 A8 8 0 0 1 36 28" fill="none" stroke="${s.wave}" stroke-width="2.4"/></pattern></defs>
+    <rect width="1120" height="720" fill="${s.wall}"/><rect width="1120" height="720" fill="url(#w)"/>${flapsRow}
+    <rect x="0" y="640" width="1120" height="80" fill="${s.counter}"/><rect x="0" y="634" width="1120" height="12" fill="${s.counterEdge}"/><path d="M0 634 H1120" stroke="${INK}" stroke-width="3"/>
+    ${[0, 1, 2].map((i) => `<path d="M0 ${664 + i * 20} Q560 ${656 + i * 20} 1120 ${668 + i * 20}" stroke="${s.counterEdge}" stroke-width="2" fill="none" opacity=".6"/>`).join('')}`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 720" width="1120" height="720">${body}</svg>`;
+}
+/** Solo el dibujo de la pared (56 × 28), para rellenar por arriba en pantallas más altas. */
+export function wallTileSvg(key: WorldKey): string {
+  const s = SCENERY[key];
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 28" width="56" height="28"><rect width="56" height="28" fill="${s.wall}"/><path d="M0 28 A28 28 0 0 1 56 28 M10 28 A18 18 0 0 1 46 28 M20 28 A8 8 0 0 1 36 28" fill="none" stroke="${s.wave}" stroke-width="2.4"/></svg>`;
+}
+/** Color de la pared y de la barra (para rellenar arriba y abajo en pantallas más altas). */
+export function backgroundColors(key: WorldKey) {
+  return { wall: SCENERY[key].wall, counter: SCENERY[key].counter };
+}
+
 export function backgroundSvg(key: WorldKey): string {
   const s = SCENERY[key];
   const body = `<defs><pattern id="w" width="56" height="28" patternUnits="userSpaceOnUse"><path d="M0 28 A28 28 0 0 1 56 28 M10 28 A18 18 0 0 1 46 28 M20 28 A8 8 0 0 1 36 28" fill="none" stroke="${s.wave}" stroke-width="2.4"/></pattern></defs>
