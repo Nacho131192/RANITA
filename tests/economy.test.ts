@@ -3,8 +3,8 @@ import { CALENDAR, checkStreak, claimDay, daysBetween, newStreak, winReward } fr
 
 describe('gotas por ganar', () => {
   it('10 la primera vez y 4 por estrella nueva; repetir sin mejorar no da nada', () => {
-    expect(winReward(0, 3)).toBe(22);
-    expect(winReward(1, 3)).toBe(8);
+    expect(winReward(0, 3)).toBe(6);
+    expect(winReward(1, 3)).toBe(2);
     expect(winReward(3, 3)).toBe(0);
     expect(winReward(3, 1)).toBe(0);
   });

@@ -12,7 +12,7 @@ describe('misiones del día', () => {
     for (let d = 1; d <= 28; d++) {
       const day = `2026-11-${String(d).padStart(2, '0')}`;
       const early = missionsFor(day, 5);
-      expect(early.map((m) => m.reward)).toEqual([20, 30, 40]);
+      expect(early.map((m) => m.reward)).toEqual([8, 12, 20]);
       expect(early.some((m) => m.kind === 'toro')).toBe(false);
       expect(early.some((m) => m.what === 'pepino')).toBe(false);
     }
@@ -31,10 +31,10 @@ describe('misiones del día', () => {
 
   it('al completar una misión da sus gotas una sola vez', () => {
     let st = refreshMissions(null, '2026-12-03', 50);
-    st = { ...st, list: [{ kind: 'win', of: 2, reward: 20 }, ...st.list.slice(1)] };
+    st = { ...st, list: [{ kind: 'win', of: 2, reward: 8 }, ...st.list.slice(1)] };
     const win = { type: 'win', noHint: true, firstTry: true, stars: 3, daily: false } as const;
     const a = applyEvent(st, win);
-    expect(a.drops).toBe(0 + (a.completed.includes(0) ? 20 : 0) + a.completed.filter((i) => i > 0).reduce((s, i) => s + st.list[i].reward, 0));
+    expect(a.drops).toBe(0 + (a.completed.includes(0) ? 8 : 0) + a.completed.filter((i) => i > 0).reduce((s, i) => s + st.list[i].reward, 0));
     const b = applyEvent(a.state, win);
     expect(b.completed).toContain(0);
     const c = applyEvent(b.state, win);

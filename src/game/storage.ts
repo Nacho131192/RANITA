@@ -54,7 +54,7 @@ function defaults(): SaveData {
     seenNoren: ['clasico'],
     dailyDone: [],
     seenWorlds: [],
-    drops: 30,
+    drops: 15,
     hints: { day: '', used: 0 },
     streak: newStreak(),
     owned: [],
@@ -162,7 +162,7 @@ export function resetProgress() {
   data.noren = 'clasico';
   data.seenNoren = ['clasico'];
   data.seenWorlds = [];
-  data.drops = 30;
+  data.drops = 15;
   data.hints = { day: '', used: 0 };
   data.streak = newStreak();
   save();

@@ -18,6 +18,9 @@ export interface Mission {
   what?: string;
 }
 
+/** Gotas de las misiones fácil, media y difícil. */
+export const MISSION_REWARDS = [8, 12, 20] as const;
+
 /** Misiones necesarias en una semana para el premio. */
 export const WEEKLY_GOAL = 15;
 /** Complemento que se gana con el premio semanal (no se vende). */
@@ -37,7 +40,7 @@ function seeded(key: string) {
 }
 
 /**
- * Las tres misiones de un día: una fácil (20 gotas), una media (30) y una difícil (40).
+ * Las tres misiones de un día: una fácil, una media y una difícil (ver MISSION_REWARDS).
  * `reached` es la mesa a la que ha llegado el jugador: no se piden cosas que aún no ha visto
  * (el toro sale desde la mesa 15 y el pepino desde la 81).
  */
@@ -47,17 +50,17 @@ export function missionsFor(day: string, reached: number): Mission[] {
   const kinds = reached >= 81 ? ['salmon', 'atun', 'tamago', 'pepino'] : ['salmon', 'atun', 'tamago'];
   const people = ['tanaka', 'kenta', 'mika', 'haru'];
   const easy: Mission[] = [
-    { kind: 'serve', what: pick(kinds), of: 10, reward: 20 },
-    { kind: 'win', of: 2, reward: 20 },
-    { kind: 'stars', of: 4, reward: 20 },
+    { kind: 'serve', what: pick(kinds), of: 10, reward: MISSION_REWARDS[0] },
+    { kind: 'win', of: 2, reward: MISSION_REWARDS[0] },
+    { kind: 'stars', of: 4, reward: MISSION_REWARDS[0] },
   ];
   const mid: Mission[] = [
-    { kind: 'winNoHint', of: 3, reward: 30 },
-    { kind: 'serveBy', what: pick(people), of: 8, reward: 30 },
-    { kind: 'daily', of: 1, reward: 30 },
+    { kind: 'winNoHint', of: 3, reward: MISSION_REWARDS[1] },
+    { kind: 'serveBy', what: pick(people), of: 8, reward: MISSION_REWARDS[1] },
+    { kind: 'daily', of: 1, reward: MISSION_REWARDS[1] },
   ];
-  const hard: Mission[] = [{ kind: 'winFirst', of: 3, reward: 40 }, { kind: 'serve', what: pick(kinds), of: 25, reward: 40 }, { kind: 'win', of: 5, reward: 40 }];
-  if (reached >= 15) hard.push({ kind: 'toro', what: pick(people), of: 2, reward: 40 });
+  const hard: Mission[] = [{ kind: 'winFirst', of: 3, reward: MISSION_REWARDS[2] }, { kind: 'serve', what: pick(kinds), of: 25, reward: MISSION_REWARDS[2] }, { kind: 'win', of: 5, reward: MISSION_REWARDS[2] }];
+  if (reached >= 15) hard.push({ kind: 'toro', what: pick(people), of: 2, reward: MISSION_REWARDS[2] });
   return [pick(easy), pick(mid), pick(hard)];
 }
 
@@ -133,8 +136,8 @@ export function applyEvent(st: MissionsState, e: GameEvent): { state: MissionsSt
 
 // ---------------------------------------------------------------- Bote de propinas
 
-/** El bote se llena en 8 horas hasta 36 gotas (una cada 13 minutos y pico). */
-export const TIPS_MAX = 36;
+/** El bote se llena en 8 horas hasta 12 gotas (una cada 40 minutos). */
+export const TIPS_MAX = 12;
 export const TIPS_HOURS = 8;
 
 export function tipsAvailable(lastCollect: number, now: number): number {

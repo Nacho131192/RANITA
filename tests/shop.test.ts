@@ -41,7 +41,7 @@ describe('tienda', () => {
 
   it('los packs de pistas suman pistas y se pueden comprar varias veces', () => {
     const r = buy({ drops: 100, owned: [], hints: 2 }, item('pistas-3'));
-    expect(r).toEqual({ ok: true, drops: 60, owned: [], hints: 5 });
+    expect(r).toEqual({ ok: true, drops: 75, owned: [], hints: 5 });
   });
 
   it('caben dos adornos; el tercero sustituye al más antiguo y tocar uno puesto lo quita', () => {

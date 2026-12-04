@@ -398,7 +398,7 @@
     {
       "id": "pistas-3",
       "cantidad": 3,
-      "precio": 40,
+      "precio": 25,
       "nombre": {
         "es": "3 pistas",
         "en": "3 hints"
@@ -407,7 +407,7 @@
     {
       "id": "pistas-10",
       "cantidad": 10,
-      "precio": 120,
+      "precio": 70,
       "nombre": {
         "es": "10 pistas",
         "en": "10 hints"

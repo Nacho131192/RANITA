@@ -57,6 +57,8 @@
 - Acabado premium; gráficos hechos con código (SVG), no genéricos.
 - Puede publicar directamente en `main`.
 
+- **4 dic: gotas rebajadas mucho** (Nacho tenía más de 900 a la mesa 17): mesa nueva 3 + 1 por estrella (antes 10 + 4), misiones 8/12/20 (antes 20/30/40), plato del día 10, regalo diario 5–40, bote hasta 12, anuncio 10, bienvenida 15. Pista suelta 10, packs 25 y 70, hoja de descanso 40. Precios de la tienda sin tocar. Ver `docs/ECONOMIA.md`.
+
 ## Siguientes pasos (en este orden)
 
 Lista acordada con Nacho el 3 de diciembre. Lo ya hecho este día: revisión en el móvil, niveles más difíciles sin cintas de sobra, arte mochi con clientes animados, tienda con gotas, misiones del día, bote de propinas, oferta del día y el arreglo de la mesa 7 (los clientes tapaban las cocinas).
