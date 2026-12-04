@@ -30,12 +30,14 @@ const DECOR_ROOM = 200;
 const FAST_INTERVAL = 170;
 
 /** Zonas de la pantalla (horizontal, 1280 × 720). */
-const BOARD_TOP = 80;
-const BOARD_BOTTOM = H - 74;
+const BOARD_TOP = 72;
+const BOARD_BOTTOM = H - 70;
 const LEFT_MARGIN = 172; // colas de los noren
 const CONTROLS_Y = H - 38;
 /** Columna de comandas, a la derecha. */
 const TICKETS_W = 250;
+/** Las comandas empiezan más abajo para dejar sitio al farolillo de la esquina. */
+const TICKETS_TOP = 118;
 const TICKETS_X = W - TICKETS_W - 8;
 /** Tamaño de las piezas y grosor de las cintas, en proporción a la casilla. */
 const PIECE = 0.8;
@@ -168,7 +170,8 @@ export class GameScene extends Phaser.Scene {
   }
 
   create() {
-    worldBackground(this, this.worldIndex);
+    worldBackground(this, this.worldIndex, true);
+    this.drawLamp();
     ambient(this, this.worldIndex);
     audio.setWorld(this.worldIndex);
     this.layout();
@@ -207,11 +210,12 @@ export class GameScene extends Phaser.Scene {
     // Si dos se sientan en filas muy juntas, se escalonan (uno más atrás) y hace falta más sitio.
     const rows = lv.customers.map((c) => c.pos.r).sort((a, b) => a - b);
     this.crowded = rows.some((r, i) => i > 0 && r - rows[i - 1] < 2);
-    const extra = this.crowded ? 3.2 : 1.9;
+    const extra = this.crowded ? 3.0 : 1.7;
     const byWidth = (TICKETS_X - LEFT_MARGIN - 16) / (lv.cols + extra);
-    const byHeight = (BOARD_BOTTOM - BOARD_TOP) / (lv.rows + 0.3);
-    this.cell = Math.floor(Math.min(byWidth, byHeight, 128));
-    this.custH = Math.min(this.cell * 2.1, 200);
+    // El borde de madera sobresale 0,22 casillas por cada lado.
+    const byHeight = (BOARD_BOTTOM - BOARD_TOP) / (lv.rows + 0.44);
+    this.cell = Math.floor(Math.min(byWidth, byHeight, 140));
+    this.custH = Math.min(this.cell * 1.95, 200);
     const total = this.cell * (lv.cols + extra);
     this.ox = Math.round(LEFT_MARGIN + (TICKETS_X - LEFT_MARGIN - 16 - total) / 2);
     this.oy = Math.round(BOARD_TOP + (BOARD_BOTTOM - BOARD_TOP - this.cell * lv.rows) / 2);
@@ -242,12 +246,12 @@ export class GameScene extends Phaser.Scene {
     const customers = this.level.customers;
     const w = TICKETS_W;
     const gap = 14;
-    const top0 = 30;
+    const top0 = TICKETS_TOP;
     const bottom = CONTROLS_Y - 44;
-    let icon = 54;
+    let icon = 70;
     const perRow = (ic: number) => Math.max(1, Math.floor((w - 24) / (ic + 6)));
     const heightFor = (n: number, ic: number) => 46 + Math.ceil(n / perRow(ic)) * (ic + 8) + 6;
-    while (icon > 32 && customers.reduce((a, c) => a + heightFor(c.craving.length, icon), 0) + gap * (customers.length - 1) > bottom - top0) icon -= 2;
+    while (icon > 40 && customers.reduce((a, c) => a + heightFor(c.craving.length, icon), 0) + gap * (customers.length - 1) > bottom - top0) icon -= 2;
     // Una tablilla de madera detrás de las comandas.
     const totalH = customers.reduce((a, c) => a + heightFor(c.craving.length, icon), 0) + gap * (customers.length - 1);
     const board = this.add.graphics();
@@ -303,9 +307,29 @@ export class GameScene extends Phaser.Scene {
     this.markNext();
   }
 
-  /** Cuántos iconos de la cola caben por fila a la izquierda de cada noren. */
-  private queuePerRow() {
-    return 3;
+  /** Farolillo colgado en la esquina de arriba a la derecha, encima de las comandas. */
+  private drawLamp() {
+    const key = WORLDS[this.worldIndex].key;
+    const lamp = this.add.image(W - 46, -2, `lamp-${key}`).setOrigin(0.5, 0).setScale(0.48).setDepth(-4);
+    this.tweens.add({ targets: lamp, angle: { from: -3, to: 3 }, duration: 1800, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+  }
+
+  /**
+   * Tamaño de las piezas de la cola de un noren y cuántas van por fila: lo más grandes posible
+   * (dos por fila) sin salirse del hueco de la izquierda ni chocar con la cola de otro noren.
+   */
+  private queueLayout(d: { pos: Pos; queue: unknown[] }) {
+    const room = this.ox - this.cell * 0.22 - 14 - 10;
+    const { y } = this.at(d.pos);
+    let space = 2 * Math.min(y - 76, 648 - y);
+    for (const o of this.level.dispensers) if (o.pos.r !== d.pos.r) space = Math.min(space, Math.abs(o.pos.r - d.pos.r) * this.cell - 12);
+    const n = Math.max(1, d.queue.length);
+    for (const perRow of [2, 3, 4]) {
+      const qs = Math.min(62, this.cell * 0.74, room / perRow - 4);
+      if (Math.ceil(n / perRow) * (qs + 4) <= space) return { perRow, qs: Math.max(26, qs) };
+    }
+    const rows = Math.ceil(n / 4);
+    return { perRow: 4, qs: Math.max(24, Math.min(room / 4 - 4, space / rows - 4)) };
   }
 
   private drawBoard() {
@@ -539,11 +563,9 @@ export class GameScene extends Phaser.Scene {
   private drawQueues() {
     this.queueIcons.forEach((o) => o.destroy());
     this.queueIcons = [];
-    const perRow = this.queuePerRow();
-    // Tan grandes como quepan entre el borde de la pantalla y el tablero.
-    const room = this.ox - this.cell * 0.22 - 14 - 10;
-    const qs = Math.max(26, Math.min(46, this.cell * 0.62, room / perRow - 4));
     for (const d of this.level.dispensers) {
+      // El tamaño se calcula con la cola entera, así no cambia mientras se vacía.
+      const { perRow, qs } = this.queueLayout(d);
       const queue = this.sim ? this.sim.queues.get(d.id)! : d.queue;
       const { y } = this.at(d.pos);
       const baseX = this.ox - this.cell * 0.22 - 14 - qs / 2;
@@ -552,7 +574,7 @@ export class GameScene extends Phaser.Scene {
         const row = Math.floor(k / perRow);
         const col = k % perRow;
         const ix = baseX - col * (qs + 4);
-        const iy = y + (row - (rows - 1) / 2) * (qs + 2);
+        const iy = y + (row - (rows - 1) / 2) * (qs + 4);
         if (k === 0) this.queueIcons.push(this.add.circle(ix, iy, qs * 0.62, 0xfffaf4, 1).setStrokeStyle(3, COLORS.ink));
         this.queueIcons.push(this.add.image(ix, iy, `ing-${ing}`).setScale((qs * (k === 0 ? 1 : 0.85)) / ING_SIZE));
       });

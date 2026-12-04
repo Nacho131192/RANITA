@@ -63,6 +63,8 @@
 
 - **4 dic: barreño de fregar.** Donde van los platos que nadie pide ahora hay un barreño de madera con espuma y platos (Nacho eligió el 1 de seis opciones, `maquetas/barrenos.png`). Al llenarse dice «¡El barreño se ha llenado!».
 
+- **4 dic: pantalla de juego más grande** (lo pidió Nacho tras probarlo con compañeros): tablero hasta un ~5 % mayor (mejor uso del margen de arriba y abajo y algo menos de hueco para los clientes), comandas con piezas más grandes (hasta 70 px, 2–3 por fila), colas de los noren con 2 piezas por fila (más grandes; pasan a 3–4 por fila solo si no caben) y el farolillo del fondo, que estorbaba en medio, colgado en la esquina de arriba a la derecha, encima de las comandas.
+
 ## Siguientes pasos (en este orden)
 
 Lista acordada con Nacho el 3 de diciembre. Lo ya hecho este día: revisión en el móvil, niveles más difíciles sin cintas de sobra, arte mochi con clientes animados, tienda con gotas, misiones del día, bote de propinas, oferta del día y el arreglo de la mesa 7 (los clientes tapaban las cocinas).

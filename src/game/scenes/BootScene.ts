@@ -7,6 +7,8 @@ import {
   clocheFrontSvg,
   CUSTOMER_KEYS,
   customerSvg,
+  lampOf,
+  lanternSvg,
   ACCESSORIES,
   accessorySvg,
   accessoryThumbSvg,
@@ -101,6 +103,12 @@ export class BootScene extends Phaser.Scene {
     svg('basket', returnSvg(), 128, 107);
     for (const n of NOREN) svg(`noren-${n.id}`, norenSvg(n.id), 128, 119);
     for (const w of WORLDS) svg(`bg-${w.key}`, backgroundSvg(w.key), W, H);
+    // En la partida, el fondo va sin el farolillo del medio: se cuelga uno en la esquina.
+    for (const w of WORLDS) {
+      svg(`bg-${w.key}-game`, backgroundSvg(w.key, true), W, H);
+      const [color, glow] = lampOf(w.key);
+      svg(`lamp-${w.key}`, lanternSvg(color, glow), 160, 240);
+    }
   }
 
   create() {

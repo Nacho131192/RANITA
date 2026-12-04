@@ -322,6 +322,8 @@ interface Scenery {
   counter: string;
   counterEdge: string;
   extra: string;
+  /** Farolillo colgado (color y si brilla). En el menú va en medio a la derecha; en la partida, en la esquina. */
+  lamp?: [string, boolean];
 }
 function lantern(x: number, y: number, s: number, color: string, glow = false) {
   return `<g transform="translate(${x} ${y}) scale(${s})">${glow ? `<circle r="50" fill="${color}" opacity=".14"/>` : ''}<path d="M0 -52 V-34" stroke="${INK}" stroke-width="3"/><rect x="-14" y="-36" width="28" height="8" rx="3" fill="${INK}"/>
@@ -334,11 +336,13 @@ function flaps(color: string, alt: string, n = 8) {
 const SCENERY: Record<WorldKey, Scenery> = {
   mercado: {
     wall: '#fff4e8', wave: '#f5dcc8', beam: '#c99a6b', counter: '#f0cfa8', counterEdge: '#d9a873',
-    extra: `${flaps('#7b86c9', '#8a94d2')}${lantern(1235, 300, 0.85, '#ff9a86')}`,
+    extra: `${flaps('#7b86c9', '#8a94d2')}`,
+    lamp: ['#ff9a86', false],
   },
   barrio: {
     wall: '#ffefe2', wave: '#f9d6c2', beam: '#b5835e', counter: '#efc79e', counterEdge: '#cf9a6a',
-    extra: `${flaps('#ff9a86', '#ffb09f')}${lantern(1235, 300, 0.9, '#ff7a6b', true)}`,
+    extra: `${flaps('#ff9a86', '#ffb09f')}`,
+    lamp: ['#ff7a6b', true],
   },
   jardin: {
     wall: '#f1f8ea', wave: '#d9ecd0', beam: '#a7895f', counter: '#e8d4a8', counterEdge: '#c9a874',
@@ -346,7 +350,8 @@ const SCENERY: Record<WorldKey, Scenery> = {
   },
   noche: {
     wall: '#2f3463', wave: '#3a4074', beam: '#1f2347', counter: '#8a6a60', counterEdge: '#6e5148',
-    extra: `${flaps('#4a4f8f', '#555ba0')}<g fill="#fff6c8">${Array.from({ length: 26 }, (_, i) => `<circle cx="${(i * 197) % 1280}" cy="${90 + ((i * 113) % 470)}" r="${1.5 + (i % 3)}" opacity="${0.4 + (i % 3) * 0.2}"/>`).join('')}</g><circle cx="1180" cy="120" r="26" fill="#fff1c4" ${OL(3)}/>${lantern(1235, 300, 0.9, '#ffb36b', true)}`,
+    extra: `${flaps('#4a4f8f', '#555ba0')}<g fill="#fff6c8">${Array.from({ length: 26 }, (_, i) => `<circle cx="${(i * 197) % 1280}" cy="${90 + ((i * 113) % 470)}" r="${1.5 + (i % 3)}" opacity="${0.4 + (i % 3) * 0.2}"/>`).join('')}</g><circle cx="1180" cy="120" r="26" fill="#fff1c4" ${OL(3)}/>`,
+    lamp: ['#ffb36b', true],
   },
   nieve: {
     wall: '#eef6fb', wave: '#d6e7f2', beam: '#8aa0b4', counter: '#e9ddc8', counterEdge: '#c9b79a',
@@ -388,11 +393,19 @@ export function backgroundColors(key: WorldKey) {
   return { wall: SCENERY[key].wall, counter: SCENERY[key].counter };
 }
 
-export function backgroundSvg(key: WorldKey): string {
+/** Color del farolillo de cada restaurante (en los que no tienen, uno rosa). */
+export const lampOf = (key: WorldKey): [string, boolean] => SCENERY[key].lamp ?? ['#ffb3c6', false];
+/** Farolillo suelto (caja de 80 × 120), para colgarlo en la esquina de la partida. */
+export const lanternSvg = (color: string, glow: boolean) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-40 -60 80 120" width="80" height="120">${lantern(0, 4, 1, color, glow)}</svg>`;
+
+/** Fondo de un restaurante. `game`: sin el farolillo del medio (en la partida estorba). */
+export function backgroundSvg(key: WorldKey, game = false): string {
   const s = SCENERY[key];
+  const lamp = !game && s.lamp ? lantern(1235, 300, 0.88, s.lamp[0], s.lamp[1]) : '';
   const body = `<defs><pattern id="w" width="56" height="28" patternUnits="userSpaceOnUse"><path d="M0 28 A28 28 0 0 1 56 28 M10 28 A18 18 0 0 1 46 28 M20 28 A8 8 0 0 1 36 28" fill="none" stroke="${s.wave}" stroke-width="2.4"/></pattern></defs>
     <rect width="1280" height="720" fill="${s.wall}"/><rect width="1280" height="720" fill="url(#w)"/>
-    ${s.extra}
+    ${s.extra}${lamp}
     <rect x="0" y="640" width="1280" height="80" fill="${s.counter}"/><rect x="0" y="634" width="1280" height="12" fill="${s.counterEdge}"/><path d="M0 634 H1280" stroke="${INK}" stroke-width="3"/>
     ${[0, 1, 2].map((i) => `<path d="M0 ${664 + i * 20} Q640 ${656 + i * 20} 1280 ${668 + i * 20}" stroke="${s.counterEdge}" stroke-width="2" fill="none" opacity=".6"/>`).join('')}`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">${body}</svg>`;

@@ -76,10 +76,10 @@ export function hex(n: number): string {
 }
 
 /** Fondo del restaurante (imagen de 1280 × 720 que cubre la pantalla). */
-export function worldBackground(scene: Phaser.Scene, worldIndex: number) {
+export function worldBackground(scene: Phaser.Scene, worldIndex: number, game = false) {
   const key = WORLDS[Math.max(0, Math.min(WORLDS.length - 1, worldIndex))].key;
   setBackdrop(key);
-  return scene.add.image(W / 2, H / 2, `bg-${key}`).setDepth(-10).setScrollFactor(0);
+  return scene.add.image(W / 2, H / 2, game ? `bg-${key}-game` : `bg-${key}`).setDepth(-10).setScrollFactor(0);
 }
 
 /** Partículas de ambiente (fijas a la pantalla): vapor, pétalos, hojas, luciérnagas o nieve. */
