@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>El verdugo camina</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Grenze+Gotisch:wght@600&display=swap">
+<style>
+/* VOICE  workshop bench for a heavy walk cycle: grim subject, precise tools
+   IDEA   a sketchbook page: the code-drawn executioner plods toward us on a wash ground, timing strip below
+   PICTURE the executioner walking in place, large, dust at each heavy step
+   COLOUR warm paper, iron ink, rust leather, rune violet accent
+   TYPE   Grenze Gotisch titles + Zen Maru Gothic; LAYOUT stage, controls, strip, then phases table and Phaser code */
+:root{color-scheme:light;--bg:#f3ede2;--paper:#fbf7ef;--card:#fffdf8;--ink:#2e2a2b;--soft:#6f6660;--line:#e2d7c6;--rune:#8b4dff}
+:root[data-theme=dark],:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,14px) 48px}
+h1,h2{font-family:"Grenze Gotisch",Georgia,serif;font-weight:600;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:28px;margin-bottom:10px}
+.lead{margin:6px 0 18px;color:var(--soft);font-weight:500;max-width:72ch}
+.stage{max-width:820px;margin:0 auto;background:var(--paper);border:3px solid var(--ink);border-radius:20px;overflow:hidden;box-shadow:0 6px 0 #2e2a2b22}
+.stage svg{display:block;width:100%;height:auto}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:16px 0 10px}
+.grp{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.grp>span{font-size:14px;font-weight:700;color:var(--soft)}
+.seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:4px;border-radius:999px;background:#fff;border:2px solid var(--ink)}
+.seg button,.btn{font:inherit;font-size:15px;font-weight:700;color:var(--ink);background:none;border:0;border-radius:999px;min-height:40px;padding:0 14px;cursor:pointer}
+.seg button:hover{background:#f1e9ff}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.btn{background:#fff;border:2px solid var(--ink);min-width:44px}
+.btn.main{background:var(--rune);color:#fff;min-width:118px}
+button:focus-visible{outline:3px solid var(--rune);outline-offset:2px}
+label.chk{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px;min-height:44px;cursor:pointer}
+label.chk input{width:20px;height:20px;accent-color:var(--rune)}
+.strip{position:relative;display:flex;height:46px;border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:#fff;cursor:pointer;touch-action:none}
+.strip div{display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;border-right:2px solid #2e2a2b33}
+.strip div.on{box-shadow:inset 0 -5px 0 var(--ink)}
+.head{position:absolute;top:0;bottom:0;width:3px;background:var(--ink);pointer-events:none}
+.head::before{content:"";position:absolute;top:-2px;left:-5px;border:6.5px solid transparent;border-top-color:var(--ink)}
+.count{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--soft);margin-top:6px;font-variant-numeric:tabular-nums}
+.cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;margin-top:30px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px 20px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--soft);padding:0 8px 8px 0}
+td{padding:9px 8px 9px 0;border-top:1px solid var(--line);vertical-align:top}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;border:1.5px solid var(--ink);margin-right:7px;vertical-align:-1px}
+pre{overflow-x:auto;background:#262223;color:#efe6da;border-radius:12px;padding:14px;font-size:13px;line-height:1.5;margin:0}
+.note{font-size:14px;color:var(--soft);margin:10px 0 0}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;font-weight:700;color:var(--soft)}.strip div{font-size:11px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>El verdugo camina</h1>
+  <p class="lead">Paso pesado, de frente, con el verdugo dibujado con código. Cada paso tiene cuatro momentos: contacto, bajada, paso y subida. Encima van el balanceo de la cadera y las partes que llegan con retraso: capucha, brazos, cuchillas, trapo y cadenas.</p>
+
+  <div class="stage"><svg id="sv" viewBox="-20 40 440 470" role="img" aria-label="El verdugo caminando hacia nosotros">
+    <defs>
+      <pattern id="rust" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#7c4a33"/><circle cx="8" cy="10" r="6" fill="#9a5a38"/><circle cx="28" cy="26" r="8" fill="#6a3c29"/><circle cx="30" cy="6" r="3" fill="#a8693f"/><circle cx="12" cy="32" r="4" fill="#5e3524"/></pattern>
+      <filter id="rglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <filter id="soft" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="4"/></filter>
+      <filter id="wash" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".02" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="22"/><feGaussianBlur stdDeviation="2"/></filter>
+    </defs>
+    <style>
+      .f{stroke:#1d1a1c;stroke-width:4.5;stroke-linejoin:round;stroke-linecap:round}
+      .l{fill:none;stroke:#1d1a1c;stroke-width:2.5;stroke-linecap:round}
+      .skin{fill:#b7c5d8}.skinSh{fill:#8c9db6}.skinHl{fill:#e3eaf3}
+      .cloth{fill:#77716f}.clothSh{fill:#4f4a4b}.hood{fill:#625d5e}.hoodSh{fill:#3d393a}.face{fill:#d2d2d8}
+      .leather{fill:#7b4a32}.leatherSh{fill:#55311f}.leatherHl{fill:#a06a49}
+      .iron{fill:url(#rust)}.edge{fill:#b9b3ab;stroke:#1d1a1c;stroke-width:2.2}.wood{fill:#6b3f28}.gold{fill:#c9a73a}
+      .rivet{fill:#b9b3ab;stroke:#1d1a1c;stroke-width:1.4}.lineFill{fill:#1d1a1c}
+      .rune{fill:none;stroke:#a66bff;stroke-width:3;stroke-linecap:round;filter:url(#rglow)}
+      .chainL{fill:none;stroke:#4b4a50;stroke-width:7;stroke-dasharray:9 3;stroke-linecap:round}
+      #sv{--hs:#1d1a1c;--edgeC:#b9b3ab;--paper:#fbf7ef}
+    </style>
+    <g id="world">
+      <rect x="-60" y="0" width="560" height="560" fill="#fbf7ef"/>
+      <g filter="url(#wash)" opacity=".55"><ellipse cx="200" cy="490" rx="300" ry="40" fill="#bdb5ac"/></g>
+      <g id="lines" stroke="#2e2a2b" stroke-linecap="round" opacity=".35"></g>
+      <ellipse id="shadow" cx="200" cy="484" rx="150" ry="12" fill="#1d1a1c" opacity=".16" filter="url(#soft)"/>
+      <g id="ghosts" opacity=".22"></g>
+      <g id="actors"></g>
+      <g id="fx"></g>
+    </g>
+  </svg></div>
+
+  <div class="bar">
+    <div class="grp"><button class="btn" id="prev" aria-label="Fotograma anterior">&lsaquo;</button><button class="btn main" id="play">Pausa</button><button class="btn" id="next" aria-label="Fotograma siguiente">&rsaquo;</button></div>
+    <div class="grp"><span>Velocidad</span><div class="seg" id="spd"></div></div>
+    <div class="grp"><span>Fotogramas por segundo</span><div class="seg" id="fps"></div></div>
+  </div>
+  <div class="bar">
+    <label class="chk"><input type="checkbox" id="raw"> Sin técnica (sin balanceo, sin rebote, sin retrasos)</label>
+    <label class="chk"><input type="checkbox" id="ghost"> Ver poses clave</label>
+    <label class="chk"><input type="checkbox" id="adv" checked> Suelo en movimiento</label>
+  </div>
+
+  <div class="strip" id="strip" aria-label="Fases del paso; toca para ir a ese momento"></div>
+  <div class="count"><span id="cnt"></span><span id="ph"></span></div>
+
+  <div class="cols">
+    <div class="card"><h2>Las fases de un paso</h2>
+      <table class="stack"><thead><tr><th>Fase</th><th>Fotogramas</th><th>Qué pasa</th></tr></thead><tbody id="tb"></tbody></table>
+      <p class="note">Un ciclo son 2 pasos y 32 fotogramas (algo más de 1 s a 30 por segundo): lento, porque pesa mucho. La segunda mitad repite la primera con la otra pierna.</p>
+    </div>
+    <div class="card"><h2>Así se hace en Phaser</h2>
+      <pre id="code"></pre>
+      <p class="note">Los retrasos se consiguen leyendo la pose de unos fotogramas antes. Es lo que hace que la capucha, el trapo y las cuchillas no se muevan rígidas con el cuerpo.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+const P={
+ thigh:`<path class="f skin" d="M142 260 C118 292 108 334 112 376 L152 382 C160 346 176 312 188 280 Z"/><path class="skinSh" d="M142 270 C126 298 118 334 120 372 L132 374 C130 336 138 304 152 280 Z"/><path class="l" d="M168 300 C160 322 156 344 156 364 M124 370 C132 364 144 366 150 374"/><path class="skinHl" opacity=".55" d="M160 296 C152 314 148 330 148 346 C158 330 166 314 168 298Z"/>`,
+ shin:`<path class="f skin" d="M118 368 C100 394 100 428 110 454 L146 454 C144 428 152 400 154 378 Z"/><path class="skinSh" d="M118 378 C106 400 106 428 114 450 L124 450 C118 426 120 402 128 384 Z"/><path class="l" d="M140 396 C136 414 136 430 140 446"/>`,
+ foot:`<path class="f skin" d="M112 444 C100 452 84 460 78 468 C76 478 88 482 104 482 L148 482 C152 470 150 456 146 446 Z"/><path class="skinSh" d="M130 452 C138 462 144 472 148 482 L134 482 C134 470 132 460 130 452Z"/><path class="l" d="M88 470 C86 476 88 481 90 482 M99 468 C97 475 99 481 101 482 M110 468 C108 475 110 481 112 482"/>`,
+ upper:`<path class="f skin" d="M98 148 C120 136 146 144 150 168 C150 198 132 222 118 238 L80 232 C74 206 80 170 98 148 Z"/><path class="skinSh" d="M90 168 C82 192 82 214 86 232 L98 234 C94 212 96 190 104 170 Z"/><path class="skinHl" opacity=".6" d="M116 158 C128 156 138 162 140 172 C130 168 122 166 116 158Z"/><path class="l" d="M106 196 C116 202 128 200 138 192"/><path class="chainL" d="M84 204 Q110 216 144 196"/>`,
+ fore:`<path class="f skin" d="M70 280 L112 284 L108 300 L72 298 Z"/><path class="f leather" d="M62 226 C80 222 108 224 124 230 L118 288 C100 292 78 290 60 284 Z"/><path class="leatherSh" d="M61 266 C80 270 102 272 120 270 L118 288 C100 292 78 290 60 284Z"/><path class="leatherHl" opacity=".5" d="M70 230 L84 230 L80 286 L66 285Z"/><path class="l" d="M62 244 C82 250 104 252 122 248 M61 262 C82 268 104 270 120 266"/><circle class="rivet" cx="72" cy="238" r="2.6"/><circle class="rivet" cx="112" cy="241" r="2.6"/><circle class="rivet" cx="70" cy="278" r="2.6"/><circle class="rivet" cx="108" cy="281" r="2.6"/>`,
+ hand:`<path class="f skin" d="M64 292 C52 306 56 330 76 336 C98 340 112 326 110 298 C96 290 78 288 64 292 Z"/><path class="skinSh" d="M62 306 C60 320 66 330 76 334 C70 324 68 314 70 304Z"/><path class="l" d="M70 312 C82 318 96 318 106 310 M72 324 C84 328 96 326 104 320"/><path class="skinHl" opacity=".5" d="M84 296 C94 296 102 298 106 302 C96 304 88 302 84 296Z"/>`,
+ blade:`<g><path class="f wood" d="M30 262 L44 252 L92 304 L78 314 Z"/><path class="f iron" d="M56 330 L106 312 L122 360 L74 382 Z"/><path class="edge" d="M74 382 L122 360 L125 367 L77 389Z"/><circle class="f" cx="108" cy="326" r="3.6" fill="var(--paper)"/><path class="rune" d="M74 344 L83 357 M83 344 L74 357 M92 352 L101 360 L92 367"/></g>`,
+ torso:`<path class="f skin" d="M116 168 C128 148 160 138 200 138 C240 138 272 148 284 168 C294 200 278 232 260 262 L140 262 C122 232 106 200 116 168 Z"/><path class="skinSh" d="M120 182 C118 212 130 240 144 260 L158 260 C146 238 138 212 138 186Z"/><path class="skinSh" d="M280 182 C282 212 270 240 256 260 L242 260 C254 238 262 212 262 186Z"/><path class="l" d="M200 182 L200 256 M156 196 C176 210 194 208 200 200 C206 208 224 210 244 196 M176 222 L224 222 M178 240 L222 240"/><path class="skinHl" opacity=".6" d="M166 204 C176 212 188 212 194 208 C188 220 174 220 166 204Z"/>`,
+ mantle:`<path class="f cloth" d="M128 178 C134 152 164 138 200 138 C236 138 266 152 272 178 L262 188 L250 180 L240 198 L226 186 L214 204 L202 192 L190 206 L178 188 L164 200 L154 184 L142 194 Z"/><path class="f cloth" d="M150 186 L194 192 L188 222 L178 212 L168 226 L160 208 L150 218 Z"/><path class="clothSh" d="M142 184 L154 176 L164 188 L178 176 L190 194 L202 182 L214 192 L226 176 L240 186 L250 170 L262 180 L262 188 L250 180 L240 198 L226 186 L214 204 L202 192 L190 206 L178 188 L164 200 L154 184 L142 194Z"/>`,
+ strap:`<path class="f leather" d="M244 176 L268 184 L178 264 L156 256 Z"/><path class="leatherHl" opacity=".6" d="M250 182 L260 185 L174 260 L166 257Z"/><circle class="rivet" cx="230" cy="204" r="2.4"/><circle class="rivet" cx="204" cy="228" r="2.4"/><path class="f leather" d="M246 142 L290 136 L306 180 L262 192 Z"/><path class="leatherSh" d="M262 192 L306 180 L302 170 L258 181Z"/><circle class="rivet" cx="256" cy="150" r="2.6"/><circle class="rivet" cx="284" cy="146" r="2.6"/><circle class="rivet" cx="294" cy="174" r="2.6"/><circle class="rivet" cx="266" cy="182" r="2.6"/>`,
+ chains:`<path class="chainL" d="M140 170 Q168 196 200 200 Q230 198 252 180"/><path class="chainL" d="M146 268 Q176 296 214 290 Q244 284 258 266"/><path class="chainL" d="M140 252 Q170 232 214 214"/><path class="f gold" d="M191 196 L209 196 L209 213 L191 213 Z"/><path class="l" d="M194 196 C194 185 206 185 206 196" stroke-width="3"/><circle cx="200" cy="205" r="2.2" class="lineFill"/>`,
+ belt:`<path class="f leather" d="M138 244 L262 244 L264 264 L136 264 Z"/><path class="leatherSh" d="M137 257 L263 257 L264 264 L136 264Z"/><rect x="186" y="241" width="28" height="26" rx="3" fill="none" stroke="var(--edgeC)" stroke-width="5"/><rect x="186" y="241" width="28" height="26" rx="3" class="l"/><path class="l" d="M200 246 L200 262"/>`,
+ cloth:`<path class="f cloth" d="M150 262 L250 262 L246 300 L236 330 L226 316 L214 372 L206 352 L198 406 L190 360 L178 372 L170 320 L158 330 L152 296 Z"/><path class="clothSh" d="M196 264 L212 264 L214 372 L206 352 L198 406 L200 340Z"/><path class="l" d="M172 276 L176 314 M226 276 L222 306"/>`,
+ head:`<path class="f hood" d="M154 166 C144 120 162 80 200 72 C238 80 256 120 246 166 C230 178 170 178 154 166 Z"/><path class="hoodSh" d="M200 72 C238 80 256 120 246 166 C240 170 232 172 224 172 C236 132 228 96 200 72Z"/><path class="l" d="M166 160 C162 132 166 108 178 92 M234 160 C238 134 234 110 222 92"/><path class="f" d="M180 122 C180 98 220 98 220 122 C220 144 212 158 200 160 C188 158 180 144 180 122 Z" fill="var(--hs)"/><path class="face" d="M186 120 C186 104 214 104 214 120 C214 136 208 146 200 147 C192 146 186 136 186 120 Z"/>`
+};
+
+const J={hip:[200,272],ground:482,hipL:[164,272],knee:[132,376],ankle:[128,448],sh:[124,164],el:[94,232],wr:[86,300]};
+
+// Montaje: piernas (con su reflejo), cuerpo y brazos, cada pieza en un grupo que se puede mover.
+function rig(parent){
+  const g=document.createElementNS(NS,'g');
+  const leg=s=>`<g data-r="legW${s}"><g transform="${s==='R'?'translate(400 0) scale(-1 1)':''}"><g data-r="thigh${s}">${P.thigh}</g><g data-r="shin${s}">${P.shin}</g><g data-r="foot${s}">${P.foot}</g></g></g>`;
+  const arm=s=>`<g transform="${s==='R'?'translate(400 0) scale(-1 1)':''}"><g data-r="upper${s}">${P.upper}<g data-r="fore${s}">${P.fore}<g data-r="blade${s}">${P.blade}${P.hand}</g></g></g></g>`;
+  g.innerHTML=`${leg('L')}${leg('R')}<g data-r="body">${P.torso}<g data-r="cloth">${P.cloth}</g>${P.belt}<g data-r="chains">${P.chains}</g>${arm('L')}${arm('R')}${P.mantle}${P.strap}<g data-r="head">${P.head}</g></g>`;
+  parent.appendChild(g);
+  const r={};g.querySelectorAll('[data-r]').forEach(n=>r[n.dataset.r]=n);return r;
+}
+
+// Curvas y claves: [fotograma, valor, curva para llegar a ella]
+const E={lin:t=>t,out:t=>1-(1-t)**3,in:t=>t**3,io:t=>t<.5?4*t**3:1-((-2*t+2)**3)/2};
+const LEN=32;
+function val(tr,f,raw){
+  f=((f%LEN)+LEN)%LEN;
+  for(let i=1;i<tr.length;i++)if(f<tr[i][0]){const[f0,v0]=tr[i-1],[f1,v1,e='io']=tr[i];return v0+(v1-v0)*E[raw?'lin':e]((f-f0)/(f1-f0))}
+  return tr[tr.length-1][1];
+}
+const K={
+  liftL:[[0,0],[16,0],[20,.35,'out'],[24,1,'io'],[28,.55,'io'],[32,0,'in']],
+  bob:[[0,0],[4,10,'out'],[9,-6,'io'],[13,-8,'io'],[16,0,'in'],[20,10,'out'],[25,-6,'io'],[29,-8,'io'],[32,0,'in']],
+  shift:[[0,0],[8,-9,'io'],[16,0,'io'],[24,9,'io'],[32,0,'io']],
+  tilt:[[0,0],[8,2.5,'io'],[16,0,'io'],[24,-2.5,'io'],[32,0,'io']],
+  squash:[[0,1],[3,.965,'out'],[9,1.012,'io'],[16,1,'io'],[19,.965,'out'],[25,1.012,'io'],[32,1,'io']],
+  swing:[[0,0],[8,1,'io'],[16,0,'io'],[24,-1,'io'],[32,0,'io']]
+};
+const PH={con:['Contacto','#e8a08a'],baj:['Bajada','#c9a6ff'],pas:['Paso','#cfe0bf'],sub:['Subida','#f2dc8f']};
+const PHASES=[['con',0,4,'Pie izquierdo apoyado'],['baj',4,8],['pas',8,13],['sub',13,16],['con',16,20,'Pie derecho apoyado'],['baj',20,24],['pas',24,29],['sub',29,32]];
+const DESC={con:'El pie que avanzaba toca el suelo de golpe. Sale polvo y la pantalla tiembla un poco.',baj:'Todo el peso cae sobre esa pierna: el cuerpo baja y se aplasta. En un personaje pesado es la parte más marcada.',pas:'La otra pierna pasa por el aire, con la rodilla hacia nosotros. El cuerpo empieza a subir.',sub:'Punto más alto del paso, justo antes del siguiente contacto.'};
+
+function pose(f,raw){
+  const g=(k,ff=f)=>val(K[k],ff,raw);
+  const lag=n=>raw?f:f-n;
+  return {liftL:g('liftL'),liftR:val(K.liftL,f+16,raw),
+    bob:raw?0:g('bob'),shift:raw?0:g('shift'),tilt:raw?0:g('tilt'),squash:raw?1:g('squash'),
+    arm:g('swing',lag(2)),fore:g('swing',lag(5)),blade:g('swing',lag(8)),
+    headBob:raw?0:g('bob',lag(2)),headTilt:raw?0:-g('tilt',lag(3)),
+    cloth:raw?0:-g('shift',lag(4)),chains:raw?0:g('shift',lag(3))};
+}
+const at=(a,[x,y])=>` rotate(${a} ${x} ${y})`;
+const sc=(sx,sy,[x,y])=>` translate(${x} ${y}) scale(${sx} ${sy}) translate(${-x} ${-y})`;
+function drawRig(r,p){
+  const G=J.ground,H=G-J.hip[1];
+  // Piernas: la cadera se desplaza (inclinación desde el suelo) y se acortan al bajar el cuerpo
+  const legW=` translate(0 ${G}) skewX(${Math.atan(p.shift/H)*-180/Math.PI}) scale(1 ${(H-p.bob)/H}) translate(0 ${-G})`;
+  for(const s of['L','R']){
+    const L=p['lift'+s],sgn=s==='L'?1:-1;
+    r['legW'+s].setAttribute('transform',legW);
+    const kneeUp=16*L,sTh=(104-kneeUp)/104;
+    r['thigh'+s].setAttribute('transform',sc(1+.05*L,sTh,J.hipL)+at(-6*L,J.hipL));
+    const ankUp=42*L,sSh=(72-ankUp+kneeUp)/72;
+    r['shin'+s].setAttribute('transform',`translate(${-3*L} ${-kneeUp})`+sc(1+.07*L,sSh,J.knee));
+    r['foot'+s].setAttribute('transform',`translate(${-3*L} ${-ankUp})`+sc(1+.1*L,1+.1*L,J.ankle));
+  }
+  r.body.setAttribute('transform',`translate(${p.shift} ${p.bob})`+at(p.tilt,J.hip)+sc(1/p.squash**.5,p.squash,J.hip));
+  r.head.setAttribute('transform',`translate(0 ${p.headBob*.35})`+at(p.headTilt,[200,160]));
+  r.cloth.setAttribute('transform',at(p.cloth*.9,[200,262]));
+  r.chains.setAttribute('transform',at(p.chains*.25,[200,170]));
+  r.upperL.setAttribute('transform',at(4+3*p.arm,J.sh));r.upperR.setAttribute('transform',at(4-3*p.arm,J.sh));
+  r.foreL.setAttribute('transform',at(6*p.fore,J.el));r.foreR.setAttribute('transform',at(-6*p.fore,J.el));
+  r.bladeL.setAttribute('transform',at(10*p.blade,J.wr));r.bladeR.setAttribute('transform',at(-10*p.blade,J.wr));
+}
+
+// Efectos: polvo y temblor en cada contacto
+function effects(f,raw){
+  let s='',sh=[0,0];
+  for(const [c,x] of[[0,118],[16,282],[32,118]]){const a=f-c;if(a<0||a>=14)continue;const o=E.out(a/14);
+    for(let i=0;i<6;i++){const d=i%2?1:-1,an=i*.7;s+=`<circle cx="${x+d*(14+o*(30+i*8))}" cy="${478-o*(10+i*4)}" r="${8+o*14}" fill="#a39a90" opacity="${.45*(1-o)}" filter="url(#soft)"/>`}
+    if(!raw&&a<3){const v=3*(1-a/3)*(Math.floor(a)%2?-1:1);sh=[0,v]}}
+  return {s,sh};
+}
+
+// Escena y reproducción
+const $=id=>document.getElementById(id);
+const hero=rig($('actors'));
+const S={g:0,play:!matchMedia('(prefers-reduced-motion: reduce)').matches,spd:1,fps:30,raw:false,ghost:false,adv:true,dist:0};
+function seg(id,items,key,fmt){$(id).innerHTML=items.map((v,i)=>`<button data-i="${i}">${fmt(v)}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('button');if(b){S[key]=items[+b.dataset.i];mark()}}}
+function mark(){[['spd',[1,.5,.25]],['fps',[12,30,60]]].forEach(([id,arr])=>[...$(id).children].forEach((b,i)=>b.setAttribute('aria-pressed',arr[i]===S[id])));$('play').textContent=S.play?'Pausa':'Reproducir';render()}
+function build(){
+  $('ghosts').innerHTML='';
+  if(S.ghost)for(const f of[0,4,8,13])drawRig(rig($('ghosts')),pose(f,false));
+  $('strip').innerHTML=PHASES.map(([k,s,e])=>`<div data-k="${k}${s}" style="flex:${e-s} 1 0;background:${PH[k][1]}">${PH[k][0]}</div>`).join('')+'<span class="head" id="head"></span>';
+  $('tb').innerHTML=PHASES.slice(0,4).map(([k,s,e])=>`<tr><td><span class="dot" style="background:${PH[k][1]}"></span>${PH[k][0]}</td><td class="n">${s}–${e} (${e-s})</td><td>${DESC[k]}</td></tr>`).join('');
+  render();
+}
+function render(){
+  const gq=Math.floor(S.g*S.fps/30+1e-6)*30/S.fps,f=gq%LEN,p=pose(f,S.raw);
+  drawRig(hero,p);
+  $('shadow').setAttribute('cx',200+p.shift*.6);
+  const {s,sh}=effects(f,S.raw);$('fx').innerHTML=s;$('world').setAttribute('transform',`translate(${sh[0]} ${sh[1]})`);
+  // Suelo: rayas que bajan hacia nosotros para que parezca que avanza
+  const off=S.adv?(gq*1.6)%40:0;let ln='';
+  for(let i=0;i<6;i++){const y=446+((i*40+off)%240)/240*44,w=60+(y-446)*5;ln+=`<path d="M${200-w-80} ${y}h${w*.5}M${200+w+80} ${y}h${-w*.5}" stroke-width="${1+(y-446)/20}"/>`}
+  $('lines').innerHTML=ln;
+  $('head').style.left=`calc(${f/LEN*100}% - 1.5px)`;
+  const cur=PHASES.find(([k,s,e])=>f>=s&&f<e)||PHASES[0];
+  [...$('strip').children].forEach(d=>d.classList&&d.classList.toggle('on',d.dataset.k===cur[0]+cur[1]));
+  $('cnt').textContent=`Fotograma ${Math.round(f*S.fps/30)} de ${Math.round(LEN*S.fps/30)} a ${S.fps} por segundo`;
+  $('ph').textContent=`Fase: ${PH[cur[0]][0]}${cur[3]?' · '+cur[3]:''}`;
+}
+$('code').textContent=`// Un ciclo de 32 fotogramas (1067 ms) que se repite.
+// Cada pieza lee la misma curva con su propio retraso.
+const CICLO = 1067;
+const t0 = this.time.now;
+this.events.on('update', () => {
+  const f = ((this.time.now - t0) / CICLO * 32) % 32;
+  const p = pose(f);                 // las claves de la tabla
+  cuerpo.y = baseY + p.bajada;       // sube y baja
+  cuerpo.x = baseX + p.balanceo;     // se apoya en cada pierna
+  cuerpo.angle = p.inclinacion;
+  capucha.y = pose(f - 2).bajada * 0.35;   // llega 2 fot. tarde
+  trapo.angle = -pose(f - 4).balanceo;     // 4 fot. tarde
+  cuchillaI.angle = 10 * pose(f - 8).brazos; // 8 fot. tarde
+  piernaI.levantar(p.pieI);          // rodilla hacia nosotros
+  piernaD.levantar(pose(f + 16).pieI);   // la otra, medio ciclo después
+});`;
+seg('spd',[1,.5,.25],'spd',v=>v===1?'1×':v===.5?'½×':'¼×');seg('fps',[12,30,60],'fps',v=>v);
+$('play').onclick=()=>{S.play=!S.play;mark()};
+const step=d=>{S.play=false;const st=30/S.fps;S.g=Math.max(0,Math.round(S.g/st)*st+d*st);mark()};
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+$('raw').onchange=e=>{S.raw=e.target.checked;render()};
+$('ghost').onchange=e=>{S.ghost=e.target.checked;build()};
+$('adv').onchange=e=>{S.adv=e.target.checked;render()};
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft')step(-1);else if(e.key==='ArrowRight')step(1);else if(e.key===' '&&e.target===document.body){e.preventDefault();$('play').click()}});
+const scrub=e=>{const r=$('strip').getBoundingClientRect();S.play=false;S.g=Math.floor(S.g/LEN)*LEN+Math.max(0,Math.min(.999,(e.clientX-r.left)/r.width))*LEN;mark()};
+$('strip').addEventListener('pointerdown',e=>{scrub(e);$('strip').setPointerCapture(e.pointerId)});
+$('strip').addEventListener('pointermove',e=>{if(e.buttons)scrub(e)});
+let last=0;
+function loop(t){const dt=last?Math.min(.1,(t-last)/1000):0;last=t;if(S.play){S.g+=dt*30*S.spd;render()}requestAnimationFrame(loop)}
+build();mark();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
