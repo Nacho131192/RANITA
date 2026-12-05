@@ -59,7 +59,7 @@ pre{overflow-x:auto;background:#262223;color:#efe6da;border-radius:12px;padding:
 <body>
 <div class="wrap">
   <h1>El verdugo: tajo doble</h1>
-  <p class="lead">Tu dibujo recortado en 9 piezas (torso con el humo de detrás, piernas, dos brazos, dos antebrazos con cuchilla y dos estelas de humo) y animado con la misma técnica: anticipación, pausa, golpe en 2 fotogramas, congelado y recuperación.</p>
+  <p class="lead">Tu dibujo, sin el humo, recortado en 6 piezas (torso, piernas, dos brazos y dos antebrazos con cuchilla). Lo que tapaban los brazos está rellenado: hombros y codos redondeados por detrás y el tobillo derecho reconstruido. Se anima con la misma técnica: anticipación, pausa, golpe en 2 fotogramas, congelado y recuperación.</p>
 
   <div class="stage"><svg id="sv" viewBox="130 -20 740 600" role="img" aria-label="El verdugo levanta las dos cuchillas y las baja de golpe">
     <defs>
@@ -115,8 +115,8 @@ const P=JSON.parse(document.getElementById('piezas').textContent);
 // Articulaciones, en píxeles del dibujo original (768 × 1024).
 const J={hip:[380,545],feet:[380,950],shL:[232,325],elL:[165,452],shR:[530,320],elR:[598,450],tipL:[168,716],tipR:[650,716]};
 const S0=.5,OX=500-380*S0,OY=548-950*S0;   // el dibujo a media escala, pies sobre la línea del suelo
-const LAYERS=['back','trailL','trailR','legs','upperL','upperR','torso','forearmL','forearmR'];
-const TINT={back:'#000',trailL:'#7a5',trailR:'#7a5',legs:'#a3f',upperL:'#2a2',upperR:'#2bb',torso:'#36f',forearmL:'#f33',forearmR:'#f90'};
+const LAYERS=['legs','upperL','upperR','torso','forearmL','forearmR'];
+const TINT={legs:'#a3f',upperL:'#2a2',upperR:'#2bb',torso:'#36f',forearmL:'#f33',forearmR:'#f90'};
 
 function rig(parent,glow){
   const g=document.createElementNS(NS,'g');
@@ -135,9 +135,7 @@ function chain(p){
 }
 function drawRig(r,p){
   const c=chain(p);
-  r.back.setAttribute('transform',c.T+` translate(${p.drift} ${-p.drift*.6})`);
   r.legs.setAttribute('transform',c.B);
-  for(const s of['L','R']){r['trail'+s].setAttribute('transform',c.B);r['trail'+s].setAttribute('opacity',p.smoke)}
   r.torso.setAttribute('transform',c.T);
   r.upperL.setAttribute('transform',c.UL);r.upperR.setAttribute('transform',c.UR);
   r.forearmL.setAttribute('transform',c.FL);r.forearmR.setAttribute('transform',c.FR);
@@ -167,18 +165,17 @@ const AT={len:56,holds:[[12,20],[22,25]],tremble:[12,20],keys:[4,14,21,23],
       tr:[[0,0],[12,-2,'io'],[22,2,'in'],[25,2,'lin'],[40,0,'io']],
       bsx:[[0,1],[4,1.05,'out'],[12,.97,'io'],[20,.965,'lin'],[22,1.09,'in'],[25,1.09,'lin'],[32,.98,'out'],[40,1,'io']],
       bsy:[[0,1],[4,.94,'out'],[12,1.06,'io'],[20,1.07,'lin'],[22,.88,'in'],[25,.88,'lin'],[32,1.03,'out'],[40,1,'back']],
-      glow:[[0,0],[10,0],[18,1,'in'],[22,1,'lin'],[26,.6,'out'],[44,0,'io']],
-      smoke:[[0,1],[8,0,'out'],[36,0],[54,1,'io']]},
+      glow:[[0,0],[10,0],[18,1,'in'],[22,1,'lin'],[26,.6,'out'],[44,0,'io']]},
   phases:[['ant',0,12,'Primero se agacha un poco (4 fotogramas) y luego se estira levantando las dos cuchillas por encima de la cabeza.','Suave al empezar y al acabar'],
     ['pau',12,20,'Quieto arriba y temblando. Las runas se encienden: avisa al jugador de que viene un golpe fuerte.','Ninguna (quieto)'],
     ['gol',20,22,'Baja las dos cuchillas en 2 fotogramas, con una estela morada detrás de cada una.','Acelera'],
     ['imp',22,25,'Se congela 3 fotogramas aplastado: destello, grietas, polvo y sacudida.','Ninguna (congelado)'],
-    ['rec',25,56,'Se endereza despacio con un pequeño rebote, las runas se apagan y vuelve el humo de las cuchillas.','Frena, con rebote']]};
+    ['rec',25,56,'Se endereza despacio con un pequeño rebote, y las runas se apagan.','Frena, con rebote']]};
 const PH={ant:['Anticipación','#cfe0bf'],pau:['Pausa','#f2dc8f'],gol:['Golpe','#e8a08a'],imp:['Impacto','#c9a6ff'],rec:['Recuperación','#d6d0c6']};
 
 function pose(f,raw){
   const T=AT.tr,g=(c,d)=>val(T[c],f,raw,d);
-  const p={aL:g('aL',0),eL:g('eL',0),aR:g('aR',0),eR:g('eR',0),ty:g('ty',0),tr:g('tr',0),bsx:g('bsx',1),bsy:g('bsy',1),glow:g('glow',0),smoke:g('smoke',1),drift:Math.sin(f/9)*1.2};
+  const p={aL:g('aL',0),eL:g('eL',0),aR:g('aR',0),eR:g('eR',0),ty:g('ty',0),tr:g('tr',0),bsx:g('bsx',1),bsy:g('bsy',1),glow:g('glow',0)};
   if(!raw&&f>=AT.tremble[0]&&f<AT.tremble[1]){const s=Math.floor(f)%2?1:-1;p.aL+=s*1.5;p.aR-=s*1.5;p.ty+=s}
   return p;
 }
