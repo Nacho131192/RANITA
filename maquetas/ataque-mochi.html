@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ataque mochi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+/* VOICE  playful workshop: a test bench to feel animation timing, cozy but precise
+   IDEA   a dojo practice mat: two mochis spar on a tatami while a timing strip runs underneath
+   PICTURE the dojo stage, large, with the attack playing; phases strip right under it
+   COLOUR rice-cream ground, cocoa ink, coral accent, matcha and sakura supports (same as Antojitos)
+   TYPE   Mochiy Pop One + Zen Maru Gothic; LAYOUT title, stage, controls, strip, then table and code */
+:root{color-scheme:light;--bg:#fff6ec;--tray:#ffe9d8;--card:#fffdf9;--ink:#5a3f37;--soft:#8a7066;--line:#f0d8c6;--coral:#ff7a6b}
+:root[data-theme=dark],:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,14px) 48px}
+h1,h2{font-family:"Mochiy Pop One",system-ui,sans-serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,44px)}
+h2{font-size:22px;margin-bottom:12px}
+.lead{margin:6px 0 18px;color:var(--soft);font-weight:500;max-width:70ch}
+.stage{background:var(--tray);border:3px solid var(--ink);border-radius:28px;overflow:hidden;box-shadow:0 6px 0 #5a3f3722}
+.stage svg{display:block;width:100%;height:auto}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:16px 0 10px}
+.grp{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.grp>span{font-size:14px;font-weight:700;color:var(--soft)}
+.seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:4px;border-radius:999px;background:#fff;border:2px solid var(--ink)}
+.seg button,.btn{font:inherit;font-size:15px;font-weight:700;color:var(--ink);background:none;border:0;border-radius:999px;min-height:40px;padding:0 14px;cursor:pointer}
+.seg button:hover{background:#ffeee6}
+.seg button[aria-pressed=true]{background:var(--coral);color:#fff}
+.btn{background:#fff;border:2px solid var(--ink);min-width:44px}
+.btn.main{background:var(--coral);color:#fff;min-width:118px}
+button:focus-visible{outline:3px solid #5b8fd9;outline-offset:2px}
+label.chk{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px;min-height:44px;cursor:pointer}
+label.chk input{width:20px;height:20px;accent-color:var(--coral)}
+.strip{position:relative;display:flex;height:46px;border:2px solid var(--ink);border-radius:14px;overflow:hidden;background:#fff;cursor:pointer;touch-action:none}
+.strip div{display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;border-right:2px solid #5a3f3733;transition:flex-grow .3s}
+.strip div.on{box-shadow:inset 0 -5px 0 var(--ink)}
+.head{position:absolute;top:0;bottom:0;width:3px;background:var(--ink);pointer-events:none}
+.head::before{content:"";position:absolute;top:-2px;left:-5px;border:6.5px solid transparent;border-top-color:var(--ink)}
+.count{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--soft);margin-top:6px;font-variant-numeric:tabular-nums}
+.cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;margin-top:30px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:18px 20px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--soft);padding:0 8px 8px 0}
+td{padding:9px 8px 9px 0;border-top:1px solid var(--line);vertical-align:top}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;border:1.5px solid var(--ink);margin-right:7px;vertical-align:-1px}
+pre{overflow-x:auto;background:#3d2b27;color:#ffe9d8;border-radius:14px;padding:14px;font-size:13px;line-height:1.5;margin:0}
+.note{font-size:14px;color:var(--soft);margin:10px 0 0}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;font-weight:700;color:var(--soft)}.strip div{font-size:11px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Taller de animación: ataque mochi</h1>
+  <p class="lead">Tres ataques con la técnica que vimos en el vídeo: anticipación, pausa, golpe seco en 2 fotogramas, congelado al impactar y vuelta con rebote. Pásalo a cámara lenta o fotograma a fotograma.</p>
+
+  <div class="stage"><svg id="sv" viewBox="70 40 860 420" role="img" aria-label="Dos mochis entrenando en un dojo">
+    <defs>
+      <pattern id="shoji" width="70" height="70" patternUnits="userSpaceOnUse"><rect width="70" height="70" fill="#fffaf2"/><path d="M0 0H70V70" fill="none" stroke="#e7c9b0" stroke-width="4"/></pattern>
+      <linearGradient id="mat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d5e9bf"/><stop offset="1" stop-color="#b9d99f"/></linearGradient>
+    </defs>
+    <g id="world">
+      <rect x="-40" y="-40" width="1080" height="360" fill="#ffd9d2"/>
+      <rect x="90" y="40" width="820" height="250" fill="url(#shoji)" stroke="#5a3f37" stroke-width="5" rx="6"/>
+      <path d="M500 40V290" stroke="#5a3f37" stroke-width="5"/>
+      <circle cx="500" cy="150" r="64" fill="#ff8f80" opacity=".9"/>
+      <rect x="-40" y="300" width="1080" height="210" fill="url(#mat)"/>
+      <path d="M-40 300H1040" stroke="#5a3f37" stroke-width="5"/>
+      <path d="M-40 352H1040M-40 420H1040M330 300L300 510M670 300L700 510" stroke="#8fb876" stroke-width="3"/>
+      <g id="lamps"></g>
+      <g id="ghosts" opacity=".26"></g>
+      <g id="actors"></g>
+      <g id="fx"></g>
+    </g>
+  </svg></div>
+
+  <div class="bar">
+    <div class="grp"><span>Ataque</span><div class="seg" id="atk"></div></div>
+    <div class="grp"><button class="btn" id="prev" aria-label="Fotograma anterior">&lsaquo;</button><button class="btn main" id="play">Pausa</button><button class="btn" id="next" aria-label="Fotograma siguiente">&rsaquo;</button></div>
+    <div class="grp"><span>Velocidad</span><div class="seg" id="spd"></div></div>
+    <div class="grp"><span>Fotogramas por segundo</span><div class="seg" id="fps"></div></div>
+  </div>
+  <div class="bar">
+    <label class="chk"><input type="checkbox" id="raw"> Sin técnica (todo lineal, sin pausas)</label>
+    <label class="chk"><input type="checkbox" id="ghost"> Ver poses clave</label>
+    <label class="chk"><input type="checkbox" id="loop" checked> Repetir</label>
+  </div>
+
+  <div class="strip" id="strip" aria-label="Fases del ataque; toca para ir a ese momento"></div>
+  <div class="count"><span id="cnt"></span><span id="ph"></span></div>
+
+  <div class="cols">
+    <div class="card"><h2 id="tt">Fases</h2>
+      <table class="stack"><thead><tr><th>Fase</th><th>Fotogramas</th><th>Qué pasa</th><th>Curva</th></tr></thead><tbody id="tb"></tbody></table>
+      <p class="note">Fotogramas contados a 30 por segundo, como el juego del vídeo.</p>
+    </div>
+    <div class="card"><h2>Así se hace en Phaser</h2>
+      <pre id="code"></pre>
+      <p class="note">Cada fase es un paso de la cadena. La duración sale de los fotogramas: fotogramas &times; 33 ms.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const NS='http://www.w3.org/2000/svg', INK='#5a3f37';
+const OL=(w=3)=>`stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+const HAIR='#3b2c2a';
+const BODY='M30 206 C20 140 46 64 100 60 C154 64 180 140 170 206 C136 216 64 216 30 206Z';
+const FACE_T='translate(100 146) scale(.95) translate(-100 -108)';
+const C={
+  kenta:{skin:'#f6d0a8',brow:6.5,
+    clothes:`<rect x="0" y="182" width="200" height="44" fill="#5d74c4"/><path d="M68 182 L100 206 L132 182" fill="none" stroke="#fff8ee" stroke-width="7" stroke-linejoin="round"/><rect x="0" y="206" width="200" height="6" fill="#ff7a6b"/><rect x="20" y="70" width="160" height="12" fill="#ff7a6b" ${OL(2.4)}/>`,
+    back:`<path d="M34 168 C28 126 40 100 58 88 C56 116 54 140 58 168Z" fill="${HAIR}" ${OL(2.6)}/><path d="M166 168 C172 126 160 100 142 88 C144 116 146 140 142 168Z" fill="${HAIR}" ${OL(2.6)}/>`,
+    top:`<ellipse cx="100" cy="52" rx="20" ry="10" fill="${HAIR}" ${OL(2.6)}/><path d="M112 46 Q132 36 128 56" fill="${HAIR}" ${OL(2.4)}/>`,
+    front:''},
+  tanaka:{skin:'#fff1e4',back:'',
+    top:`<path d="M88 62 C84 44 100 34 112 42 C104 42 100 48 104 58" fill="none" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/>`,
+    clothes:`<rect x="0" y="186" width="200" height="40" fill="#ffffff"/><path d="M70 186 L100 200 L130 186" fill="none" ${OL(2.4)}/><path d="M93 190 L107 190 L105 199 L95 199Z M95 199 L105 199 L110 216 L90 216Z" fill="#ff6b6b" ${OL(2.2)}/>`,
+    front:`<path d="M74 68 C80 56 92 54 97 60" fill="none" stroke="${INK}" stroke-width="2.8" stroke-linecap="round"/>`}
+};
+// Caras (mismo dibujo que src/game/art.ts, más «grr» y «guiño» para atacar).
+function face(m,o){
+  const k=INK;
+  const B={idle:['M66 82 L92 80','M108 80 L134 82'],blink:['M66 83 L92 81','M108 81 L134 83'],open:['M66 76 Q79 66 92 76','M108 76 Q121 66 134 76'],
+    happy:['M66 77 Q79 70 92 77','M108 77 Q121 70 134 77'],yuck:['M66 76 L92 86','M108 86 L134 76'],grr:['M66 76 L92 86','M108 86 L134 76'],wink:['M66 80 L92 85','M108 78 Q121 70 134 78']};
+  let s=m==='yuck'?'':[64,136].map(x=>`<ellipse cx="${x}" cy="121" rx="12" ry="7" fill="#ffa4b0" opacity=".8"/>`).join('');
+  s+=B[m].map(d=>`<path d="${d}" stroke="${k}" stroke-width="${o.brow||4}" stroke-linecap="round" fill="none"/>`).join('');
+  const eye=(x,big)=>{const rx=big?10:8.5,ry=big?12:10.5;return `<ellipse cx="${x}" cy="100" rx="${rx}" ry="${ry}" fill="${k}"/><ellipse cx="${x}" cy="${100+ry*.45}" rx="${rx*.62}" ry="${ry*.3}" fill="#a0705a"/><circle cx="${x+3}" cy="96" r="${big?4:3.4}" fill="#fff"/><circle cx="${x-3.5}" cy="104" r="1.6" fill="#fff"/>`};
+  if(m==='happy')s+=`<path d="M70 102 Q80 92 90 102 M110 102 Q120 92 130 102" fill="none" stroke="${k}" stroke-width="4" stroke-linecap="round"/>`;
+  else if(m==='blink')s+=`<path d="M71 101 Q80 105 89 101 M111 101 Q120 105 129 101" fill="none" stroke="${k}" stroke-width="4" stroke-linecap="round"/>`;
+  else if(m==='yuck')s+=`<path d="M71 93 L88 101 L71 109 M129 93 L112 101 L129 109" fill="none" stroke="${k}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+  else if(m==='wink')s+=`<path d="M70 100 Q80 106 90 100" fill="none" stroke="${k}" stroke-width="4" stroke-linecap="round"/>`+eye(120,false);
+  else s+=eye(80,m==='open')+eye(120,m==='open');
+  if(m==='open')s+=`<ellipse cx="100" cy="132" rx="15" ry="13" fill="#7a3540" stroke="${k}" stroke-width="3"/><path d="M89 139 Q100 131 111 139 Q100 146 89 139Z" fill="#ff9aa6"/>`;
+  else if(m==='happy')s+=`<path d="M84 125 Q100 148 116 125 Z" fill="#7a3540" stroke="${k}" stroke-width="3" stroke-linejoin="round"/><path d="M92 137 Q100 131 108 137 Q100 143 92 137Z" fill="#ff9aa6"/>`;
+  else if(m==='yuck')s+=`<path d="M80 134 Q86 125 92 134 Q98 143 104 134 Q110 125 116 134 Q120 139 122 136" fill="none" stroke="${k}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M158 60 C151 72 151 80 158 80 C165 80 165 72 158 60Z" fill="#bfe6ff" ${OL(2)}/>`;
+  else if(m==='grr')s+=`<path d="M89 131 L111 128" stroke="${k}" stroke-width="3.4" stroke-linecap="round"/>`;
+  else if(m==='wink')s+=`<path d="M90 129 Q104 138 113 126" fill="none" stroke="${k}" stroke-width="3" stroke-linecap="round"/>`;
+  else s+=`<path d="M88 128 Q100 139 112 128" fill="none" stroke="${k}" stroke-width="3" stroke-linecap="round"/>`;
+  return s;
+}
+let uid=0;
+function mochi(key,parent,X,fx0){
+  const o=C[key],id='cl'+(uid++),g=document.createElementNS(NS,'g');
+  g.innerHTML=`<ellipse class="sh" rx="70" ry="9" fill="${INK}" opacity=".16"/><g class="pose"><g transform="scale(.9) translate(-100 -212)">
+    <g class="top">${o.top}</g>${o.back}<clipPath id="${id}"><path d="${BODY}"/></clipPath><path d="${BODY}" fill="${o.skin}"/>
+    <g clip-path="url(#${id})">${o.clothes}</g><path d="${BODY}" fill="none" ${OL(3)}/>
+    <ellipse cx="66" cy="92" rx="17" ry="8" fill="#fff" opacity=".42" transform="rotate(-28 66 92)"/>${o.front}
+    <path class="fl" d="${BODY}" fill="#fff" opacity="0"/><g transform="${FACE_T}"><g class="face"></g></g></g></g>`;
+  parent.appendChild(g);
+  const q=s=>g.querySelector(s);
+  return {o,X,fx0,sh:q('.sh'),pose:q('.pose'),top:q('.top'),face:q('.face'),fl:q('.fl'),cur:''};
+}
+function draw(m,p){
+  const k=Math.max(.35,1+p.y/320);
+  m.sh.setAttribute('transform',`translate(${m.X+p.x} 384) scale(${k*p.sx} ${k})`);
+  m.pose.setAttribute('transform',`translate(${m.X+p.x} ${380+p.y}) rotate(${p.rot}) scale(${p.sx} ${p.sy})`);
+  m.top.setAttribute('transform',`rotate(${p.top} 100 76)`);
+  m.face.setAttribute('transform',`translate(${p.fx+m.fx0} 0)`);
+  if(m.cur!==p.face){m.cur=p.face;m.face.innerHTML=face(p.face,m.o)}
+  m.fl.setAttribute('opacity',p.flash?.85:0);
+}
+
+// Curvas
+const E={lin:t=>t,out:t=>1-(1-t)**3,in:t=>t**3,io:t=>t<.5?4*t**3:1-((-2*t+2)**3)/2,back:t=>{const c=1.7;return 1+(c+1)*(t-1)**3+c*(t-1)**2}};
+function val(tr,f,raw,d){
+  if(!tr)return d;
+  if(f<=tr[0][0])return tr[0][1];
+  for(let i=1;i<tr.length;i++){
+    if(f<tr[i][0]){const[f0,v0]=tr[i-1],[f1,v1,e='io']=tr[i];if(e==='hold'&&!raw)return v0;const t=(f-f0)/(f1-f0);return v0+(v1-v0)*E[raw?'lin':e==='hold'?'lin':e](t)}
+  }
+  return tr[tr.length-1][1];
+}
+const pick=(tr,f)=>{let v=tr[0][1];for(const[a,b]of tr)if(f>=a)v=b;return v};
+function pose(T,f,raw,tremble){
+  const g=(c,d)=>val(T[c],f,raw,d);
+  const p={x:g('x',0),y:g('y',0),rot:g('rot',0),sx:g('sx',1),sy:g('sy',1),fx:g('fx',0),face:pick(T.face,f),flash:(T.flash||[]).some(([a,b])=>f>=a&&f<b)};
+  const r2=val(T.rot,f-2,raw,0),x2=val(T.x,f-2,raw,0);
+  p.top=Math.max(-32,Math.min(32,-(p.rot-r2)*1.3-(p.x-x2)*.3));
+  if(tremble&&!raw&&f>=tremble[0]&&f<tremble[1])p.x+=Math.floor(f)%2?1.6:-1.6;
+  return p;
+}
+
+// Ataques. Fotogramas a 30 por segundo. Cada clave: [fotograma, valor, curva para llegar a ella].
+const PH={ant:['Anticipación','#bfe3b4'],pau:['Pausa','#ffe08a'],gol:['Golpe','#ff9d8f'],imp:['Impacto','#ff6f8e'],vue:['Vuelo','#bde3ff'],rec:['Recuperación','#d9cdf5']};
+const A=[
+ {name:'Embestida',len:46,holds:[[8,14],[17,19]],tremble:[8,14],keys:[8,16,17,27],
+  phases:[['ant',0,8,'Se echa hacia atrás y se aplasta. Pone cara de «grr».','Frena al final'],['pau',8,14,'Se queda quieto, temblando un poco. Aquí se carga la tensión.','Ninguna (quieto)'],['gol',14,17,'Sale disparado y se estira en solo 2 fotogramas.','Acelera'],['imp',17,19,'Todo se congela 2 fotogramas: se aplasta contra el otro, destello y sacudida.','Ninguna (congelado)'],['rec',19,46,'Rebota hacia atrás y vuelve a su sitio dando un pasito de más.','Frena, con rebote']],
+  att:{x:[[0,0],[8,-26,'out'],[14,-30,'lin'],[16,300,'in'],[17,300,'lin'],[19,300,'hold'],[27,226,'out'],[44,0,'back']],
+       rot:[[0,0],[8,-12,'out'],[14,-14,'lin'],[16,16,'in'],[19,16,'hold'],[27,-6,'out'],[36,3,'io'],[44,0,'io']],
+       sx:[[0,1],[8,1.16,'out'],[14,1.18,'lin'],[16,1.3,'in'],[17,.8,'hold'],[19,.8,'lin'],[24,1.08,'out'],[30,.96,'io'],[36,1,'io']],
+       sy:[[0,1],[8,.86,'out'],[14,.85,'lin'],[16,.8,'in'],[17,1.2,'hold'],[19,1.2,'lin'],[24,.94,'out'],[30,1.04,'io'],[36,1,'io']],
+       fx:[[0,0],[8,-6,'out'],[16,10,'in'],[27,4,'out'],[44,0,'io']],
+       face:[[0,'idle'],[3,'grr'],[16,'open'],[24,'happy'],[42,'idle']]},
+  tgt:{x:[[0,0],[19,0],[23,40,'out'],[26,44,'out'],[38,0,'back']],rot:[[0,0],[19,0],[23,12,'out'],[30,-4,'io'],[36,0,'io']],
+       sx:[[0,1],[17,.76,'hold'],[19,.76,'lin'],[23,1.12,'out'],[28,.95,'io'],[34,1,'io']],sy:[[0,1],[17,1.18,'hold'],[19,1.18,'lin'],[23,.9,'out'],[28,1.04,'io'],[34,1,'io']],
+       face:[[0,'idle'],[17,'yuck'],[33,'blink'],[36,'idle']],flash:[[17,19]]},
+  fx:[{t:'burst',f:17,x:632,y:300},{t:'pum',f:17,x:540,y:190},{t:'num',f:18,x:790,y:220,s:'-12'},{t:'shake',f:17,d:5,a:9}],
+  code:`this.tweens.chain({ targets: mochi, tweens: [
+  // Anticipación: 8 fotogramas
+  { x: '-=26', angle: -12, scaleX: 1.16, scaleY: 0.86,
+    duration: 267, ease: 'Cubic.Out' },
+  // Pausa: 6 fotogramas quieto
+  { x: '-=4', duration: 200 },
+  // Golpe: 2 fotogramas
+  { x: '+=330', angle: 16, scaleX: 1.3, scaleY: 0.8,
+    duration: 67, ease: 'Cubic.In' },
+  // Impacto: aplastado y congelado 2 fotogramas
+  { scaleX: 0.8, scaleY: 1.2, duration: 33, hold: 67,
+    onStart: () => golpear(enemigo) },
+  // Recuperación: rebote y vuelta con un pasito de más
+  { x: '-=74', angle: -6, scaleX: 1.08, scaleY: 0.94,
+    duration: 267, ease: 'Cubic.Out' },
+  { x: inicioX, angle: 0, scaleX: 1, scaleY: 1,
+    duration: 567, ease: 'Back.Out' },
+]});`},
+ {name:'Lanzamiento',len:56,holds:[[8,13],[33,35]],tremble:[8,13],keys:[8,15,24],
+  phases:[['ant',0,8,'Se inclina hacia atrás y guiña un ojo para apuntar, como el arquero del vídeo.','Frena al final'],['pau',8,13,'Quieto con el brazo cargado.','Ninguna (quieto)'],['gol',13,15,'Cambio brusco hacia delante: suelta el nigiri.','Acelera'],['vue',15,33,'El nigiri vuela en arco y gira. Avanza recto en horizontal y sube y baja en vertical.','Recta + parábola'],['imp',33,35,'El otro se aplasta y se congela con el destello.','Ninguna (congelado)'],['rec',35,56,'Los dos vuelven a reposo con rebote.','Frena, con rebote']],
+  att:{x:[[0,0],[8,-20,'out'],[13,-22,'lin'],[15,18,'in'],[24,10,'out'],[34,0,'io']],
+       rot:[[0,0],[8,-18,'out'],[13,-20,'lin'],[15,20,'in'],[22,-4,'out'],[30,2,'io'],[36,0,'io']],
+       sx:[[0,1],[8,1.14,'out'],[13,1.16,'lin'],[15,.86,'in'],[20,1.06,'out'],[28,1,'io']],
+       sy:[[0,1],[8,.88,'out'],[13,.86,'lin'],[15,1.16,'in'],[20,.95,'out'],[28,1,'io']],
+       fx:[[0,0],[8,-5,'out'],[15,8,'in'],[30,3,'io'],[46,0,'io']],
+       face:[[0,'idle'],[4,'wink'],[15,'open'],[22,'idle'],[33,'happy'],[48,'idle']]},
+  tgt:{x:[[0,0],[35,0],[39,30,'out'],[50,0,'back']],rot:[[0,0],[35,0],[39,10,'out'],[45,-3,'io'],[50,0,'io']],
+       sx:[[0,1],[33,.78,'hold'],[35,.78,'lin'],[39,1.1,'out'],[44,.96,'io'],[49,1,'io']],sy:[[0,1],[33,1.18,'hold'],[35,1.18,'lin'],[39,.92,'out'],[44,1.03,'io'],[49,1,'io']],
+       fx:[[0,0],[15,0],[25,-6,'io'],[33,0,'io']],
+       face:[[0,'idle'],[20,'open'],[33,'yuck'],[48,'blink'],[51,'idle']],flash:[[33,35]]},
+  proj:{f0:15,f1:33,x0:300,y0:205,x1:668,y1:270,h:120,spin:900},
+  fx:[{t:'burst',f:33,x:680,y:270},{t:'pum',f:33,x:700,y:170},{t:'num',f:34,x:770,y:210,s:'-8'},{t:'shake',f:33,d:4,a:6}],
+  code:`// Lanzar en arco: X en línea recta, Y con una
+// parábola (sube y baja) y giro todo el rato.
+const dur = 600;               // 18 fotogramas
+this.tweens.add({ targets: nigiri, x: destino.x,
+  angle: 900, duration: dur, ease: 'Linear' });
+this.tweens.addCounter({ from: 0, to: 1, duration: dur,
+  onUpdate: (tw) => {
+    const t = tw.getValue();
+    // 4·t·(1−t) vale 0 al salir, 1 en la mitad y 0 al llegar
+    nigiri.y = Phaser.Math.Linear(origen.y, destino.y, t)
+             - 170 * 4 * t * (1 - t);
+  },
+  onComplete: () => golpear(enemigo),
+});`},
+ {name:'Salto aplastante',len:58,holds:[[8,13],[27,30]],tremble:[8,13],keys:[8,15,21,27],
+  phases:[['ant',0,8,'Se agacha mucho: muy ancho y muy bajo.','Frena al final'],['pau',8,13,'Quieto y agachado, temblando.','Ninguna (quieto)'],['gol',13,27,'Sale estirado, se queda un momento flotando arriba y cae rápido.','Frena al subir, acelera al bajar'],['imp',27,30,'Aterriza aplastadísimo y se congela. La onda levanta al otro.','Ninguna (congelado)'],['rec',30,58,'Recupera su forma, rebota y vuelve a su sitio a saltitos.','Frena, con rebote']],
+  att:{x:[[0,0],[13,0],[21,170,'out'],[24,200,'lin'],[27,250,'in'],[38,250,'lin'],[48,0,'io']],
+       y:[[0,0],[13,0],[21,-150,'out'],[24,-156,'lin'],[27,0,'in'],[38,0,'lin'],[42,-50,'out'],[46,0,'in'],[49,-14,'out'],[52,0,'in']],
+       rot:[[0,0],[13,0],[21,-8,'out'],[24,4,'io'],[27,0,'in'],[40,-6,'io'],[48,0,'io']],
+       sx:[[0,1],[8,1.3,'out'],[13,1.32,'lin'],[15,.78,'in'],[21,.92,'io'],[24,1,'io'],[26,.84,'in'],[27,1.42,'in'],[30,1.42,'lin'],[34,.9,'out'],[38,1.02,'io'],[42,.92,'io'],[46,1.16,'in'],[52,1,'io']],
+       sy:[[0,1],[8,.72,'out'],[13,.7,'lin'],[15,1.3,'in'],[21,1.08,'io'],[24,1,'io'],[26,1.18,'in'],[27,.64,'in'],[30,.64,'lin'],[34,1.12,'out'],[38,.98,'io'],[42,1.08,'io'],[46,.88,'in'],[52,1,'io']],
+       fx:[[0,0],[13,6,'io'],[27,8,'io'],[48,0,'io']],
+       face:[[0,'idle'],[4,'grr'],[15,'open'],[21,'wink'],[27,'grr'],[34,'happy'],[50,'idle']]},
+  tgt:{y:[[0,0],[30,0],[31,-20,'out'],[36,-72,'out'],[42,0,'in'],[45,-12,'out'],[48,0,'in']],rot:[[0,0],[30,0],[36,-14,'out'],[42,0,'in']],
+       sx:[[0,1],[27,1.18,'hold'],[30,1.18,'lin'],[31,.84,'out'],[36,.96,'io'],[41,.92,'in'],[42,1.26,'in'],[46,.95,'out'],[51,1,'io']],
+       sy:[[0,1],[27,.84,'hold'],[30,.84,'lin'],[31,1.18,'out'],[36,1.04,'io'],[41,1.08,'in'],[42,.78,'in'],[46,1.05,'out'],[51,1,'io']],
+       face:[[0,'idle'],[13,'open'],[27,'yuck'],[48,'blink'],[52,'idle']],flash:[[27,30]]},
+  fx:[{t:'ring',f:27,x:510,y:384},{t:'burst',f:27,x:600,y:392},{t:'pum',f:27,x:420,y:230},{t:'num',f:31,x:800,y:190,s:'-20'},{t:'shake',f:27,d:6,a:12}]}
+];
+A[2].code=A[0].code.replace('// Anticipación: 8 fotogramas','// Mismo esquema que la embestida; el salto\n  // mueve además «y». Anticipación: 8 fotogramas');
+
+// Efectos: dependen solo del fotograma, así el paso a paso es exacto.
+const sp=(x,y,r)=>`M${x} ${y-r}Q${x} ${y} ${x+r} ${y}Q${x} ${y} ${x} ${y+r}Q${x} ${y} ${x-r} ${y}Q${x} ${y} ${x} ${y-r}Z`;
+function effects(at,f){
+  let s='',sh=[0,0];
+  for(const e of at.fx){
+    const a=f-e.f;if(a<0)continue;
+    if(e.t==='burst'&&a<12){const o=E.out(a/12);s+=`<circle cx="${e.x}" cy="${e.y}" r="${16+o*46}" fill="#fff" opacity="${Math.max(0,.9-a/5)}"/>`;
+      for(let i=0;i<7;i++){const an=i/7*Math.PI*2-.4,d=24+o*70,r=13*(1-a/12)+2;s+=`<path d="${sp(e.x+Math.cos(an)*d,e.y+Math.sin(an)*d*.8,r)}" fill="${i%2?'#ffd36a':'#ff9fb4'}" ${OL(2)}/>`}}
+    if(e.t==='ring'&&a<12){const o=E.out(a/12);s+=`<ellipse cx="${e.x}" cy="${e.y}" rx="${40+o*230}" ry="${10+o*40}" fill="none" stroke="#fff" stroke-width="${10*(1-a/12)+1}" opacity="${1-a/12}"/>`}
+    if(e.t==='pum'&&a<14){const k=a<3?E.back(a/3):1;s+=`<text x="${e.x}" y="${e.y}" transform="rotate(-8 ${e.x} ${e.y}) translate(${e.x} ${e.y}) scale(${k}) translate(${-e.x} ${-e.y})" font-family="Mochiy Pop One" font-size="54" text-anchor="middle" fill="#ff7a6b" stroke="${INK}" stroke-width="5" paint-order="stroke" stroke-linejoin="round" opacity="${a>10?1-(a-10)/4:1}">¡Pum!</text>`}
+    if(e.t==='num'&&a<22){s+=`<text x="${e.x}" y="${e.y-E.out(Math.min(1,a/12))*46}" font-family="Mochiy Pop One" font-size="38" text-anchor="middle" fill="#fff" stroke="${INK}" stroke-width="5" paint-order="stroke" opacity="${a>15?1-(a-15)/7:1}">${e.s}</text>`}
+    if(e.t==='shake'&&a<e.d){const v=e.a*(1-a/e.d)*(Math.floor(a)%2?-1:1);sh=[v,v*.4]}
+  }
+  if(at.proj){const p=at.proj;if(f>=p.f0&&f<p.f1){const t=(f-p.f0)/(p.f1-p.f0),x=p.x0+(p.x1-p.x0)*t,y=p.y0+(p.y1-p.y0)*t-p.h*4*t*(1-t);
+    s+=`<g transform="translate(${x} ${y}) rotate(${p.spin*t}) scale(1.4)"><ellipse cx="0" cy="6" rx="26" ry="14" fill="#fffdf8" ${OL(2.6)}/><path d="M-30 -2 Q0 -22 30 -2 Q32 6 24 6 L-24 6 Q-32 6 -30 -2Z" fill="#ff9a7a" ${OL(2.6)}/><path d="M-14 -8 L-8 2 M0 -11 L6 0 M12 -8 L17 1" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/><circle cx="-7" cy="10" r="2.4" fill="${INK}"/><circle cx="7" cy="10" r="2.4" fill="${INK}"/></g>`}}
+  return {s,sh};
+}
+
+// Escena
+const $=id=>document.getElementById(id);
+$('lamps').innerHTML=[200,800].map(x=>`<path d="M${x} -10V40" stroke="${INK}" stroke-width="3"/><rect x="${x-14}" y="38" width="28" height="8" rx="3" fill="${INK}"/><ellipse cx="${x}" cy="80" rx="34" ry="40" fill="#ff7a6b" ${OL(3)}/><path d="M${x-30} 64H${x+30}M${x-32} 80H${x+32}M${x-30} 96H${x+30}" stroke="${INK}" stroke-width="2" opacity=".5"/><ellipse cx="${x-12}" cy="66" rx="8" ry="12" fill="#fff" opacity=".45"/><rect x="${x-14}" y="116" width="28" height="8" rx="3" fill="${INK}"/>`).join('');
+const att=mochi('kenta',$('actors'),260,6),tgt=mochi('tanaka',$('actors'),700,-6);
+let ghosts=[];
+const S={a:0,g:0,play:!matchMedia('(prefers-reduced-motion: reduce)').matches,spd:1,fps:30,raw:false,ghost:false,loop:true};
+const at=()=>A[S.a];
+const len=()=>S.raw?at().len-at().holds.reduce((s,[a,b])=>s+b-a,0):at().len;
+const toSrc=g=>{let f=g;if(S.raw)for(const[a,b]of at().holds){if(f>=a)f+=b-a;else break}return f};
+const toRaw=f=>S.raw?f-at().holds.reduce((s,[a,b])=>s+Math.max(0,Math.min(f,b)-a),0):f;
+
+function seg(id,items,key,fmt){$(id).innerHTML=items.map((v,i)=>`<button data-i="${i}">${fmt(v)}</button>`).join('');
+  $(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;S[key]=key==='a'?+b.dataset.i:items[+b.dataset.i];if(key==='a'){S.g=0;build()}mark()}}
+function mark(){
+  [['atk','a',null],['spd','spd',[1,.5,.25]],['fps','fps',[12,30,60]]].forEach(([id,k,arr])=>[...$(id).children].forEach((b,i)=>b.setAttribute('aria-pressed',(arr?arr[i]:i)===S[k])));
+  $('play').textContent=S.play?'Pausa':'Reproducir';
+  render();
+}
+function build(){
+  const a=at();
+  $('ghosts').innerHTML='';
+  ghosts=S.ghost?a.keys.map(f=>{const m=mochi('kenta',$('ghosts'),260,6);draw(m,pose(a.att,f,false));return m}):[];
+  const L=len();
+  $('strip').innerHTML=a.phases.map(([k,s,e])=>{const w=toRaw(e)-toRaw(s);return `<div data-k="${k}${s}" style="flex:${w} 1 0;background:${PH[k][1]};${w?'':'border:0'}">${w?PH[k][0]:''}</div>`}).join('')+'<span class="head" id="head"></span>';
+  $('tt').textContent=`Fases de «${a.name}»`;
+  $('tb').innerHTML=a.phases.map(([k,s,e,d,c])=>`<tr><td><span class="dot" style="background:${PH[k][1]}"></span>${PH[k][0]}</td><td class="n">${s}–${e} (${e-s})</td><td>${d}</td><td>${c}</td></tr>`).join('');
+  $('code').textContent=a.code;
+  render();
+}
+function render(){
+  const a=at(),L=len();
+  const gq=Math.min(L,Math.floor(S.g*S.fps/30+1e-6)*30/S.fps), f=toSrc(gq);
+  draw(att,pose(a.att,f,S.raw,a.tremble));draw(tgt,pose(a.tgt,f,S.raw));
+  const {s,sh}=effects(a,f);$('fx').innerHTML=s;$('world').setAttribute('transform',`translate(${sh[0]} ${sh[1]})`);
+  $('head').style.left=`calc(${gq/L*100}% - 1.5px)`;
+  const cur=a.phases.find(([k,s,e])=>f>=s&&f<e)||a.phases[a.phases.length-1];
+  [...$('strip').children].forEach(d=>d.classList&&d.classList.toggle('on',d.dataset.k===cur[0]+cur[1]));
+  $('cnt').textContent=`Fotograma ${Math.round(gq*S.fps/30)} de ${Math.round(L*S.fps/30)} a ${S.fps} por segundo · ${(gq/30).toFixed(2)} s`;
+  $('ph').textContent=`Fase: ${PH[cur[0]][0]}`;
+}
+seg('atk',A,'a',v=>v.name);seg('spd',[1,.5,.25],'spd',v=>v===1?'1×':v===.5?'½×':'¼×');seg('fps',[12,30,60],'fps',v=>v);
+$('play').onclick=()=>{S.play=!S.play;if(S.play&&S.g>=len())S.g=0;mark()};
+const step=d=>{S.play=false;const st=30/S.fps;S.g=Math.max(0,Math.min(len(),Math.round(S.g/st)*st+d*st));mark()};
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+$('raw').onchange=e=>{S.raw=e.target.checked;S.g=0;build()};
+$('ghost').onchange=e=>{S.ghost=e.target.checked;build()};
+$('loop').onchange=e=>{S.loop=e.target.checked};
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft')step(-1);else if(e.key==='ArrowRight')step(1);else if(e.key===' '&&e.target===document.body){e.preventDefault();$('play').click()}});
+const scrub=e=>{const r=$('strip').getBoundingClientRect();S.play=false;S.g=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*len();mark()};
+$('strip').addEventListener('pointerdown',e=>{scrub(e);$('strip').setPointerCapture(e.pointerId)});
+$('strip').addEventListener('pointermove',e=>{if(e.buttons)scrub(e)});
+let last=0,rest=0;
+function loop(t){
+  const dt=last?Math.min(.1,(t-last)/1000):0;last=t;
+  if(S.play){
+    if(S.g>=len()){rest+=dt;if(rest>.7){rest=0;if(S.loop)S.g=0;else{S.play=false;mark()}}}
+    else S.g=Math.min(len(),S.g+dt*30*S.spd);
+    render();
+  }
+  requestAnimationFrame(loop);
+}
+build();mark();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
