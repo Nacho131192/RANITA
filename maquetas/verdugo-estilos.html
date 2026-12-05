@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verdugo: tres estilos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Grenze+Gotisch:wght@600&display=swap">
+<style>
+/* VOICE  a character sheet: three takes on the same executioner, side by side, to pick one
+   IDEA   an artist's model sheet pinned to the bench, each version on its own card with its palette
+   PICTURE the three code-drawn executioners, large, same pose, same height line
+   COLOUR warm paper, iron ink, rust leather, rune violet as the accent
+   TYPE   Grenze Gotisch titles + Zen Maru Gothic; LAYOUT three cards in a row, stacked on phones */
+:root{color-scheme:light;--bg:#f3ede2;--card:#fffdf8;--ink:#2e2a2b;--soft:#6f6660;--line:#e2d7c6;--rune:#8b4dff}
+:root[data-theme=dark],:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,14px) 48px}
+h1,h2{font-family:"Grenze Gotisch",Georgia,serif;font-weight:600;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:30px}
+.lead{margin:6px 0 16px;color:var(--soft);font-weight:500;max-width:72ch}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+label.chk{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px;min-height:44px;cursor:pointer}
+label.chk input{width:20px;height:20px;accent-color:var(--rune)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+.card svg{display:block;width:100%;height:auto;background:var(--paper,#fbf7ef)}
+.txt{padding:14px 18px 18px;display:grid;gap:6px}
+.txt p{margin:0;color:var(--soft);font-size:15px}
+.sw{display:flex;gap:6px;margin-top:4px}
+.sw i{width:22px;height:22px;border-radius:50%;border:2px solid var(--ink)}
+.part{transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.card svg{max-height:70vh}}
+@media(prefers-reduced-motion:reduce){.part{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>El verdugo, dibujado con código</h1>
+  <p class="lead">Tres versiones del mismo personaje, todas montadas por piezas (cabeza, torso, brazos, antebrazos con cuchilla, muslos, piernas y pies) para poder animarlas después. Elige una y la hago caminar.</p>
+  <div class="bar"><label class="chk"><input type="checkbox" id="exp"> Ver despiece</label></div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="7" height="7" fill="#f4efe6"/><path d="M0 0V7" stroke="#2a2526" stroke-width="2.2"/></pattern>
+    <pattern id="hatch2" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><rect width="5" height="5" fill="#e9dcc8"/><path d="M0 0V5" stroke="#2a2526" stroke-width="1.6"/></pattern>
+    <pattern id="rust" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#7c4a33"/><circle cx="8" cy="10" r="6" fill="#9a5a38"/><circle cx="28" cy="26" r="8" fill="#6a3c29"/><circle cx="30" cy="6" r="3" fill="#a8693f"/><circle cx="12" cy="32" r="4" fill="#5e3524"/></pattern>
+    <pattern id="rustB" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#b8643a"/><circle cx="8" cy="10" r="6" fill="#d27b48"/><circle cx="28" cy="26" r="8" fill="#a3542f"/></pattern>
+    <filter id="rglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter>
+  </defs>
+</svg>
+
+<script>
+{
+// Estilos: colores, grosor de línea, proporciones y acabado.
+const ST=[
+ {id:'fiel',name:'Fiel a tu dibujo',desc:'Proporciones de tu dibujo: hombros enormes y cabeza pequeña. Contorno negro grueso, sombras en manchas planas y cuero oxidado.',
+  paper:'#fbf7ef',ow:4.5,
+  c:{skin:'#b7c5d8',skinSh:'#8c9db6',skinHl:'#e3eaf3',cloth:'#77716f',clothSh:'#4f4a4b',hood:'#625d5e',hoodSh:'#3d393a',face:'#d2d2d8',leather:'#7b4a32',leatherSh:'#55311f',leatherHl:'#a06a49',iron:'url(#rust)',edge:'#b9b3ab',chain:'#4b4a50',gold:'#c9a73a',wood:'#6b3f28',rune:'#a66bff',line:'#1d1a1c'},
+  prop:{head:1,legs:1,arms:1,blade:1}},
+ {id:'movil',name:'Estilo juego móvil',desc:'Más cabezón y compacto, con colores vivos y brillos. Se lee bien aunque salga pequeño en pantalla.',
+  paper:'#eef3fb',ow:4,
+  c:{skin:'#a9c3ea',skinSh:'#7f9bcf',skinHl:'#ffffff',cloth:'#6e6a92',clothSh:'#4b4770',hood:'#585480',hoodSh:'#36325a',face:'#e3e6f5',leather:'#b8673c',leatherSh:'#8a4527',leatherHl:'#e39a63',iron:'url(#rustB)',edge:'#eae6df',chain:'#5a5a6e',gold:'#ffcf4a',wood:'#8a4c2a',rune:'#b27cff',line:'#2a2240'},
+  prop:{head:1.45,legs:.8,arms:1.08,blade:1.12},gloss:true},
+ {id:'tinta',name:'Tinta y papel',desc:'En blanco y negro con tramado, como un boceto a plumilla. El único color es el morado de las runas.',
+  paper:'#f4efe6',ow:3.4,
+  c:{skin:'#f4efe6',skinSh:'url(#hatch)',skinHl:'#ffffff',cloth:'#f4efe6',clothSh:'url(#hatch)',hood:'#e9e2d6',hoodSh:'url(#hatch)',face:'#f4efe6',leather:'url(#hatch2)',leatherSh:'#2a2526',leatherHl:'#f4efe6',iron:'#e9e2d6',edge:'#f4efe6',chain:'#2a2526',gold:'#f4efe6',wood:'#2a2526',rune:'#8b4dff',line:'#1f1b1c'},
+  prop:{head:1,legs:1,arms:1,blade:1},rough:true}
+];
+
+// Piezas del lado izquierdo de la pantalla; el derecho es su reflejo.
+const P={
+ thigh:`<path class="f skin" d="M142 260 C118 292 108 334 112 376 L152 382 C160 346 176 312 188 280 Z"/><path class="skinSh" d="M142 270 C126 298 118 334 120 372 L132 374 C130 336 138 304 152 280 Z"/><path class="l" d="M168 300 C160 322 156 344 156 364 M124 370 C132 364 144 366 150 374"/><path class="skinHl" opacity=".55" d="M160 296 C152 314 148 330 148 346 C158 330 166 314 168 298Z"/>`,
+ shin:`<path class="f skin" d="M118 368 C100 394 100 428 110 454 L146 454 C144 428 152 400 154 378 Z"/><path class="skinSh" d="M118 378 C106 400 106 428 114 450 L124 450 C118 426 120 402 128 384 Z"/><path class="l" d="M140 396 C136 414 136 430 140 446"/>`,
+ foot:`<path class="f skin" d="M112 444 C100 452 84 460 78 468 C76 478 88 482 104 482 L148 482 C152 470 150 456 146 446 Z"/><path class="skinSh" d="M130 452 C138 462 144 472 148 482 L134 482 C134 470 132 460 130 452Z"/><path class="l" d="M88 470 C86 476 88 481 90 482 M99 468 C97 475 99 481 101 482 M110 468 C108 475 110 481 112 482"/>`,
+ upper:`<path class="f skin" d="M98 148 C120 136 146 144 150 168 C150 198 132 222 118 238 L80 232 C74 206 80 170 98 148 Z"/><path class="skinSh" d="M90 168 C82 192 82 214 86 232 L98 234 C94 212 96 190 104 170 Z"/><path class="skinHl" opacity=".6" d="M116 158 C128 156 138 162 140 172 C130 168 122 166 116 158Z"/><path class="l" d="M106 196 C116 202 128 200 138 192"/><path class="chainL" d="M84 204 Q110 216 144 196"/>`,
+ fore:`<path class="f skin" d="M70 280 L112 284 L108 300 L72 298 Z"/><path class="f leather" d="M62 226 C80 222 108 224 124 230 L118 288 C100 292 78 290 60 284 Z"/><path class="leatherSh" d="M61 266 C80 270 102 272 120 270 L118 288 C100 292 78 290 60 284Z"/><path class="leatherHl" opacity=".5" d="M70 230 L84 230 L80 286 L66 285Z"/><path class="l" d="M62 244 C82 250 104 252 122 248 M61 262 C82 268 104 270 120 266"/><circle class="rivet" cx="72" cy="238" r="2.6"/><circle class="rivet" cx="112" cy="241" r="2.6"/><circle class="rivet" cx="70" cy="278" r="2.6"/><circle class="rivet" cx="108" cy="281" r="2.6"/>`,
+ hand:`<path class="f skin" d="M64 292 C52 306 56 330 76 336 C98 340 112 326 110 298 C96 290 78 288 64 292 Z"/><path class="skinSh" d="M62 306 C60 320 66 330 76 334 C70 324 68 314 70 304Z"/><path class="l" d="M70 312 C82 318 96 318 106 310 M72 324 C84 328 96 326 104 320"/><path class="skinHl" opacity=".5" d="M84 296 C94 296 102 298 106 302 C96 304 88 302 84 296Z"/>`,
+ blade:`<g><path class="f wood" d="M30 262 L44 252 L92 304 L78 314 Z"/><path class="f iron" d="M56 330 L106 312 L122 360 L74 382 Z"/><path class="edge" d="M74 382 L122 360 L125 367 L77 389Z"/><circle class="f" cx="108" cy="326" r="3.6" fill="var(--paper)"/><path class="rune" d="M74 344 L83 357 M83 344 L74 357 M92 352 L101 360 L92 367"/></g>`,
+ torso:`<path class="f skin" d="M116 168 C128 148 160 138 200 138 C240 138 272 148 284 168 C294 200 278 232 260 262 L140 262 C122 232 106 200 116 168 Z"/><path class="skinSh" d="M120 182 C118 212 130 240 144 260 L158 260 C146 238 138 212 138 186Z"/><path class="skinSh" d="M280 182 C282 212 270 240 256 260 L242 260 C254 238 262 212 262 186Z"/><path class="l" d="M200 182 L200 256 M156 196 C176 210 194 208 200 200 C206 208 224 210 244 196 M176 222 L224 222 M178 240 L222 240"/><path class="skinHl" opacity=".6" d="M166 204 C176 212 188 212 194 208 C188 220 174 220 166 204Z"/>`,
+ mantle:`<path class="f cloth" d="M128 178 C134 152 164 138 200 138 C236 138 266 152 272 178 L262 188 L250 180 L240 198 L226 186 L214 204 L202 192 L190 206 L178 188 L164 200 L154 184 L142 194 Z"/><path class="f cloth" d="M150 186 L194 192 L188 222 L178 212 L168 226 L160 208 L150 218 Z"/><path class="clothSh" d="M142 184 L154 176 L164 188 L178 176 L190 194 L202 182 L214 192 L226 176 L240 186 L250 170 L262 180 L262 188 L250 180 L240 198 L226 186 L214 204 L202 192 L190 206 L178 188 L164 200 L154 184 L142 194Z"/>`,
+ strap:`<path class="f leather" d="M244 176 L268 184 L178 264 L156 256 Z"/><path class="leatherHl" opacity=".6" d="M250 182 L260 185 L174 260 L166 257Z"/><circle class="rivet" cx="230" cy="204" r="2.4"/><circle class="rivet" cx="204" cy="228" r="2.4"/><path class="f leather" d="M246 142 L290 136 L306 180 L262 192 Z"/><path class="leatherSh" d="M262 192 L306 180 L302 170 L258 181Z"/><circle class="rivet" cx="256" cy="150" r="2.6"/><circle class="rivet" cx="284" cy="146" r="2.6"/><circle class="rivet" cx="294" cy="174" r="2.6"/><circle class="rivet" cx="266" cy="182" r="2.6"/>`,
+ chains:`<path class="chainL" d="M140 170 Q168 196 200 200 Q230 198 252 180"/><path class="chainL" d="M146 268 Q176 296 214 290 Q244 284 258 266"/><path class="chainL" d="M140 252 Q170 232 214 214"/><path class="f gold" d="M191 196 L209 196 L209 213 L191 213 Z"/><path class="l" d="M194 196 C194 185 206 185 206 196" stroke-width="3"/><circle cx="200" cy="205" r="2.2" class="lineFill"/>`,
+ belt:`<path class="f leather" d="M138 244 L262 244 L264 264 L136 264 Z"/><path class="leatherSh" d="M137 257 L263 257 L264 264 L136 264Z"/><rect x="186" y="241" width="28" height="26" rx="3" fill="none" stroke="var(--edgeC)" stroke-width="5"/><rect x="186" y="241" width="28" height="26" rx="3" class="l"/><path class="l" d="M200 246 L200 262"/>`,
+ cloth:`<path class="f cloth" d="M150 262 L250 262 L246 300 L236 330 L226 316 L214 372 L206 352 L198 406 L190 360 L178 372 L170 320 L158 330 L152 296 Z"/><path class="clothSh" d="M196 264 L212 264 L214 372 L206 352 L198 406 L200 340Z"/><path class="l" d="M172 276 L176 314 M226 276 L222 306"/>`,
+ head:`<path class="f hood" d="M154 166 C144 120 162 80 200 72 C238 80 256 120 246 166 C230 178 170 178 154 166 Z"/><path class="hoodSh" d="M200 72 C238 80 256 120 246 166 C240 170 232 172 224 172 C236 132 228 96 200 72Z"/><path class="l" d="M166 160 C162 132 166 108 178 92 M234 160 C238 134 234 110 222 92"/><path class="f" d="M180 122 C180 98 220 98 220 122 C220 144 212 158 200 160 C188 158 180 144 180 122 Z" fill="var(--hs)"/><path class="face" d="M186 120 C186 104 214 104 214 120 C214 136 208 146 200 147 C192 146 186 136 186 120 Z"/>`
+};
+const J={thigh:[164,272],shin:[132,376],foot:[128,448],upper:[124,164],fore:[94,232],hand:[86,300],blade:[86,306]};
+const EX={head:[0,-46],mantle:[0,-24],torso:[0,0],strap:[30,-8],chains:[0,18],belt:[0,30],cloth:[0,52],thigh:[-24,30],shin:[-40,60],foot:[-50,90],upper:[-40,-14],fore:[-66,4],hand:[-80,24],blade:[-104,44]};
+
+function figure(s){
+  const c=s.c,pr=s.prop,cut=(482-272)*(1-pr.legs);
+  const css=`<style>#${s.id} .f{stroke:${c.line};stroke-width:${s.ow};stroke-linejoin:round;stroke-linecap:round}
+   #${s.id} .l{fill:none;stroke:${c.line};stroke-width:${s.ow*.55};stroke-linecap:round}
+   #${s.id} .skin{fill:${c.skin}}#${s.id} .skinSh{fill:${c.skinSh}}#${s.id} .skinHl{fill:${c.skinHl}}
+   #${s.id} .cloth{fill:${c.cloth}}#${s.id} .clothSh{fill:${c.clothSh}}#${s.id} .hood{fill:${c.hood}}#${s.id} .hoodSh{fill:${c.hoodSh}}
+   #${s.id} .face{fill:${c.face}}#${s.id} .leather{fill:${c.leather}}#${s.id} .leatherSh{fill:${c.leatherSh}}#${s.id} .leatherHl{fill:${c.leatherHl}}
+   #${s.id} .iron{fill:${c.iron}}#${s.id} .edge{fill:${c.edge};stroke:${c.line};stroke-width:${s.ow*.5}}#${s.id} .wood{fill:${c.wood}}#${s.id} .gold{fill:${c.gold}}
+   #${s.id} .rivet{fill:${c.edge};stroke:${c.line};stroke-width:1.4}#${s.id} .lineFill{fill:${c.line}}
+   #${s.id} .rune{fill:none;stroke:${c.rune};stroke-width:3;stroke-linecap:round;filter:url(#rglow)}
+   #${s.id} .chainL{fill:none;stroke:${c.chain};stroke-width:7;stroke-dasharray:9 3;stroke-linecap:round}
+   #${s.id} .chain0{stroke:${c.chain}}
+   #${s.id}{--hs:${c.line};--edgeC:${c.edge};--paper:${s.paper}}</style>`;
+  // Proporciones: la cabeza crece desde el cuello, las piernas se acortan desde la cadera.
+  const T={head:`translate(200 150) scale(${pr.head}) translate(-200 -150)`,
+    legs:`translate(0 ${cut}) translate(0 272) scale(1 ${pr.legs}) translate(0 -272)`,
+    up:`translate(0 ${cut})`};
+  const part=(k,extra='')=>`<g class="part" data-p="${k}" data-x="${EX[k]?EX[k].join(','):'0,0'}"><g ${extra}>${P[k]}</g></g>`;
+  const side=m=>{const flip=m?'translate(400 0) scale(-1 1)':'';const sx=m?-1:1;
+    const armS=`translate(${J.upper[0]} ${J.upper[1]}) scale(${pr.arms}) translate(${-J.upper[0]} ${-J.upper[1]})`;
+    const bl=`translate(${J.blade[0]} ${J.blade[1]}) scale(${pr.blade}) translate(${-J.blade[0]} ${-J.blade[1]})`;
+    return `<g transform="${flip}"><g transform="${T.legs}">${part('thigh')}${part('shin')}</g><g transform="translate(0 ${cut*0})">${part('foot')}</g></g>`};
+  const arms=m=>{const flip=m?'translate(400 0) scale(-1 1)':'';
+    const armS=`translate(${J.upper[0]} ${J.upper[1]}) scale(${pr.arms}) translate(${-J.upper[0]} ${-J.upper[1]})`;
+    const bl=`translate(${J.blade[0]} ${J.blade[1]}) scale(${pr.blade}) translate(${-J.blade[0]} ${-J.blade[1]})`;
+    return `<g transform="${flip}"><g transform="${armS}">${part('upper')}${part('fore')}${part('blade',`transform="${bl}"`)}${part('hand')}</g></g>`};
+  const U=x=>`<g transform="translate(0 ${cut})">${x}</g>`;
+  const legs=side(0)+side(1);
+  const gloss=s.gloss?U(`<ellipse cx="182" cy="${96-40*(pr.head-1)}" rx="8" ry="15" fill="#fff" opacity=".4" transform="rotate(-20 186 100)"/>`):'';
+  const top=s.prop.head>1?10:50;
+  return `<svg id="${s.id}" viewBox="10 ${top} 380 ${500-top}" role="img" aria-label="${s.name}">${css}
+    <ellipse cx="200" cy="482" rx="150" ry="13" fill="${c.line}" opacity=".14"/>
+    <g ${s.rough?'filter="url(#rough)"':''}>${legs}${U(part('torso')+part('cloth')+part('belt')+part('chains')+arms(0)+arms(1)+part('mantle')+part('strap')+part('head',`transform="${T.head}"`))}${gloss}</g></svg>`;
+}
+const grid=document.getElementById('grid');
+grid.innerHTML=ST.map(s=>`<article class="card" style="--paper:${s.paper}">${figure(s)}<div class="txt"><h2>${s.name}</h2><p>${s.desc}</p><div class="sw">${[s.c.skin,s.c.cloth,s.c.leather,s.c.rune,s.c.line].filter(v=>!v.startsWith('url')).map(v=>`<i style="background:${v}"></i>`).join('')}</div></div></article>`).join('');
+document.getElementById('exp').onchange=e=>document.querySelectorAll('.part').forEach(p=>{const[x,y]=p.dataset.x.split(',').map(Number);p.style.transform=e.target.checked?`translate(${x*.45}px,${y*.45}px)`:''});
+}
+</script>
+</body>
+</html>
