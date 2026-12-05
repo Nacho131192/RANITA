@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ataque del verdugo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Grenze+Gotisch:wght@600&display=swap">
+<style>
+/* VOICE  workshop bench, darker subject: the user's own ink-and-wash executioner brought to life
+   IDEA   a sketchbook page: the drawing stands on paper, ink smoke and wash ground, timing strip below
+   PICTURE the cut-out executioner, large, performing the double chop with smear, cracks and dust
+   COLOUR warm paper, iron-grey ink, rust from the leather, rune violet as the one sharp accent
+   TYPE   Grenze Gotisch for titles (grim fantasy lettering) + Zen Maru Gothic for text; LAYOUT as the mochi bench */
+:root{color-scheme:light;--bg:#f3ede2;--paper:#fbf7ef;--card:#fffdf8;--ink:#2e2a2b;--soft:#6f6660;--line:#e2d7c6;--rust:#8a4b2c;--rune:#8b4dff}
+:root[data-theme=dark],:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,14px) 48px}
+h1,h2{font-family:"Grenze Gotisch",Georgia,serif;font-weight:600;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:28px;margin-bottom:10px}
+.lead{margin:6px 0 18px;color:var(--soft);font-weight:500;max-width:72ch}
+.stage{max-width:860px;margin:0 auto;background:var(--paper);border:3px solid var(--ink);border-radius:20px;overflow:hidden;box-shadow:0 6px 0 #2e2a2b22}
+.stage svg{display:block;width:100%;height:auto}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:16px 0 10px}
+.grp{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.grp>span{font-size:14px;font-weight:700;color:var(--soft)}
+.seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:4px;border-radius:999px;background:#fff;border:2px solid var(--ink)}
+.seg button,.btn{font:inherit;font-size:15px;font-weight:700;color:var(--ink);background:none;border:0;border-radius:999px;min-height:40px;padding:0 14px;cursor:pointer}
+.seg button:hover{background:#f1e9ff}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.btn{background:#fff;border:2px solid var(--ink);min-width:44px}
+.btn.main{background:var(--rune);border-color:var(--ink);color:#fff;min-width:118px}
+button:focus-visible{outline:3px solid var(--rune);outline-offset:2px}
+label.chk{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px;min-height:44px;cursor:pointer}
+label.chk input{width:20px;height:20px;accent-color:var(--rune)}
+.strip{position:relative;display:flex;height:46px;border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:#fff;cursor:pointer;touch-action:none}
+.strip div{display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;border-right:2px solid #2e2a2b33;transition:flex-grow .3s}
+.strip div.on{box-shadow:inset 0 -5px 0 var(--ink)}
+.head{position:absolute;top:0;bottom:0;width:3px;background:var(--ink);pointer-events:none}
+.head::before{content:"";position:absolute;top:-2px;left:-5px;border:6.5px solid transparent;border-top-color:var(--ink)}
+.count{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--soft);margin-top:6px;font-variant-numeric:tabular-nums}
+.cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;margin-top:30px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px 20px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--soft);padding:0 8px 8px 0}
+td{padding:9px 8px 9px 0;border-top:1px solid var(--line);vertical-align:top}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;border:1.5px solid var(--ink);margin-right:7px;vertical-align:-1px}
+pre{overflow-x:auto;background:#262223;color:#efe6da;border-radius:12px;padding:14px;font-size:13px;line-height:1.5;margin:0}
+.note{font-size:14px;color:var(--soft);margin:10px 0 0}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;font-weight:700;color:var(--soft)}.strip div{font-size:11px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>El verdugo: tajo doble</h1>
+  <p class="lead">Tu dibujo recortado en 9 piezas (torso con el humo de detrás, piernas, dos brazos, dos antebrazos con cuchilla y dos estelas de humo) y animado con la misma técnica: anticipación, pausa, golpe en 2 fotogramas, congelado y recuperación.</p>
+
+  <div class="stage"><svg id="sv" viewBox="130 -20 740 600" role="img" aria-label="El verdugo levanta las dos cuchillas y las baja de golpe">
+    <defs>
+      <filter id="wash" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".02" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="26"/><feGaussianBlur stdDeviation="2"/></filter>
+      <filter id="glowL" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur in="SourceAlpha" stdDeviation="6" result="b"/><feFlood flood-color="#8b4dff"/><feComposite in2="b" operator="in" result="g"/><feComponentTransfer in="g" result="g2"><feFuncA class="ga" type="linear" slope="0"/></feComponentTransfer><feMerge><feMergeNode in="g2"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <filter id="glowR" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur in="SourceAlpha" stdDeviation="6" result="b"/><feFlood flood-color="#8b4dff"/><feComposite in2="b" operator="in" result="g"/><feComponentTransfer in="g" result="g2"><feFuncA class="ga" type="linear" slope="0"/></feComponentTransfer><feMerge><feMergeNode in="g2"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <filter id="soft" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5"/></filter>
+    </defs>
+    <g id="world">
+      <rect x="-40" y="-40" width="1080" height="700" fill="#fbf7ef"/>
+      <g filter="url(#wash)" opacity=".5"><ellipse cx="500" cy="560" rx="460" ry="56" fill="#b9b2aa"/><ellipse cx="150" cy="140" rx="120" ry="80" fill="#e6dccd"/><ellipse cx="880" cy="110" rx="140" ry="70" fill="#e6dccd"/></g>
+      <path d="M40 548 Q260 540 500 546 T960 548" fill="none" stroke="#2e2a2b" stroke-width="2.5" opacity=".55"/>
+      <ellipse id="shadow" cx="500" cy="548" rx="150" ry="16" fill="#2e2a2b" opacity=".22" filter="url(#soft)"/>
+      <g id="under"></g>
+      <g id="ghosts" opacity=".22"></g>
+      <g id="actors"></g>
+      <g id="fx"></g>
+    </g>
+  </svg></div>
+
+  <div class="bar">
+    <div class="grp"><button class="btn" id="prev" aria-label="Fotograma anterior">&lsaquo;</button><button class="btn main" id="play">Pausa</button><button class="btn" id="next" aria-label="Fotograma siguiente">&rsaquo;</button></div>
+    <div class="grp"><span>Velocidad</span><div class="seg" id="spd"></div></div>
+    <div class="grp"><span>Fotogramas por segundo</span><div class="seg" id="fps"></div></div>
+  </div>
+  <div class="bar">
+    <label class="chk"><input type="checkbox" id="raw"> Sin técnica (todo lineal, sin pausas)</label>
+    <label class="chk"><input type="checkbox" id="ghost"> Ver poses clave</label>
+    <label class="chk"><input type="checkbox" id="pieces"> Ver piezas</label>
+    <label class="chk"><input type="checkbox" id="loop" checked> Repetir</label>
+  </div>
+
+  <div class="strip" id="strip" aria-label="Fases del ataque; toca para ir a ese momento"></div>
+  <div class="count"><span id="cnt"></span><span id="ph"></span></div>
+
+  <div class="cols">
+    <div class="card"><h2>Fases del tajo doble</h2>
+      <table class="stack"><thead><tr><th>Fase</th><th>Fotogramas</th><th>Qué pasa</th><th>Curva</th></tr></thead><tbody id="tb"></tbody></table>
+      <p class="note">Fotogramas contados a 30 por segundo. Los hombros y los codos giran sobre su articulación; el cuerpo entero se aplasta desde los pies.</p>
+    </div>
+    <div class="card"><h2>Así se hace en Phaser</h2>
+      <pre id="code"></pre>
+      <p class="note">El punto de giro de cada pieza es su articulación (en Phaser, <code>setOrigin</code>). El congelado es un hueco en los tiempos: entre 733 y 833 ms no se mueve nada.</p>
+    </div>
+  </div>
+</div>
+
+<script id="piezas" type="application/json">__PIEZAS__</script>
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+const P=JSON.parse(document.getElementById('piezas').textContent);
+// Articulaciones, en píxeles del dibujo original (768 × 1024).
+const J={hip:[380,545],feet:[380,950],shL:[232,325],elL:[165,452],shR:[530,320],elR:[598,450],tipL:[168,716],tipR:[650,716]};
+const S0=.5,OX=500-380*S0,OY=548-950*S0;   // el dibujo a media escala, pies sobre la línea del suelo
+const LAYERS=['back','trailL','trailR','legs','upperL','upperR','torso','forearmL','forearmR'];
+const TINT={back:'#000',trailL:'#7a5',trailR:'#7a5',legs:'#a3f',upperL:'#2a2',upperR:'#2bb',torso:'#36f',forearmL:'#f33',forearmR:'#f90'};
+
+function rig(parent,glow){
+  const g=document.createElementNS(NS,'g');
+  g.setAttribute('transform',`translate(${OX} ${OY}) scale(${S0})`);
+  g.innerHTML=LAYERS.map(k=>{const p=P[k];const f=glow&&k==='forearmL'?' filter="url(#glowL)"':glow&&k==='forearmR'?' filter="url(#glowR)"':'';
+    return `<g data-k="${k}"${f}><image href="${p.src}" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}"/><rect class="tint" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" fill="${TINT[k]}" opacity="0" style="mix-blend-mode:multiply"/></g>`}).join('');
+  parent.appendChild(g);
+  const r={g};for(const k of LAYERS)r[k]=g.querySelector(`[data-k="${k}"]`);return r;
+}
+const rotAt=(a,[x,y])=>` rotate(${a} ${x} ${y})`;
+function chain(p){
+  const B=`translate(${J.feet[0]} ${J.feet[1]}) scale(${p.bsx} ${p.bsy}) translate(${-J.feet[0]} ${-J.feet[1]})`;
+  const T=B+` translate(0 ${p.ty})`+rotAt(p.tr,J.hip);
+  const UL=T+rotAt(p.aL,J.shL),UR=T+rotAt(p.aR,J.shR);
+  return {B,T,UL,UR,FL:UL+rotAt(p.eL,J.elL),FR:UR+rotAt(p.eR,J.elR)};
+}
+function drawRig(r,p){
+  const c=chain(p);
+  r.back.setAttribute('transform',c.T+` translate(${p.drift} ${-p.drift*.6})`);
+  r.legs.setAttribute('transform',c.B);
+  for(const s of['L','R']){r['trail'+s].setAttribute('transform',c.B);r['trail'+s].setAttribute('opacity',p.smoke)}
+  r.torso.setAttribute('transform',c.T);
+  r.upperL.setAttribute('transform',c.UL);r.upperR.setAttribute('transform',c.UR);
+  r.forearmL.setAttribute('transform',c.FL);r.forearmR.setAttribute('transform',c.FR);
+}
+// Posición de la punta de cada cuchilla en el escenario (para estelas y chispas).
+function tips(p){
+  const M=()=>new DOMMatrix().translate(OX,OY).scale(S0).translate(...J.feet).scale(p.bsx,p.bsy).translate(-J.feet[0],-J.feet[1]).translate(0,p.ty);
+  const R=(m,a,[x,y])=>m.translate(x,y).rotate(a).translate(-x,-y);
+  const t=(sh,el,a,e,tip)=>{const m=R(R(R(M(),p.tr,J.hip),a,sh),e,el);const q=m.transformPoint(new DOMPoint(...tip));return[q.x,q.y]};
+  return [t(J.shL,J.elL,p.aL,p.eL,J.tipL),t(J.shR,J.elR,p.aR,p.eR,J.tipR)];
+}
+
+// Curvas y claves: [fotograma, valor, curva para llegar a ella]
+const E={lin:t=>t,out:t=>1-(1-t)**3,in:t=>t**3,io:t=>t<.5?4*t**3:1-((-2*t+2)**3)/2,back:t=>{const c=1.7;return 1+(c+1)*(t-1)**3+c*(t-1)**2}};
+function val(tr,f,raw,d){
+  if(!tr)return d;
+  if(f<=tr[0][0])return tr[0][1];
+  for(let i=1;i<tr.length;i++)if(f<tr[i][0]){const[f0,v0]=tr[i-1],[f1,v1,e='io']=tr[i];if(e==='hold'&&!raw)return v0;return v0+(v1-v0)*E[raw||e==='hold'?'lin':e]((f-f0)/(f1-f0))}
+  return tr[tr.length-1][1];
+}
+const AT={len:56,holds:[[12,20],[22,25]],tremble:[12,20],keys:[4,14,21,23],
+  tr:{aL:[[0,0],[4,-10,'out'],[12,140,'io'],[20,144,'lin'],[22,-26,'in'],[25,-26,'lin'],[33,-8,'out'],[48,0,'io']],
+      eL:[[0,0],[4,-6,'out'],[12,58,'io'],[20,62,'lin'],[22,-30,'in'],[25,-30,'lin'],[33,-14,'out'],[48,0,'io']],
+      aR:[[0,0],[4,10,'out'],[12,-140,'io'],[20,-144,'lin'],[22,26,'in'],[25,26,'lin'],[33,8,'out'],[48,0,'io']],
+      eR:[[0,0],[4,6,'out'],[12,-58,'io'],[20,-62,'lin'],[22,30,'in'],[25,30,'lin'],[33,14,'out'],[48,0,'io']],
+      ty:[[0,0],[4,10,'out'],[12,-4,'io'],[20,-5,'lin'],[22,34,'in'],[25,34,'lin'],[34,-6,'out'],[44,0,'io']],
+      tr:[[0,0],[12,-2,'io'],[22,2,'in'],[25,2,'lin'],[40,0,'io']],
+      bsx:[[0,1],[4,1.05,'out'],[12,.97,'io'],[20,.965,'lin'],[22,1.09,'in'],[25,1.09,'lin'],[32,.98,'out'],[40,1,'io']],
+      bsy:[[0,1],[4,.94,'out'],[12,1.06,'io'],[20,1.07,'lin'],[22,.88,'in'],[25,.88,'lin'],[32,1.03,'out'],[40,1,'back']],
+      glow:[[0,0],[10,0],[18,1,'in'],[22,1,'lin'],[26,.6,'out'],[44,0,'io']],
+      smoke:[[0,1],[8,0,'out'],[36,0],[54,1,'io']]},
+  phases:[['ant',0,12,'Primero se agacha un poco (4 fotogramas) y luego se estira levantando las dos cuchillas por encima de la cabeza.','Suave al empezar y al acabar'],
+    ['pau',12,20,'Quieto arriba y temblando. Las runas se encienden: avisa al jugador de que viene un golpe fuerte.','Ninguna (quieto)'],
+    ['gol',20,22,'Baja las dos cuchillas en 2 fotogramas, con una estela morada detrás de cada una.','Acelera'],
+    ['imp',22,25,'Se congela 3 fotogramas aplastado: destello, grietas, polvo y sacudida.','Ninguna (congelado)'],
+    ['rec',25,56,'Se endereza despacio con un pequeño rebote, las runas se apagan y vuelve el humo de las cuchillas.','Frena, con rebote']]};
+const PH={ant:['Anticipación','#cfe0bf'],pau:['Pausa','#f2dc8f'],gol:['Golpe','#e8a08a'],imp:['Impacto','#c9a6ff'],rec:['Recuperación','#d6d0c6']};
+
+function pose(f,raw){
+  const T=AT.tr,g=(c,d)=>val(T[c],f,raw,d);
+  const p={aL:g('aL',0),eL:g('eL',0),aR:g('aR',0),eR:g('eR',0),ty:g('ty',0),tr:g('tr',0),bsx:g('bsx',1),bsy:g('bsy',1),glow:g('glow',0),smoke:g('smoke',1),drift:Math.sin(f/9)*1.2};
+  if(!raw&&f>=AT.tremble[0]&&f<AT.tremble[1]){const s=Math.floor(f)%2?1:-1;p.aL+=s*1.5;p.aR-=s*1.5;p.ty+=s}
+  return p;
+}
+
+// Efectos (dependen solo del fotograma)
+const IMP=22,rnd=i=>((Math.sin(i*91.7)*43758.5)%1+1)%1;
+function effects(f,raw){
+  let s='',sh=[0,0];
+  const impF=raw?IMP:IMP;
+  // Estela: la forma que barre cada cuchilla en los últimos fotogramas
+  if(f>=19.5&&f<impF+3){
+    const N=10,from=Math.max(20,Math.min(f,IMP)-.35),to=Math.min(f,impF);
+    for(const side of[0,1]){
+      const pts=[];for(let i=0;i<=N;i++){const ff=from+(to-from)*i/N;pts.push(tips(pose(ff,raw))[side])}
+      const piv=tips(pose(to,raw))[side];
+      const op=f>impF?Math.max(0,1-(f-impF)/2):1;
+      for(let i=0;i<N;i++){const k=(i+1)/N,a=pts[i].join(' '),b=pts[i+1].join(' ');
+        s+=`<path d="M${a}L${b}" stroke="#8b4dff" stroke-width="${4+k*26}" stroke-linecap="round" opacity="${.5*k*op}"/><path d="M${a}L${b}" stroke="#fff" stroke-width="${1+k*6}" stroke-linecap="round" opacity="${.9*k*op}"/>`}
+    }
+  }
+  const a=f-impF;
+  if(a>=0){
+    const [tl,tr]=tips(pose(impF,raw)),mid=[(tl[0]+tr[0])/2,548];
+    if(a<2)s+=`<rect x="-40" y="-40" width="1080" height="700" fill="#fff" opacity="${.3*(1-a/2)}"/>`;
+    if(a<30){const o=Math.min(1,a/2),fade=a>18?1-(a-18)/12:1;
+      s+=`<g stroke="#2e2a2b" stroke-linecap="round" fill="none" opacity="${fade}">`+[-1,1].flatMap(d=>[0,1,2].map(i=>{const L=(60+i*40)*o,y0=548+i*3;return `<path d="M${mid[0]+d*20} ${y0} l${d*L*.35} ${(rnd(i+d)-.5)*14} l${d*L*.35} ${(rnd(i+3*d)-.5)*16} l${d*L*.3} ${(rnd(i+5)-.5)*10}" stroke-width="${3.5-i}"/>`})).join('')+'</g>';}
+    if(a<22){const o=E.out(Math.min(1,a/22));for(let i=0;i<9;i++){const d=i%2?1:-1,x=mid[0]+d*(30+o*(120+rnd(i)*120)),y=540-o*(30+rnd(i+9)*50)+o*o*40,r=14+o*26*(.6+rnd(i+2)*.6);
+      s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="#9b928a" opacity="${.5*(1-o)}" filter="url(#soft)"/>`}}
+    if(a<10){const o=E.out(a/10);s+=`<ellipse cx="${mid[0]}" cy="548" rx="${40+o*300}" ry="${8+o*34}" fill="none" stroke="#8b4dff" stroke-width="${8*(1-o)+1}" opacity="${1-o}"/>`;
+      for(const t of[tl,tr])for(let i=0;i<7;i++){const an=-Math.PI*(.15+rnd(i+t[0])*.7),d=10+o*(50+rnd(i)*40);s+=`<path d="M${t[0]+Math.cos(an)*d*.4} ${t[1]+Math.sin(an)*d*.4}L${t[0]+Math.cos(an)*d} ${t[1]+Math.sin(an)*d}" stroke="${i%2?'#ffd36a':'#fff'}" stroke-width="${4*(1-o)+1}" stroke-linecap="round"/>`}}
+    if(a<7){const v=12*(1-a/7)*(Math.floor(a)%2?-1:1);sh=[v*.5,v]}
+  }
+  return {s,sh};
+}
+
+// Escena y reproducción
+const $=id=>document.getElementById(id);
+const hero=rig($('actors'),true);
+const S={g:0,play:!matchMedia('(prefers-reduced-motion: reduce)').matches,spd:1,fps:30,raw:false,ghost:false,loop:true};
+const len=()=>S.raw?AT.len-AT.holds.reduce((s,[a,b])=>s+b-a,0):AT.len;
+const toSrc=g=>{let f=g;if(S.raw)for(const[a,b]of AT.holds){if(f>=a)f+=b-a;else break}return f};
+const toRaw=f=>S.raw?f-AT.holds.reduce((s,[a,b])=>s+Math.max(0,Math.min(f,b)-a),0):f;
+function seg(id,items,key,fmt){$(id).innerHTML=items.map((v,i)=>`<button data-i="${i}">${fmt(v)}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('button');if(b){S[key]=items[+b.dataset.i];mark()}}}
+function mark(){[['spd',[1,.5,.25]],['fps',[12,30,60]]].forEach(([id,arr])=>[...$(id).children].forEach((b,i)=>b.setAttribute('aria-pressed',arr[i]===S[id])));$('play').textContent=S.play?'Pausa':'Reproducir';render()}
+function build(){
+  $('ghosts').innerHTML='';
+  if(S.ghost)for(const f of AT.keys)drawRig(rig($('ghosts'),false),pose(f,false));
+  $('strip').innerHTML=AT.phases.map(([k,s,e])=>{const w=toRaw(e)-toRaw(s);return `<div data-k="${k}" style="flex:${w} 1 0;background:${PH[k][1]};${w?'':'border:0'}">${w?PH[k][0]:''}</div>`}).join('')+'<span class="head" id="head"></span>';
+  $('tb').innerHTML=AT.phases.map(([k,s,e,d,c])=>`<tr><td><span class="dot" style="background:${PH[k][1]}"></span>${PH[k][0]}</td><td class="n">${s}–${e} (${e-s})</td><td>${d}</td><td>${c}</td></tr>`).join('');
+  render();
+}
+function render(){
+  const L=len(),gq=Math.min(L,Math.floor(S.g*S.fps/30+1e-6)*30/S.fps),f=toSrc(gq),p=pose(f,S.raw);
+  drawRig(hero,p);
+  document.querySelectorAll('.ga').forEach(n=>n.setAttribute('slope',p.glow*1.6));
+  $('shadow').setAttribute('rx',150*p.bsx);
+  const {s,sh}=effects(f,S.raw);$('fx').innerHTML=s;$('world').setAttribute('transform',`translate(${sh[0]} ${sh[1]})`);
+  $('head').style.left=`calc(${gq/L*100}% - 1.5px)`;
+  const cur=AT.phases.find(([k,s,e])=>f>=s&&f<e)||AT.phases[AT.phases.length-1];
+  [...$('strip').children].forEach(d=>d.classList&&d.classList.toggle('on',d.dataset.k===cur[0]));
+  $('cnt').textContent=`Fotograma ${Math.round(gq*S.fps/30)} de ${Math.round(L*S.fps/30)} a ${S.fps} por segundo · ${(gq/30).toFixed(2)} s`;
+  $('ph').textContent=`Fase: ${PH[cur[0]][0]}`;
+}
+$('code').textContent=`// Cada pieza gira sobre su articulación (setOrigin).
+// El hombro y el codo van en contenedores anidados:
+// al girar el hombro, el antebrazo le sigue.
+const t = this.add.timeline([
+  // Anticipación: agacharse 4 fot. y levantar hasta el 12
+  { at: 0,   tween: { targets: cuerpo, scaleY: 0.94, duration: 133 } },
+  { at: 133, tween: { targets: hombroI, angle: 148, duration: 267, ease: 'Sine.InOut' } },
+  { at: 133, tween: { targets: hombroD, angle: -148, duration: 267, ease: 'Sine.InOut' } },
+  { at: 133, tween: { targets: [codoI, codoD], angle: (t, k, v, i) => i ? -58 : 58,
+                       duration: 267, ease: 'Sine.InOut' } },
+  // Pausa: de 400 a 667 ms no se mueve; se encienden las runas
+  { at: 333, tween: { targets: brillo, alpha: 1, duration: 267, ease: 'Cubic.In' } },
+  // Golpe: 2 fotogramas
+  { at: 667, tween: { targets: hombroI, angle: -26, duration: 67, ease: 'Cubic.In' } },
+  { at: 667, tween: { targets: hombroD, angle: 26, duration: 67, ease: 'Cubic.In' } },
+  { at: 667, tween: { targets: cuerpo, scaleY: 0.88, duration: 67, ease: 'Cubic.In' } },
+  { at: 733, run: () => impacto() },      // destello, grietas, polvo, sacudida
+  // Recuperación (tras 3 fot. congelado)
+  { at: 833, tween: { targets: [hombroI, hombroD, codoI, codoD], angle: 0,
+                       duration: 767, ease: 'Back.Out' } },
+  { at: 833, tween: { targets: cuerpo, scaleY: 1, duration: 500, ease: 'Back.Out' } },
+]);
+t.play();`;
+seg('spd',[1,.5,.25],'spd',v=>v===1?'1×':v===.5?'½×':'¼×');seg('fps',[12,30,60],'fps',v=>v);
+$('play').onclick=()=>{S.play=!S.play;if(S.play&&S.g>=len())S.g=0;mark()};
+const step=d=>{S.play=false;const st=30/S.fps;S.g=Math.max(0,Math.min(len(),Math.round(S.g/st)*st+d*st));mark()};
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+$('raw').onchange=e=>{S.raw=e.target.checked;S.g=0;build()};
+$('ghost').onchange=e=>{S.ghost=e.target.checked;build()};
+$('pieces').onchange=e=>document.querySelectorAll('#actors .tint').forEach(t=>t.setAttribute('opacity',e.target.checked?.45:0));
+$('loop').onchange=e=>{S.loop=e.target.checked};
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft')step(-1);else if(e.key==='ArrowRight')step(1);else if(e.key===' '&&e.target===document.body){e.preventDefault();$('play').click()}});
+const scrub=e=>{const r=$('strip').getBoundingClientRect();S.play=false;S.g=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*len();mark()};
+$('strip').addEventListener('pointerdown',e=>{scrub(e);$('strip').setPointerCapture(e.pointerId)});
+$('strip').addEventListener('pointermove',e=>{if(e.buttons)scrub(e)});
+let last=0,rest=0;
+function loop(t){const dt=last?Math.min(.1,(t-last)/1000):0;last=t;
+  if(S.play){if(S.g>=len()){rest+=dt;if(rest>.8){rest=0;if(S.loop)S.g=0;else{S.play=false;mark()}}}else S.g=Math.min(len(),S.g+dt*30*S.spd);render()}
+  requestAnimationFrame(loop)}
+build();mark();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
