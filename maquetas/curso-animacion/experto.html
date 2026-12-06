@@ -50,7 +50,7 @@ section.ch{scroll-margin-top:70px}
 label.sl{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:0 8px;font-size:14px;font-weight:700;padding:3px 0}
 label.sl input{grid-column:1/-1;height:24px}
 label.sl input{width:100%;accent-color:var(--rune);margin:0}
-label.sl output{font-variant-numeric:tabular-nums;text-align:right;color:var(--soft);font-size:13px}
+label.sl output{grid-row:1;grid-column:2;font-variant-numeric:tabular-nums;text-align:right;color:var(--soft);font-size:13px}
 label.chk{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;min-height:34px;cursor:pointer;line-height:1.25}
 label.chk input{width:18px;height:18px;accent-color:var(--rune);flex:none;margin:0}
 .row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
@@ -953,12 +953,12 @@ function soStep(s,T,x){const xd=(x-s.xp)/T;s.xp=x;const k2=Math.max(s.k2,T*T/2+T
 demo('d4',{w:760,h:400,
   init(d){d.live={x:380,v:0};d.so=soMake(3,.5,1,380);d.tx=380;d.lt=0},
   change(d,k){const P=d.P;d.so=soMake(P.f,P.z,P.r,d.live.x);d.so.yd=d.live.v},
-  sim(P,dt,T,kind){ // devuelve muestras [t,x] de la respuesta al escalón 0→1 (t=.15) →0 (t=1.5)
-    const tgt=t=>t>=.15&&t<1.5?1:0,out=[];let st={x:0,v:0},so=soMake(P.f,Math.max(P.z,1e-4),P.r,0);
-    const w0=TAU*P.f,k=kind==='crit'||P.mode==='crit'?null:w0*w0;
-    for(let t=0;t<=T+1e-9;t+=dt){out.push([t,P.mode==='so'&&kind!=='euler'?so.y:st.x]);const g=tgt(t+dt*.999);
+  sim(P,dt,T,kind,tDn){ // muestras [t,x] de la respuesta al escalón 0→1→0; los escalones caen justo en una muestra
+    const tUp=.15,tgt=t=>t>=tUp-1e-7&&t<tDn-1e-7?1:0,out=[];let st={x:0,v:0},so=soMake(P.f,Math.max(P.z,1e-4),P.r,0);
+    const w0=TAU*P.f;
+    for(let k=-Math.floor(tUp/dt);;k++){const t=tUp+k*dt;if(t>T+1e-9)break;out.push([t,P.mode==='so'&&kind!=='euler'?so.y:st.x]);const g=tgt(t);
       if(kind==='euler'){let s,dm;if(P.mode==='crit'){dm=4*LN2/(P.hl+1e-5);s=dm*dm/4}else{s=w0*w0;dm=2*P.z*w0}
-        st.v+=dt*s*(g-st.x)-dt*dm*st.v;st.x+=dt*st.v;if(!isFinite(st.x)||Math.abs(st.x)>1e6){st.x=1e6}}
+        st.v+=dt*s*(g-st.x)-dt*dm*st.v;st.x+=dt*st.v;if(!isFinite(st.x)||Math.abs(st.x)>1e6){st.x=1e6;st.v=0}}
       else if(P.mode==='crit')springCrit(st,g,P.hl,dt);
       else if(P.mode==='gen')springExact(st,g,w0*w0,2*P.z*w0,dt);
       else soStep(so,dt,g)}
@@ -967,16 +967,16 @@ demo('d4',{w:760,h:400,
     if(d.ptr.in&&d.ptr.y>300)d.tx=clamp(d.ptr.x,40,720);else if(!d.ptr.used){d.lt+=h;d.tx=(Math.floor(d.lt/1.3)%2)?560:200}
     if(P.mode==='crit')springCrit(L,d.tx,P.hl,h);else if(P.mode==='gen')springExact(L,d.tx,(TAU*P.f)**2,2*P.z*TAU*P.f,h);
     else{const px=d.so.y;L.x=soStep(d.so,h,d.tx);L.v=(L.x-px)/h}},
-  draw(d,g,w,h){const P=d.P,px=40,pw=w-60,py=20,ph=250,TT=2.6,X=t=>px+t/TT*pw,Y=v=>py+ph*.78-v*ph*.5;
+  draw(d,g,w,h){const P=d.P,px=40,pw=w-60,py=20,ph=250,TT=2.6,dt=1/P.fps,tDn=.15+Math.round(1.35/dt)*dt,X=t=>px+t/TT*pw,Y=v=>py+ph*.78-v*ph*.5;
     g.fillStyle='#fff';g.strokeStyle=K.line;g.lineWidth=2;g.beginPath();g.roundRect(px-18,py-8,pw+30,ph+10,10);g.fill();g.stroke();
-    g.strokeStyle=K.line;g.lineWidth=1;for(let t=0;t<=TT;t+=.5){g.beginPath();g.moveTo(X(t),py);g.lineTo(X(t),py+ph-10);g.stroke();T_(d,g,t.toFixed(1)+' s',X(t)+3,py+ph-12)}
+    g.strokeStyle=K.line;g.lineWidth=1;for(let t=0;t<=TT;t+=.5){g.beginPath();g.moveTo(X(t),py);g.lineTo(X(t),py+ph-10);g.stroke();T_(d,g,t.toFixed(1).replace('.',',')+' s',X(t)+3,py+ph-12)}
     function T_(d,g,s,x,y){T(d,g,s,x,y,10,K.soft)}
     // objetivo
-    g.strokeStyle='#b9ad9e';g.lineWidth=2;g.setLineDash([5,4]);g.beginPath();g.moveTo(X(0),Y(0));g.lineTo(X(.15),Y(0));g.lineTo(X(.15),Y(1));g.lineTo(X(1.5),Y(1));g.lineTo(X(1.5),Y(0));g.lineTo(X(TT),Y(0));g.stroke();g.setLineDash([]);
+    g.strokeStyle='#b9ad9e';g.lineWidth=2;g.setLineDash([5,4]);g.beginPath();g.moveTo(X(0),Y(0));g.lineTo(X(.15),Y(0));g.lineTo(X(.15),Y(1));g.lineTo(X(tDn),Y(1));g.lineTo(X(tDn),Y(0));g.lineTo(X(TT),Y(0));g.stroke();g.setLineDash([]);
     g.save();g.beginPath();g.rect(px-18,py-8,pw+30,ph+10);g.clip();
-    const ref=this.sim(P,1/1000,TT,'ref'),dt=1/P.fps,ex=this.sim(P,dt,TT,'ex');
+    const ref=this.sim(P,dt/Math.ceil(dt*1000),TT,'ref',tDn),ex=this.sim(P,dt,TT,'ex',tDn);
     g.strokeStyle=K.rune;g.lineWidth=2.5;g.beginPath();ref.forEach((p,i)=>{if(i%4)return;i?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1]))});g.stroke();
-    if(P.euler){const eu=this.sim(P,dt,TT,'euler');g.strokeStyle=K.red;g.lineWidth=1.5;g.beginPath();eu.forEach((p,i)=>i?g.lineTo(X(p[0]),Y(clamp(p[1],-3,4))):g.moveTo(X(p[0]),Y(p[1])));g.stroke();
+    if(P.euler){const eu=this.sim(P,dt,TT,'euler',tDn);g.strokeStyle=K.red;g.lineWidth=1.5;g.beginPath();eu.forEach((p,i)=>i?g.lineTo(X(p[0]),Y(clamp(p[1],-3,4))):g.moveTo(X(p[0]),Y(p[1])));g.stroke();
       g.fillStyle=K.red;eu.forEach(p=>{g.beginPath();g.arc(X(p[0]),Y(clamp(p[1],-3,4)),2.6,0,TAU);g.fill()})}
     g.fillStyle=K.ink;ex.forEach(p=>{g.beginPath();g.arc(X(p[0]),Y(p[1]),3,0,TAU);g.fill()});
     g.restore();
