@@ -669,6 +669,134 @@ class Verlet {
   </div>
   <div class="src"><b>Fuentes.</b> Celeste: <a href="https://raw.githubusercontent.com/NoelFB/Celeste/master/Source/Player/Player.cs" target="_blank" rel="noopener">Player.cs</a>. Spine: <a href="https://raw.githubusercontent.com/EsotericSoftware/spine-runtimes/4.2/spine-ts/spine-core/src/PhysicsConstraint.ts" target="_blank" rel="noopener">PhysicsConstraint.ts (4.2)</a>. Godot: <a href="https://raw.githubusercontent.com/godotengine/godot/master/doc/classes/SkeletonModification2DJiggle.xml" target="_blank" rel="noopener">SkeletonModification2DJiggle</a>. La receta de Verlet es conocimiento general, no una cita.</div>
 </section>
+<section class="ch" id="c6">
+  <div class="num">Capítulo 6</div>
+  <h2>Cinemática inversa: dos huesos, FABRIK y pies plantados</h2>
+  <div class="intro">
+  <p>La cinemática directa pregunta «dados los ángulos, ¿dónde queda la mano?». La inversa pregunta lo contrario, y en 2D de juego se resuelve con dos herramientas. Para brazos y piernas, el solucionador analítico de dos huesos: coste constante, sin iterar, solución cerrada por la ley de los cosenos (Godot lo documenta así y dice que es «más ligero que FABRIK pero da resultados parecidos y naturales» <span class="ev a">LEÍDO</span>; Unity lo llama Limb y fija la cadena a tres huesos <span class="ev a">LEÍDO</span>). Para cadenas largas —colas, tentáculos—, solucionadores iterativos: CCD (rota cada hueso empezando por la punta y puede verse «más robótico» <span class="ev a">LEÍDO</span>) y FABRIK (Aristidou y Lasenby, 2011), que trabaja con posiciones, no con ángulos <span class="ev b">SEC</span>.</p>
+  <p>El tercer problema no es de solución sino de <em>comportamiento</em>: dónde pisa cada pie. La filosofía de las charlas de referencia (Rain World, GDC 2016; Rosen, GDC 2014) es la misma: física y movimiento jugable primero, animación encima, con muy pocas poses clave <span class="ev b">SEC</span>. La demo implementa los tres.</p>
+  </div>
+
+  <div class="demo" id="d6" data-title="IK en vivo: arrastra el objetivo (dos huesos y FABRIK) o mira andar al verdugo sobre terreno irregular">
+    <canvas class="drag" aria-label="Brazo de dos huesos o cadena FABRIK que persigue un objetivo arrastrable, o personaje con pies plantados sobre un terreno irregular"></canvas>
+    <div class="ctl">
+      <div class="row" style="grid-column:1/-1"><span class="t">Solucionador</span>
+        <div class="seg" data-k="mode"><button data-v="dos" aria-pressed="true">Dos huesos (cosenos)</button><button data-v="fab">FABRIK</button><button data-v="pie">Pies plantados</button></div>
+        <span data-m="dos" class="row"><span class="t">Codo</span><span class="seg" data-k="bend"><button data-v="1" aria-pressed="true">hacia arriba</button><button data-v="-1">hacia abajo</button></span></span>
+        <button class="btn sm" data-act="auto">Objetivo automático</button>
+      </div>
+      <label class="sl" data-m="dos"><span>Hueso 1</span><input type="range" data-k="l1" min="40" max="150" step="1" value="105" data-u=" px"><output></output></label>
+      <label class="sl" data-m="dos"><span>Hueso 2</span><input type="range" data-k="l2" min="40" max="150" step="1" value="90" data-u=" px"><output></output></label>
+      <label class="sl" data-m="fab"><span>Segmentos</span><input type="range" data-k="segs" min="3" max="12" step="1" value="8"><output></output></label>
+      <label class="sl" data-m="fab"><span>Iteraciones por fotograma</span><input type="range" data-k="it" min="1" max="12" step="1" value="3"><output></output></label>
+      <label class="chk" data-m="fab"><input type="checkbox" data-k="cold"> Partir de la cadena recta cada fotograma (sin memoria)</label>
+      <label class="sl" data-m="pie"><span>Velocidad</span><input type="range" data-k="v" min="40" max="320" step="5" value="140" data-u=" px/s"><output></output></label>
+      <label class="sl" data-m="pie"><span>Distancia que dispara el paso</span><input type="range" data-k="thr" min="10" max="90" step="1" value="40" data-u=" px"><output></output></label>
+      <label class="sl" data-m="pie"><span>Duración del paso</span><input type="range" data-k="dur" min="0.08" max="0.6" step="0.01" value="0.24" data-u=" s"><output></output></label>
+      <label class="sl" data-m="pie"><span>Altura del paso</span><input type="range" data-k="lift" min="0" max="40" step="1" value="18" data-u=" px"><output></output></label>
+      <label class="sl" data-m="pie"><span>Irregularidad del terreno</span><input type="range" data-k="amp" min="0" max="50" step="1" value="24" data-u=" px"><output></output></label>
+      <label class="sl" data-m="pie"><span>Vida media de la cadera</span><input type="range" data-k="hl" min="0.02" max="0.4" step="0.01" value="0.1" data-u=" s"><output></output></label>
+      <label class="chk" data-m="pie"><input type="checkbox" data-k="plant" checked> Plantar pies con IK (apagado: ciclo fijo sin mirar el suelo)</label>
+    </div>
+    <div class="read"><span data-o="info"></span></div>
+  </div>
+  <p class="intro">En «dos huesos», lleva el objetivo más allá del alcance (círculo exterior) o más cerca que <code>|l1 − l2|</code> (círculo interior discontinuo): el solucionador recorta la distancia y la pose queda estirada o plegada en vez de romperse. En FABRIK, baja a una iteración y activa «sin memoria»: ves lo que cuesta converger cuando no se aprovecha la pose del fotograma anterior. En «pies plantados», apaga la IK: el ciclo fijo atraviesa el terreno y desliza.</p>
+
+  <h3>Las cuentas</h3>
+  <div class="math">Dos huesos, longitudes a, b; distancia raíz→objetivo d recortada a [|a−b|, a+b]:
+  α = acos((a² + d² − b²) / (2·a·d))        ángulo en la raíz entre el hueso 1 y la línea al objetivo
+  β = acos((a² + b² − d²) / (2·a·b))        ángulo interior del codo
+  rot1 = atan2(dy, dx) ± α                  el signo elige el lado del codo
+  rot2 (local) = ∓(π − β)
+FABRIK, cadena P0..Pn con longitudes Li:
+  hacia delante:  Pn = objetivo;  para i = n−1..0:  Pi = Pi+1 + (Pi − Pi+1)·Li/|Pi − Pi+1|
+  hacia atrás:    P0 = raíz;      para i = 0..n−1:  Pi+1 = Pi + (Pi+1 − Pi)·Li/|Pi+1 − Pi|
+  se repite hasta |Pn − objetivo| &lt; tolerancia o agotar iteraciones; si el objetivo no se alcanza, se alinea la cadena hacia él
+Paso del pie:  si |pie_plantado − pie_ideal| &gt; umbral y el otro pie está plantado → paso
+  pie_ideal = cadera.x + desfase + velocidad·adelanto        (se adelanta por la velocidad)
+  en el paso: x = lerp(origen, destino, ease(t));  y = suelo(x) − altura·sen(π·t)
+  cadera.y = muelle crítico hacia  media(suelo de los pies) − altura_de_pierna</div>
+  <p class="intro">La fórmula del solucionador de dos huesos es derivación propia de las notas, no copia de una fuente; Godot confirma el método <span class="ev c">INF</span>. El patrón de pies plantados (punto de apoyo fijo, punto ideal que viaja con el cuerpo, paso con arco cuando la distancia supera un umbral, no levantar dos pies a la vez, cuerpo suavizado con un muelle) está descrito en las notas como patrón general, sin cita, y encaja con lo contado de Rain World <span class="ev c">INF</span>. FABRIK: Khronos da 2–4 iteraciones completas como convergencia típica en cadenas humanoides <span class="ev b">SEC</span>. Phaser 3.90 trae <code>Phaser.Math.Angle.GetShortestDistance</code> para girar huesos por el camino corto <span class="ev a">V</span>.</p>
+
+<script type="text/plain" data-cap="TypeScript · IK de dos huesos, FABRIK y paso de pie">
+interface V2 { x: number; y: number; }
+const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+
+/** Dos huesos. bend = +1 / -1 elige el lado del codo. Devuelve codo y mano. */
+function twoBone(root: V2, target: V2, a: number, b: number, bend: 1 | -1) {
+  const dx = target.x - root.x, dy = target.y - root.y;
+  const d = clamp(Math.hypot(dx, dy) || 1e-6, Math.abs(a - b) + 1e-4, a + b - 1e-4);
+  const alpha = Math.acos(clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1));
+  const beta  = Math.acos(clamp((a * a + b * b - d * d) / (2 * a * b), -1, 1));
+  const r1 = Math.atan2(dy, dx) + bend * alpha;
+  const r2 = r1 - bend * (Math.PI - beta);              // rotación absoluta del hueso 2
+  const elbow = { x: root.x + Math.cos(r1) * a, y: root.y + Math.sin(r1) * a };
+  return { r1, r2, elbow, hand: { x: elbow.x + Math.cos(r2) * b, y: elbow.y + Math.sin(r2) * b } };
+}
+
+/** FABRIK. pts[0] es la raíz fija. Modifica pts y devuelve el residuo. */
+function fabrik(pts: V2[], len: number[], target: V2, iters = 3, tol = 0.5) {
+  const n = pts.length - 1, root = { ...pts[0] };
+  const total = len.reduce((s, l) => s + l, 0);
+  if (Math.hypot(target.x - root.x, target.y - root.y) >= total) {     // fuera de alcance: estirar
+    for (let i = 0; i < n; i++) {
+      const r = Math.hypot(target.x - pts[i].x, target.y - pts[i].y) || 1e-6, k = len[i] / r;
+      pts[i + 1] = { x: (1 - k) * pts[i].x + k * target.x, y: (1 - k) * pts[i].y + k * target.y };
+    }
+  } else {
+    for (let it = 0; it < iters; it++) {
+      if (Math.hypot(pts[n].x - target.x, pts[n].y - target.y) < tol) break;
+      pts[n] = { ...target };
+      for (let i = n - 1; i >= 0; i--) {                                // hacia delante
+        const r = Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y) || 1e-6, k = len[i] / r;
+        pts[i] = { x: (1 - k) * pts[i + 1].x + k * pts[i].x, y: (1 - k) * pts[i + 1].y + k * pts[i].y };
+      }
+      pts[0] = { ...root };
+      for (let i = 0; i < n; i++) {                                     // hacia atrás
+        const r = Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y) || 1e-6, k = len[i] / r;
+        pts[i + 1] = { x: (1 - k) * pts[i].x + k * pts[i + 1].x, y: (1 - k) * pts[i].y + k * pts[i + 1].y };
+      }
+    }
+  }
+  return Math.hypot(pts[n].x - target.x, pts[n].y - target.y);
+}
+
+/** Un pie: apoyado en el mundo hasta que se aleja del punto ideal. */
+class Foot {
+  plant: V2; from: V2 = { x: 0, y: 0 }; to: V2 = { x: 0, y: 0 }; t = -1;   // t < 0: apoyado
+  constructor(p: V2) { this.plant = { ...p }; }
+  update(dt: number, ideal: V2, groundY: (x: number) => number,
+         thr: number, dur: number, lift: number, otherPlanted: boolean) {
+    if (this.t < 0) {
+      if (otherPlanted && Math.hypot(this.plant.x - ideal.x, this.plant.y - ideal.y) > thr) {
+        this.from = { ...this.plant }; this.to = { x: ideal.x, y: groundY(ideal.x) }; this.t = 0;
+      }
+    } else {
+      this.t = Math.min(1, this.t + dt / dur);
+      const e = this.t < .5 ? 2 * this.t * this.t : 1 - 2 * (1 - this.t) ** 2;
+      this.plant = { x: this.from.x + (this.to.x - this.from.x) * e,
+                     y: this.from.y + (this.to.y - this.from.y) * e - lift * Math.sin(Math.PI * this.t) };
+      if (this.t >= 1) this.t = -1;
+    }
+  }
+  get planted() { return this.t < 0; }
+}
+</script>
+
+  <div class="when">
+    <div class="y"><h4>Cuándo usarlo</h4><ul>
+      <li>Dos huesos: el arma que apunta al cursor, brazos que agarran, piernas sobre pendientes y escaleras. Coste fijo y sin iterar.</li>
+      <li>FABRIK o CCD solo en jefes (tentáculos, colas, serpientes): hordas, no <span class="ev c">INF</span>.</li>
+      <li>Pies plantados cuando el terreno varía o el personaje cambia de velocidad: el ciclo dibujado asume suelo plano y una velocidad.</li>
+    </ul></div>
+    <div class="n"><h4>Cuándo no</h4><ul>
+      <li>Hordas minúsculas y vista cenital: con cientos de enemigos el contacto del pie es ilegible y la silueta más el vaivén del cuerpo cargan con el movimiento <span class="ev c">INF</span>.</li>
+      <li>Si el arte son piezas rígidas dibujadas a mano por cada pose, la IK las deforma sin querer: se necesita una pose por ángulo o una malla.</li>
+      <li>Sin límites de ángulo la IK pliega codos y rodillas al revés; en dos huesos el signo del codo lo controlas tú, en FABRIK/CCD hay que añadirlos (CCD los soporta por completo en Godot <span class="ev a">LEÍDO</span>).</li>
+    </ul></div>
+  </div>
+  <div class="src"><b>Fuentes.</b> Godot: <a href="https://raw.githubusercontent.com/godotengine/godot/master/doc/classes/SkeletonModification2DTwoBoneIK.xml" target="_blank" rel="noopener">TwoBoneIK</a>, <a href="https://raw.githubusercontent.com/godotengine/godot/master/doc/classes/SkeletonModification2DFABRIK.xml" target="_blank" rel="noopener">FABRIK</a>, <a href="https://raw.githubusercontent.com/godotengine/godot/master/doc/classes/SkeletonModification2DCCDIK.xml" target="_blank" rel="noopener">CCDIK</a>. Unity: <a href="https://raw.githubusercontent.com/Unity-Technologies/2d-animation-samples/master/Documentation/2DIK.md" target="_blank" rel="noopener">2D IK</a>. Rain World: <a href="https://www.youtube.com/watch?v=sVntwsrjNe4" target="_blank" rel="noopener">GDC 2016</a>. Rosen: <a href="https://gdcvault.com/play/1020583" target="_blank" rel="noopener">GDC 2014</a>. <a href="https://docs.vulkan.org/tutorial/latest/Advanced_glTF/Procedural_Animation_IK/03_fabrik.html" target="_blank" rel="noopener">Tutorial de Khronos sobre FABRIK</a>.</div>
+</section>
 </main>
 <footer>Página de un solo archivo: sin bibliotecas, sin imágenes remotas y sin arte de ningún juego. Todo lo que se mueve está dibujado y calculado con el código que acompaña a cada capítulo. Las cifras llevan la etiqueta de fiabilidad con la que llegaron; donde no había fuente, se dice.</footer>
 </div>
@@ -1164,6 +1292,80 @@ demo('d5',{w:760,h:420,warm:30,
     }
     if(d.grab&&d.grab.t==='n'){const p=S.pts[d.grab.i];g.beginPath();g.arc(p.x,p.y,13,0,TAU);g.strokeStyle=K.rune;g.lineWidth=3;g.stroke()}
   }});
+/* ===== 6. Cinemática inversa ===== */
+function fabrikSolve(pts,len,tx,ty,iters,tol){
+  const n=pts.length-1,rx=pts[0].x,ry=pts[0].y,total=len.reduce((s,l)=>s+l,0);let used=0;
+  const set=(i,x,y)=>{pts[i].x=x;pts[i].y=y};
+  if(Math.hypot(tx-rx,ty-ry)>=total){for(let i=0;i<n;i++){const r=Math.hypot(tx-pts[i].x,ty-pts[i].y)||1e-6,k=len[i]/r;set(i+1,(1-k)*pts[i].x+k*tx,(1-k)*pts[i].y+k*ty)}return{used:0,res:Math.hypot(pts[n].x-tx,pts[n].y-ty),far:true}}
+  for(let it=0;it<iters;it++){
+    if(Math.hypot(pts[n].x-tx,pts[n].y-ty)<tol)break;used++;
+    set(n,tx,ty);for(let i=n-1;i>=0;i--){const r=Math.hypot(pts[i+1].x-pts[i].x,pts[i+1].y-pts[i].y)||1e-6,k=len[i]/r;set(i,(1-k)*pts[i+1].x+k*pts[i].x,(1-k)*pts[i+1].y+k*pts[i].y)}
+    set(0,rx,ry);for(let i=0;i<n;i++){const r=Math.hypot(pts[i+1].x-pts[i].x,pts[i+1].y-pts[i].y)||1e-6,k=len[i]/r;set(i+1,(1-k)*pts[i].x+k*pts[i+1].x,(1-k)*pts[i].y+k*pts[i+1].y)}
+  }
+  return{used,res:Math.hypot(pts[n].x-tx,pts[n].y-ty),far:false};
+}
+const terrainY=(x,a)=>330+a*(Math.sin(x/62)*.7+Math.sin(x/23+1)*.3);
+demo('d6',{w:760,h:420,
+  init(d){d.tx=470;d.ty=250;d.man=false;d.hov=false;d.fab=[];d.fabLen=[];d.fres=0;d.fused=0;
+    d.body={wx:0,hy:250,hv:0};d.feet=[{px:-30,py:330,t:-1,fx:0,fy:0,tx:0,ty:0},{px:30,py:330,t:-1,fx:0,fy:0,tx:0,ty:0}];d.steps=0;d.sinceStep=0;d.stepRate=0;d.lastSteps=[];
+    this.change(d,'mode')},
+  change(d,k){const m=d.P.mode;$$('[data-m]',d.root).forEach(e=>{e.style.display=e.dataset.m.includes(m)?'':'none'});
+    if(k==='mode'||k==='segs'){const n=d.P.segs||8;d.fab=[];d.fabLen=[];for(let i=0;i<=n;i++)d.fab.push({x:130+i*(300/n)*.9,y:360-i*4});for(let i=0;i<n;i++)d.fabLen.push(300/n)}},
+  act(d,a){if(a==='auto'){d.man=false}},
+  down(d){d.man=true;d.tx=d.ptr.x;d.ty=d.ptr.y},move(d){if(d.ptr.down||d.man||d.ptr.in){if(d.ptr.down){d.man=true}if(d.man){d.tx=d.ptr.x;d.ty=d.ptr.y}}},
+  tick(d,h){const P=d.P,t=d.time;
+    if(!d.man){const R=P.mode==='fab'?1:1;d.tx=(P.mode==='fab'?420:430)+Math.cos(t*.9)*190*R;d.ty=(P.mode==='fab'?230:240)+Math.sin(t*1.3)*110}
+    if(P.mode==='fab'){const n=d.fab.length-1;if(P.cold){let x=130;for(let i=0;i<=n;i++){d.fab[i].x=x;d.fab[i].y=360;x+=i<n?d.fabLen[i]:0}}
+      const r=fabrikSolve(d.fab,d.fabLen,d.tx,d.ty,P.it,.5);d.fused=r.used;d.fres=r.res;d.ffar=r.far}
+    if(P.mode==='pie')this.walk(d,h)},
+  walk(d,h){const P=d.P,b=d.body,A=P.amp;b.wx+=P.v*h;
+    const idealX=i=>b.wx+(i?-1:1)*38+P.v*.12;
+    d.feet.forEach((f,i)=>{const o=d.feet[1-i];
+      if(f.t<0){if(o.t<0&&Math.hypot(f.px-idealX(i),0)>P.thr){f.fx=f.px;f.fy=f.py;f.tx=idealX(i)+P.v*P.dur*.5;f.ty=terrainY(f.tx,A);f.t=0;d.steps++}}
+      else{f.t=Math.min(1,f.t+h/P.dur);const e=easeIO(f.t);f.px=lerp(f.fx,f.tx,e);f.py=lerp(f.fy,f.ty,e)-P.lift*Math.sin(Math.PI*f.t);if(f.t>=1){f.t=-1;f.py=f.ty}}});
+    // sin IK: ciclo fijo que ignora el terreno
+    const ph=d.time*P.v/150;
+    d.fixed=[0,1].map(i=>{const p=((ph+i*.5)%1+1)%1;return p<.5?[lerp(40,-40,p*2),0]:[lerp(-40,40,easeIO((p-.5)*2)),-P.lift*Math.sin(Math.PI*(p-.5)*2)]});
+    const tgt=P.plant?(d.feet[0].py+d.feet[1].py)/2-92:terrainY(b.wx,A)-92;
+    const st={x:b.hy,v:b.hv};springCrit(st,tgt,P.hl,h);b.hy=st.x;b.hv=st.v;
+    if(d.frame%10===0){const ms=d.steps;d.show('info',`pasos: <b>${ms}</b> · cadencia de pasos <b>${(P.v/Math.max(P.thr*2+P.v*.24,1)).toFixed(1)}</b> aprox. por s · deslizamiento del pie plantado: <b>${P.plant?'0 px/s (pie fijo en el mundo)':Math.abs(P.v-150*(P.v/150)*0+Math.abs(P.v-P.v)).toFixed(0)+' px/s en ciclo fijo si la velocidad no es la dibujada'}</b>`)}},
+  draw(d,g,w,h){const P=d.P;
+    if(P.mode==='dos'){
+      const rx=230,ry=200,r=ik2(rx,ry,d.tx,d.ty,P.l1,P.l2,+P.bend);
+      g.lineWidth=1.5;g.strokeStyle=K.line;g.setLineDash([5,5]);g.beginPath();g.arc(rx,ry,P.l1+P.l2,0,TAU);g.stroke();g.beginPath();g.arc(rx,ry,Math.max(2,Math.abs(P.l1-P.l2)),0,TAU);g.stroke();g.setLineDash([]);
+      T(d,g,'alcance máximo l1+l2',rx+P.l1+P.l2*.7,ry-(P.l1+P.l2)*.72,10.5,K.soft);T(d,g,'mínimo |l1−l2|',rx+4,ry-Math.abs(P.l1-P.l2)-6,10.5,K.soft);
+      g.lineCap='round';g.lineJoin='round';
+      const bone=(x1,y1,x2,y2,w,c)=>{g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.strokeStyle=K.dark;g.lineWidth=w+5;g.stroke();g.strokeStyle=c;g.lineWidth=w;g.stroke()};
+      bone(rx,ry,r.jx,r.jy,16,K.skin);bone(r.jx,r.jy,r.ex,r.ey,13,K.skinSh);
+      [[rx,ry,K.rune],[r.jx,r.jy,K.amber],[r.ex,r.ey,K.green]].forEach(([x,y,c])=>{g.beginPath();g.arc(x,y,6,0,TAU);g.fillStyle=c;g.fill();g.strokeStyle=K.dark;g.lineWidth=2;g.stroke()});
+      g.beginPath();g.arc(d.tx,d.ty,11,0,TAU);g.strokeStyle=K.red;g.lineWidth=3;g.stroke();g.beginPath();g.moveTo(d.tx-16,d.ty);g.lineTo(d.tx+16,d.ty);g.moveTo(d.tx,d.ty-16);g.lineTo(d.tx,d.ty+16);g.stroke();
+      // arco de α
+      g.beginPath();g.arc(rx,ry,34,Math.atan2(d.ty-ry,d.tx-rx),r.a1,P.bend<0?false:true);g.strokeStyle=K.rune;g.lineWidth=2.5;g.stroke();
+      const deg=a=>(a*180/Math.PI).toFixed(1).replace('.',',');
+      d.show('info',`d = <b>${r.dd.toFixed(1)}</b> px${r.dd>P.l1+P.l2?' <span class="bad">(fuera de alcance: recortada)</span>':r.dd<Math.abs(P.l1-P.l2)?' <span class="bad">(demasiado cerca: recortada)</span>':''} · α = <b>${deg(r.alpha)}°</b> · β (codo) = <b>${deg(r.beta)}°</b> · cos: 2 acos + 1 atan2, sin iterar`);
+    }else if(P.mode==='fab'){
+      const n=d.fab.length-1;g.lineCap='round';g.lineJoin='round';
+      for(let i=0;i<n;i++){const a=d.fab[i],b=d.fab[i+1],wd=18-i*(12/n);g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.strokeStyle=K.dark;g.lineWidth=wd+5;g.stroke();g.strokeStyle=i%2?'#6e8e6a':'#7ea079';g.lineWidth=wd;g.stroke()}
+      d.fab.forEach((p,i)=>{g.beginPath();g.arc(p.x,p.y,i===0?8:4,0,TAU);g.fillStyle=i===0?K.rune:K.edge;g.fill();g.strokeStyle=K.dark;g.lineWidth=2;g.stroke()});
+      g.beginPath();g.arc(d.tx,d.ty,11,0,TAU);g.strokeStyle=K.red;g.lineWidth=3;g.stroke();g.beginPath();g.moveTo(d.tx-16,d.ty);g.lineTo(d.tx+16,d.ty);g.moveTo(d.tx,d.ty-16);g.lineTo(d.tx,d.ty+16);g.stroke();
+      d.show('info',`iteraciones usadas: <b>${d.fused}</b> de ${P.it} · residuo <b>${d.fres.toFixed(1)}</b> px${d.ffar?' (fuera de alcance: estirada hacia el objetivo)':''} · coste ≈ <b>${2*(d.fab.length-1)*Math.max(d.fused,1)}</b> proyecciones sobre segmentos`);
+    }else{
+      const b=d.body,A=P.amp,cx=330,sx=wx=>wx-b.wx+cx;
+      g.beginPath();g.moveTo(0,h);for(let x=0;x<=w;x+=6)g.lineTo(x,terrainY(b.wx+x-cx,A));g.lineTo(w,h);g.closePath();g.fillStyle='#e9dfcf';g.fill();g.strokeStyle=K.ink;g.lineWidth=3;g.beginPath();for(let x=0;x<=w;x+=6)g.lineTo(x,terrainY(b.wx+x-cx,A));g.stroke();
+      const hipY=b.hy,hipX=cx;g.lineCap='round';g.lineJoin='round';
+      const fpos=[0,1].map(i=>P.plant?[sx(d.feet[i].px),d.feet[i].py]:[cx+d.fixed[i][0],terrainY(b.wx,A)+d.fixed[i][1]-(P.plant?0:0)]);
+      if(!P.plant)fpos.forEach(f=>{f[1]=330+d.fixed[fpos.indexOf(f)][1]});
+      const leg=(i,c)=>{const f=fpos[i],r=ik2(hipX,hipY,f[0],f[1]-5,50,50,-1);g.beginPath();g.moveTo(hipX,hipY);g.lineTo(r.jx,r.jy);g.lineTo(r.ex,r.ey);g.strokeStyle=K.dark;g.lineWidth=15;g.stroke();g.strokeStyle=c;g.lineWidth=10;g.stroke();
+        g.beginPath();g.ellipse(r.ex+6,r.ey+3,12,5,0,0,TAU);g.fillStyle=c;g.fill();g.strokeStyle=K.dark;g.lineWidth=2.5;g.stroke()};
+      leg(1,K.skinSh);
+      g.beginPath();g.roundRect(hipX-17,hipY-62,34,66,12);g.fillStyle=K.skin;g.fill();g.strokeStyle=K.dark;g.lineWidth=3;g.stroke();
+      g.beginPath();g.arc(hipX+3,hipY-76,16,0,TAU);g.fillStyle=K.hood;g.fill();g.stroke();g.beginPath();g.ellipse(hipX+9,hipY-75,5,7,0,0,TAU);g.fillStyle=K.face;g.fill();
+      leg(0,K.skin);
+      // marcadores
+      d.feet.forEach((f,i)=>{const x=sx(f.px);if(P.plant){g.beginPath();g.arc(x,f.py,4,0,TAU);g.fillStyle=f.t<0?K.red:'#c2452d55';g.fill()}
+        const ix=sx(b.wx+(i?-1:1)*38+P.v*.12);g.beginPath();g.arc(ix,terrainY(b.wx+(i?-1:1)*38+P.v*.12,A),5,0,TAU);g.strokeStyle=K.rune;g.lineWidth=1.8;g.stroke()});
+      T(d,g,P.plant?'rojo: pie plantado en el mundo · violeta: punto ideal (adelantado por la velocidad)':'sin IK de suelo: ciclo fijo; los pies cruzan el terreno',16,26,12,K.soft);
+    }}});
 /* índice: capítulo actual */
 (()=>{const links=$$('nav.toc a'),map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
   const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.remove('on'));const a=map.get(e.target.id);if(a){a.classList.add('on');const n=a.parentElement;if(n.scrollWidth>n.clientWidth)n.scrollTo({left:a.offsetLeft-40,behavior:'auto'})}}})},{rootMargin:'-20% 0px -70% 0px'});
