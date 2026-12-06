@@ -797,6 +797,96 @@ class Foot {
   </div>
   <div class="src"><b>Fuentes.</b> Godot: <a href="https://raw.githubusercontent.com/godotengine/godot/master/doc/classes/SkeletonModification2DTwoBoneIK.xml" target="_blank" rel="noopener">TwoBoneIK</a>, <a href="https://raw.githubusercontent.com/godotengine/godot/master/doc/classes/SkeletonModification2DFABRIK.xml" target="_blank" rel="noopener">FABRIK</a>, <a href="https://raw.githubusercontent.com/godotengine/godot/master/doc/classes/SkeletonModification2DCCDIK.xml" target="_blank" rel="noopener">CCDIK</a>. Unity: <a href="https://raw.githubusercontent.com/Unity-Technologies/2d-animation-samples/master/Documentation/2DIK.md" target="_blank" rel="noopener">2D IK</a>. Rain World: <a href="https://www.youtube.com/watch?v=sVntwsrjNe4" target="_blank" rel="noopener">GDC 2016</a>. Rosen: <a href="https://gdcvault.com/play/1020583" target="_blank" rel="noopener">GDC 2014</a>. <a href="https://docs.vulkan.org/tutorial/latest/Advanced_glTF/Procedural_Animation_IK/03_fabrik.html" target="_blank" rel="noopener">Tutorial de Khronos sobre FABRIK</a>.</div>
 </section>
+<section class="ch" id="c7">
+  <div class="num">Capítulo 7</div>
+  <h2>Animación procedural sobre clips</h2>
+  <div class="intro">
+  <p>La mayoría de los juegos que se sienten vivos no son procedurales ni dibujados: son <em>clips más capas procedurales</em>. El clip aporta la actuación; encima se suman, sin tocar el arte, la respiración, la mirada, la inclinación por velocidad y los muelles. David Rosen (Overgrowth, GDC 2014) lo defiende para animación fluida e interactiva con muy pocas poses clave <span class="ev b">SEC</span>, y la regla de oro de Rain World es la misma: movimiento jugable primero, animación encima <span class="ev b">SEC</span>. La cifra «13 claves en total» que circula de la charla sale de un post de foro, no de material primario <span class="ev b">SEC</span>.</p>
+  <p>La parte con más matemática es el <b>deslizamiento de pies</b>. La relación citada es <code>velocidad = cadencia × longitud de zancada</code>; si el suelo avanza a una velocidad que no es la que el ciclo dibujó, el pie plantado resbala <span class="ev b">SEC</span>. Hay tres arreglos, y la demo los mide: reproducir el ciclo más deprisa o más despacio (cambia el ritmo), estirar o encoger la zancada manteniendo la cadencia (stride warping, que no aparece en las fuentes consultadas y aquí es técnica general <span class="ev c">INF</span>), o mezclar clips de zancadas distintas. Y en la mezcla hay una trampa que no perdona: las fases de los dos ciclos deben alinearse contacto con contacto.</p>
+  </div>
+
+  <div class="demo" id="d7" data-title="Capas sobre un ciclo: velocidad, deslizamiento medido, mezcla de fases, respiración, mirada e inclinación">
+    <canvas class="drag" aria-label="El verdugo anda y corre sobre un suelo que se desplaza; un punto rojo marca dónde se plantó el pie para ver si resbala"></canvas>
+    <div class="ctl">
+      <div class="row" style="grid-column:1/-1"><span class="t">Cómo casar ciclo y suelo</span>
+        <div class="seg" data-k="sync"><button data-v="fix" aria-pressed="true">Ciclo a ritmo fijo</button><button data-v="rate">Cambiar la velocidad de reproducción</button><button data-v="warp">Estirar la zancada</button></div>
+        <label class="chk"><input type="checkbox" data-k="auto" checked> Acelerar y frenar solo</label>
+        <label class="chk"><input type="checkbox" data-k="phase" checked> Mezclar con las fases alineadas</label>
+      </div>
+      <label class="sl"><span>Velocidad del personaje</span><input type="range" data-k="v" min="0" max="320" step="1" value="110" data-u=" px/s"><output></output></label>
+      <label class="sl"><span>Respiración (capa aditiva)</span><input type="range" data-k="br" min="0" max="5" step="0.1" value="2" data-u=" px"><output></output></label>
+      <label class="sl"><span>Inclinación por velocidad</span><input type="range" data-k="lean" min="0" max="0.5" step="0.01" value="0.2" data-u=" rad"><output></output></label>
+      <label class="sl"><span>Mirada hacia el puntero (máx.)</span><input type="range" data-k="look" min="0" max="0.7" step="0.01" value="0.4" data-u=" rad"><output></output></label>
+    </div>
+    <div class="read"><span><b>Mezcla marcha→carrera</b> <span data-o="blend"></span></span><span><b>Cadencia</b> <span data-o="cps"></span></span><span><b>Zancada efectiva</b> <span data-o="str"></span></span><span><b>Deslizamiento medido</b> <span data-o="slide"></span></span></div>
+  </div>
+  <p class="intro">Desactiva «Acelerar solo», pon 110 px/s y compara los tres modos: a 110 px/s el ciclo de marcha dibujado casa con el suelo y no resbala; a 200 px/s el modo de ritmo fijo resbala unos 60 px/s (la mezcla aún no llegó a la carrera: dibujada para 260). «Cambiar la velocidad de reproducción» lo arregla a costa de acelerar los pies de forma que se nota fuera de un rango estrecho; «Estirar la zancada» lo arregla con cadencia constante, pero a velocidad cero la zancada se encoge a nada. Desmarca «fases alineadas» y recorre la franja de mezcla (110–260 px/s): el deslizamiento medido se dispara aunque cada clip por separado esté bien. La capa de mirada sigue al puntero con el muelle de segundo orden del capítulo 4; la de inclinación suma el ángulo del torso en proporción a la velocidad suavizada; la respiración es un seno aditivo que no toca los clips.</p>
+
+  <h3>Las cuentas</h3>
+  <div class="math">Pie plantado:        velocidad del suelo relativa al cuerpo = zancada_de_apoyo · cadencia          (zancada_de_apoyo = recorrido del pie durante el apoyo)
+Sin deslizamiento:   cadencia = v / zancada
+  · velocidad de reproducción:  rate = v / v_dibujada   (la zancada no cambia, cambia el ritmo)
+  · stride warping:             zancada' = v / cadencia_dibujada   (el ritmo no cambia, escala el recorrido del pie)
+Mezcla de clips:     pose = lerp(pose_A(φ), pose_B(φ + δ), b)        con δ = 0 si los contactos están alineados
+Capa aditiva:        pose_final = pose_clip + Σ capa_i · peso_i       (la capa guarda el <i>delta</i>, no la pose)
+Mirada:              θ = clamp(atan2(Δy, Δx), ±máx);  θ_cabeza = muelle f,ζ → θ
+Inclinación:         torso += k · v_suavizada / v_máx</div>
+  <p class="intro">En los motores, las capas aditivas se guardan como diferencia respecto a una pose de referencia <span class="ev a">LEÍDO</span> (Unity); en Spine 4.2 se activan con <code>TrackEntry.mixBlend = add</code> y necesitan claves en pistas inferiores sobre las que sumar <span class="ev a">LEÍDO</span>. En 4.3 esa API cambia: <code>MixBlend</code> y <code>holdPrevious</code> desaparecen y se usa <code>setAdditive</code> <span class="ev a">LEÍDO</span>. La regla práctica de las notas: tiempos de mezcla de 0,05–0,2 s entre locomociones y casi 0 al entrar en un ataque <span class="ev c">INF</span>; en sprites dibujados no hay mezcla, se corta, y por eso importan las poses de transición.</p>
+
+<script type="text/plain" data-cap="TypeScript · capas procedurales sobre un clip, velocidad y fases">
+interface Pose { hipY: number; torso: number; head: number; footL: V2; footR: V2; }
+interface Clip { stride: number; cps: number; sample(phase: number): Pose; }  // stride: recorrido del pie en apoyo (px)
+
+const wrap = (p: number) => ((p % 1) + 1) % 1;
+const lerpPose = (a: Pose, b: Pose, t: number): Pose => ({
+  hipY: a.hipY + (b.hipY - a.hipY) * t, torso: a.torso + (b.torso - a.torso) * t, head: a.head + (b.head - a.head) * t,
+  footL: { x: a.footL.x + (b.footL.x - a.footL.x) * t, y: a.footL.y + (b.footL.y - a.footL.y) * t },
+  footR: { x: a.footR.x + (b.footR.x - a.footR.x) * t, y: a.footR.y + (b.footR.y - a.footR.y) * t },
+});
+
+type Sync = 'fixed' | 'rate' | 'warp';
+class Locomotion {
+  phase = 0; smoothV = 0;
+  constructor(private walk: Clip, private run: Clip, private vWalk = 110, private vRun = 260) {}
+
+  update(dt: number, v: number, sync: Sync): { pose: Pose; strideScale: number } {
+    const b = smoothstep(this.vWalk, this.vRun, v);                         // mezcla marcha → carrera
+    const stride = this.walk.stride + (this.run.stride - this.walk.stride) * b;
+    const drawnCps = this.walk.cps + (this.run.cps - this.walk.cps) * b;
+    let cps = drawnCps, strideScale = 1;
+    if (sync === 'rate') cps = v / stride;                                  // mover reproducción
+    if (sync === 'warp') strideScale = v / (stride * drawnCps || 1);        // mover zancada
+    this.phase = wrap(this.phase + cps * dt);                               // UNA fase compartida: las dos
+    const pose = lerpPose(this.walk.sample(this.phase), this.run.sample(this.phase), b);  // curvas casan contactos
+    return { pose, strideScale };                                           // strideScale se aplica a footL/R.x
+  }
+}
+const smoothstep = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+// Capas aditivas: se suman DESPUÉS de elegir y mezclar el clip.
+function applyLayers(p: Pose, t: number, o: { breath: number; lean: number; vNorm: number; lookAngle: number }): Pose {
+  return { ...p,
+    hipY: p.hipY + o.breath * Math.sin(Math.PI * 2 * 0.27 * t),
+    torso: p.torso + o.lean * o.vNorm,
+    head: p.head + o.lookAngle };
+}
+// Mirada: lookAngle sale de un muelle de segundo orden (capítulo 4) hacia clamp(atan2(dy, dx), ±max).
+</script>
+
+  <div class="when">
+    <div class="y"><h4>Cuándo usarlo</h4><ul>
+      <li>Cuando el personaje cambia de velocidad o terreno y el ciclo dibujado asume una sola: reproducción por velocidad en un margen estrecho, mezcla de clips fuera de él <span class="ev b">SEC</span>.</li>
+      <li>Para dar vida sin añadir fotogramas: respiración, mirada y inclinación son tres senos y un muelle, y no tocan el arte.</li>
+      <li>Si ya usas Spine: pista 0 locomoción, pista 1 tronco superior con alfa, pista 2 aditiva para respiración o retroceso, pista 3 cara y parpadeo <span class="ev c">INF</span>.</li>
+    </ul></div>
+    <div class="n"><h4>Cuándo no</h4><ul>
+      <li>Sprites pequeños de fotograma a fotograma en vista cenital: estirar o inclinar píxeles rompe el pixel art; allí manda el ciclo de 4–8 fotogramas con un balanceo claro del cuerpo <span class="ev c">INF</span>.</li>
+      <li>Un ciclo normal reproducido muy despacio parece «cámara lenta o bajo el agua»: a velocidades bajas hay que acortar la zancada y levantar menos los pies <span class="ev b">SEC</span>, no solo bajar el ritmo.</li>
+      <li>Las capas aditivas con clips que ya incluyen la misma oscilación duplican el efecto: decide dónde vive la respiración.</li>
+    </ul></div>
+  </div>
+  <div class="src"><b>Fuentes.</b> <a href="https://theodox.github.io/pages/pub/one_foot_in_front" target="_blank" rel="noopener">Steve Theodore, Just Put One Foot In Front of the Other</a> (velocidad = cadencia × zancada, zancada ≈ 83 % de la altura). <a href="https://download.autodesk.com/global/docs/softimage2013/en_us/userguide/files/GUID-533150CD-B20F-4E36-9351-9FEC0F91C740.htm" target="_blank" rel="noopener">Autodesk: Controlling the Stride</a>. Rosen: <a href="https://gdcvault.com/play/1020583" target="_blank" rel="noopener">GDC Vault</a>, <a href="https://www.wolfire.com/blog/2008/11/procedural-animation-redux/" target="_blank" rel="noopener">Wolfire 2008</a>. Spine: <a href="https://raw.githubusercontent.com/EsotericSoftware/spine-runtimes/4.2/spine-ts/spine-core/src/AnimationState.ts" target="_blank" rel="noopener">AnimationState.ts (4.2)</a>, <a href="https://raw.githubusercontent.com/EsotericSoftware/spine-runtimes/4.3/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG 4.3</a>. Unity: <a href="https://docs.unity3d.com/Manual/AnimationLayers.html" target="_blank" rel="noopener">Animation Layers</a>.</div>
+</section>
 </main>
 <footer>Página de un solo archivo: sin bibliotecas, sin imágenes remotas y sin arte de ningún juego. Todo lo que se mueve está dibujado y calculado con el código que acompaña a cada capítulo. Las cifras llevan la etiqueta de fiabilidad con la que llegaron; donde no había fuente, se dice.</footer>
 </div>
@@ -1324,11 +1414,11 @@ demo('d6',{w:760,h:420,
       if(f.t<0){if(o.t<0&&Math.hypot(f.px-idealX(i),0)>P.thr){f.fx=f.px;f.fy=f.py;f.tx=idealX(i)+P.v*P.dur*.5;f.ty=terrainY(f.tx,A);f.t=0;d.steps++}}
       else{f.t=Math.min(1,f.t+h/P.dur);const e=easeIO(f.t);f.px=lerp(f.fx,f.tx,e);f.py=lerp(f.fy,f.ty,e)-P.lift*Math.sin(Math.PI*f.t);if(f.t>=1){f.t=-1;f.py=f.ty}}});
     // sin IK: ciclo fijo que ignora el terreno
-    const ph=d.time*P.v/150;
+    const ph=d.time/1.0667;
     d.fixed=[0,1].map(i=>{const p=((ph+i*.5)%1+1)%1;return p<.5?[lerp(40,-40,p*2),0]:[lerp(-40,40,easeIO((p-.5)*2)),-P.lift*Math.sin(Math.PI*(p-.5)*2)]});
     const tgt=P.plant?(d.feet[0].py+d.feet[1].py)/2-92:terrainY(b.wx,A)-92;
     const st={x:b.hy,v:b.hv};springCrit(st,tgt,P.hl,h);b.hy=st.x;b.hv=st.v;
-    if(d.frame%10===0){const ms=d.steps;d.show('info',`pasos: <b>${ms}</b> · cadencia de pasos <b>${(P.v/Math.max(P.thr*2+P.v*.24,1)).toFixed(1)}</b> aprox. por s · deslizamiento del pie plantado: <b>${P.plant?'0 px/s (pie fijo en el mundo)':Math.abs(P.v-150*(P.v/150)*0+Math.abs(P.v-P.v)).toFixed(0)+' px/s en ciclo fijo si la velocidad no es la dibujada'}</b>`)}},
+    if(d.frame%10===0)d.show('info',P.plant?`pasos dados: <b>${d.steps}</b> · el pie plantado no se mueve respecto al mundo: deslizamiento <b>0 px/s</b> a cualquier velocidad`:`ciclo fijo dibujado para <b>150 px/s</b> (zancada de 80 px, periodo 1,07 s): a ${P.v} px/s el pie plantado resbala <b>${Math.abs(P.v-150).toFixed(0)} px/s</b> y el terreno no se consulta`)},
   draw(d,g,w,h){const P=d.P;
     if(P.mode==='dos'){
       const rx=230,ry=200,r=ik2(rx,ry,d.tx,d.ty,P.l1,P.l2,+P.bend);
@@ -1340,7 +1430,7 @@ demo('d6',{w:760,h:420,
       [[rx,ry,K.rune],[r.jx,r.jy,K.amber],[r.ex,r.ey,K.green]].forEach(([x,y,c])=>{g.beginPath();g.arc(x,y,6,0,TAU);g.fillStyle=c;g.fill();g.strokeStyle=K.dark;g.lineWidth=2;g.stroke()});
       g.beginPath();g.arc(d.tx,d.ty,11,0,TAU);g.strokeStyle=K.red;g.lineWidth=3;g.stroke();g.beginPath();g.moveTo(d.tx-16,d.ty);g.lineTo(d.tx+16,d.ty);g.moveTo(d.tx,d.ty-16);g.lineTo(d.tx,d.ty+16);g.stroke();
       // arco de α
-      g.beginPath();g.arc(rx,ry,34,Math.atan2(d.ty-ry,d.tx-rx),r.a1,P.bend<0?false:true);g.strokeStyle=K.rune;g.lineWidth=2.5;g.stroke();
+      if(r.alpha>.02){const b0=Math.atan2(d.ty-ry,d.tx-rx);g.beginPath();g.arc(rx,ry,34,b0,b0+P.bend*r.alpha,P.bend<0);g.strokeStyle=K.rune;g.lineWidth=3;g.stroke()}
       const deg=a=>(a*180/Math.PI).toFixed(1).replace('.',',');
       d.show('info',`d = <b>${r.dd.toFixed(1)}</b> px${r.dd>P.l1+P.l2?' <span class="bad">(fuera de alcance: recortada)</span>':r.dd<Math.abs(P.l1-P.l2)?' <span class="bad">(demasiado cerca: recortada)</span>':''} · α = <b>${deg(r.alpha)}°</b> · β (codo) = <b>${deg(r.beta)}°</b> · cos: 2 acos + 1 atan2, sin iterar`);
     }else if(P.mode==='fab'){
@@ -1366,6 +1456,43 @@ demo('d6',{w:760,h:420,
         const ix=sx(b.wx+(i?-1:1)*38+P.v*.12);g.beginPath();g.arc(ix,terrainY(b.wx+(i?-1:1)*38+P.v*.12,A),5,0,TAU);g.strokeStyle=K.rune;g.lineWidth=1.8;g.stroke()});
       T(d,g,P.plant?'rojo: pie plantado en el mundo · violeta: punto ideal (adelantado por la velocidad)':'sin IK de suelo: ciclo fijo; los pies cruzan el terreno',16,26,12,K.soft);
     }}});
+/* ===== 7. Procedural sobre clips ===== */
+demo('d7',{w:760,h:330,
+  init(d){Object.assign(d,{ph:0,wx:0,sv:110,lean:0,look:{x:0,v:0},leanSt:{x:0,v:0},prevF:[0,0],planted:[false,false],dots:[null,null],slide:0,sl:0,lastV:110,vt:0})},
+  tick(d,h){const P=d.P;
+    if(P.auto){const v=170+150*Math.sin(d.time*.5);d.set('v',Math.round(clamp(v,0,320)))}
+    const v=P.v,b=sstep(110,260,v),S=lerp(WALK.S,RUN.S,b),dcps=lerp(WALK.cad,RUN.cad,b);
+    let cps=dcps,sw=1;if(P.sync==='rate')cps=v/S;else if(P.sync==='warp')sw=v/(S*dcps||1);
+    d.ph=((d.ph+cps*h)%1+1)%1;d.wx+=v*h;
+    const off=P.phase?0:.3,A=gaitPose(d.ph,{...WALK,S:WALK.S*sw}),B=gaitPose(d.ph+off,{...RUN,S:RUN.S*sw});
+    const pose=lerpPose(A,B,b);d.pose=pose;d.b=b;d.cps=cps;d.str=S*sw;
+    // capas
+    d.sv+= (v-d.sv)*(1-Math.exp(-h/.18));
+    const acc=(v-d.lastV)/h;d.lastV=v;
+    st2(d.leanSt,clamp(d.sv/320,0,1)*P.lean-clamp(acc/400,-1,1)*.05,2.2,.6,h);
+    pose.torso+=d.leanSt.x;pose.head+=-d.leanSt.x*.5;
+    pose.hip+=P.br*Math.sin(TAU*.27*d.time);pose.torso+=P.br*.006*Math.sin(TAU*.27*d.time+.8);
+    let tgt=0;if(d.ptr.in){const hx=380,hy=180;tgt=clamp(Math.atan2((d.ptr.y-hy),(d.ptr.x-hx)),-1,1)*(d.ptr.x>=hx?1:.0);tgt=clamp(tgt,-P.look,P.look)}
+    st2(d.look,tgt,3,.7,h);pose.head+=d.look.x;d.lookY=d.look.x;
+    // deslizamiento medido del pie plantado (el que está más bajo)
+    const f=[[pose.f1x,pose.f1y],[pose.f2x,pose.f2y]];
+    for(let i=0;i<2;i++){const pl=f[i][1]>-.6;if(pl){const wv=v+(f[i][0]-d.prevF[i])/h;if(d.planted[i])d.sl+=(Math.abs(wv)-d.sl)*(1-Math.exp(-h/.15));if(!d.planted[i])d.dots[i]=d.wx+f[i][0]}d.planted[i]=pl;d.prevF[i]=f[i][0]}
+    if(d.frame%6===0){d.show('blend',`${Math.round(b*100)} % carrera`);d.show('cps',`${cps.toFixed(2)} ciclos/s`);d.show('str',`${Math.round(S*sw)} px (dibujada ${Math.round(S)})`);d.show('slide',d.sl>8?`<span class="bad">${d.sl.toFixed(0)} px/s</span>`:`${d.sl.toFixed(0)} px/s`)}},
+  draw(d,g,w,h){const P=d.P,cx=380,gy=268;
+    ground(g,w,gy);for(let x=-((d.wx%80)+80);x<w+80;x+=80){g.beginPath();g.moveTo(x,gy+8);g.lineTo(x,gy+22);g.strokeStyle=K.soft;g.lineWidth=2;g.stroke()}
+    // fondo: piedras que van más despacio (paralaje)
+    for(let i=0;i<8;i++){const px=((i*190-d.wx*.35)%1520+1520)%1520-380;g.beginPath();g.ellipse(px,gy-8,26,10,0,0,TAU);g.fillStyle='#e6dccb';g.fill()}
+    const p=d.pose;if(!p)return;
+    d.dots.forEach((dx,i)=>{if(dx==null)return;const sx=cx+(dx-d.wx);if(sx<20||sx>w-20)return;g.beginPath();g.arc(sx,gy+2,5,0,TAU);g.fillStyle=d.planted[i]?K.red:'#c2452d55';g.fill()});
+    drawFighter(g,cx,gy,p,{lookX:d.lookY*8,lookY:0});
+    T(d,g,'punto rojo: donde se plantó el pie. Si el pie se separa de él, resbala.',16,28,12,K.soft);
+    // medidor de velocidad
+    g.fillStyle='#fff';g.strokeStyle=K.ink;g.lineWidth=2;g.beginPath();g.roundRect(16,40,150,12,6);g.fill();g.stroke();g.fillStyle=K.rune;g.beginPath();g.roundRect(16,40,150*clamp(P.v/320,0,1),12,6);g.fill();
+    const mk=v=>{g.fillStyle=K.ink;g.fillRect(16+150*v/320-1,36,2,20)};mk(WALK.S*WALK.cad);mk(RUN.S*RUN.cad);
+    T(d,g,'velocidad · marcas = velocidades dibujadas (110 y 260 px/s)',16,70,10.5,K.soft);
+  }});
+// muelle de segundo orden simple (exacto) para capas: persigue 'goal' con f Hz y ζ
+function st2(st,goal,f,z,dt){const w=TAU*f;springExact(st,goal,w*w,2*z*w,dt)}
 /* índice: capítulo actual */
 (()=>{const links=$$('nav.toc a'),map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
   const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.remove('on'));const a=map.get(e.target.id);if(a){a.classList.add('on');const n=a.parentElement;if(n.scrollWidth>n.clientWidth)n.scrollTo({left:a.offsetLeft-40,behavior:'auto'})}}})},{rootMargin:'-20% 0px -70% 0px'});
