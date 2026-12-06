@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atlas de animaciones para juegos de acción y roguelike</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Grenze+Gotisch:wght@600&display=swap">
+<style>
+:root{color-scheme:light;--bg:#f3ede2;--paper:#fbf7ef;--card:#fffdf8;--ink:#2e2a2b;--soft:#665d57;--line:#e2d7c6;--rune:#8b4dff;--runeL:#f1e9ff}
+:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,14px) 56px}
+h1,h2,h3{font-family:"Grenze Gotisch",Georgia,serif;font-weight:600;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,6vw,60px)}
+h2{font-size:clamp(28px,4vw,36px);margin-bottom:6px}
+h3{font-size:22px;margin:22px 0 8px}
+.lead{margin:8px 0 14px;color:var(--soft);font-weight:500;max-width:74ch}
+.en{font-family:"Zen Maru Gothic",sans-serif;font-size:15px;font-weight:700;color:var(--rune);letter-spacing:.02em}
+a{color:#5b27b8}
+a:focus-visible,button:focus-visible,input:focus-visible,.strip:focus-visible{outline:3px solid var(--rune);outline-offset:2px}
+/* barra fija */
+.top{position:sticky;top:0;z-index:20;background:#f3ede2f2;backdrop-filter:blur(6px);border-bottom:2px solid var(--ink);margin:0 calc(-1*max(4vw,14px));padding:8px max(4vw,14px) 8px}
+.top .row{display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap}
+.idx{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin;padding:6px 0 2px;margin-top:4px;-webkit-overflow-scrolling:touch}
+.idx a{flex:none;font-size:14px;font-weight:700;text-decoration:none;color:var(--ink);padding:4px 11px;border:2px solid transparent;border-radius:999px;white-space:nowrap}
+.idx a:hover{background:var(--runeL)}
+.idx a.on{background:var(--ink);color:#fff}
+.idx .sep{flex:none;width:2px;background:var(--line);margin:3px 6px}
+.brand{font-family:"Grenze Gotisch",serif;font-size:22px;font-weight:600}
+.grp{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.grp>span{font-size:14px;font-weight:700;color:var(--soft)}
+.seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border-radius:999px;background:#fff;border:2px solid var(--ink)}
+.seg button,.btn{font:inherit;font-size:15px;font-weight:700;color:var(--ink);background:none;border:0;border-radius:999px;min-height:38px;padding:0 14px;cursor:pointer}
+.seg button:hover{background:var(--runeL)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.btn{background:#fff;border:2px solid var(--ink);min-width:44px;min-height:40px}
+.btn:hover{background:var(--runeL)}
+.btn.main{background:var(--rune);color:#fff;min-width:112px}
+.btn.main:hover{background:#7a3df0}
+label.chk{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px;min-height:40px;cursor:pointer}
+label.chk input{width:20px;height:20px;accent-color:var(--rune)}
+/* tarjetas */
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px 20px}
+.card h4{font-family:"Grenze Gotisch",serif;font-weight:600;font-size:21px;margin:0 0 6px}
+.card ul,.card ol{margin:0;padding-left:1.25em}
+.card li{margin:6px 0}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.cols.three{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.note{font-size:14px;color:var(--soft);margin:10px 0 0}
+.ev{display:inline-block;font-size:11px;font-weight:900;letter-spacing:.03em;text-transform:uppercase;padding:1px 7px;border-radius:999px;border:1.5px solid var(--ink);vertical-align:1px;white-space:nowrap}
+.ev.m{background:#cfe9d4}.ev.f{background:#d5e6fb}.ev.r{background:#fbe6b9}.ev.c{background:#f2d3e6}.ev.a{background:var(--runeL)}
+/* presentacion */
+.cast{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;margin:18px 0}
+.panel{background:var(--paper);border:3px solid var(--ink);border-radius:20px;overflow:hidden;box-shadow:0 6px 0 #2e2a2b22}
+.panel svg{display:block;width:100%;height:auto}
+.panel figcaption{padding:8px 14px;border-top:2px solid var(--line);font-size:14px;color:var(--soft)}
+figure{margin:0}
+.tree{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.6;background:#262223;color:#efe6da;border-radius:12px;padding:12px 14px;overflow-x:auto;white-space:pre;margin:10px 0 0}
+.mono *{fill:var(--m)!important;stroke:var(--m)!important}
+.flash *{fill:#fff!important}
+/* tabla resumen */
+.tblwrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--soft);padding:0 10px 8px 0;white-space:nowrap}
+td{padding:8px 10px 8px 0;border-top:1px solid var(--line);vertical-align:top}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+td a{font-weight:700}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;border:1.5px solid var(--ink);margin-right:7px;vertical-align:-1px}
+/* entradas */
+section.anim{margin-top:54px;padding-top:6px;scroll-margin-top:104px}
+section.anim>header{margin-bottom:12px}
+.keyline{font-weight:700;margin:2px 0 6px}
+.idea{margin:0 0 14px;max-width:78ch;color:#4a423d}
+.stagebox{max-width:820px;margin:0 auto}
+.stage{position:relative;background:var(--paper);border:3px solid var(--ink);border-radius:20px;overflow:hidden;box-shadow:0 6px 0 #2e2a2b22}
+.stage svg{display:block;width:100%;height:auto}
+.badge{position:absolute;left:12px;top:10px;font-size:13px;font-weight:700;background:#fffdf8e6;border:2px solid var(--ink);border-radius:999px;padding:1px 10px;font-variant-numeric:tabular-nums;pointer-events:none}
+.badge.r{left:auto;right:12px;color:var(--soft)}
+.bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:14px 0 6px}
+.scrub{width:100%;accent-color:var(--rune);height:28px;margin:0}
+.count{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
+.strip{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 12px;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scroll-snap-type:x proximity}
+@media(min-width:960px){.strip{flex-wrap:wrap;overflow-x:visible}}
+.cell{flex:none;scroll-snap-align:start;margin:0;background:var(--paper);border:2px solid var(--ink);border-radius:14px;overflow:hidden;cursor:pointer;font:inherit;padding:0;text-align:left;color:inherit;display:flex;flex-direction:column}
+.cell:hover{background:#fff}
+.cell.on{box-shadow:0 0 0 3px var(--rune);border-color:var(--rune)}
+.cell svg{display:block}
+.cell .cap{display:flex;gap:6px;align-items:baseline;padding:4px 8px 6px;border-top:2px solid var(--line);font-size:13px;line-height:1.25;background:#fff}
+.cap b{font-variant-numeric:tabular-nums;background:var(--ink);color:#fff;border-radius:6px;padding:0 6px;font-size:12px;flex:none}
+.cap span{font-weight:700}
+.tlscroll{overflow-x:auto;padding-bottom:6px}
+.tl{position:relative;min-width:640px}
+.tlbar{display:flex;height:44px;border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:#fff}
+.tlbar div{display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;border-right:2px solid #2e2a2b44;padding:0 3px;line-height:1.1;text-align:center}
+.tlbar div:last-child{border-right:0}
+.tlrow{margin-top:8px}
+.tlrow>label{display:block;font-size:13px;font-weight:700;color:var(--soft);margin-bottom:2px}
+.track{position:relative;height:26px;background:repeating-linear-gradient(90deg,#fff 0 calc(100%/var(--n) - 1px),#e8dfd0 0 calc(100%/var(--n)));border:2px solid var(--line);border-radius:8px;overflow:hidden}
+.track i{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;font-weight:700;border:2px solid var(--ink);border-radius:7px;white-space:nowrap;overflow:hidden;padding:0 4px}
+.tlhead{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--rune);pointer-events:none;margin-left:-1px;border-radius:2px}
+.ticks{display:flex;justify-content:space-between;font-size:12px;color:var(--soft);margin-top:3px;font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:6px 10px;margin:10px 0 0;padding:0;list-style:none;font-size:13px}
+.chips li{display:inline-flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
+.sw{display:inline-block;width:14px;height:14px;border-radius:4px;border:2px solid var(--ink);flex:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 0;font-size:13px;font-weight:700}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.counts{width:100%;margin-top:6px}
+.counts th{white-space:normal;padding-bottom:6px;vertical-align:bottom}
+.counts td{border-top:1px solid var(--line);font-weight:700}
+.src{font-size:13.5px;color:var(--soft);margin:14px 0 0}
+.src a{white-space:normal}
+.mini{margin:0 0 10px}
+pre.code{overflow-x:auto;background:#262223;color:#efe6da;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.5;margin:10px 0 0}
+footer{margin-top:64px;border-top:2px solid var(--line);padding-top:16px;color:var(--soft);font-size:14px}
+@media(max-width:900px){.cast,.cols,.cols.three{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){
+ body{font-size:15.5px}
+ .brand{display:none}
+ .stack thead{display:none}
+ .stack tr{display:grid;padding-block:8px;border-top:1px solid var(--line)}
+ .stack td{border:0;padding:2px 0;display:flow-root}
+ .stack td::before{content:attr(data-l);display:inline-block;width:6.5em;font-size:12px;font-weight:700;color:var(--soft)}
+ .stack td.k{padding-left:0}
+ .stack td.k::before{content:attr(data-l)}
+ .badge{font-size:12px}
+ .bar .btn,.bar .seg button{min-height:44px}
+ .top .seg button{min-height:40px;padding:0 11px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Atlas de animaciones</h1>
+  <p class="lead">Referencia visual de las animaciones de movimiento y de acción de un personaje 2D de aventura o roguelike. Todos los ejemplos son una heroína y un enemigo originales, dibujados y animados con SVG por código a 30 fotogramas por segundo: nada es arte comercial. Cada ficha enseña el bucle, todas las poses clave, los tiempos y, sobre todo, por qué la animación es como es.</p>
+
+  <div class="top" role="navigation" aria-label="Índice">
+    <div class="row">
+      <span class="brand">Atlas</span>
+      <div class="grp"><span>Personaje</span><div class="seg" role="group" aria-label="Personaje ligero o pesado"><button type="button" data-global-heavy="0" aria-pressed="true">Ligero</button><button type="button" data-global-heavy="1" aria-pressed="false">Pesado</button></div></div>
+      <button class="btn" id="allPlay" type="button">Pausar todo</button>
+    </div>
+    <div class="idx" id="idx"></div>
+  </div>
+
+  <p class="note" id="rm" hidden>Tu sistema pide menos movimiento: los bucles empiezan en pausa. Pulsa Reproducir en cada ficha si quieres verlos.</p>
+
+  <section id="resumen" style="margin-top:30px;scroll-margin-top:104px">
+    <h2>Resumen</h2>
+    <p class="lead" style="margin-top:2px">Una fila por animación, con los números de este personaje. El interruptor <b>Ligero / Pesado</b> de la barra de arriba cambia el tiempo de caminar, correr, el ataque pesado y las demás animaciones marcadas con «Probar ahora».</p>
+    <div id="sumBox"></div>
+    <div class="card" style="margin-top:16px"><h4>Cómo leer las cifras</h4>
+      <p style="margin:0 0 8px">Todas las cifras y fuentes salen de las notas de investigación del proyecto (catálogo de animaciones, fundamentos y sensación de juego, pixel art y animación esqueletal). Cada dato lleva su etiqueta de certeza:</p>
+      <div class="legend"><span><span class="ev m">medido</span> medido: contado en archivos reales</span><span><span class="ev f">fuente</span> fuente: palabras o datos del autor o del estudio</span><span><span class="ev c">comunidad</span> comunidad: wikis y foros, a veces se contradicen</span><span><span class="ev r">regla práctica</span> regla práctica: convención útil, no estándar</span><span><span class="ev a">este atlas</span> este atlas: lo que dura este ejemplo</span></div>
+      <p class="note">Donde las notas no traen una cifra, la ficha lo dice («sin dato en las notas») en vez de inventarla. A 30 fps, 1 fotograma = 33 ms. Los colores de las barras de tiempo son siempre los mismos: <span class="dot" style="background:#f2dc8f"></span>anticipación <span class="dot" style="background:#ee9d86"></span>acción <span class="dot" style="background:#cfe0bf"></span>recuperación <span class="dot" style="background:#d5bcff"></span>se sostiene <span class="dot" style="background:#2e2a2b"></span>pausa de impacto <span class="dot" style="background:#bfe0f0"></span>en el aire o protegido <span class="dot" style="background:#f6b6a8"></span>vulnerable o peligro <span class="dot" style="background:#e9e1d2"></span>reposo.</p>
+    </div>
+  </section>
+
+  <section id="personaje" style="margin-top:54px;scroll-margin-top:104px">
+    <h2>El personaje</h2>
+    <p class="lead" style="margin-top:2px">Un solo rig para todo el atlas. Si las poses se leen bien aquí es porque la silueta es clara: capucha con punta, bufanda roja, espada larga y piernas que se ven separadas.</p>
+    <div id="castBox"></div>
+  </section>
+
+  <main id="anims"></main>
+
+  <footer>Atlas hecho con SVG y JavaScript propios, sin imágenes ni librerías externas; solo se cargan las letras de Google Fonts. Los personajes, efectos y textos son originales; las referencias a juegos y autores son solo citas de las notas de investigación.</footer>
+</div>
+<script>
+/* ---------- 1. Utilidades y curvas ---------- */
+const R=Math.PI/180, INK='#2e2a2b';
+const n=v=>Math.round(v*10)/10;
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const up=a=>[Math.sin(a*R),-Math.cos(a*R)], dn=a=>[Math.sin(a*R),Math.cos(a*R)], fw=a=>[Math.cos(a*R),Math.sin(a*R)];
+const add=(p,d,l)=>[p[0]+d[0]*l,p[1]+d[1]*l];
+const E={lin:t=>t,out:t=>1-(1-t)**3,in:t=>t**3,io:t=>t<.5?4*t**3:1-((-2*t+2)**3)/2,
+  qo:t=>1-(1-t)*(1-t),qi:t=>t*t,
+  back:t=>{const c=1.70158;return 1+(c+1)*(t-1)**3+c*(t-1)**2},hold:t=>t<1?0:1};
+// Pista: [[fotograma, valor, curva para llegar]]
+function val(tr,f){
+  if(f<=tr[0][0])return tr[0][1];
+  for(let i=1;i<tr.length;i++)if(f<tr[i][0]){const[f0,v0]=tr[i-1],[f1,v1,e='io']=tr[i];return v0+(v1-v0)*E[e]((f-f0)/(f1-f0))}
+  return tr[tr.length-1][1];
+}
+// Cápsula que se estrecha: la forma básica de brazos, piernas y tronco.
+function cap(A,B,r0,r1){
+  let dx=B[0]-A[0],dy=B[1]-A[1],d=Math.hypot(dx,dy);if(d<.01){dx=0;dy=1;d=1}
+  const x=-dy/d,y=dx/d;
+  return `M${n(A[0]+x*r0)} ${n(A[1]+y*r0)}L${n(B[0]+x*r1)} ${n(B[1]+y*r1)}A${r1} ${r1} 0 0 0 ${n(B[0]-x*r1)} ${n(B[1]-y*r1)}L${n(A[0]-x*r0)} ${n(A[1]-y*r0)}A${r0} ${r0} 0 0 0 ${n(A[0]+x*r0)} ${n(A[1]+y*r0)}Z`;
+}
+const circ=(c,r)=>`M${n(c[0]-r)} ${n(c[1])}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`;
+// Varias formas con un solo contorno por fuera (sin rayas en las articulaciones).
+function union(parts,sw=5){
+  return `<path d="${parts.map(p=>p[0]).join('')}" fill="${INK}" stroke="${INK}" stroke-width="${sw}" stroke-linejoin="round"/>`+
+    parts.map(p=>`<path d="${p[0]}" fill="${p[1]}"/>`).join('');
+}
+
+/* ---------- 2. El héroe: Brasa, espadachina de capucha ---------- */
+const C={hood:'#4b4480',hoodL:'#655da3',skin:'#f8d6b0',tunic:'#ecbd4f',tunicD:'#c8962f',limb:'#6c64ae',limbF:'#474072',
+  glove:'#fdf3dc',gloveF:'#cdbfa6',boot:'#a2643e',bootF:'#6d4229',sole:'#3b2a25',scarf:'#e5533c',scarfD:'#b63a2a',steel:'#e6ecf2',steelD:'#a9b5c4',gold:'#f2c955',wood:'#7b4b2e'};
+const BASE={hx:0,hy:53,pl:0,tl:4,hd:0,aN:18,eN:58,w:52,aF:-22,eF:32,nx:13,ny:0,nr:0,fx:-13,fy:0,fr:0,sa:-10,sw:-7,
+  lift:0,rot:0,rpx:0,rpy:53,sq:1,eye:0,flash:0,op:1,dag:0,sword:1,tx:0,shk:0};
+const L1=26,L2=26;
+function footPts(r){const c=Math.cos(r*R),s=Math.sin(r*R);return Math.max(-7*s+7*c,15.5*s+7*c,7*c)}
+function solve(p){
+  const J={stretch:0};
+  J.hip=[p.hx,-p.hy];J.waist=add(J.hip,up(p.pl),11);
+  const ca=J.ca=p.pl+p.tl;J.neck=add(J.waist,up(ca),25);J.sh=add(J.waist,up(ca),20);
+  const ha=J.ha=ca+p.hd;J.head=add(J.neck,up(ha),14);J.top=add(J.head,up(ha),18);
+  for(const s of['N','F']){
+    const a=p['a'+s],e=clamp(p['e'+s],0,155);
+    J['el'+s]=add(J.sh,dn(a),18);J['wr'+s]=add(J['el'+s],dn(a+e),17);J['fa'+s]=a+e;J['hd'+s]=add(J['wr'+s],dn(a+e),2.5);
+  }
+  J.swA=J.faN+p.w;J.tip=add(J.hdN,dn(J.swA),56);J.guard=add(J.hdN,dn(J.swA),8);
+  for(const s of['N','F']){
+    const k=s==='N'?'n':'f',x=p[k+'x'],y=p[k+'y'],r=p[k+'r'];
+    let an=[x,-y-footPts(r)];
+    let dx=an[0]-J.hip[0],dy=an[1]-J.hip[1],d=Math.hypot(dx,dy);
+    if(d>L1+L2-.2){J.stretch=Math.max(J.stretch,d-(L1+L2));const q=(L1+L2-.2)/d;dx*=q;dy*=q;d=L1+L2-.2;an=[J.hip[0]+dx,J.hip[1]+dy]}
+    if(d<12){const q=12/(d||1);dx=(dx||0)*q;dy=(dy||1)*q;d=12}
+    const h=Math.sqrt(Math.max(0,L1*L1-d*d/4));
+    J['kn'+s]=[J.hip[0]+dx/2+h*dy/d,J.hip[1]+dy/2-h*dx/d];J['an'+s]=an;J['fr'+s]=r;
+  }
+  // Línea de acción: de la coronilla a la pierna más estirada
+  const ext=s=>Math.hypot(J['an'+s][0]-J.hip[0],J['an'+s][1]-J.hip[1]);
+  J.loa=[J.top,J.neck,J.hip,ext('N')>=ext('F')?J.anN:J.anF];
+  return J;
+}
+function headSvg(J,p){
+  const e=p.eye;let eye;
+  if(e===1)eye=`<path d="M8 .5Q11 3.5 14 .5" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>`;
+  else if(e===2)eye=`<path d="M8.5 -3.5L13.5 0L8.5 3.5" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`;
+  else if(e===3)eye=`<path d="M8 -3L14 3M14 -3L8 3" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>`;
+  else if(e===6)eye=`<path d="M11.2 .3a1.1 1.1 0 1 0 -1.1 -1.1a2.5 2.5 0 1 0 2.5 2.5a3.9 3.9 0 1 0 -3.9 -3.9" fill="none" stroke="${INK}" stroke-width="1.5" stroke-linecap="round"/>`;
+  else eye=`<ellipse cx="11" cy="0" rx="2.5" ry="${e===5?2.2:3.9}" fill="${INK}"/><circle cx="11.9" cy="-1.5" r=".95" fill="#fff"/>`+(e===4?`<path d="M6.5 -7.5L15 -4.2" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>`:'')+(e===5?`<path d="M7 -5.5Q11 -8 15 -5.5" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`:'');
+  return `<g transform="translate(${n(J.head[0])} ${n(J.head[1])}) rotate(${n(J.ha)})">`+
+    union([[`M-8 -15.5L-33 -13Q-24 -6 -16.5 4Z`,C.hood],[circ([0,0],17.5),C.hood]])+
+    `<path d="M-8 -12Q-18 -12 -27 -12.5" fill="none" stroke="${C.hoodL}" stroke-width="2" stroke-linecap="round" opacity=".8"/>`+
+    `<path d="M-3 -14.5A15 15 0 0 0 -14.5 -3" fill="none" stroke="${C.hoodL}" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>`+
+    `<ellipse cx="7.3" cy="1.5" rx="9.6" ry="11.6" fill="${C.skin}" stroke="${INK}" stroke-width="2.3"/>`+
+    `<ellipse cx="7" cy="7" rx="3.2" ry="1.9" fill="#f29c86" opacity=".75"/>`+eye+`</g>`;
+}
+function swordSvg(J){
+  return `<g transform="translate(${n(J.hdN[0])} ${n(J.hdN[1])}) rotate(${n(-J.swA)})">`+
+   `<path d="M-2.2 -8L2.2 -8L2.2 6L-2.2 6Z" fill="${C.wood}" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>`+
+   `<circle cx="0" cy="-9.5" r="3" fill="${C.gold}" stroke="${INK}" stroke-width="2.2"/>`+
+   `<path d="M-4.6 8L4.6 8L4.6 45L0 56L-4.6 45Z" fill="${C.steel}" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>`+
+   `<path d="M-1.6 11L-1.6 44" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M2 12L2 45" stroke="${C.steelD}" stroke-width="1.6" stroke-linecap="round"/>`+
+   `<rect x="-8.5" y="4.5" width="17" height="5" rx="2.2" fill="${C.gold}" stroke="${INK}" stroke-width="2.2"/></g>`;
+}
+function daggerSvg(c,a,s=1){
+  return `<g transform="translate(${n(c[0])} ${n(c[1])}) rotate(${n(-a)}) scale(${s})"><path d="M-1.8 -7L1.8 -7L1.8 2L-1.8 2Z" fill="${C.wood}" stroke="${INK}" stroke-width="2"/><path d="M-3.4 2L3.4 2L3 14L0 21L-3 14Z" fill="${C.steel}" stroke="${INK}" stroke-width="2.1" stroke-linejoin="round"/><rect x="-5" y=".5" width="10" height="3.4" rx="1.5" fill="${C.scarf}" stroke="${INK}" stroke-width="1.8"/></g>`;
+}
+function footSvg(an,r,col){
+  return `<g transform="translate(${n(an[0])} ${n(an[1])}) rotate(${n(r)})"><path d="M-6.5 -4L5.5 -4C8.5 .5 15 .5 16.3 4.6L16.3 7L-7 7Z" fill="${col}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><path d="M-7 6.2L16.3 6.2" stroke="${C.sole}" stroke-width="2.2"/></g>`;
+}
+function heroBody(p,J){
+  const leg=(s,t,b)=>union([[cap(J.hip,J['kn'+s],8,6.6),t],[cap(J['kn'+s],J['an'+s],6.6,5.6),b]])+footSvg(J['an'+s],J['fr'+s],b);
+  const arm=(s,c,g)=>union([[cap(J.sh,J['el'+s],6.2,5.4),c],[cap(J['el'+s],J['wr'+s],5.4,4.8),c],[circ(J['hd'+s],6),g]]);
+  const u=up(p.pl),f=fw(p.pl),cu=up(J.ca),cf=fw(J.ca);
+  const sk=[add(add(J.waist,f,10.5),u,0),add(add(J.hip,u,-11),f,14.5),add(add(J.hip,u,-11),f,-13),add(J.waist,f,-10.5)];
+  const skirt='M'+sk.map(q=>n(q[0])+' '+n(q[1])).join('L')+'Z';
+  // bufanda: lazo al cuello y cola de tres tramos
+  const root=add(add(J.neck,cf,-8),cu,1);let a=p.sa,q=root;const tail=[];const rr=[5.6,4.8,3.8,2.4];
+  for(let i=0;i<3;i++){const q2=add(q,dn(a),i?12:13);tail.push([cap(q,q2,rr[i],rr[i+1]),i%2?C.scarfD:C.scarf]);q=q2;a+=p.sw}
+  const wrapA=add(add(J.neck,cf,-8),cu,3),wrapB=add(add(J.neck,cf,8.5),cu,1.5);
+  let s='';
+  s+=arm('F',C.limbF,C.gloveF);
+  if(p.dag>0)s=daggerSvg(J.hdF,J.faF+8,p.dag)+s;
+  s+=leg('F',C.limbF,C.bootF);
+  s+=union(tail,4.6);
+  s+=leg('N',C.limb,C.boot);
+  s+=union([[cap(J.hip,J.waist,10.2,10.5),C.tunic],[skirt,C.tunic],[cap(J.waist,J.sh,10.5,11.5),C.tunic]]);
+  s+=`<path d="M${n(J.waist[0]-f[0]*10.5)} ${n(J.waist[1]-f[1]*10.5)}L${n(J.waist[0]+f[0]*10.5)} ${n(J.waist[1]+f[1]*10.5)}" stroke="#5a3f37" stroke-width="4.4"/>`;
+  s+=`<circle cx="${n(J.waist[0]+f[0]*6.5)}" cy="${n(J.waist[1]+f[1]*6.5)}" r="2.6" fill="${C.gold}" stroke="${INK}" stroke-width="1.6"/>`;
+  const h1=add(add(J.hip,u,-9),f,-10),h2=add(add(J.hip,u,-9),f,12);
+  s+=`<path d="M${n(h1[0])} ${n(h1[1])}L${n(h2[0])} ${n(h2[1])}" stroke="${C.tunicD}" stroke-width="2.4" stroke-linecap="round"/>`;
+  s+=headSvg(J,p);
+  s+=union([[cap(wrapA,wrapB,6.2,6.4),C.scarf]],4.6);
+  if(p.sword>0)s+=swordSvg(J);
+  s+=arm('N',C.limb,C.glove);
+  return s;
+}
+// Dibuja al héroe. o.mono = color único (papel cebolla); o.x,o.gy = sitio en el escenario.
+function hero(pp,o={}){
+  const p={...BASE,...pp},J=solve(p);
+  const sx=1+(1-p.sq)*.85;
+  const X=(o.x||0)+p.tx+(p.shk?Math.sin((o.f||0)*4.1)*p.shk:0);
+  let t=`translate(${n(X)} ${n((o.gy||0)-p.lift)})`;
+  if(p.rot)t+=` rotate(${n(p.rot)} ${n(p.hx+p.rpx)} ${n(-p.rpy)})`;
+  if(p.sq!==1)t+=` translate(${n(p.hx)} 0) scale(${n(sx*100)/100} ${n(p.sq*100)/100}) translate(${n(-p.hx)} 0)`;
+  let body=o.noSvg?'':heroBody(p,J);
+  let s=`<g transform="${t}"${o.mono?` class="mono" style="--m:${o.mono}"`:''}${p.op<1||o.op?` opacity="${n((o.op||1)*p.op*100)/100}"`:''}>${body}`;
+  if(p.flash>0&&!o.mono&&!o.noSvg)s+=`<g class="flash" opacity="${n(p.flash*100)/100}">${body}</g>`;
+  s+='</g>';
+  // puntos útiles en coordenadas del escenario (sin giro global)
+  const W=q=>[q[0]+X,q[1]+(o.gy||0)-p.lift];
+  return {svg:s,J,p,W,X,loa:J.loa.map(W)};
+}
+
+/* ---------- 3. El enemigo: un bruto con maza ---------- */
+const CE={body:'#8fb07c',bodyD:'#6b8c5f',belly:'#cfdcae',horn:'#fbf0d6',club:'#b07a4c',clubD:'#7b4b2e',cloth:'#7a4a6a'};
+const EBASE={x:0,cy:0,er:0,sq:1,ua:14,ue:38,uc:58,eye:0,flash:0,op:1,shk:0};
+function bruteSolve(q){
+  const sh=[-2,-70+q.cy];const el=add(sh,dn(q.ua),25),e=clamp(q.ue,0,150),wr=add(el,dn(q.ua+e),23),ca=q.ua+e+q.uc;
+  return {sh,el,wr,ca,tip:add(wr,dn(ca),60),mid:add(wr,dn(ca),44)};
+}
+function brute(qq,o={}){
+  const q={...EBASE,...qq},K=bruteSolve(q),cy=q.cy;
+  const sx=1+(1-q.sq)*.8;
+  const inner=`rotate(${n(q.er)}) scale(${n(sx*100)/100} ${n(q.sq*100)/100})`;
+  let b='';
+  // pies (no se inclinan con el cuerpo)
+  let feet=`<ellipse cx="-15" cy="-6" rx="14" ry="6.5" fill="${CE.bodyD}" stroke="${INK}" stroke-width="2.6"/><ellipse cx="17" cy="-6" rx="15" ry="6.5" fill="${CE.body}" stroke="${INK}" stroke-width="2.6"/>`;
+  // brazo lejano
+  b+=union([[cap([14,-66+cy],[24,-34+cy],9,8),CE.bodyD],[circ([25,-30+cy],9),CE.bodyD]]);
+  // cuerpo
+  b+=`<path d="M-34 ${-40+cy}C-38 ${-78+cy} -18 ${-100+cy} 6 ${-100+cy}C30 ${-100+cy} 40 ${-78+cy} 39 ${-48+cy}C38 ${-22+cy/2} 26 -10 2 -10C-22 -10 -32 ${-20+cy/2} -34 ${-40+cy}Z" fill="${CE.body}" stroke="${INK}" stroke-width="2.8" stroke-linejoin="round"/>`;
+  b+=`<path d="M8 ${-58+cy}C24 ${-60+cy} 36 ${-52+cy} 36 ${-40+cy}C35 ${-24+cy/2} 24 -13 8 -13C-2 -22 -2 ${-48+cy} 8 ${-58+cy}Z" fill="${CE.belly}" opacity=".9"/>`;
+  b+=`<path d="M-31 ${-30+cy/2}C-10 ${-22+cy/2} 22 ${-22+cy/2} 37 ${-30+cy/2}L35 -19C22 -9 -18 -9 -31 -20Z" fill="${CE.cloth}" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>`;
+  // cuernos, ojo, ceja, colmillo
+  b+=`<path d="M-6 ${-97+cy}C-10 ${-110+cy} -4 ${-116+cy} 2 ${-118+cy}C0 ${-110+cy} 2 ${-104+cy} 6 ${-99+cy}Z" fill="${CE.horn}" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>`;
+  b+=`<path d="M18 ${-97+cy}C18 ${-108+cy} 24 ${-114+cy} 31 ${-114+cy}C27 ${-108+cy} 27 ${-102+cy} 29 ${-94+cy}Z" fill="${CE.horn}" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>`;
+  const ey=-78+cy;
+  if(q.eye===2)b+=`<path d="M19 ${ey-5}L28 ${ey}L19 ${ey+5}" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+  else b+=`<ellipse cx="24" cy="${ey}" rx="6.5" ry="${q.eye===1?5:6.5}" fill="#fff" stroke="${INK}" stroke-width="2.2"/><circle cx="26.5" cy="${ey+.5}" r="2.8" fill="${q.eye===1?'#d8342a':INK}"/>`;
+  b+=`<path d="M${q.eye===1?12:14} ${ey-(q.eye===1?12:10)}L${q.eye===1?33:32} ${ey-(q.eye===1?4:9)}" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/>`;
+  b+=`<path d="M20 ${-60+cy}Q30 ${-57+cy} 38 ${-62+cy}" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/><path d="M24 ${-59.5+cy}L26.5 ${-67+cy}L29.5 ${-59+cy}Z" fill="${CE.horn}" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>`;
+  // maza y brazo cercano
+  const cl=`<g transform="translate(${n(K.wr[0])} ${n(K.wr[1])}) rotate(${n(-K.ca)})"><path d="M-4 -10L4 -10L10.5 52C10.5 64 -10.5 64 -10.5 52Z" fill="${CE.club}" stroke="${INK}" stroke-width="2.8" stroke-linejoin="round"/><path d="M-8 34L8 34M-9.5 46L9.5 46" stroke="${CE.clubD}" stroke-width="3"/><circle cx="-3" cy="54" r="2.2" fill="${CE.horn}" stroke="${INK}" stroke-width="1.4"/><circle cx="4.5" cy="40" r="2.2" fill="${CE.horn}" stroke="${INK}" stroke-width="1.4"/></g>`;
+  b+=cl+union([[cap(K.sh,K.el,10.5,9.5),CE.body],[cap(K.el,K.wr,9.5,8.5),CE.body],[circ(K.wr,10),CE.body]]);
+  const dir=o.flip?-1:1;
+  const ex=(o.x||0)+q.x+(q.shk?Math.sin((o.f||0)*4.1)*q.shk:0);
+  let s=`<g transform="translate(${n(ex)} ${n(o.gy||0)}) scale(${dir} 1)"${o.mono?` class="mono" style="--m:${o.mono}"`:''}${q.op<1||o.op?` opacity="${n((o.op||1)*q.op*100)/100}"`:''}>${feet}<g transform="${inner}">${b}</g>`;
+  if(q.flash>0&&!o.mono)s+=`<g class="flash" opacity="${n(q.flash*100)/100}">${feet}<g transform="${inner}">${b}</g></g>`;
+  s+='</g>';
+  // punta de la maza en coordenadas del escenario
+  const rot=(pt)=>{const c=Math.cos(q.er*R),si=Math.sin(q.er*R);const x=pt[0]*sx,y=pt[1]*q.sq;return [ex+dir*(x*c-y*si),(o.gy||0)+x*si+y*c]};
+  return {svg:s,K,q,tip:rot(K.tip),mid:rot(K.mid),top:rot([4,-118+cy])};
+}
+
+/* ---------- 4. Efectos sueltos (funciones del fotograma) ---------- */
+const PAPER='#fbf7ef';
+function dustFx(t,x,gy,s=1,dir=0){
+  if(t<0||t>=9)return'';const u=E.out(t/9),g=t<2?.55+.22*t:Math.max(0,1-(t-2)/7);let h='';
+  [[-1,2,5],[.15,8,6.5],[1,3,4.6],[-.45,10,3.6],[.6,11,3.2]].forEach(([vx,vy,r])=>{
+    h+=`<circle cx="${n(x+(vx+dir*.7)*(5+13*u)*s)}" cy="${n(gy-3-vy*u*1.5*s)}" r="${n(r*g*s)}" fill="#efe5d2" stroke="${INK}" stroke-width="1.7"/>`});
+  return h;
+}
+function star(c,r,k,rot=0){let d='';for(let i=0;i<8;i++){const a=(i*45+rot)*R,q=i%2?r*k:r;d+=(i?'L':'M')+n(c[0]+Math.sin(a)*q)+' '+n(c[1]-Math.cos(a)*q)}return d+'Z'}
+function sparkFx(t,c,s=1,col='#ffd24a'){
+  if(t<0||t>=6)return'';let h='';
+  if(t<2){const r=(t<1?17:22)*s;
+    h+=`<path d="${star(c,r,.28,18)}" fill="${col}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><path d="${star(c,r*.58,.3,18)}" fill="#fff"/>`;
+    if(t>=1)h+=`<circle cx="${n(c[0])}" cy="${n(c[1])}" r="${n(13*s)}" fill="none" stroke="${INK}" stroke-width="1.6"/>`;
+  }else{
+    const u=(t-2)/4,r1=(13+17*E.out(u))*s,len=(11*(1-u))*s;
+    h+=`<circle cx="${n(c[0])}" cy="${n(c[1])}" r="${n((15+13*E.out(u))*s)}" fill="none" stroke="${INK}" stroke-width="${n(1.8*(1-u))}" opacity="${n(1-u)}"/>`;
+    for(let i=0;i<7;i++){const a=(i*51+18)*R,x1=c[0]+Math.sin(a)*r1,y1=c[1]-Math.cos(a)*r1+u*u*5,x2=c[0]+Math.sin(a)*(r1+len),y2=c[1]-Math.cos(a)*(r1+len)+u*u*5;
+      h+=`<path d="M${n(x1)} ${n(y1)}L${n(x2)} ${n(y2)}" stroke="${INK}" stroke-width="${n(5.4*(1-u*.5))}" stroke-linecap="round"/><path d="M${n(x1)} ${n(y1)}L${n(x2)} ${n(y2)}" stroke="${i%2?'#fff':col}" stroke-width="${n(2.6*(1-u*.5))}" stroke-linecap="round"/>`}
+  }
+  return h;
+}
+function crescent(outer,inner){return 'M'+outer.map(q=>n(q[0])+' '+n(q[1])).join('L')+'L'+inner.reverse().map(q=>n(q[0])+' '+n(q[1])).join('L')+'Z'}
+function trailSvg(outer,inner,op=1){
+  const mid=outer.map((q,i)=>[q[0]+(inner[i][0]-q[0])*.45,q[1]+(inner[i][1]-q[1])*.45]);
+  return `<g opacity="${n(op)}"><path d="${crescent(outer.slice(),inner.slice())}" fill="#bfe7fb" stroke="${INK}" stroke-width="1.7" stroke-linejoin="round"/><path d="${crescent(outer.slice(),mid)}" fill="#fff"/></g>`;
+}
+// Estela de tajo suelta: arco de a0 a a1 (0 = abajo, 90 = adelante), 5 fotogramas
+function slashFx(t,c,Rr,a0,a1,s=1){
+  if(t<0||t>=5)return'';t=Math.floor(t);
+  const tail=a0+(a1-a0)*[0,0,.4,.68,.86][t],th=[9,22,15,8,3.5][t]*s,O=[],I=[];
+  for(let i=0;i<=14;i++){const u=i/14,a=tail+(a1-tail)*u,w=Math.sin(Math.PI*Math.pow(u,.62));
+    O.push(add(c,dn(a),Rr*s));I.push(add(c,dn(a),Rr*s-th*w))}
+  return trailSvg(O,I);
+}
+// Estela automática: une las posiciones recientes de la espada
+function swordTrail(A,f,o){
+  const O=[],I=[];let a0,a1;const N=10,win=A.trailWin||2.4;
+  for(let k=0;k<=N;k++){let fk=f-k*win/N;if(!A.loop&&fk<0)fk=0;const h=hero(A.pose(fk),{x:o.x,gy:o.gy,f:fk,noSvg:1});
+    const tip=h.W(h.J.tip),g=h.W(h.J.guard),u=.25+.75*Math.pow(k/N,.8);
+    O.push(tip);I.push([g[0]+(tip[0]-g[0])*u,g[1]+(tip[1]-g[1])*u]);if(k===0)a1=h.J.swA;if(k===N)a0=h.J.swA}
+  const d=Math.abs(a1-a0);if(d<32)return'';
+  return trailSvg(O.reverse(),I.reverse(),clamp((d-32)/30,0,1));
+}
+function warnMark(c,t,col='#e23d2e'){ // aviso de peligro: rombo con admiración
+  if(t<0)return'';const s=t<3?E.back(t/3):1+.06*Math.sin(t*1.3);
+  return `<g transform="translate(${n(c[0])} ${n(c[1])}) scale(${n(s)})"><path d="M0 -17L15 0L0 17L-15 0Z" fill="${col}" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/><path d="M0 -9L0 2" stroke="#fff" stroke-width="4.4" stroke-linecap="round"/><circle cx="0" cy="8.2" r="2.5" fill="#fff"/></g>`;
+}
+
+/* ---------- 5. Animaciones: poses clave [fotograma, pose, curva] a 30 fps ---------- */
+function compile(def){
+  const tr={};
+  for(const [f,pose,ease] of def.keys)for(const k in pose){let v=pose[k],e=ease;if(Array.isArray(v)){e=v[1];v=v[0]}(tr[k]=tr[k]||[]).push([f,v,e||'io'])}
+  for(const k in def.tracks||{})tr[k]=def.tracks[k];
+  for(const k in tr)if(tr[k][0][0]>0)tr[k].unshift([0,BASE[k]]);
+  def.tr=tr;
+  def.pose=f=>{
+    if(def.loop)f=((f%def.len)+def.len)%def.len;else f=clamp(f,0,def.len);
+    const p={...BASE};for(const k in tr)p[k]=val(tr[k],f);
+    p.eye=Math.round(p.eye);return p};
+  if(def.ekeys){const et={};
+    for(const [f,pose,ease] of def.ekeys)for(const k in pose)(et[k]=et[k]||[]).push([f,pose[k],ease||'io']);
+    for(const k in et)if(et[k][0][0]>0)et[k].unshift([0,EBASE[k]]);
+    def.epose=f=>{f=def.loop?((f%def.len)+def.len)%def.len:clamp(f,0,def.len);const q={...EBASE};for(const k in et)q[k]=val(et[k],f);q.eye=Math.round(q.eye);return q}}
+  return def;
+}
+// Desplaza medio ciclo una pista que tiene clave justo en s
+function shift(tr,N,s){
+  const a=tr.filter(k=>k[0]>=s).map(k=>[k[0]-s,k[1],k[2]]),b=tr.filter(k=>k[0]>0&&k[0]<=s).map(k=>[k[0]+N-s,k[1],k[2]]);
+  return a.concat(b);
+}
+const twice=(tr,N)=>tr.concat(tr.slice(1).map(k=>[k[0]+N/2,k[1],k[2]]));
+const H=(v)=>[v,'hold'];
+const PK={ant:'#f2dc8f',act:'#ee9d86',rec:'#cfe0bf',hold:'#d5bcff',neu:'#e9e1d2',stop:'#2e2a2b',air:'#bfe0f0',inv:'#bfe0f0',warn:'#f6b6a8'};
+
+function buildAnims(heavy){
+const A={};
+/* Reposo */
+A.reposo=compile({len:45,loop:true,ox:260,
+  keys:[[0,{hy:53.4,tl:3.4,aN:18,eN:58,aF:-22,eF:32}],[22,{hy:51.6,tl:5.6,aN:15.5,eN:60,aF:-19.5,eF:34}],[45,{hy:53.4,tl:3.4,aN:18,eN:58,aF:-22,eF:32}]],
+  tracks:{hd:[[0,-1],[4,-1.6],[26,1.6],[45,-1]],w:[[0,51],[6,53],[28,48],[45,51]],
+    sa:[[0,-9],[9,-7],[31,-13],[45,-9]],sw:[[0,-6],[13,-4],[35,-9],[45,-6]],
+    eye:[[0,0],[30,1,'hold'],[33,0,'hold'],[45,0]]},
+  strip:[[0,'Arriba (toma aire)'],[11,'Bajando'],[22,'Abajo (suelta aire)'],[31,'Parpadeo'],[38,'Subiendo']],
+  phases:[['Baja: suelta el aire',0,22,'neu'],['Sube: toma aire',22,45,'rec']],
+  rows:[{label:'Parpadeo',spans:[[30,33,'3 f','hold']]},{label:'Bufanda (va con retraso)',spans:[[9,31,'atrás','neu'],[31,45,'vuelve','neu']]}]});
+
+/* Caminar */
+{const N=heavy?36:24,S=heavy?14.5:17,Hh=heavy?6.5:9,lo=heavy?49.5:52,hi=heavy?55.5:57.2,con=heavy?53.5:55,q=N/2;
+ const nx=[[0,S],[q,-S,'lin'],[.6*N,-1.4*S,'lin'],[.92*N,1.3*S,'io'],[N,S,'lin']];
+ const ny=[[0,0],[q,0],[.6*N,0],[.76*N,Hh,'out'],[.92*N,heavy?3.5:2,'io'],[N,0,'in']];
+ const nr=[[0,-18],[.09*N,0,'out'],[.4*N,0],[q,13,'in'],[.6*N,38,'lin'],[.76*N,14,'io'],[.92*N,-22,'io'],[N,-18,'lin']];
+ const hy=heavy?twice([[0,con],[.13*N,lo,'out'],[.2*N,lo+.4,'lin'],[.36*N,hi,'io'],[q,con,'in']],N)
+               :twice([[0,con],[.12*N,lo,'out'],[.3*N,56.4,'io'],[.42*N,hi,'io'],[q,con,'in']],N);
+ const sw=heavy?20:36,sn=heavy?8:13;
+ A.caminar=compile({len:N,loop:true,ox:260,scroll:4*S/N,weight:true,
+  keys:[[0,{pl:heavy?5:3,eye:0}]],
+  tracks:{nx,ny,nr,fx:shift(nx,N,q),fy:shift(ny,N,q),fr:shift(nr,N,q),hy,
+   tl:twice([[0,heavy?8:5],[.14*N,heavy?11:7.5],[.38*N,heavy?6:3.5],[q,heavy?8:5]],N),
+   hd:twice([[0,0],[.2*N,heavy?5:3],[.42*N,heavy?-3:-2],[q,0]],N),
+   sq:heavy?twice([[0,1],[.13*N,.965,'out'],[.3*N,1.01],[q,1]],N):[[0,1],[N,1]],
+   aF:[[0,sw],[q,-sw],[N,sw]],eF:[[0,42],[q,14],[N,42]],
+   aN:[[0,18-sn],[q,18+sn],[N,18-sn]],eN:[[0,52],[q,60],[N,52]],w:[[0,54],[.3*N,50],[.8*N,57],[N,54]],
+   sa:twice([[0,-34],[.2*N,-26],[.4*N,-42],[q,-34]],N),sw:twice([[0,-8],[.15*N,2],[.38*N,-16],[q,-8]],N)},
+  fx:(f,o)=>{let b='';if(heavy)for(const c of[0,q]){const t=((f-c)%N+N)%N;b+=dustFx(t*.8,o.x+S+4,o.gy,.8,.4)}return{b}},
+  strip:[0,1,2,3,4,5,6,7].map(i=>[i*N/8,['Contacto','Bajada','Paso','Subida'][i%4]+(i<4?'':' (otra pierna)')]),
+  phases:[['Contacto',0,N/8,'act'],['Bajada',N/8,N/4,'hold'],['Paso',N/4,3*N/8,'rec'],['Subida',3*N/8,q,'ant'],['Contacto',q,5*N/8,'act'],['Bajada',5*N/8,3*N/4,'hold'],['Paso',3*N/4,7*N/8,'rec'],['Subida',7*N/8,N,'ant']],
+  rows:[{label:'Pie cercano',spans:[[0,.6*N,'apoyado: va hacia atrás a velocidad fija','neu'],[.6*N,N,'en el aire','air']]},
+        {label:'Pie lejano',spans:[[0,.1*N,'apoyado','neu'],[.1*N,q,'en el aire','air'],[q,N,'apoyado','neu']]}]});}
+
+/* Correr */
+{const N=heavy?20:16,S=heavy?23:28,q=N/2,lean=heavy?9:12;
+ const nx=[[0,.7*S],[.3*N,-S,'lin'],[.4*N,-1.2*S,'out'],[q,-.75*S,'qi'],[.86*N,1.25*S,'io'],[N,.7*S,'qi']];
+ const ny=[[0,0],[.3*N,0],[q,heavy?18:25,'io'],[.7*N,heavy?14:19,'io'],[.88*N,heavy?6:9,'io'],[N,0,'qi']];
+ const nr=[[0,-8],[.07*N,0],[.2*N,10,'in'],[.3*N,46,'lin'],[q,72,'io'],[.75*N,22,'io'],[.9*N,-12,'io'],[N,-8,'lin']];
+ const hy=twice(heavy?[[0,48],[.12*N,44.5,'out'],[.3*N,50,'io'],[.4*N,52,'qo'],[q,48,'qi']]:[[0,49.5],[.1*N,46.5,'out'],[.3*N,52.5,'io'],[.4*N,56,'qo'],[q,49.5,'qi']],N);
+ A.correr=compile({len:N,loop:true,ox:260,scroll:1.7*S/(.3*N),weight:true,
+  keys:[[0,{pl:lean,hx:3,eye:4}]],
+  tracks:{nx,ny,nr,fx:shift(nx,N,q),fy:shift(ny,N,q),fr:shift(nr,N,q),hy,
+   tl:twice([[0,lean+3],[.12*N,lean+6],[.38*N,lean],[q,lean+3]],N),hd:twice([[0,-lean-6],[.15*N,-lean-2],[.4*N,-lean-8],[q,-lean-6]],N),
+   sq:heavy?twice([[0,1],[.12*N,.96,'out'],[.3*N,1.01],[q,1]],N):twice([[0,1],[.1*N,.975,'out'],[.4*N,1.03],[q,1]],N),
+   aF:[[0,58],[q,-52],[N,58]],eF:[[0,98],[q,72],[N,98]],
+   aN:[[0,-46],[q,22],[N,-46]],eN:[[0,74],[q,92],[N,74]],w:[[0,58],[q,22],[N,58]],
+   sa:twice([[0,-78],[.2*N,-70],[.4*N,-86],[q,-78]],N),sw:twice([[0,-4],[.15*N,10],[.38*N,-14],[q,-4]],N)},
+  fx:(f,o)=>{let b='';for(const c of[0,q]){const t=((f-c)%N+N)%N;b+=dustFx(t*.9,o.x+.7*S-6-t*4,o.gy,heavy?.85:.6,-.6)}return{b}},
+  strip:[0,1,2,3,4,5,6,7].map(i=>[i*N/8,['Contacto','Recogida','Vuelo (salto)','Caída'][i%4]+(i<4?'':' (otra pierna)')]),
+  phases:[['Contacto',0,N/8,'act'],['Recogida',N/8,N/4,'rec'],['Vuelo',N/4,3*N/8,'air'],['Caída',3*N/8,q,'hold'],['Contacto',q,5*N/8,'act'],['Recogida',5*N/8,3*N/4,'rec'],['Vuelo',3*N/4,7*N/8,'air'],['Caída',7*N/8,N,'hold']],
+  rows:[{label:'Pie cercano',spans:[[0,.3*N,'apoyado','neu'],[.3*N,N,'en el aire','air']]},
+        {label:'Pie lejano',spans:[[0,q,'en el aire','air'],[q,.8*N,'apoyado','neu'],[.8*N,N,'en el aire','air']]},
+        {label:'Nadie toca el suelo',spans:[[.3*N,q,'vuelo','inv'],[.8*N,N,'vuelo','inv']]}]});}
+
+/* Salto */
+A.salto=compile({len:31,ox:260,cell:{h:270,w:160},
+  keys:[[0,{}],
+   [3,{hy:38,pl:22,tl:16,hd:-14,aN:-38,eN:35,w:70,aF:-58,eF:25,sq:.94,nx:13,fx:-13,nr:0,fr:0,ny:0,fy:0},'out'],
+   [5,{hy:66,pl:2,tl:-2,hd:-8,aN:75,eN:55,w:35,aF:150,eF:15,nx:7,fx:-8,nr:58,fr:58,sq:1.08,eye:4},'out'],
+   [9,{hy:62,pl:2,tl:6,hd:-6,nx:15,ny:27,nr:22,fx:-12,fy:3,fr:60,aF:165,eF:12,aN:80,eN:66,w:35,sq:1.03}],
+   [14,{hy:56,pl:6,tl:8,hd:2,nx:13,ny:24,nr:12,fx:-1,fy:19,fr:34,aN:48,eN:80,w:50,aF:95,eF:35,sq:1,eye:0}],
+   [20,{hy:62,pl:-3,tl:0,hd:12,nx:9,ny:4,nr:30,fx:-9,fy:9,fr:46,aN:112,eN:42,w:30,aF:172,eF:10,sq:1.05}],
+   [23,{hy:59,nx:11,ny:0,nr:20,fx:-11,fy:0,fr:24,sq:1.03},'lin'],
+   [26,{hy:35,pl:26,tl:13,hd:-12,nx:14,nr:0,fx:-13,fr:0,aN:6,eN:50,w:62,aF:-36,eF:40,sq:.87},'out'],
+   [29,{hy:55,pl:0,tl:2,hd:2,aN:20,eN:62,w:50,aF:-20,eF:36,sq:1.03}],
+   [31,{hy:53,pl:0,tl:4,hd:0,aN:18,eN:58,w:52,aF:-22,eF:32,sq:1,nx:13,fx:-13}]],
+  tracks:{lift:[[0,0],[5,0],[14,72,'qo'],[23,0,'qi'],[31,0]],
+   sa:[[0,-10],[3,-4],[6,-14],[10,-24],[14,-68],[20,-158],[24,-150],[27,-60],[29,8],[31,-10]],
+   sw:[[0,-7],[5,4],[10,-6],[14,-22],[20,-14],[26,-30],[29,-12],[31,-7]]},
+  fx:(f,o)=>({b:dustFx(f-4,o.x,o.gy,.8)+dustFx((f-23)*.9,o.x-14,o.gy,1,-.5)+dustFx((f-23)*.9,o.x+16,o.gy,1,.5)}),
+  strip:[[0,'Reposo'],[3,'Impulso'],[5,'Despegue'],[9,'Subida'],[14,'Cima'],[20,'Caída'],[23,'Contacto'],[26,'Aterrizaje'],[29,'Rebote']],
+  phases:[['Impulso',0,4,'ant'],['Subida',4,12,'act'],['Cima',12,16,'air'],['Caída',16,23,'hold'],['Aterrizaje',23,31,'rec']],
+  rows:[{label:'En el aire',spans:[[5,23,'18 f sin tocar el suelo','air']]},{label:'Se puede cortar con otra acción',spans:[[26,31,'recuperación','rec']]}]});
+
+/* Voltereta */
+{const T={hy:24,rpx:8,rpy:25,pl:58,tl:44,hd:34,nx:15,ny:9,nr:-22,fx:9,fy:5,fr:-8,aN:42,eN:118,w:12,aF:52,eF:108,sa:-50,sw:-34};
+A.esquiva=compile({len:16,ox:260,view:560,trail:false,
+  keys:[[0,{rpx:8,rpy:25}],
+   [2,{hy:41,pl:40,tl:26,hd:-22,aN:72,eN:28,w:22,aF:64,eF:18,nx:17,fx:-17,fr:38,sa:-66,sw:-8,eye:4},'out'],
+   [5,{...T,rot:85,eye:1},'lin'],[10,{...T,rot:300,eye:1},'lin'],
+   [12,{rot:360,hy:33,pl:30,tl:16,hd:-18,nx:17,ny:0,nr:0,fx:-11,fy:0,fr:34,aN:28,eN:62,w:44,aF:16,eF:44,lift:0,sa:-70,sw:6,eye:4},'lin'],
+   [16,{rot:360,hy:53,pl:0,tl:4,hd:0,nx:13,fx:-13,fr:0,aN:18,eN:58,w:52,aF:-22,eF:32,sa:-10,sw:-7,eye:0},'out']],
+  tracks:{lift:[[0,0],[2,0],[4,20],[10,20,'lin'],[12,0]],rot:[[0,0],[2,0],[5,85,'in'],[10,300,'lin'],[12,360,'out'],[16,360]],tx:[[0,-105],[2,-88,'in'],[12,78,'lin'],[16,100,'out']]},
+  fx:(f,o)=>{const h=A.esquiva.pose(f);let b=dustFx(f-1,o.x-100,o.gy,.9,-.8)+dustFx(f-12,o.x+78,o.gy,.8,.6);
+     if(f>3&&f<12)for(let i=1;i<=3;i++){const x=o.x+h.tx-i*13;b+=`<path d="M${n(x)} ${n(o.gy-12-i*9)}h${-22+i*4}" stroke="${INK}" stroke-width="2" stroke-linecap="round" opacity="${.5-i*.1}"/>`}
+     return{b}},
+  strip:[[0,'Reposo'],[2,'Arranque'],[5,'Bola (1/4 de giro)'],[7.5,'Bola (1/2)'],[10,'Bola (3/4)'],[12,'Salida agachada'],[16,'Reposo']],
+  phases:[['Arranque',0,2,'ant'],['Giro en bola',2,12,'act'],['Salida',12,16,'rec']],
+  rows:[{label:'Invulnerable (aprox. 3/4)',spans:[[1,12,'no recibe daño','inv']]},{label:'Vulnerable',spans:[[0,1,'','warn'],[12,16,'castigable','warn']]}]});}
+
+/* Ataque ligero: combo de 3 */
+A.ligero=compile({len:36,ox:230,trail:true,
+  keys:[[0,{}],
+   [2,{hx:-3,hy:54,pl:-4,tl:-8,hd:4,aN:196,eN:44,w:10,aF:42,eF:52,eye:4},'out'],
+   [4,{hx:7,hy:50,pl:8,tl:16,hd:-8,aN:66,eN:6,w:10,aF:-52,eF:30,nx:21,fr:16},'lin'],
+   [6,{hx:8,hy:49,pl:10,tl:18,aN:32,eN:0,w:14},'out'],
+   [8,{hy:48,tl:20,aN:18,eN:0,w:6,aF:-30,eF:40},'io'],
+   [10,{hx:9,hy:53,pl:2,tl:3,hd:0,aN:124,eN:14,w:12,aF:-62,eF:20},'lin'],
+   [12,{hy:56,pl:-4,tl:-8,hd:6,aN:168,eN:30,w:20},'out'],
+   [15,{aN:174,eN:36,w:22,hy:55},'io'],
+   [18,{hx:-1,hy:48,pl:-8,tl:-12,hd:10,aN:204,eN:58,w:22,aF:72,eF:40,nx:17,fr:0},'out'],
+   [21,{hy:47,aN:208,eN:60},'lin'],
+   [23,{hx:20,hy:43,pl:20,tl:24,hd:-18,aN:60,eN:0,w:10,aF:-72,eF:15,nx:37,fx:-15,fr:40},'lin'],
+   [26,{hx:20,hy:43,pl:20,tl:24,aN:58,w:9},'lin'],
+   [29,{hx:17,hy:46,pl:14,tl:14,hd:-8,aN:42,eN:12,w:20,aF:-40,eF:30},'out'],
+   [32,{ny:4},'io'],
+   [36,{hx:0,hy:53,pl:0,tl:4,hd:0,aN:18,eN:58,w:52,aF:-22,eF:32,nx:13,ny:0,fx:-13,fr:0,eye:0},'io']],
+  tracks:{sa:[[0,-10],[2,14],[4,-40],[6,-55],[9,-30],[12,-10],[15,12],[18,24],[21,10],[23,-50],[26,-72],[30,-40],[36,-10]],
+          sw:[[0,-7],[4,-14],[8,4],[12,-10],[18,8],[23,-16],[28,6],[36,-7]]},
+  fx:(f,o)=>({b:dustFx(f-22,o.x+40,o.gy,.9,.6),f:f>=23&&f<29?sparkFx(f-23,[o.x+92,o.gy-46],.9):''}),
+  strip:[[0,'Reposo'],[2,'1 · Preparación'],[4,'1 · Golpe'],[6,'1 · Final'],[10,'2 · Golpe'],[12,'2 · Final'],[20,'3 · Preparación'],[23,'3 · Golpe'],[29,'3 · Recuperación']],
+  phases:[['1 prep.',0,2,'ant'],['1 golpe',2,5,'act'],['1 recup.',5,8,'rec'],['2 golpe',8,11,'act'],['2 recup.',11,16,'rec'],['3 preparación',16,22,'ant'],['3 golpe',22,24,'act'],['pausa',24,26,'stop'],['3 recuperación',26,36,'rec']],
+  rows:[{label:'Caja de golpe activa',spans:[[3,5,'2 f','act'],[9,11,'2 f','act'],[22,25,'3 f','act']]},
+        {label:'Ventana para encadenar',spans:[[5,8,'pulsa: sale el 2','hold'],[11,16,'pulsa: sale el 3','hold']]},
+        {label:'Se puede cancelar con esquiva',spans:[[5,8,'','rec'],[11,16,'','rec'],[29,36,'sí','rec']]}]});
+
+/* Ataque pesado cargado */
+{const a=heavy?8:4,c=a+(heavy?24:14),k=c+(heavy?3:2),st=k+(heavy?6:3),L=st+(heavy?24:12);
+ const CH={hx:-6,hy:44,pl:-6,tl:-14,hd:14,aN:-52,eN:26,w:-36,aF:62,eF:62,nx:17,fx:-18,eye:4};
+ const ST={hx:16,hy:50,pl:10,tl:12,hd:-10,aN:112,eN:5,w:13,aF:-62,eF:20,nx:31,fx:-14,fr:36};
+ const keys=[[0,{}],[a,CH,'out'],[c,{hy:42,tl:-17,aN:-60,hd:16,pl:-7},'lin'],[k,ST,'lin'],[st,{...ST,aN:116,w:15},'lin'],
+   [st+(heavy?5:3),{hx:18,hy:55,pl:-2,tl:-6,hd:4,aN:172,eN:26,w:22,aF:-30,eF:30},'out']];
+ if(heavy)keys.push([st+12,{hx:17,hy:45,pl:14,tl:16,hd:-14,aN:52,eN:8,w:2,aF:-10,eF:20,fr:20},'io'],[st+18,{hy:44.5,aN:50},'io']);
+ keys.push([L-3,{ny:heavy?0:4},'io'],[L,{hx:0,hy:53,pl:0,tl:4,hd:0,aN:18,eN:58,w:52,aF:-22,eF:32,nx:13,ny:0,fx:-13,fr:0,eye:0},'io']);
+ A.pesado=compile({len:L,ox:230,trail:true,trailWin:heavy?3.2:2.6,weight:true,
+  keys,tracks:{shk:[[0,0],[a,0],[c,heavy?1.6:1.3,'lin'],[c+.5,0,'hold'],[k,0],[k+.01,heavy?2.2:1.4,'hold'],[st,0,'lin'],[L,0]],
+    sa:[[0,-10],[a,30,'out'],[c,22],[k,-60,'lin'],[st,-80],[st+4,-40],[L,-10]],sw:[[0,-7],[a,10],[c,6],[k,-18],[st+4,8],[L,-7]]},
+  fx:(f,o)=>{let b='',fr='';
+    if(f>=a&&f<c){const u=(f-a)/(c-a),h=hero(A.pesado.pose(f),{x:o.x,gy:o.gy,f,noSvg:1}),t=h.W(add(h.J.hdN,dn(h.J.swA),34));
+      b+=`<circle cx="${n(t[0])}" cy="${n(t[1])}" r="${n(8+16*u+Math.sin(f*2.2)*2)}" fill="#fff3b8" stroke="${INK}" stroke-width="1.6" opacity="${n(.45+.4*u)}"/>`;
+      for(let i=0;i<4;i++){const ang=(i*90+f*23)*R,r=(34-22*((f*.11+i*.25)%1));fr+=`<circle cx="${n(t[0]+Math.sin(ang)*r)}" cy="${n(t[1]-Math.cos(ang)*r)}" r="${n(1.6+u*1.6)}" fill="#ffd24a" stroke="${INK}" stroke-width="1.1"/>`}}
+    if(f>=k&&f<k+6)fr+=sparkFx((f-k)*(heavy?.75:1),[o.x+84,o.gy-92],heavy?1.35:1.05);
+    b+=dustFx(f-k+1,o.x+34,o.gy,heavy?1.3:.9,.6);return{b,f:fr}},
+  strip:[[0,'Reposo'],[a,'Entra en carga'],[(a+c)/2,'Cargando (tiembla)'],[c,'Carga completa'],[k,'Golpe'],[st+(heavy?5:3),'Final arriba'],...(heavy?[[st+14,'Vendido']]:[]),[L-3,'Vuelta']],
+  phases:[['Entrada',0,a,'ant'],['Carga (en bucle mientras se pulsa)',a,c,'hold'],['Golpe',c,k,'act'],['Pausa',k,st,'stop'],['Recuperación',st,L,'rec']],
+  rows:[{label:'Caja de golpe activa',spans:[[c+1,k+1,'','act']]},{label:'Sin poder hacer nada',spans:[[c,L-(heavy?8:6),'castigable','warn']]},{label:'Cancelable',spans:[[0,c,'soltar o esquivar','rec'],[L-(heavy?8:6),L,'','rec']]}]});}
+
+/* Lanzar */
+A.lanzar=compile({len:18,ox:190,view:560,
+  keys:[[0,{}],
+   [5,{hx:-5,hy:52,pl:-6,tl:-10,hd:2,aF:214,eF:38,aN:74,eN:18,w:30,eye:4},'out'],
+   [7,{hx:7,hy:50,pl:8,tl:16,hd:-6,aF:96,eF:4,aN:-22,eN:52,w:74,nx:17,fr:22},'lin'],
+   [10,{hx:8,hy:49,pl:10,tl:20,aF:44,eF:0,aN:-28,eN:58},'out'],
+   [18,{hx:0,hy:53,pl:0,tl:4,hd:0,aN:18,eN:58,w:52,aF:-22,eF:32,nx:13,fr:0,eye:0},'io']],
+  tracks:{dag:[[0,0],[1,1,'hold'],[6.5,0,'hold'],[18,0]],sa:[[0,-10],[5,22],[7,-44],[10,-60],[14,-22],[18,-10]],sw:[[0,-7],[5,6],[8,-16],[13,6],[18,-7]]},
+  fx:(f,o)=>{if(f<6.5)return{};const h=hero(A.lanzar.pose(6.5),{x:o.x,gy:o.gy,noSvg:1}),s=h.W(h.J.hdF),x=s[0]+10+(f-6.5)*27,y=s[1]-2+(f-6.5)*.5;
+    if(x>o.vw+30)return{};
+    let fr='';for(let i=0;i<3;i++)fr+=`<path d="M${n(x-16-i*4)} ${n(y-5+i*5)}h${-26+i*7}" stroke="${INK}" stroke-width="1.8" stroke-linecap="round" opacity="${.55-i*.12}"/>`;
+    return{f:fr+daggerSvg([x,y],90,1)+(f<8.5?sparkFx((f-6.5)*1.5+2,s,.5,'#fff'):'')}},
+  strip:[[0,'Reposo'],[3,'Saca el cuchillo'],[5,'Preparación (brazo atrás)'],[7,'Suelta'],[10,'Final (brazo cruza)'],[14,'Vuelta']],
+  phases:[['Preparación',0,5,'ant'],['Suelta',5,7,'act'],['Final',7,10,'hold'],['Recuperación',10,18,'rec']],
+  rows:[{label:'Nace el proyectil',spans:[[6,7,'f 6','act']]},{label:'El proyectil vuela (lo mueve el código)',spans:[[7,18,'velocidad constante','air']]}]});
+
+/* Bloquear */
+{const G={hx:-3,hy:48,pl:4,tl:8,hd:8,aN:76,eN:70,w:40,aF:56,eF:86,nx:15,fx:-15,eye:4};
+A.bloquear=compile({len:32,ox:260,
+  keys:[[0,{}],[3,G,'out'],[13,{hy:48.6,tl:7},'io'],
+   [14,{hx:-10,hy:45.5,pl:-2,tl:1,hd:14,aN:66,eN:88,w:28,nx:8,fx:-22,eye:2},'out'],
+   [16,{hx:-11,hy:45.5},'lin'],
+   [20,{hx:-10,hy:48,pl:4,tl:8,hd:8,aN:76,eN:70,w:40,eye:4},'io'],[26,{hy:48.5},'io'],
+   [29,{ny:4},'io'],[32,{hx:0,hy:53,pl:0,tl:4,hd:0,aN:18,eN:58,w:52,aF:-22,eF:32,nx:13,ny:0,fx:-13,eye:0},'io']],
+  tracks:{flash:[[0,0],[13,0],[13.5,.9,'hold'],[15,0,'lin'],[32,0]],sa:[[0,-10],[3,14],[8,-8],[13,-10],[14,40,'out'],[18,-24],[22,-8],[32,-10]],
+    sw:[[0,-7],[14,12],[19,-14],[32,-7]]},
+  fx:(f,o)=>{const h=hero(A.bloquear.pose(f),{x:o.x,gy:o.gy,f,noSvg:1}),c=h.W(add(h.J.hdN,dn(h.J.swA),30));let fr='',b='';
+    if(f>=9&&f<13.5){const u=(f-9)/4.5;fr+=`<g opacity="${n(.35+.65*u)}"><path d="M${n(o.x+150-u*108)} ${n(o.gy-96)}l34 -5l-6 12Z" fill="#e23d2e" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><path d="M${n(o.x+190-u*108)} ${n(o.gy-97)}h30M${n(o.x+192-u*108)} ${n(o.gy-90)}h22" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/></g>`}
+    if(f>=13.5)fr+=sparkFx(f-13.5,[c[0]+8,o.gy-93],.95);
+    b+=dustFx(f-14,o.x-26,o.gy,.7,-.6);return{b,f:fr}},
+  strip:[[0,'Reposo'],[3,'Guardia'],[13,'Guardia (justo antes)'],[14,'Impacto'],[16,'Retroceso'],[20,'Guardia otra vez'],[29,'Baja la guardia']],
+  phases:[['Sube la guardia',0,3,'ant'],['Guardia en bucle',3,13,'hold'],['Impacto',13,16,'act'],['Recupera la guardia',16,20,'rec'],['Guardia en bucle',20,26,'hold'],['Baja la guardia',26,32,'rec']],
+  rows:[{label:'Parada perfecta (si la hay)',spans:[[1,5,'primeros f','act']]},{label:'Bloqueo normal',spans:[[5,26,'reduce el daño','inv']]}]});}
+
+/* Recibir golpe */
+A.golpe=compile({len:12,ox:215,enemyX:330,
+  keys:[[0,{}],
+   [1,{hx:-7,hy:51,pl:-12,tl:-20,hd:-18,aN:72,eN:38,w:34,aF:84,eF:30,eye:2,nx:9,ny:6,nr:-22,sa:64,sw:18},'out'],
+   [3,{hx:-8,hy:51,pl:-13,tl:-21},'lin'],
+   [7,{hx:-3,hy:45,pl:2,tl:-2,hd:4,aN:36,eN:52,w:44,aF:8,eF:44,nx:14,ny:0,nr:0,fx:-17,sa:10,sw:-14},'out'],
+   [12,{hx:0,hy:53,pl:0,tl:4,hd:0,aN:18,eN:58,w:52,aF:-22,eF:32,nx:13,fx:-13,eye:0,sa:-10,sw:-7},'io']],
+  tracks:{flash:[[0,0],[.5,1,'hold'],[2,1],[3.2,0,'lin'],[12,0]],tx:[[0,0],[3,0],[7,-24,'out'],[12,-24]],shk:[[0,0],[1,1.8,'hold'],[3,0,'lin'],[12,0]],
+    eye:[[0,0],[.5,2,'hold'],[8,0,'hold'],[12,0]]},
+  ekeys:[[0,{er:13,ua:48,ue:0,uc:32,sq:.95,cy:3,eye:1}],[3,{er:13,ua:48}],[12,{er:11,ua:46,sq:.97}]],
+  fx:(f,o)=>({b:dustFx(f-4,o.x-34,o.gy,.8,-.7),f:sparkFx(f-.5,[o.x+16,o.gy-72],1.05)}),
+  strip:[[0,'Antes'],[1,'Impacto (pose de dolor)'],[3,'Pausa de impacto'],[5,'Empujón'],[7,'Frena agachado'],[12,'Vuelta a reposo']],
+  phases:[['Impacto',0,1,'act'],['Pausa',1,3,'stop'],['Empujón',3,7,'hold'],['Recuperación',7,12,'rec']],
+  rows:[{label:'Destello blanco',spans:[[.5,3,'2-3 f','inv']]},{label:'Invulnerable tras el golpe (lo decide el código)',spans:[[1,12,'y suele seguir un rato más, parpadeando','inv']]}]});
+
+/* Aturdido */
+A.aturdido=compile({len:30,loop:true,ox:260,
+  keys:[[0,{nx:12,fx:-12,aN:8,eN:8,w:34,aF:-5,eF:10,eye:6}]],
+  tracks:{hx:[[0,-3.5],[15,3.5],[30,-3.5]],pl:[[0,5],[15,11],[30,5]],tl:[[0,13],[8,8],[23,17],[30,13]],
+    hd:[[0,10],[7,21],[15,12],[22,23],[30,10]],hy:twice([[0,47],[7.5,48.6],[15,47]],30),
+    aN:[[0,10],[10,4],[25,13],[30,10]],w:[[0,30],[12,36],[27,29],[30,30]],aF:[[0,-8],[13,2],[28,-10],[30,-8]],
+    sa:[[0,-6],[10,6],[25,-12],[30,-6]],sw:[[0,-4],[12,6],[27,-8],[30,-4]]},
+  fx:(f,o)=>{const h=hero(A.aturdido.pose(f),{x:o.x,gy:o.gy,f,noSvg:1}),c=h.W(h.J.top);let b='',fr='';
+    for(let i=0;i<3;i++){const a=(f/30*360+i*120)*R,x=c[0]+Math.sin(a)*22,y=c[1]-9+Math.cos(a)*6,s=`<path d="${star([x,y],6.2,.45,f*9)}" fill="#ffd24a" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>`;
+      if(Math.cos(a)<0)b+=s;else fr+=s}
+    return{b,f:fr}},
+  strip:[[0,'Se va atrás'],[7.5,'Centro'],[15,'Se va adelante'],[22.5,'Centro']],
+  phases:[['Se balancea hacia delante',0,15,'hold'],['Se balancea hacia atrás',15,30,'neu']],
+  rows:[{label:'Estrellas: una vuelta por ciclo',spans:[[0,30,'30 f','ant']]}]});
+
+/* Muerte */
+A.muerte=compile({len:36,ox:300,
+  keys:[[0,{}],
+   [2,{hx:-5,hy:54,pl:-14,tl:-24,hd:-22,aN:96,eN:30,w:20,aF:122,eF:20,eye:2,nx:10,ny:8,nr:-25,fx:-14},'out'],
+   [5,{hx:-6,pl:-15,tl:-25},'lin'],
+   [12,{hx:-15,hy:50,pl:-24,tl:-16,hd:12,aN:142,eN:20,w:8,aF:162,eF:10,nx:1,ny:0,nr:-14,fx:-27,fy:0,fr:0},'io'],
+   [19,{hx:-34,hy:11,pl:-80,tl:-6,hd:34,aN:122,eN:10,w:0,aF:206,eF:0,nx:8,ny:16,nr:-42,fx:-4,fy:0,fr:-52,eye:3},'in'],
+   [22,{hy:15,nx:10,ny:22,aN:108,hd:24,aF:230},'out'],
+   [26,{hx:-34,hy:10.2,pl:-84,tl:-4,hd:40,aN:80,eN:12,w:4,aF:266,eF:4,nx:8,ny:0,nr:-66,fx:14,fy:0,fr:-76},'in'],
+   [28,{hd:36,aN:76},'out'],[36,{hd:40,aN:80},'io']],
+  tracks:{flash:[[0,0],[1,1,'hold'],[4,1],[6,0,'lin'],[36,0]],shk:[[0,0],[2,2,'hold'],[5,0,'lin'],[36,0]],
+    sa:[[0,-10],[2,66,'out'],[6,50],[12,10],[19,-40,'in'],[22,-96],[26,-84],[36,-88]],sw:[[0,-7],[2,10],[12,-10],[19,14],[26,-2],[36,0]],
+    eye:[[0,0],[1,2,'hold'],[17,3,'hold'],[36,3]]},
+  fx:(f,o)=>({b:dustFx(f-19,o.x-60,o.gy,1.2,-.5)+dustFx(f-19.5,o.x-8,o.gy,1,.6),f:sparkFx(f-1,[o.x+14,o.gy-74],1.25)}),
+  strip:[[0,'Antes'],[2,'Impacto'],[8,'Se tambalea'],[12,'Pierde el equilibrio'],[16,'Cae'],[19,'Golpea el suelo'],[22,'Rebote'],[36,'Pose final (se queda)']],
+  phases:[['Impacto',0,2,'act'],['Pausa',2,5,'stop'],['Se tambalea',5,12,'ant'],['Caída',12,19,'hold'],['Rebote y asiento',19,28,'rec'],['Pose final',28,36,'neu']],
+  rows:[{label:'Destello y pausa larga',spans:[[1,5,'golpe mortal','inv']]},{label:'El juego puede ralentizarse',spans:[[2,19,'opcional','neu']]}]});
+
+/* Aparición */
+A.aparicion=compile({len:26,ox:260,cell:{h:230,w:160},
+  keys:[[0,{hy:62,pl:-3,tl:0,hd:12,nx:9,ny:4,nr:30,fx:-9,fy:9,fr:46,aN:112,eN:42,w:30,aF:172,eF:10,sq:1.14,eye:4}],
+   [9,{hy:60,nx:10,ny:0,nr:22,fx:-10,fy:0,fr:26,sq:1.14},'lin'],
+   [12,{hy:33,pl:28,tl:12,hd:-14,nx:15,nr:0,fx:-14,fr:0,aN:4,eN:48,w:66,aF:-40,eF:40,sq:.82},'out'],
+   [14,{hy:34,sq:.85},'io'],
+   [18,{hy:57.5,pl:-2,tl:0,hd:4,aN:26,eN:70,w:44,aF:-16,eF:40,sq:1.05,nx:13,fx:-13},'io'],
+   [22,{hy:52.4,sq:.99,tl:5},'io'],
+   [26,{hy:53,pl:0,tl:4,hd:0,aN:18,eN:58,w:52,aF:-22,eF:32,sq:1,eye:0},'io']],
+  tracks:{lift:[[0,170],[5,170],[9,0,'qi'],[26,0]],op:[[0,0],[4.9,0],[5,1,'hold'],[26,1]],
+    sa:[[0,-165],[9,-160],[12,-110],[15,-20],[18,14],[22,-16],[26,-10]],sw:[[0,-10],[9,-12],[13,-30],[18,8],[22,-12],[26,-7]]},
+  fx:(f,o)=>{let b='';
+    if(f<12){const u=clamp(f/5,0,1),w=f<9?1:1-(f-9)/3,rx=34*E.out(u);
+      b+=`<path d="M${n(o.x-rx*.5*w)} ${n(o.gy-200)}L${n(o.x+rx*.5*w)} ${n(o.gy-200)}L${n(o.x+rx*.8*w)} ${n(o.gy)}L${n(o.x-rx*.8*w)} ${n(o.gy)}Z" fill="#e9dcff" opacity="${n(.75*w)}"/>`;
+      b+=`<ellipse cx="${o.x}" cy="${o.gy}" rx="${n(rx)}" ry="${n(rx*.2)}" fill="#d5bcff" stroke="#8b4dff" stroke-width="2.4" opacity="${n(w)}"/><ellipse cx="${o.x}" cy="${o.gy}" rx="${n(rx*.6)}" ry="${n(rx*.12)}" fill="none" stroke="#8b4dff" stroke-width="1.6" stroke-dasharray="5 4" opacity="${n(w)}"/>`}
+    b+=dustFx((f-9)*.8,o.x-16,o.gy,1.15,-.6)+dustFx((f-9)*.8,o.x+18,o.gy,1.15,.6);return{b}},
+  strip:[[2,'Aviso en el suelo'],[5,'Columna de luz'],[7,'Cae estirado'],[9,'Contacto'],[12,'Aplastado'],[18,'Rebote arriba'],[22,'Se asienta'],[26,'Reposo']],
+  phases:[['Aviso (círculo y luz)',0,5,'ant'],['Caída',5,9,'act'],['Aplastado',9,14,'stop'],['Rebote y asiento',14,26,'rec']],
+  rows:[{label:'Invulnerable y sin control',spans:[[0,18,'hasta que termina el rebote','inv']]}]});
+
+/* Aviso de ataque del enemigo */
+A.aviso=compile({len:54,ox:330,noHero:true,enemyX:330,cell:{w:250,h:200,dx:-45},
+  keys:[[0,{}]],
+  ekeys:[[0,{}],[4,{cy:1.5}],
+   [8,{er:-9,ua:150,ue:52,uc:26,eye:1,sq:1.03,cy:0},'out'],
+   [26,{er:-17,ua:188,ue:62,uc:22,sq:1.07,shk:1.6},'lin'],
+   [27,{shk:0},'hold'],
+   [29,{er:13,ua:48,ue:0,uc:33,sq:.93,cy:4},'in'],
+   [32,{er:13,ua:48,sq:.95},'lin'],
+   [47,{er:11,ua:46,sq:.97,cy:3,eye:1},'io'],
+   [54,{er:0,ua:14,ue:38,uc:58,sq:1,cy:0,eye:0},'io']],
+  fx:(f,o)=>{let b='',fr='';const ex=o.x;
+    if(f>=5&&f<29){const u=clamp((f-5)/22,0,1);
+      b+=`<ellipse cx="${ex-92}" cy="${o.gy+1}" rx="52" ry="9" fill="#f6b6a8" opacity=".55" stroke="#e23d2e" stroke-width="2" stroke-dasharray="6 4"/><ellipse cx="${ex-92}" cy="${o.gy+1}" rx="${n(52*u)}" ry="${n(9*u)}" fill="#e23d2e" opacity="${n(.45+.35*u)}"/>`;
+      const e=brute(A.aviso.epose(f),{x:ex,gy:o.gy,flip:1,f});fr+=warnMark([e.top[0],e.top[1]-24-(f<8?0:4)],f-5)}
+    if(f>=29){fr+=sparkFx((f-29)*.8,[ex-98,o.gy-8],1.5,'#ffb04a');b+=dustFx((f-29)*.7,ex-118,o.gy,1.5,-.7)+dustFx((f-29)*.7,ex-72,o.gy,1.4,.7)}
+    return{b,f:fr}},
+  strip:[[0,'Reposo'],[5,'Señal (sale el aviso)'],[8,'Levanta la maza'],[17,'Sigue cargando'],[26,'Tope (tiembla y brilla)'],[29,'Golpe'],[38,'Se queda clavado'],[50,'Vuelve']],
+  phases:[['Reposo',0,5,'neu'],['Aviso: preparación lenta y legible',5,27,'ant'],['Golpe',27,30,'act'],['Se queda clavado: hueco para castigar',30,47,'rec'],['Vuelve',47,54,'neu']],
+  rows:[{label:'Zona de peligro en el suelo',spans:[[5,29,'se rellena hasta el golpe','warn']]},{label:'Caja de golpe activa',spans:[[28,31,'3 f','act']]},{label:'Destello justo antes',spans:[[25,27,'','inv']]}]});
+A.aviso.epose0=A.aviso.epose;A.aviso.epose=f=>{const q=A.aviso.epose0(f);if(f>=25&&f<27)q.flash=.85;return q};
+
+/* Efectos */
+A.estela=compile({len:5,ox:150,noHero:true,fxOnly:true,view:300,stageH:170,cell:{w:130,h:130,dx:38,dy:-34},keys:[[0,{}]],
+  fx:(f,o)=>({f:slashFx(f,[o.x-10,o.gy-70],64,200,62,1)}),
+  strip:[[0,'Aparece casi entera'],[1,'Máximo grosor'],[2,'Se adelgaza'],[3,'Queda la punta'],[4,'Hilo final']],
+  phases:[['Aparece',0,1,'act'],['Clímax',1,2,'stop'],['Se disipa',2,5,'rec']],rows:[]});
+A.polvo=compile({len:9,ox:150,noHero:true,fxOnly:true,view:300,stageH:170,cell:{w:110,h:90,dy:16},keys:[[0,{}]],
+  fx:(f,o)=>({f:dustFx(Math.floor(f),o.x,o.gy,1.7)}),
+  strip:[0,1,2,3,4,5,6,7,8].map(i=>[i,['Nace','Crece','Tamaño máximo','Se abre','Se abre','Encoge','Encoge','Casi nada','Último'][i]]),
+  phases:[['Nace y crece',0,2,'act'],['Se abre y sube',2,5,'hold'],['Encoge y desaparece',5,9,'rec']],rows:[]});
+A.chispa=compile({len:6,ox:150,noHero:true,fxOnly:true,view:300,stageH:170,cell:{w:120,h:120,dy:-26},keys:[[0,{}]],
+  fx:(f,o)=>({f:sparkFx(Math.floor(f),[o.x,o.gy-62],1.5)}),
+  strip:[[0,'Destello'],[1,'Destello y anillo'],[2,'Salen esquirlas'],[3,'Se abren'],[4,'Se apagan'],[5,'Resto']],
+  phases:[['Destello',0,2,'stop'],['Esquirlas que se abren',2,4,'act'],['Se apagan',4,6,'rec']],rows:[]});
+return A;
+}
+
+/* ---------- 6. Textos y fuentes ---------- */
+const SRC={
+ saintRepo:['Pedro Medeiros (saint11), tutoriales en GIF','https://github.com/saint11/Saint11Tutorials'],
+ saintWalk:['saint11: Walk','https://raw.githubusercontent.com/saint11/Saint11Tutorials/master/Walk.gif'],
+ saintRun:['saint11: RunCycleSimple','https://raw.githubusercontent.com/saint11/Saint11Tutorials/master/RunCycleSimple.gif'],
+ saintJump:['saint11: Jump','https://raw.githubusercontent.com/saint11/Saint11Tutorials/master/Jump.gif'],
+ saintSquash:['saint11: Squash','https://raw.githubusercontent.com/saint11/Saint11Tutorials/master/Squash.gif'],
+ saintAttack:['saint11: AttackSheet','https://raw.githubusercontent.com/saint11/Saint11Tutorials/master/AttackSheet.gif'],
+ saintTop:['saint11: TopDownAttack','https://raw.githubusercontent.com/saint11/Saint11Tutorials/master/TopDownAttack.gif'],
+ saintBlur:['saint11: MotionBlur','https://raw.githubusercontent.com/saint11/Saint11Tutorials/master/MotionBlur.gif'],
+ saintRoll:['saint11: Slide-Roll','https://raw.githubusercontent.com/saint11/Saint11Tutorials/master/Slide-Roll.gif'],
+ saintDeath:['saint11: Death','https://raw.githubusercontent.com/saint11/Saint11Tutorials/master/Death.GIF'],
+ saintDefend:['saint11: Defend','https://raw.githubusercontent.com/saint11/Saint11Tutorials/master/Defend.gif'],
+ saintImpact:['saint11: Impact','https://raw.githubusercontent.com/saint11/Saint11Tutorials/master/Impact.gif'],
+ spine:['Ejemplos oficiales de Spine (duraciones medidas)','https://github.com/EsotericSoftware/spine-runtimes/tree/4.2/examples'],
+ spineboy:['spineboy-pro.json','https://github.com/EsotericSoftware/spine-runtimes/blob/4.2/examples/spineboy/export/spineboy-pro.json'],
+ spinehero:['hero-pro.json','https://github.com/EsotericSoftware/spine-runtimes/blob/4.2/examples/hero/export/hero-pro.json'],
+ spinealien:['alien-pro.json','https://github.com/EsotericSoftware/spine-runtimes/blob/4.2/examples/alien/export/alien-pro.json'],
+ sts:['BaseMod wiki: Slay the Spire a 30 fps','https://github.com/daviscook477/BaseMod/wiki/Custom-Character-Animations'],
+ sak36:['Sakurai, ep. 36: desglose de un ataque (notas)','https://github.com/flossbud/sakurai-game-design/blob/main/episodes/notes/036-breaking-down-attack-animations.md'],
+ sak49:['Sakurai, ep. 49','https://www.youtube.com/watch?v=E8DKndKkHw8'],
+ sak77:['Sakurai, ep. 77','https://www.youtube.com/watch?v=cIB0BUe6Ihk'],
+ sak150:['Sakurai, ep. 150','https://www.youtube.com/watch?v=oFwamE6Hy04'],
+ sak47:['Sakurai, ep. 47: ocho técnicas de pausa de impacto','https://www.youtube.com/watch?v=tycbMSjDDLg'],
+ sak62:['Sakurai, ep. 62','https://www.youtube.com/watch?v=99gdMDF7V2E'],
+ sak142:['Sakurai, ep. 142','https://www.youtube.com/watch?v=0xHE3ypX96U'],
+ sak223:['Sakurai, ep. 223: destellos','https://www.youtube.com/watch?v=Mmw39T_dBLI'],
+ sak3:['Sakurai, ep. 3: parar en los momentos grandes','https://www.youtube.com/watch?v=OdVkEOzdCPw'],
+ sak37:['Sakurai, ep. 37: saltos','https://www.youtube.com/watch?v=noKsDZ-UPq8'],
+ stout:['Mike Stout: Enemy Attacks and Telegraphing','https://www.gamedeveloper.com/design/enemy-attacks-and-telegraphing'],
+ stout2:['Mike Stout: Telegraphs 2','http://www.chaoticstupid.com/telegraphs-2-post-attack-vulnerability/'],
+ ds3:['Anatomy of an Enemy Attack in Dark Souls 3','https://www.gamedeveloper.com/game-platforms/anatomy-of-an-enemy-attack-in-dark-souls-3'],
+ ds3parry:['Dark Souls 3: ventanas de parada (Steam)','https://steamcommunity.com/app/374320/discussions/0/1488861734093515248'],
+ hkparry:['Hollow Knight wiki: Combat','https://hollowknight.wiki.fextralife.com/Combat'],
+ deadcells:['Dead Cells: 3D pipeline for 2D animation','https://www.gamedeveloper.com/production/art-design-deep-dive-using-a-3d-pipeline-for-2d-animation-in-i-dead-cells-i-'],
+ dcwiki:['Dead Cells Wiki: Mechanics','https://deadcells.wiki.gg/wiki/Mechanics'],
+ gungeon:['Enter the Gungeon: voltereta (Steam)','https://steamcommunity.com/app/311690/discussions/0/368542585858479737'],
+ gungeonwiki:['Wiki de Enter the Gungeon: Dodge Roll','https://enterthegungeon.wiki.gg/wiki/Dodge_Roll_(Move)'],
+ hades:['PC Gamer: guía de Hades (dash)','https://www.pcgamer.com/hades-guide-tips-and-tricks'],
+ rusty:['Rusty Animator: walk cycle','https://rustyanimator.com/walk-cycle-animation/'],
+ pixelwalk:['the-pixel.art: walk cycle','https://the-pixel.art/articles/pixel-walk-cycle/'],
+ theodore:['Steve Theodore: Just Put One Foot In Front of the Other','https://theodox.github.io/pages/pub/one_foot_in_front'],
+ slyn55:['Slynyrd, Pixelblog 55','https://slynyrd.com/blog/2025/3/24/pixelblog-55-top-down-character-animation'],
+ itchwalk:['itch.io: Pixel art walk cycle animation','https://itch.io/blog/526535/pixel-art-walk-cycle-animation'],
+ thorson:['Maddy Thorson: detalles de sensación de Celeste','https://threadreaderapp.com/thread/1238338574220546049.html'],
+ packA:['Pack pixelatedabyss (hurt 6 f, death 8 f)','https://pixelatedabyss.itch.io/main-character-animation-kit'],
+ packF:['Pack forsakenvoid (run 3 f, attack 3 f, death 5 f)','https://forsakenvoid.itch.io/2d-hand-drawn-player'],
+ hitstop:['dev.to: hit stop y sacudida en Godot','https://dev.to/saltmire/godot-4-screen-shake-and-hit-stop-in-one-script-11eh'],
+ vfx80:['80.lv: VFX staples: shape, color and motion','https://80.lv/articles/vfx-staples-shape-color-and-motion/'],
+ vfxapp:['VFX Apprentice: 10 League of Legends VFX design tips','https://www.vfxapprentice.com/blog/10-league-of-legends-vfx-design-tips'],
+ riot:['Riot: guía de estilo de VFX de League of Legends','https://nexus.leagueoflegends.com/en-us/2017/10/dev-leagues-vfx-style-guide/'],
+ gdkeys:['GDKeys: Anatomy of an Attack','https://gdkeys.com/keys-to-combat-design-1-anatomy-of-an-attack/'],
+ dustloop:['Dustloop: glosario de frame data','https://www.dustloop.com/w/Template:FrameDataGlossary-BBTag'],
+ silva:['Blog de diseño de combate (anticipación de 18 f)','https://silvasessood.blogspot.com/2021/11/combat-design-in-video-games.html']
+};
+const ev={m:'<span class="ev m">medido</span>',f:'<span class="ev f">fuente</span>',r:'<span class="ev r">regla práctica</span>',c:'<span class="ev c">comunidad</span>',a:'<span class="ev a">este atlas</span>'};
+const cite=(...k)=>k.map(x=>`<a href="${SRC[x][1]}" target="_blank" rel="noopener">${SRC[x][0]}</a>`).join(' · ');
+const TXT={
+reposo:{name:'Reposo',en:'idle',key:'Respira. De aquí salen y aquí vuelven todas las demás.',
+ idea:'El personaje respira sin moverse del sitio. Es la pose central: todas las acciones salen de ella y vuelven a ella.',
+ why:['<b>Es el centro de todo.</b> Cada acción empieza y termina aquí. Sakurai describe cada ataque con cuatro valores, y el primero es esta pose de espera: si cambia, hay que rehacer el arranque y el final de todas las demás.',
+  '<b>Movimiento mínimo y lento.</b> El tronco baja unos 2 píxeles y vuelve. Con más recorrido distrae; con cero parece una pegatina.',
+  '<b>Nada se mueve a la vez.</b> Primero el cuerpo, 4 fotogramas después la cabeza, luego la espada y al final la bufanda. Ese retraso es lo que da vida con tan poco movimiento.',
+  '<b>Los pies no se mueven.</b> Están clavados y el cuerpo se pliega por las rodillas. Un pie que resbala en reposo se nota muchísimo.',
+  '<b>Es una pose de combate.</b> Rodillas flexionadas, peso repartido y arma por delante: desde ahí cualquier ataque sale sin tener que colocarse antes.',
+  '<b>Costura del bucle.</b> El fotograma 45 es igual que el 0 y se llega a él frenando, así que no se ve el salto.'],
+ err:['Mover todo a la vez y la misma cantidad: parece que se hincha o que flota.','Respirar demasiado deprisa. Por debajo de 1 segundo por ciclo ya parece que jadea.','Que el reposo no coincida con la pose en la que terminan los ataques: da un tirón cada vez.','Parpadeo regular como un metrónomo. Mejor uno corto (3 f) y que no caiga en el centro del ciclo.'],
+ vari:['<b>Pesado:</b> ciclo más largo (hasta 2 s) y más recorrido en hombros y barriga.','<b>Ligero o nervioso:</b> ciclo corto y un rebote pequeño en las rodillas.','<b>Enemigo:</b> puede ser mucho más simple. Con muchos en pantalla basta un balanceo hecho con código.','<b>Juego pulido:</b> variantes que saltan a los pocos segundos sin tocar nada (mirar alrededor, estirarse) y vuelven al reposo.'],
+ counts:['2–6 f','8–24 f','1–2 s (30–60 f)'],meas:'Ejemplos de Spine: hero 30 f (1,00 s), mix-and-match 35 f (1,17 s), spineboy 50 f (1,67 s).',
+ src:['sak36','spine','sts']},
+caminar:{name:'Caminar',en:'walk',key:'Cuatro poses por paso: contacto, bajada, paso, subida.',
+ idea:'Dos pasos forman el ciclo. Cada paso tiene cuatro poses: contacto, bajada, paso y subida; la segunda mitad repite la primera con la otra pierna.',
+ why:['<b>Contacto:</b> la zancada más abierta y la pierna de delante estirada con el talón tocando. Es la pose que define cuánto avanza.',
+  '<b>Bajada:</b> el peso cae sobre esa pierna y el cuerpo baja al punto más bajo. Cuanto más baja y más dura, más pesa el personaje.',
+  '<b>Paso:</b> la otra pierna cruza por el aire con la rodilla doblada. Es la pose más estrecha.',
+  '<b>Subida:</b> el punto más alto, empujando con la punta del pie de atrás justo antes del siguiente contacto.',
+  '<b>El pie apoyado va hacia atrás a velocidad constante.</b> Si en el juego el personaje avanza a esa misma velocidad, el pie queda clavado al suelo y no patina. Mira las marcas del suelo: van pegadas al pie.',
+  '<b>Los brazos van con la pierna contraria</b> y el brazo de la espada se mueve menos, para que el arma se lea siempre.'],
+ err:['Pies que patinan: la velocidad del personaje en el juego no coincide con la zancada. Regla: velocidad = largo de zancada × ciclos por segundo.','Cabeza que va recta como sobre raíles: sin bajada y subida no hay peso.','Brazo y pierna del mismo lado a la vez (camina como un robot).','Rodilla que se dobla hacia atrás en el contacto, o pierna que se estira más de lo que mide.','Reproducir un andar normal más lento para ir despacio: parece que camina bajo el agua. Hay que acortar la zancada.'],
+ vari:['<b>Pesado</b> (prueba el interruptor de arriba): pasos más largos en tiempo, zancada más corta, bajada más honda y sostenida, polvo en cada contacto.','<b>Ligero:</b> paso rápido, mucho rebote, pies que se levantan más.','<b>Enemigo:</b> con sprites pequeños o muchos en pantalla, 4 poses con un bote claro del cuerpo bastan; el pie ya no se lee.','<b>Vista cenital:</b> de frente y de espaldas hay menos movimiento vertical; de lado es este mismo ciclo.'],
+ counts:['4–8 f (fuentes: 2, 4 y 6; saint11: 6 en baja resolución, 12 fluido)','8–12 f','0,6–1 s por ciclo'],meas:'Ejemplos de Spine: mix-and-match 20 f (0,67 s), spineboy 30 f (1,00 s), hero 32 f (1,07 s), raptor 38 f (1,27 s). En animación clásica a 24 fps: 12 f por paso es neutro, 8 rápido y 16 pesado.',
+ src:['saintWalk','rusty','pixelwalk','theodore','itchwalk','spine']},
+correr:{name:'Correr',en:'run',key:'Hay un momento en que ningún pie toca el suelo.',
+ idea:'Se diferencia de caminar en que hay vuelo: un tramo en el que ningún pie toca el suelo. Cuatro poses por zancada.',
+ why:['<b>Contacto:</b> el pie cae casi debajo del cuerpo, no muy por delante, y es el punto más bajo: la pierna amortigua.',
+  '<b>Recogida:</b> la pierna de atrás se dobla mucho (el talón sube hacia el culo) y pasa adelante. Es la pose más estrecha.',
+  '<b>Vuelo:</b> el punto más alto y la pose más abierta, con las dos piernas en el aire. Sin esta pose parece que camina deprisa.',
+  '<b>Cuerpo echado hacia delante:</b> la inclinación dice la velocidad antes de que se mueva nada. La línea de acción es una diagonal de la cabeza al pie de atrás.',
+  '<b>Brazos doblados y cortos:</b> un brazo doblado va y viene más rápido que uno estirado. La bufanda va casi horizontal y ondea con retraso.',
+  '<b>Pocos fotogramas en el suelo:</b> el pie está apoyado menos de un tercio del ciclo. Eso es lo que hace que parezca rápido.'],
+ err:['Sin fase de vuelo: siempre hay un pie en el suelo y se queda en una marcha rápida.','Tronco vertical: corre como si llevara una bandeja.','El cuerpo sube cuando el pie toca el suelo. Es al revés: lo más bajo es el contacto y lo más alto, el vuelo.','Demasiados fotogramas: una carrera se entiende con 4 poses por pierna.'],
+ vari:['<b>Pesado</b> (interruptor de arriba): ciclo más largo, zancada más corta, casi sin vuelo, se hunde más en cada apoyo y levanta más polvo.','<b>Ligero:</b> ciclo de 12 f, mucho vuelo, casi no se hunde.','<b>Enemigo que embiste:</b> puede correr sin vuelo y muy inclinado para parecer una masa que arrolla.','<b>Transiciones:</b> los juegos pulidos añaden arrancar y frenar (unos 8 f cada una).'],
+ counts:['6–8 f (saint11: 4 poses por pierna, 8 en total; 16 con intermedios)','8–12 f','0,4–0,7 s por ciclo'],meas:'Ejemplos de Spine: alien 12 f (0,40 s), hero 16 f (0,53 s), spineboy 20 f (0,67 s). Transición de carrera a reposo en spineboy: 8 f.',
+ src:['saintRun','slyn55','spine','theodore']},
+salto:{name:'Salto',en:'jump',key:'Sube rápido, flota un instante arriba y cae más deprisa.',
+ idea:'Cinco tramos: impulso, subida, cima, caída y aterrizaje. En el juego suelen ser animaciones separadas, porque la altura depende de cuánto se pulse.',
+ why:['<b>Impulso muy corto.</b> Agacharse antes de saltar es correcto en animación, pero en un personaje que controla el jugador se nota como retraso. Aquí son 3 f; saint11 recomienda directamente evitarlo en el jugador.',
+  '<b>Despegue estirado, aterrizaje aplastado.</b> Al estirar se estrecha y al aplastar se ensancha: la masa no cambia. Es la forma más barata de dar elasticidad.',
+  '<b>Sube rápido y frena.</b> La subida empieza con mucha velocidad y la pierde al llegar arriba (la gravedad). Por eso las poses de subida están muy separadas y las de la cima, muy juntas.',
+  '<b>La cima es una pose aparte.</b> Es el puente entre subir y caer: piernas recogidas, casi quieto. Celeste aplica media gravedad en la cima mientras se mantiene el botón, y eso da tiempo para apuntar el aterrizaje.',
+  '<b>En la caída todo va con retraso hacia arriba:</b> brazos, bufanda, capucha. Las piernas se estiran buscando el suelo y la cabeza mira abajo.',
+  '<b>El aterrizaje se puede cortar.</b> La pose aplastada puede durar, siempre que moverse o atacar la interrumpa al momento.'],
+ err:['Arco simétrico y a velocidad uniforme: parece que cuelga de un hilo.','Impulso largo en el jugador: el botón parece que no responde.','Misma pose al subir que al caer. Tienen que leerse distintas con solo la silueta.','Aterrizar sin aplastar ni polvo: no pesa.','Caída en bucle demasiado corta en un salto alto: mejor una pose de caída sostenida con la ropa ondeando.'],
+ vari:['<b>Pesado:</b> impulso más largo y visible, menos altura, cae como una piedra, aterrizaje largo con mucho polvo y temblor de pantalla.','<b>Ligero:</b> sin impulso, cima larga y flotante.','<b>Enemigo que salta sobre ti:</b> al revés que el jugador, el impulso largo es el aviso.','<b>Salto parado y salto en carrera:</b> saint11 propone dos animaciones distintas según haya o no velocidad horizontal.'],
+ counts:['Sin fila en la tabla de las notas. Un pack dibujado a mano usa salto 4 f y caída 2 f.','—','—'],meas:'Ejemplos de Spine (salto completo): alien 20 f (0,67 s), hero 30 f (1,00 s), spineboy 40 f (1,33 s), raptor 46 f (1,53 s).',
+ src:['saintJump','saintSquash','thorson','sak37','packF','spine']},
+esquiva:{name:'Esquiva (voltereta)',en:'dash / roll',key:'Arranca al instante; la inmunidad no cubre toda la animación.',
+ idea:'Un desplazamiento rápido que hace invulnerable durante casi todo el recorrido. Tres tramos: arranque, giro en bola y salida.',
+ why:['<b>Arranca en 2 fotogramas.</b> Es el botón del pánico: si tarda en salir, el jugador siente que el juego le ha matado.',
+  '<b>Bola compacta.</b> La silueta se encoge a un círculo, que se lee como «ahora no me dan». Un cambio de silueta tan claro avisa mejor que cualquier brillo.',
+  '<b>Velocidad casi constante en el giro y frenada al final.</b> El recorrido lo mueve el código; la animación solo gira. Así la distancia se ajusta con un número.',
+  '<b>La salida es vulnerable.</b> En Enter the Gungeon la inmunidad cubre más o menos tres cuartos de la voltereta, y en Hades unos pocos fotogramas en mitad del dash. Esa cola castigable es lo que impide esquivar sin parar.',
+  '<b>Tres números independientes:</b> cuánto dura la animación, cuánto dura la inmunidad y qué distancia recorre. En Gungeon hay objetos que cambian uno sin tocar los otros.',
+  '<b>Sale agachado, no de pie:</b> la pose de salida enlaza con correr o atacar sin pasar por reposo.'],
+ err:['Anticipación antes de moverse: una esquiva que se prepara no sirve.','Inmunidad durante toda la animación: no hay riesgo y se abusa.','Frenar en seco sin pose de salida: parece que choca contra un cristal.','Girar el dibujo entero sin encoger el cuerpo: se ve un muñeco rígido dando vueltas.'],
+ vari:['<b>Dash en vez de voltereta:</b> una sola pose estirada e inclinada, con siluetas fantasma detrás. Más barato (3–4 poses) y más rápido.','<b>Pesado:</b> voltereta más lenta y corta, o un paso lateral con escudo.','<b>Ligero:</b> más distancia, casi sin cola vulnerable.','<b>Enemigo:</b> pocas veces esquiva; cuando lo hace conviene que avise, para que no parezca trampa.'],
+ counts:['3–8 f','6–12 f','0,25–0,6 s'],meas:'Sin cifras exactas de inmunidad publicadas por los estudios para Hades, Gungeon o Hollow Knight: lo que hay son comentarios de jugadores y wikis que se contradicen.',
+ src:['gungeon','gungeonwiki','hades','saintRoll']},
+ligero:{name:'Ataque ligero (combo de 3)',en:'light attack',key:'Casi sin preparación; el tercer golpe es el largo.',
+ idea:'Tres golpes encadenados. Los dos primeros son rápidos; el tercero tiene más preparación, más pausa al impactar y más recuperación.',
+ why:['<b>Casi sin preparación en el jugador.</b> El golpe 1 conecta en el fotograma 3–4. saint11 lo dice sin rodeos: si hay fotograma de anticipación, el jugador siente retraso. Según Sakurai, el impacto llega entre un cuarto y un tercio de la animación.',
+  '<b>El golpe pasa en 1–2 fotogramas.</b> El primer fotograma del tajo ya hace el movimiento completo; el recorrido lo cuenta la estela, no los dibujos intermedios. Es la receta de Dead Cells: poses clave y efectos.',
+  '<b>El final de un golpe es la preparación del siguiente.</b> El 1 acaba con la espada abajo, que es de donde sale el 2 hacia arriba; el 2 acaba arriba, que es de donde cae el 3. Por eso el combo fluye sin poses de paso.',
+  '<b>Los fotogramas se gastan después del impacto,</b> en la recuperación, y esa parte se puede cortar: durante la ventana, pulsar ataque encadena el siguiente y pulsar esquiva la cancela.',
+  '<b>El tercero es distinto a propósito:</b> 6 f de preparación, zancada, pausa de impacto y 10 f de recuperación. Pega más y deja más vendido: sin ese precio no habría decisión.',
+  '<b>La pose de impacto se congela 2 f.</b> Es la que el ojo recuerda, así que es la más exagerada: cuerpo echado encima y espada pasada del objetivo.'],
+ err:['Preparación larga en el primer golpe: el juego parece lento aunque los números sean buenos.','Dibujar el arco con muchos fotogramas intermedios a velocidad uniforme: sale un golpe blando.','Los tres golpes iguales: no hay ritmo ni remate.','Recuperación que no se puede cancelar en los golpes rápidos: el personaje se siente rígido.','Decidir el daño con el dibujo. Mejor que el código marque el fotograma de golpe y la animación se ajuste a él.'],
+ vari:['<b>Pesado:</b> dos golpes en vez de tres, cada uno con más preparación y más pausa.','<b>Ligero (dagas):</b> golpes de 6–8 f, sin pausa de impacto, cancelables casi al instante.','<b>Enemigo:</b> el reparto se invierte: preparación larga y legible, golpe breve, recuperación larga para castigarlo.','<b>Survivor con ataque automático:</b> el personaje no necesita animación de ataque; atacan los proyectiles y los efectos.'],
+ counts:['3–6 f por golpe (pack: 3 f; saint11: 3 de ataque + 4 de vuelta)','6–12 f','0,2–0,5 s por golpe'],meas:'Ejemplo de Spine: ataque de hero 12 f (0,40 s). La caja de golpe de un ataque de Dark Souls 3 está activa 2–4 f. Un blog afirma 8–12 f por ataque en Dead Cells, sin fuente primaria.',
+ src:['saintAttack','saintTop','sak77','sak150','deadcells','ds3','dustloop','spinehero']},
+pesado:{name:'Ataque pesado cargado',en:'charged attack',key:'Se aguanta la pose temblando; pega fuerte y deja vendido.',
+ idea:'Tres animaciones: entrar en carga, cargar en bucle mientras se mantiene el botón, y soltar. La recuperación es larga a propósito.',
+ why:['<b>La carga es una pose sostenida que tiembla.</b> Sakurai lo describe igual en Smash: el personaje se queda en la pose de preparación y vibra. El temblor y el brillo que crece dicen «se está acumulando» sin dibujar nada nuevo.',
+  '<b>Cuerpo enroscado al contrario del golpe.</b> Peso atrás, espada baja y lejos del objetivo. Cuanto más lejos empieza, más recorrido tiene el tajo.',
+  '<b>El golpe dura 2–3 fotogramas.</b> Tanta espera se paga con un movimiento casi instantáneo: del tope de la carga a la pose de impacto sin intermedios, con una estela grande.',
+  '<b>Pausa de impacto más larga que en el ligero.</b> La pausa crece con el daño. Y se aplica cuando la espada ya ha salido: si se congela antes, se pierde la sensación de golpe.',
+  '<b>Recuperación larga.</b> Sakurai: los ataques fuertes deben dejar al personaje vulnerable en proporción, o el juego se siente sin pulir. Es el precio que hace interesante elegir entre ligero y pesado.',
+  '<b>Se puede soltar la carga.</b> Mientras carga, esquivar la cancela; una vez sale el golpe, ya no hay vuelta atrás.'],
+ err:['Carga sin ninguna señal: el jugador no sabe si está funcionando.','Golpe lento después de una carga lenta: toda la animación pesa y nada pega.','Misma recuperación que el ataque ligero: nadie usaría el ligero.','Temblor vertical en el suelo: los pies se meten bajo tierra. En el suelo se tiembla en horizontal.'],
+ vari:['<b>Pesado</b> (interruptor de arriba): casi el doble de fotogramas. Entra más despacio, carga más, la pausa dura el doble y se queda clavado tras el golpe.','<b>Ligero:</b> carga corta y vuelve enseguida.','<b>Enemigo:</b> la carga es su aviso. Puede durar 1–2 s en un jefe.','<b>Niveles de carga:</b> cambiar el color o el tamaño del brillo en cada nivel alcanzado.'],
+ counts:['6–12 f + bucle de carga','12–24 f','0,6–1,2 s (sin contar el bucle)'],meas:'Sakurai: los ataques normales de Smash acaban en menos de un segundo. Pausa de impacto en tutoriales: 60–120 ms, solo en golpes importantes.',
+ src:['sak49','sak77','sak62','sak47','hitstop']},
+lanzar:{name:'Ataque a distancia (lanzar)',en:'ranged / throw',key:'El proyectil nace en un fotograma concreto y lo mueve el código.',
+ idea:'El brazo va atrás, suelta y cruza por delante. El proyectil es un objeto aparte que nace en un fotograma concreto.',
+ why:['<b>Preparación con el brazo contrario al tiro.</b> Como el proyectil tarda en llegar, aquí se puede permitir algo de preparación (5 f) sin que parezca lento: la respuesta al botón es ver moverse el brazo.',
+  '<b>El proyectil nace en un fotograma marcado</b> (el 6), con el brazo ya estirado. En la línea de tiempo se pone un evento «crear proyectil» y el código lo hace. No se dibuja el cuchillo saliendo de la mano.',
+  '<b>El brazo sigue después de soltar.</b> Cruza por delante del cuerpo y arrastra el tronco. Si se para al soltar, parece que ha chocado.',
+  '<b>El otro brazo hace de contrapeso:</b> la espada va atrás cuando el brazo que lanza va adelante. Así la silueta se abre en vez de amontonarse.',
+  '<b>El proyectil vuela a velocidad constante</b> y es lo más contrastado de la escena, con unas rayas de velocidad detrás. Se lee la dirección de un vistazo.'],
+ err:['Proyectil que aparece antes de que el brazo llegue adelante, o desde el centro del cuerpo.','Brazo que frena en seco al soltar.','Proyectil del jugador menos visible que el fondo, o proyectil enemigo menos visible que el del jugador.','Bloquear el movimiento durante toda la animación en un juego rápido: mejor que piernas y tronco vayan en capas separadas y pueda lanzar mientras corre.'],
+ vari:['<b>Pesado (arrojar algo grande):</b> más preparación, cuerpo entero detrás del tiro y un paso adelante al soltar.','<b>Hechizo:</b> tres partes, como la carga: empezar, canalizar en bucle y soltar.','<b>Enemigo:</b> preparación larga con un destello antes de soltar, y proyectiles lentos: en un bullet hell la lentitud de la bala es el aviso.','<b>Arma separada:</b> en juegos de disparo el arma es un sprite aparte que gira hacia el objetivo y el cuerpo solo tiene reposo y andar.'],
+ counts:['4–10 f','10–20 f','0,4–1 s'],meas:'Ejemplo de Spine: disparo de spineboy 19 f (0,63 s); 12 f (0,40 s) en la versión reducida.',
+ src:['spineboy','saintAttack','riot']},
+bloquear:{name:'Bloquear o parar',en:'block / parry',key:'Sube en 3 f, aguanta en bucle y reacciona a cada golpe.',
+ idea:'Cuatro piezas: subir la guardia, aguantarla en bucle, reaccionar al golpe recibido y bajarla. La parada perfecta es la misma pose con una ventana corta al principio.',
+ why:['<b>Sube en 3 fotogramas.</b> Es defensiva, como la esquiva: tiene que salir ya.',
+  '<b>Silueta cerrada.</b> Rodillas dobladas, cabeza agachada, espada vertical por delante y la otra mano empujando. Se lee «protegido» sin efectos.',
+  '<b>La reacción al golpe es lo que vende el bloqueo.</b> Sin ella no se sabe si ha funcionado: retroceso corto, los pies resbalan un poco, chispa en el punto de contacto y destello.',
+  '<b>El retroceso lo hace el código</b> (un empujón de pocos píxeles); la animación solo encoge el cuerpo y lo devuelve a la guardia.',
+  '<b>La parada perfecta va al principio.</b> Si el golpe llega en los primeros fotogramas de la guardia, cuenta como parada: mismo dibujo, más recompensa. En Dark Souls 3 esa ventana va de 4 a 12 fotogramas a 60 fps según el arma (dato de la comunidad).'],
+ err:['Guardia que tarda en subir: nadie la usará.','Bloquear sin reacción: el jugador no sabe si ha parado el golpe o le han dado.','Chispa en el centro del personaje en vez de en el arma.','Pose de guardia parecida a la de reposo: no se distingue de un vistazo.'],
+ vari:['<b>Pesado con escudo:</b> pose más plantada, casi sin retroceso; la reacción es un temblor.','<b>Ligero:</b> en vez de bloquear, desvía: un gesto rápido hacia fuera de 4–6 f.','<b>Parada con contraataque:</b> tras una parada perfecta, destello, pausa de impacto y un golpe gratis.','<b>Enemigo con escudo:</b> conviene que baje la guardia con un gesto claro; ese es el momento de pegarle.'],
+ counts:['Sin cifra en las notas','Sin cifra en las notas','Sin cifra en las notas'],meas:'Datos sueltos: ventana de parada de Dark Souls 3 de 4 a 12 f a 60 fps (comunidad); en Hollow Knight, chocar aguijones da 0,25 s de invulnerabilidad (wiki). Un blog de diseño propone que si el bloqueo debe poder entrar 10 f después de pulsar, la preparación del enemigo necesita al menos 18 f.',
+ src:['ds3parry','hkparry','saintDefend','silva']},
+golpe:{name:'Recibir golpe',en:'hurt',key:'Salta a la pose de dolor, se congela, sale empujado.',
+ idea:'El personaje salta de golpe a una pose de dolor, se queda congelado un instante, sale empujado y se recompone.',
+ why:['<b>Entra casi sin transición.</b> Sakurai mezcla hacia la pose de daño en unos 4 fotogramas a 60 fps: aquí son 1–2 a 30. Tiene que notarse en el mismo instante del impacto.',
+  '<b>El primer fotograma es el que se congela,</b> así que es el que tiene que expresar el dolor: cabeza y pecho hacia atrás, brazos sueltos hacia delante, un pie levantado. Es una C abierta hacia el golpe.',
+  '<b>Destello blanco de 2–3 fotogramas</b> con el contorno oscuro: un blanco liso se pierde sobre fondos claros, por eso Sakurai combina claro y oscuro.',
+  '<b>El empujón lo hace el código.</b> La animación solo dobla el cuerpo; cuánto retrocede depende de la fuerza del golpe.',
+  '<b>La bufanda y los brazos van con retraso</b> en dirección contraria al empujón. Eso dice de dónde vino el golpe.',
+  '<b>Corta y con prioridad alta.</b> Interrumpe casi todo (solo la muerte y el aturdimiento van por delante) y devuelve el control enseguida.'],
+ err:['Transición suave y lenta hacia la pose: el golpe parece una caricia.','Sin pausa ni destello: en mitad del caos el jugador no se entera de que le han dado.','Animación larga que quita el control medio segundo: frustra.','Que el empujón dependa de la animación: no se podrá ajustar por golpe.'],
+ vari:['<b>Pesado:</b> apenas se mueve; un cabeceo corto y un gruñido. Los jefes casi nunca se interrumpen.','<b>Ligero:</b> sale despedido y puede rodar.','<b>Enemigo común:</b> lo normal es no dibujar nada: destello blanco y un empujón por código.','<b>Golpe fuerte:</b> derribo con una animación propia más larga, o aturdimiento.'],
+ counts:['1–4 f (un pack usa 6)','3–6 f','0,15–0,4 s'],meas:'Ejemplos de Spine: golpe de alien y de spineboy 10 f (0,33 s). Tras el golpe, el jugador suele quedar invulnerable un rato y parpadea; ese tiempo es del código, no de la animación.',
+ src:['sak47','sak142','sak223','sak3','packA','spinealien']},
+aturdido:{name:'Aturdido',en:'stun',key:'Bucle blando y lento con un símbolo encima.',
+ idea:'Un bucle que dice «no puede hacer nada»: el cuerpo cuelga y se balancea, y un símbolo gira sobre la cabeza.',
+ why:['<b>Todo cuelga.</b> Brazos caídos, espada apuntando al suelo, cabeza vencida. Es lo contrario de la pose de combate, y por eso se distingue al instante.',
+  '<b>Balanceo lento y desacompasado.</b> La cadera va a un lado y el pecho y la cabeza la siguen tarde, como un tentetieso.',
+  '<b>El símbolo hace la mitad del trabajo.</b> Las estrellas que giran se leen incluso con el personaje muy pequeño o medio tapado. Pasan por detrás y por delante de la cabeza para dar volumen.',
+  '<b>Los pies siguen clavados.</b> Se tambalea, pero no camina: si los pies se movieran parecería que anda.',
+  '<b>Bucle redondo.</b> Una vuelta de estrellas y un balanceo completo duran lo mismo (30 f), así que la costura no se ve.'],
+ err:['Balanceo rápido: parece que baila.','Pose demasiado parecida al reposo: el jugador no entiende por qué no responde el mando.','Solo el símbolo, con el cuerpo en reposo normal.','Bucle que no cierra: el símbolo salta de sitio cada segundo.'],
+ vari:['<b>Jugador:</b> que dure poco y que se vea cuánto queda (el símbolo puede ir desapareciendo).','<b>Enemigo aturdido:</b> es una recompensa para el jugador. Conviene que sea muy visible y que dure lo bastante para aprovecharla.','<b>Jefe «roto»:</b> un aturdimiento largo con pose propia, de rodillas.','<b>Otros estados</b> (hielo, veneno, fuego): mismo esquema con tinte de color y un efecto en bucle.'],
+ counts:['Sin fila propia; estados en bucle: 4–8 f','—','bucle de 0,5–1 s'],meas:'Sin duraciones publicadas. Dead Cells tiene una mecánica parecida («stagger») que retrasa el fotograma de golpe del enemigo sin cancelar su ataque.',
+ src:['dcwiki']},
+muerte:{name:'Muerte',en:'death',key:'Impacto, pausa larga, caída con rebote y pose final que se queda.',
+ idea:'La más larga y la única que no vuelve al reposo: impacto, tambaleo, caída, rebote y una pose final que se queda en pantalla.',
+ why:['<b>Empieza como un golpe normal, pero más grande.</b> Destello y una pausa más larga: es el momento importante y el juego se detiene para que se vea.',
+  '<b>El tambaleo da tiempo a entender.</b> Sobre los talones, brazos arriba buscando equilibrio. Es la anticipación de la caída.',
+  '<b>Cae acelerando y rebota.</b> Lento al principio y rápido al final, con un rebote pequeño al tocar el suelo y polvo. Sin rebote parece que se tumba.',
+  '<b>Las partes sueltas llegan tarde:</b> brazos, bufanda y piernas tocan el suelo después que el cuerpo.',
+  '<b>La pose final se queda.</b> No hace bucle. En un roguelike el cuerpo en el suelo es el fondo del menú de «has muerto».',
+  '<b>Cae en dirección contraria al golpe,</b> para que se vea de dónde vino.'],
+ err:['Caída a velocidad uniforme, como un árbol talado a cámara lenta.','Muerte tan larga que retrasa volver a jugar. En un roguelike se muere mucho.','Que el cuerpo atraviese el suelo en la pose final.','Volver un instante a la pose de reposo antes de desaparecer.'],
+ vari:['<b>Enemigo común:</b> mucho más corta (4–8 f) o sin animación: destello, humo y fuera. Con cientos en pantalla no hay tiempo para más.','<b>Pesado:</b> de rodillas primero, luego de bruces, con temblor de pantalla.','<b>Jefe:</b> larga y en varios tiempos: tambalearse, explosiones, caída.','<b>Barata:</b> la hace el motor: desvanecer, hundir o disolver el dibujo.'],
+ counts:['5–12 f (packs: 5 y 8)','12–30 f','0,6–1,5 s'],meas:'Ejemplos de Spine: muerte de alien 65 f (2,17 s) y de spineboy 148 f (4,93 s). Son de exhibición, mucho más largas que la regla práctica. No hay duraciones publicadas de los juegos de referencia.',
+ src:['saintDeath','packA','packF','sak3','spine']},
+aparicion:{name:'Aparición',en:'spawn',key:'Primero el aviso en el suelo; luego el personaje, aplastándose.',
+ idea:'El sitio avisa antes de que llegue el personaje: un círculo y una columna de luz, la caída, el aplastamiento y el rebote hasta el reposo.',
+ why:['<b>El efecto va antes que el personaje.</b> El círculo en el suelo dice dónde va a aparecer algo. En un enemigo eso es juego limpio: nadie quiere que le salga uno encima sin aviso.',
+  '<b>Llega estirado y se aplasta.</b> Es el mismo aterrizaje del salto, exagerado. El aplastamiento es la pose más recordada, así que se sostiene 2 f.',
+  '<b>Rebota por encima de su altura y se asienta.</b> Ese pasarse y volver hace que parezca blando y vivo.',
+  '<b>La bufanda llega la última.</b> Sigue cayendo cuando el cuerpo ya ha parado, y da un latigazo.',
+  '<b>Termina exactamente en reposo.</b> Es la única entrada al resto de animaciones.'],
+ err:['Aparecer de golpe, sin nada antes.','Enemigos que pueden hacer daño mientras aparecen.','Aparición tan larga que el jugador espera mirando.','Terminar en una pose que no es la de reposo.'],
+ vari:['<b>Enemigo:</b> salir del suelo, caer del techo o formarse a partir de humo. Lo importante es el aviso previo.','<b>Jefe:</b> entrada larga con la cámara, de 1 a 3 s.','<b>Pesado:</b> más temblor, más polvo y un aplastamiento sostenido.','<b>Barata:</b> escalar el dibujo de 0 a 1 con rebote, más un destello.'],
+ counts:['4–10 f','10–24 f','0,5–1,5 s'],meas:'Ejemplo de Spine: la entrada por portal de spineboy dura 95 f (3,17 s), una intro de exhibición.',
+ src:['saintSquash','spineboy','vfx80']},
+aviso:{name:'Aviso de ataque del enemigo',en:'telegraph',key:'Al revés que el jugador: preparación larga, golpe breve, hueco después.',
+ idea:'El enemigo reparte el tiempo al revés que el jugador: preparación larga y legible, golpe de 2–4 fotogramas y una pausa larga después para que se le pueda castigar.',
+ why:['<b>El aviso es lo que hace justo el daño.</b> Mike Stout: el jugador tiene que saber que el daño viene para poder esquivarlo o bloquearlo. La preparación del enemigo es más importante que el golpe.',
+  '<b>Tres señales a la vez.</b> La pose (maza atrás, cuerpo echado hacia atrás), el símbolo de peligro sobre la cabeza y la zona roja del suelo que se va rellenando y dice dónde y cuándo.',
+  '<b>Arranque rápido y luego sube despacio.</b> Los primeros 3 f llevan la maza arriba de golpe para llamar la atención; después sigue subiendo lentamente y tiembla. Así el jugador ve pronto la señal y tiene tiempo de reaccionar.',
+  '<b>Destello justo antes de golpear.</b> Marca el último instante para esquivar.',
+  '<b>El golpe dura 3 fotogramas.</b> Tras una pose larga, el golpe parece instantáneo. En Dark Souls 3 la caja de golpe está activa solo 2–4 fotogramas.',
+  '<b>Se queda clavado después.</b> Stout: entre 0,25 y 1 s en la pose final. Es el premio por haber esquivado bien.',
+  '<b>Siempre dura lo mismo.</b> El jugador se aprende el ritmo. Stout cuenta que cambiar los tiempos a mitad de nivel provocó más muertes.'],
+ err:['Preparación corta o que se confunde con la pose de reposo.','Zona de peligro que no coincide con donde pega de verdad.','Sin pausa después del golpe: no hay momento para contraatacar.','Avisos distintos cada vez para el mismo ataque.','Efectos tan grandes que tapan al enemigo y su pose.'],
+ vari:['<b>Enemigo rápido y débil:</b> aviso de 0,3 s.','<b>Jefe:</b> avisos de 1–2 s, uno distinto y reconocible por ataque.','<b>Con cientos de enemigos:</b> el aviso individual deja de servir; se avisa por tipo: silueta y color por clase, proyectiles lentos, marcas en el suelo.','<b>Ataque a distancia:</b> una línea o cono que se marca en el suelo antes del disparo.'],
+ counts:['2–6 f sostenidos','6–12 f','0,3–1 s (jefes: 1–2 s)'],meas:'Hueco para castigar tras el golpe: 0,25–1 s (Stout). Caja de golpe activa: 2–4 f (Dark Souls 3, análisis de un aficionado). En este ejemplo: aviso 22 f (733 ms), golpe 3 f, clavado 17 f (567 ms).',
+ src:['stout','stout2','ds3','gdkeys','sak49','sak223']},
+estela:{name:'Estela de tajo',en:'slash trail',key:'Aparece casi entera y se adelgaza.',
+ idea:'Aparece casi completa en el primer fotograma y se va adelgazando desde la cola hasta quedarse en un hilo.',
+ why:['<b>Cuenta el recorrido que los dibujos no muestran.</b> Con un golpe de 2 fotogramas, la estela es lo único que dice por dónde pasó la espada.','<b>No crece poco a poco:</b> nace ya grande. El clímax coincide con el instante del daño.','<b>Se disipa rápido y desde atrás,</b> para no tapar la acción siguiente.','<b>Claro por dentro, contorno oscuro:</b> así se ve tanto sobre fondo claro como oscuro.'],
+ err:['Estela que crece y decrece al mismo ritmo.','Que dure más que la recuperación del ataque.','Solo blanco translúcido: desaparece sobre fondos claros.'],
+ vari:['<b>Golpe pesado:</b> más ancha y 1–2 f más larga.','<b>Enemigo:</b> otro color, siempre el mismo, para distinguir de quién es el tajo.'],
+ counts:['3–6 f','3–6 f','0,1–0,25 s'],meas:'Hades envió 32.494 fotogramas solo de efectos. En Dead Cells los efectos son los que dan la sensación de movimiento, impacto y fuerza.',src:['deadcells','saintBlur','vfxapp','vfx80']},
+polvo:{name:'Polvo de pisada',en:'dust',key:'Nace pequeño, se abre hacia fuera y encoge.',
+ idea:'Unas bolitas que nacen en el punto de contacto, se abren hacia los lados, suben un poco y encogen hasta desaparecer.',
+ why:['<b>Ata al personaje al suelo.</b> Un contacto con polvo pesa; sin él, flota.','<b>Sale rápido y frena:</b> casi todo el recorrido ocurre en los 3 primeros fotogramas.','<b>Encoge en vez de desvanecerse:</b> con contorno queda más limpio que bajar la transparencia.','<b>Discreto:</b> color de fondo y pequeño. Es decoración, no puede competir con lo que hace daño.'],
+ err:['Polvo en cada paso de un personaje ligero: ensucia.','Nubes tan grandes que tapan los pies.','Que suba mucho: parece humo, no polvo.'],
+ vari:['<b>Pesado:</b> en cada paso y más grande.','<b>Ligero:</b> solo al aterrizar, arrancar y frenar.'],
+ counts:['Sin fila propia; humo de aparición: 0,2–0,6 s','—','0,2–0,6 s'],meas:'Sin cifras con fuente para el polvo. En este ejemplo: 9 f (300 ms).',src:['vfx80','riot']},
+chispa:{name:'Chispa de impacto',en:'hit spark',key:'Destello de 1–2 f, esquirlas que se abren y se apagan.',
+ idea:'Un destello muy breve en el punto exacto del choque, un anillo y unas esquirlas que salen despedidas y se apagan.',
+ why:['<b>Va en el punto de contacto real,</b> no en el centro del personaje. Dice dónde ha pegado.','<b>El destello dura 1–2 fotogramas</b> y coincide con la pausa de impacto. Es lo más brillante de toda la secuencia.','<b>Varias piezas:</b> destello, anillo y esquirlas. Sakurai pide que la marca de golpe esté hecha de varios elementos y que su tamaño vaya con la fuerza.','<b>No tapa a los personajes</b> y se resuelve rápido, sobre todo en golpes repetidos.'],
+ err:['Chispa enorme para un golpe flojo.','Que dure tanto que se pisen unas con otras en un combo.','Solo luz, sin partes oscuras: sobre fondo claro no se ve.'],
+ vari:['<b>Golpe pesado:</b> más grande, con sacudida de pantalla.','<b>Bloqueo:</b> otro color y más esquirlas, para distinguirlo de un golpe que entra.','<b>Golpes muy seguidos:</b> más corta todavía.'],
+ counts:['3–8 f','3–8 f','0,1–0,3 s'],meas:'Destello de golpe sobre el personaje: 1–3 f. Fogonazo de disparo: 0,03–0,1 s.',src:['sak223','saintImpact','vfx80']}
+};
+const ORDER=['reposo','caminar','correr','salto','esquiva','ligero','pesado','lanzar','bloquear','golpe','aturdido','muerte','aparicion','aviso'];
+const FXORDER=['estela','polvo','chispa'];
+
+/* ---------- 7. Página: escena, tiras, líneas de tiempo y controles ---------- */
+const FPS=30,HOLD=16;
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const fmt=v=>String(+(+v).toFixed(1)).replace('.',',');
+const ms=f=>Math.round(f*1000/FPS);
+const ALL=ORDER.concat(FXORDER);
+const KIND={ant:'Anticipación',act:'Acción',rec:'Recuperación',hold:'Se sostiene',stop:'Pausa de impacto',air:'En el aire',inv:'Protegido',warn:'Vulnerable o peligro',neu:'Reposo o neutro'};
+const LOOPTXT={reposo:'Sí',caminar:'Sí',correr:'Sí',aturdido:'Sí',pesado:'Solo la carga',bloquear:'Solo la guardia',muerte:'No (la pose final se queda)',aviso:'No (a veces un bucle corto)'};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let heavy=false,AN=buildAnims(false);
+const S={};
+ALL.forEach(id=>S[id]={playing:!reduce,speed:1,t:0,f:0,onion:false,loa:false,vis:false,drawn:-1});
+
+/* tamaño del escenario y de cada casilla de la tira (unidades del dibujo) */
+const GEO={_:{H:270},salto:{H:330},aparicion:{H:340},esquiva:{H:260},muerte:{H:250}};
+const CELL={_:{w:150,h:190,dx:0,dy:0},
+ reposo:{w:140},caminar:{w:140},correr:{w:190,dx:-12},aturdido:{w:150},
+ salto:{w:150,h:280},esquiva:{w:190,h:190,follow:1},
+ ligero:{w:250,dx:42,h:220},pesado:{w:270,dx:30,h:255},lanzar:{w:260,dx:30},bloquear:{w:260,dx:35,h:180},
+ golpe:{w:270,dx:60,h:190},muerte:{w:250,dx:-44,h:150},aparicion:{w:160,h:300},aviso:{w:260,dx:-40,h:200},
+ estela:{w:150,h:130,dx:6,dy:0},polvo:{w:110,h:70,dy:0},chispa:{w:110,h:110,dy:0}};
+const geo=id=>{const a=AN[id],g={...GEO._,...(GEO[id]||{})};if(a.stageH)g.H=a.stageH;g.W=a.view||560;g.gy=g.H-44;return g};
+const cellOf=id=>({...CELL._,...(CELL[id]||{})});
+
+function groundSvg(a,g,f){
+  const step=64,off=(((a.scroll||0)*f)%step+step)%step;
+  let s=`<rect x="-400" y="${g.gy}" width="${g.W+800}" height="${g.H-g.gy+400}" fill="#efe5d2"/><path d="M-400 ${g.gy}H${g.W+400}" stroke="${INK}" stroke-width="2.6"/>`;
+  for(let i=-1;i<g.W/step+2;i++){const x=n(i*step-off);s+=`<path d="M${x} ${g.gy+10}v9" stroke="#a89a82" stroke-width="2.4" stroke-linecap="round"/><path d="M${n(x+32)} ${g.gy+20}h6" stroke="#cdbfa6" stroke-width="2.4" stroke-linecap="round"/>`}
+  return s;
+}
+function loaSvg(pts){
+  const m=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],P=pts.map(q=>[n(q[0]),n(q[1])]);
+  const d=`M${P[0]}L${m(P[0],P[1])}Q${P[1]} ${m(P[1],P[2])}Q${P[2]} ${m(P[2],P[3])}L${P[3]}`;
+  return `<path d="${d}" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7"/><path d="${d}" fill="none" stroke="#8b4dff" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="1 7"/><circle cx="${P[0][0]}" cy="${P[0][1]}" r="4" fill="#8b4dff" stroke="#fff" stroke-width="1.5"/><circle cx="${P[3][0]}" cy="${P[3][1]}" r="4" fill="#8b4dff" stroke="#fff" stroke-width="1.5"/>`;
+}
+function scene(id,f,o={}){
+  const a=AN[id],g=geo(id),x=a.ox,gy=g.gy;let s=groundSvg(a,g,f);
+  const oo={x,gy,f,vw:g.W},fx=a.fx?a.fx(f,oo):{};
+  if(a.fxOnly)s+=`<path d="M${x-14} ${gy-62}h28M${x} ${gy-76}v28" stroke="#c9bba4" stroke-width="1.6" stroke-dasharray="3 4"/>`;
+  if(fx.b)s+=fx.b;
+  let H=null;
+  if(!a.noHero&&!a.fxOnly){
+    const p=a.pose(f);
+    s+=`<ellipse cx="${n(x+p.tx+p.hx)}" cy="${gy+3}" rx="${n(Math.max(8,30-p.lift*.12))}" ry="5" fill="${INK}" opacity="${n(Math.max(.05,.16-p.lift*.0006))}"/>`;
+    if(o.onion){const st=a.onion||(a.len>20?3:2);
+      for(const k of [-2,-1,1,2]){const ff=f+k*st;if(!a.loop&&(ff<0||ff>a.len))continue;
+        s+=hero(a.pose(ff),{x,gy,f:ff,mono:k<0?'#8b4dff':'#0f9b8a',op:Math.abs(k)===1?.3:.16}).svg}}
+    if(a.trail){const t=swordTrail(a,f,oo);if(t)s+=t}
+    H=hero(p,oo);s+=H.svg;
+  }else if(a.noHero&&a.epose){s+=hero({},{x:110,gy}).svg}
+  if(a.epose){const q=a.epose(f);const ex=a.enemyX||x;
+    s+=`<ellipse cx="${ex}" cy="${gy+3}" rx="40" ry="6" fill="${INK}" opacity=".14"/>`;
+    s+=brute(q,{x:ex,gy,flip:1,f}).svg}
+  if(fx.f)s+=fx.f;
+  if(o.loa&&H)s+=loaSvg(H.loa);
+  return s;
+}
+function viewBox(id,f,cell){
+  const a=AN[id],g=geo(id);let cx=a.ox+cell.dx;
+  if(cell.follow)cx=a.ox+a.pose(f).tx+4;
+  const top=g.gy+14-cell.h+cell.dy;
+  return `${n(cx-cell.w/2)} ${n(top)} ${cell.w} ${cell.h}`;
+}
+const CSCALE=1.1;
+function cellSvg(id,f,loa){
+  const c=cellOf(id),vb=viewBox(id,f,c);
+  return `<svg viewBox="${vb}" width="${Math.round(c.w*CSCALE)}" height="${Math.round(c.h*CSCALE)}" aria-hidden="true">${scene(id,f,{loa})}</svg>`;
+}
+function stripKeys(id){
+  const a=AN[id];return (a.strip||[]).map(k=>Array.isArray(k)?k:[k,'']);
+}
+
+/* ---------- plantillas ---------- */
+const esc=s=>s;
+function timingHTML(id){
+  const a=AN[id],L=a.len,pc=f=>(f/L*100).toFixed(3)+'%';
+  const bar=a.phases.map(p=>`<div style="flex:${(p[2]-p[1])/L};background:${PK[p[3]]};color:${p[3]==='stop'?'#fff':'#2e2a2b'}" title="${p[0]}: ${fmt(p[2]-p[1])} f">${(p[2]-p[1])/L>.075?p[0]:''}</div>`).join('');
+  const rows=(a.rows||[]).map(r=>`<div class="tlrow"><label>${r.label}</label><div class="track" style="--n:${Math.max(1,Math.round(L))}">${r.spans.map(s=>`<i style="left:${pc(s[0])};width:${pc(s[1]-s[0])};background:${PK[s[3]]}" title="${s[2]||r.label}">${(s[1]-s[0])/L>.1?s[2]:''}</i>`).join('')}</div></div>`).join('');
+  const chips=a.phases.map(p=>`<li><span class="sw" style="background:${PK[p[3]]}"></span><b>${p[0]}</b> ${fmt(p[2]-p[1])} f · ${ms(p[2]-p[1])} ms</li>`).join('');
+  return `<div class="tlscroll"><div class="tl"><div class="tlbar">${bar}</div>${rows}<div class="ticks"><span>f 0 · 0 ms</span><span>f ${fmt(L/2)} · ${ms(L/2)} ms</span><span>f ${fmt(L)} · ${ms(L)} ms</span></div><div class="tlhead" data-head style="left:0"></div></div></div><ul class="chips">${chips}</ul>`;
+}
+function countsHTML(id){
+  const T=TXT[id],c=T.counts,cell=v=>/^(—|Sin )/.test(v)?'<span style="color:#8a8079;font-weight:500">sin dato en las notas</span>':v;
+  const a=AN[id];
+  return `<table class="counts"><thead><tr><th>Pixel art<br>(8–12 fps)</th><th>Dibujado a mano<br>(12–24 fps)</th><th>Esqueletal<br>(30 fps)</th></tr></thead><tbody><tr><td>${cell(c[0])}</td><td>${cell(c[1])}</td><td>${cell(c[2])}</td></tr></tbody></table>
+  <p class="note">${ev.r} Cifras orientativas del catálogo de las notas; son puntos de partida, no estándares.</p>
+  <p class="note">${/Spine|Sakurai|Stout|Dark Souls/.test(T.meas)?ev.m+' ':''}${T.meas}</p>
+  <p class="note">${ev.a} Este ejemplo: <b>${fmt(a.len)} f</b> a 30 fps = <b>${ms(a.len)} ms</b>${a.loop?' por ciclo':''}.</p>`;
+}
+function ctrlHTML(id){
+  const a=AN[id];
+  return `<div class="bar" role="group" aria-label="Controles de ${TXT[id].name}">
+   <button class="btn main" data-act="play" type="button">Pausar</button>
+   <button class="btn" data-act="prev" type="button" aria-label="Fotograma anterior">‹ Paso</button>
+   <button class="btn" data-act="next" type="button" aria-label="Fotograma siguiente">Paso ›</button>
+   <div class="grp"><span>Velocidad</span><div class="seg" role="group" aria-label="Velocidad">
+     <button type="button" data-speed="1" aria-pressed="true">1×</button><button type="button" data-speed="0.5" aria-pressed="false">½×</button><button type="button" data-speed="0.25" aria-pressed="false">¼×</button></div></div>
+   ${a.noHero||a.fxOnly?'':`<label class="chk"><input type="checkbox" data-onion> Papel cebolla (onion skin)</label><label class="chk"><input type="checkbox" data-loa> Línea de acción</label>`}
+  </div>`;
+}
+function sectionHTML(id){
+  const T=TXT[id],a=AN[id],isFx=FXORDER.includes(id);
+  const g=geo(id),mw=Math.min(820,Math.round(g.W*1.7));
+  const mini=a.weight?`<div class="grp mini"><span>Probar ahora</span><div class="seg" role="group" aria-label="Personaje ligero o pesado"><button type="button" data-heavy="0" aria-pressed="${!heavy}">Ligero</button><button type="button" data-heavy="1" aria-pressed="${heavy}">Pesado</button></div></div>`:'';
+  return `<section class="anim" id="${id}" data-id="${id}">
+  <header><h2>${T.name} <span class="en">(${T.en})</span></h2><p class="keyline">${T.key}</p><p class="idea">${T.idea}</p></header>
+  <div class="stagebox" style="max-width:${mw}px"><div class="stage"><svg viewBox="0 0 ${g.W} ${g.H}" role="img" aria-label="Animación de ${T.name}"></svg><span class="badge" data-badge>f 0</span><span class="badge r" data-badge2></span></div>
+  ${ctrlHTML(id)}
+  <input class="scrub" type="range" min="0" max="${a.len}" step="1" value="0" aria-label="Fotograma">
+  <div class="count"><span data-read></span><span>${a.loop?'bucle: el fotograma '+fmt(a.len)+' es igual al 0':'una sola vez: al final vuelve a empezar tras una pausa'}</span></div></div>
+  <h3>Todas las poses clave</h3>
+  <p class="note" style="margin:0 0 6px">${isFx?'Cada fotograma del efecto.':'Cada pose clave, con su número de fotograma. Pulsa una para verla en el escenario.'}</p>
+  <div class="strip" data-strip tabindex="0" aria-label="Tira de poses clave de ${T.name}"></div>
+  <h3>Tiempos</h3>
+  ${timingHTML(id)}
+  <div class="cols three"><div class="card"><h4>Por qué es así</h4><ol>${T.why.map(w=>`<li>${w}</li>`).join('')}</ol></div>
+   <div class="card"><h4>Errores típicos</h4><ul>${T.err.map(w=>`<li>${w}</li>`).join('')}</ul></div></div>
+  <div class="cols three"><div class="card"><h4>Variaciones</h4>${mini}<ul>${T.vari.map(w=>`<li>${w}</li>`).join('')}</ul></div>
+   <div class="card"><h4>Fotogramas típicos</h4>${countsHTML(id)}</div></div>
+  <p class="src"><b>Fuentes:</b> ${cite(...T.src)}</p>
+  </section>`;
+}
+function summaryHTML(){
+  const rows=ALL.map(id=>{const a=AN[id],T=TXT[id];
+    return `<tr><td class="k" data-l="Animación"><a href="#${id}">${T.name}</a> <span class="en">(${T.en})</span></td><td class="n" data-l="Fotogramas">${fmt(a.len)} f${id==='pesado'?' + carga':''}</td><td class="n" data-l="Duración">${ms(a.len)} ms</td><td data-l="¿Bucle?">${LOOPTXT[id]||'No'}</td><td data-l="Idea clave">${T.key}</td></tr>`}).join('');
+  return `<div class="tblwrap"><table class="stack"><thead><tr><th>Animación</th><th>Fotogramas (30 fps)</th><th>Duración</th><th>¿Bucle?</th><th>Idea clave</th></tr></thead><tbody>${rows}</tbody></table></div>
+  <p class="note">${ev.a} Cifras de <b>este</b> personaje (${heavy?'pesado':'ligero'}); cámbialo con el interruptor de arriba. Los rangos habituales están en cada ficha. Las fichas de efectos están al final.</p>`;
+}
+
+/* ---------- elenco ---------- */
+function castHTML(){
+  const p=AN.reposo.pose(0),h=hero(p,{x:0,gy:0}),J=h.J,Sx=2.2,x0=270,y0=318;
+  const P=q=>[x0+q[0]*Sx,y0+q[1]*Sx];
+  const lbl=[[J.head,'cabeza y capucha (head)',-1,38],[J.neck,'cuello (neck)',1,60],[J.sh,'hombro (shoulder)',1,112],[J.elN,'codo (elbow)',1,164],[J.wrN,'muñeca (wrist)',1,212],
+   [J.waist,'cintura (waist)',-1,150],[J.hip,'cadera, raíz (hip)',-1,200],[J.knN,'rodilla (knee)',-1,254],[J.anN,'tobillo (ankle)',1,290],[add(J.neck,[1,0],-26),'bufanda (scarf)',-1,92]];
+  let ov='';
+  lbl.forEach(([q,t,side,y])=>{const c=P(q),lx=side<0?96:444;
+    ov+=`<path d="M${side<0?lx+4:lx-4} ${y-4}L${n(c[0])} ${n(c[1])}" stroke="#8b4dff" stroke-width="1.6" stroke-dasharray="3 3" fill="none"/><circle cx="${n(c[0])}" cy="${n(c[1])}" r="5" fill="#fff" stroke="#8b4dff" stroke-width="2.4"/><text x="${lx}" y="${y}" text-anchor="${side<0?'end':'start'}" font-size="14" font-weight="700" fill="${INK}">${t}</text>`});
+  const hs=`<svg viewBox="0 0 540 340" role="img" aria-label="El héroe con sus articulaciones marcadas"><rect width="540" height="340" fill="${PAPER}"/><rect y="${y0}" width="540" height="40" fill="#efe5d2"/><path d="M0 ${y0}H540" stroke="${INK}" stroke-width="2.6"/><g transform="translate(${x0} ${y0}) scale(${Sx})">${h.svg}</g>${ov}</svg>`;
+  const e=brute({},{x:0,gy:0,flip:1});
+  const es=`<svg viewBox="0 0 270 340" role="img" aria-label="El bruto, enemigo del atlas"><rect width="270" height="340" fill="${PAPER}"/><rect y="318" width="270" height="40" fill="#efe5d2"/><path d="M0 318H270" stroke="${INK}" stroke-width="2.6"/><g transform="translate(150 318) scale(1.9)">${e.svg}</g><text x="14" y="26" font-size="14" font-weight="700" fill="${INK}">maza (club)</text><text x="14" y="46" font-size="14" font-weight="700" fill="${INK}">ojo: señal de aviso</text></svg>`;
+  return `<div class="cast"><figure class="panel">${hs}<figcaption><b>Brasa</b>, la espadachina del atlas, vista de lado. Cada círculo violeta es un pivote: el dibujo gira alrededor de él.</figcaption></figure>
+  <figure class="panel">${es}<figcaption><b>El bruto</b>: un tronco, un brazo de dos tramos y una maza. Sirve para el aviso y el golpe recibido.</figcaption></figure></div>
+  <div class="cols"><div class="card"><h4>Cómo está hecho (rig de piezas recortadas)</h4>
+  <p style="margin:0 0 8px">Catorce piezas SVG recortadas, dibujadas por código con un contorno grueso del mismo color de tinta y colores planos. Las piezas cuelgan unas de otras, como en un esqueleto de Spine, y cada animación solo cambia ángulos y posiciones.</p>
+  <div class="tree">pelvis (cadera, raíz)
+ ├─ muslo → espinilla → pie           (×2, la pierna lejana más oscura)
+ └─ tronco (cintura) ── cuello ── cabeza + capucha
+      ├─ hombro → brazo → antebrazo → mano   (×2)
+      │                              └─ espada (en la mano cercana)
+      └─ bufanda: lazo + cola de 3 tramos con retraso</div></div>
+  <div class="card"><h4>Qué hay detrás</h4><ul>
+   <li><b>Ángulos en cada pivote:</b> inclinación de pelvis, tronco y cabeza; hombro y codo de cada brazo; ángulo de la espada en la mano.</li>
+   <li><b>Piernas con cinemática inversa de dos huesos:</b> se pide dónde va el pie y la rodilla se dobla sola, siempre hacia delante. Así los pies no se despegan de la línea del suelo ni se doblan al revés.</li>
+   <li><b>Aplastar y estirar</b> (squash and stretch) con un solo número, y <b>elevación</b> y <b>giro global</b> para saltos y volteretas.</li>
+   <li><b>Pistas de fotogramas clave</b> <code>[[fotograma, valor, curva]]</code> a 30 fps con las curvas lineal, salida, entrada, entrada-salida, rebote y mantener (<code>lin out in io back hold</code>). Los valores se leen en fotogramas enteros: así se ve el ritmo real.</li></ul></div></div>`;
+}
+
+/* ---------- construcción y vida ---------- */
+function mount(){
+  $('#castBox').innerHTML=castHTML();
+  $('#sumBox').innerHTML=summaryHTML();
+  $('#anims').innerHTML=ORDER.map(sectionHTML).join('')+`<div id="fxHead" style="margin-top:64px"><h2 style="margin-bottom:4px">Efectos</h2><p class="lead">Los efectos pesan tanto como los dibujos: una estela buena vale más que diez fotogramas intermedios. Cada efecto sigue anticipación breve, clímax brillante y disipación rápida.</p></div>`+FXORDER.map(sectionHTML).join('');
+  ALL.forEach(bind);
+  ALL.forEach(id=>{S[id].drawn=-1;fillStrip(id);S[id].t=Math.min(S[id].t,AN[id].len);draw(id,true)});
+  observe();
+}
+function fillStrip(id){
+  const el=$(`#${id} [data-strip]`),keys=stripKeys(id),s=S[id];
+  el.innerHTML=keys.map(([f,l],i)=>`<button type="button" class="cell" data-i="${i}" data-f="${f}" aria-label="${l}, fotograma ${fmt(f)}">${cellSvg(id,f,s.loa)}<span class="cap"><b>f ${fmt(f)}</b><span>${l}</span></span></button>`).join('');
+}
+function bind(id){
+  const root=$('#'+id),s=S[id],a=AN[id];
+  s.el={svg:$('.stage svg',root),badge:$('[data-badge]',root),badge2:$('[data-badge2]',root),read:$('[data-read]',root),range:$('.scrub',root),head:$('[data-head]',root),strip:$('[data-strip]',root),play:$('[data-act=play]',root),root};
+  s.el.play.textContent=s.playing?'Pausar':'Reproducir';
+  $$('[data-speed]',root).forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.speed===s.speed)));
+  const on=$('[data-onion]',root),lo=$('[data-loa]',root);
+  if(on){on.checked=s.onion;on.onchange=()=>{s.onion=on.checked;draw(id,true)}}
+  if(lo){lo.checked=s.loa;lo.onchange=()=>{s.loa=lo.checked;fillStrip(id);draw(id,true)}}
+  s.el.play.onclick=()=>{s.playing=!s.playing;s.el.play.textContent=s.playing?'Pausar':'Reproducir'};
+  const pause=()=>{s.playing=false;s.el.play.textContent='Reproducir'};
+  const go=d=>{pause();let t=Math.floor(s.t+1e-6)+d;if(a.loop)t=((t%a.len)+a.len)%a.len;else t=Math.max(0,Math.min(a.len,t));s.t=t;draw(id,true)};
+  $('[data-act=prev]',root).onclick=()=>go(-1);$('[data-act=next]',root).onclick=()=>go(1);
+  s.el.range.oninput=()=>{pause();s.t=+s.el.range.value;draw(id,true)};
+  $$('[data-speed]',root).forEach(b=>b.onclick=()=>{s.speed=+b.dataset.speed;$$('[data-speed]',root).forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
+  s.el.strip.onclick=e=>{const c=e.target.closest('.cell');if(!c)return;pause();s.t=+c.dataset.f;draw(id,true)};
+  $$('[data-heavy]',root).forEach(b=>b.onclick=()=>setHeavy(b.dataset.heavy==='1'));
+}
+function draw(id,force){
+  const s=S[id],a=AN[id],el=s.el;if(!el)return;
+  let t=s.t;if(a.loop)t=((t%a.len)+a.len)%a.len;else t=Math.max(0,Math.min(a.len,t));
+  const ff=s.playing?Math.floor(t):t;
+  if(!force&&ff===s.drawn)return;s.drawn=ff;s.f=ff;
+  el.svg.innerHTML=scene(id,ff,{onion:s.onion,loa:s.loa});
+  el.badge.textContent='f '+fmt(ff);
+  el.badge2.textContent=ms(ff)+' ms';
+  el.read.textContent='Fotograma '+fmt(ff)+' de '+fmt(a.len)+' · '+ms(ff)+' ms de '+ms(a.len)+' ms · '+(heavy&&a.weight?'pesado':a.weight?'ligero':'');
+  if(el.range.value!=String(Math.round(ff)))el.range.value=Math.round(ff);
+  el.head.style.left=(ff/a.len*100)+'%';
+  const keys=stripKeys(id);let k=0;keys.forEach((q,i)=>{if(q[0]<=ff+1e-6)k=i});
+  $$('.cell',el.strip).forEach((c,i)=>c.classList.toggle('on',i===k));
+}
+let io=null;
+function observe(){
+  if(io)io.disconnect();
+  io=new IntersectionObserver(es=>es.forEach(e=>{const id=e.target.dataset.id,s=S[id];s.vis=e.isIntersecting;if(s.vis)draw(id,false)}),{rootMargin:'80px 0px'});
+  $$('section.anim').forEach(x=>io.observe(x));
+}
+let last=0;
+function tick(ts){
+  const dt=Math.min(ts-last,100);last=ts;
+  if(!allPaused)for(const id of ALL){const s=S[id];if(!s.vis||!s.playing)continue;const a=AN[id];
+    s.t+=dt/1000*FPS*s.speed;const cyc=a.loop?a.len:a.len+HOLD;if(s.t>=cyc)s.t-=cyc;
+    draw(id,false)}
+  requestAnimationFrame(tick);
+}
+let allPaused=false;
+function setHeavy(v){
+  heavy=v;AN=buildAnims(v);
+  $$('[data-global-heavy]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.globalHeavy==='1')===v)));
+  ALL.forEach(id=>{const s=S[id];s.t=0;s.drawn=-1});
+  const y=scrollY;mount();scrollTo(0,y);
+}
+/* índice: marca la sección actual */
+function indexSpy(){
+  const links=$$('.idx a[href^="#"]'),map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
+  const ob=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.remove('on'));const l=map.get(e.target.id);if(l){l.classList.add('on');const bx=l.parentElement;const r=l.getBoundingClientRect(),pr=bx.getBoundingClientRect();if(r.left<pr.left||r.right>pr.right)bx.scrollTo({left:l.offsetLeft-40,behavior:reduce?'auto':'smooth'})}}})},{rootMargin:'-110px 0px -65% 0px'});
+  ['resumen','personaje',...ALL].forEach(id=>{const e=document.getElementById(id);if(e)ob.observe(e)});
+}
+function init(){
+  $('#idx').innerHTML=`<a href="#resumen">Resumen</a><a href="#personaje">Personaje</a>`+ORDER.map(id=>`<a href="#${id}">${TXT[id].name}</a>`).join('')+`<span class="sep"></span>`+FXORDER.map(id=>`<a href="#${id}">${TXT[id].name}</a>`).join('');
+  $$('[data-global-heavy]').forEach(b=>b.onclick=()=>setHeavy(b.dataset.globalHeavy==='1'));
+  $('#allPlay').onclick=e=>{allPaused=!allPaused;e.target.textContent=allPaused?'Reanudar todo':'Pausar todo'};
+  if(reduce){allPaused=false;ALL.forEach(id=>{const k=stripKeys(id);S[id].t=k.length?k[Math.floor(k.length/2)][0]:0});$('#rm').hidden=false}
+  mount();indexSpy();
+  document.addEventListener('visibilitychange',()=>{last=performance.now()});
+  requestAnimationFrame(t=>{last=t;requestAnimationFrame(tick)});
+}
+init();
+
+</script>
+</body>
+</html>

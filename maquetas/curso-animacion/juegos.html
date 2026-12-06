@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Juegos y cómo están animados</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Grenze+Gotisch:wght@600&display=swap">
+<style>
+:root{color-scheme:light;--bg:#f3ede2;--paper:#fbf7ef;--card:#fffdf8;--ink:#2e2a2b;--soft:#6f6660;--line:#e2d7c6;--rune:#8b4dff;
+--mano:#b9482f;--pixel:#23805d;--esq:#7a3df0;--tresd:#a86a00;--rt:#2466ad;--cod:#a8327f;--nd:#6f6660}
+:root[data-theme=dark],:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip}
+a{color:#5b2bd0;text-underline-offset:2px}
+a:hover{color:var(--ink)}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--rune);outline-offset:2px;border-radius:6px}
+code{font:13.5px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#efe7d8;border-radius:5px;padding:1px 5px;overflow-wrap:anywhere}
+h1,h2,h3{font-family:"Grenze Gotisch",Georgia,serif;font-weight:600;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,6vw,64px)}
+h2{font-size:clamp(30px,4vw,40px);margin-bottom:8px}
+h3{font-size:26px}
+h4{font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:var(--soft);margin:16px 0 6px}
+p{margin:0 0 12px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,14px)}
+header.top{padding:clamp(22px,4vw,44px) 0 18px}
+.kicker{font-weight:700;color:var(--soft);font-size:14px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+.lead{color:var(--soft);font-weight:500;max-width:74ch;font-size:17px}
+.sec{padding:34px 0 10px;scroll-margin-top:60px}
+.sec>.lead{margin-bottom:18px}
+
+/* índice fijo */
+nav.idx{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:2px solid var(--ink)}
+nav.idx ol{list-style:none;margin:0 auto;max-width:1180px;padding:8px max(4vw,14px);display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin}
+nav.idx li{flex:none}
+nav.idx a{display:block;white-space:nowrap;text-decoration:none;color:var(--ink);font-weight:700;font-size:14.5px;padding:7px 12px;border-radius:999px;border:2px solid transparent}
+nav.idx a:hover{background:#fff}
+nav.idx a[aria-current=true]{background:var(--ink);color:#fff}
+
+/* etiquetas de evidencia */
+.ev{display:inline-block;font:700 10.5px/1.5 "Zen Maru Gothic",system-ui,sans-serif;letter-spacing:.02em;padding:0 6px;border-radius:999px;border:1.5px solid;vertical-align:1.5px;white-space:nowrap;cursor:help;text-transform:none}
+.ev-L{color:#17694a;background:#e2f3ea;border-color:#17694a55}
+.ev-M{color:#1f5796;background:#e2edfa;border-color:#1f579655}
+.ev-B{color:#7d5100;background:#fbeed0;border-color:#7d510055}
+.ev-C{color:#5f37b4;background:#efe6ff;border-color:#5f37b455}
+.ev-S{color:#9c3323;background:#fde5df;border-color:#9c332355}
+.ev-D{color:#534d47;background:#ebe4d8;border-color:#534d4755}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px 18px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 18px;margin:14px 0 0;font-size:14.5px}
+.legend div{display:flex;gap:8px;align-items:baseline}
+.legend .ev{flex:none;cursor:default}
+
+/* mapa */
+.map{background:var(--paper);border:3px solid var(--ink);border-radius:20px;box-shadow:0 6px 0 #2e2a2b22;padding:10px;overflow:hidden}
+.map{overflow-x:auto}
+.map svg{display:block;width:100%;min-width:620px;height:auto}
+.map text{font-family:"Zen Maru Gothic",system-ui,sans-serif}
+.map a{cursor:pointer}
+.map a:hover .nodebox,.map a:focus .nodebox{stroke-width:4}
+.fams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px}
+.famc{background:var(--card);border:2px solid var(--line);border-top:8px solid var(--c);border-radius:18px;padding:14px 16px 16px;display:flex;flex-direction:column}
+.famc h3{font-size:25px;margin-bottom:2px}
+.famc .sub{font-size:13.5px;color:var(--soft);font-weight:700;margin-bottom:10px}
+.famc figure{margin:0 0 10px;background:var(--paper);border:2px solid var(--ink);border-radius:14px;overflow:hidden}
+.famc figure svg{display:block;width:100%;height:auto}
+.famc figcaption{font-size:13px;color:var(--soft);padding:6px 10px;border-top:2px solid var(--line);background:#fff}
+.famc p{font-size:15px;margin-bottom:8px}
+.famc ol{margin:0 0 8px;padding-left:20px;font-size:15px}
+.famc li{margin-bottom:3px}
+.famc .pm{font-size:14.5px;margin:0 0 4px}
+.famc .pm b{color:var(--c)}
+.famc .go{margin-top:auto;padding-top:8px}
+.btn{font:inherit;font-size:14.5px;font-weight:700;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:999px;min-height:40px;padding:0 14px;cursor:pointer}
+.btn:hover{background:#f1e9ff}
+.btn.main{background:var(--rune);color:#fff}
+.btn.small{min-height:34px;font-size:13.5px;padding:0 12px}
+.motion{display:flex;justify-content:flex-end;margin:10px 0 0}
+
+/* animaciones de las ilustraciones */
+.ink{stroke:#2e2a2b;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.fr{opacity:0;animation:fr4 1.2s steps(1,end) infinite}
+.fr.f1{opacity:1}
+.fr.f2{animation-delay:-.9s}.fr.f3{animation-delay:-.6s}.fr.f4{animation-delay:-.3s}
+@keyframes fr4{0%{opacity:1}25%,100%{opacity:0}}
+.fr2{opacity:0;animation:fr2 1s steps(1,end) infinite}
+.fr2.f1{opacity:1}
+.fr2.f2{animation-delay:-.5s}
+@keyframes fr2{0%{opacity:1}50%,100%{opacity:0}}
+.sway{animation:sway 1.5s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-38deg)}to{transform:rotate(46deg)}}
+.sway2{animation:sway2 1.5s ease-in-out infinite alternate}
+@keyframes sway2{from{transform:rotate(-12deg)}to{transform:rotate(-78deg)}}
+.legA{animation:legA 1.5s ease-in-out infinite alternate}
+.legB{animation:legA 1.5s ease-in-out infinite alternate-reverse}
+@keyframes legA{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
+.bob{animation:bob 1.5s ease-in-out infinite alternate}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(3px)}}
+.flash{opacity:0;animation:flash 1s steps(1,end) infinite}
+@keyframes flash{0%{opacity:1}12%,50%{opacity:0}50.1%{opacity:1}62%,100%{opacity:0}}
+.turn{animation:turn 2s linear infinite}
+@keyframes turn{from{transform:translateX(-26px)}to{transform:translateX(26px)}}
+.orbit{animation:orbit 3.2s linear infinite;transform-origin:0 0}
+@keyframes orbit{to{transform:rotate(360deg)}}
+.fa{animation:fa 3.2s linear infinite}.fb{animation:fa 3.2s linear infinite;animation-delay:-.8s}.fc{animation:fa 3.2s linear infinite;animation-delay:-1.6s}.fd{animation:fa 3.2s linear infinite;animation-delay:-2.4s}
+@keyframes fa{0%,100%{fill:#d9e8fb}25%{fill:#9cc2ee}50%{fill:#4f8fd3}75%{fill:#9cc2ee}}
+.tilt{animation:tilt 3.2s ease-in-out infinite alternate}
+@keyframes tilt{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+.tgt{animation:tgt 2.6s steps(1,end) infinite}
+@keyframes tgt{0%{transform:translateX(0)}50%,100%{transform:translateX(120px)}}
+.fol{animation:fol 2.6s infinite}
+@keyframes fol{0%{transform:translateX(120px) scale(1,1);animation-timing-function:cubic-bezier(.3,1.7,.5,1)}6%{transform:translateX(96px) scale(1.25,.8);animation-timing-function:cubic-bezier(.3,1.7,.5,1)}34%,50%{transform:translateX(0) scale(1,1);animation-timing-function:cubic-bezier(.3,1.7,.5,1)}56%{transform:translateX(24px) scale(1.25,.8);animation-timing-function:cubic-bezier(.3,1.7,.5,1)}84%,100%{transform:translateX(120px) scale(1,1)}}
+.fol.t1{animation-delay:.1s}.fol.t2{animation-delay:.2s}.fol.t3{animation-delay:.3s}
+body.paused .map *,body.paused .famc figure *{animation-play-state:paused!important}
+
+/* filtros */
+.tools{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:14px;font-weight:700;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:999px;min-height:38px;padding:0 13px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.chip i{width:11px;height:11px;border-radius:50%;background:var(--c,var(--ink));flex:none}
+.chip:hover{background:#f1e9ff}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff}
+.chip[aria-pressed=true] i{outline:2px solid #fff}
+.chip small{font-weight:500;opacity:.75;font-size:12.5px}
+.search{flex:1 1 240px;max-width:380px;position:relative}
+.search input{width:100%;font:inherit;font-size:15px;min-height:42px;border:2px solid var(--ink);border-radius:999px;padding:0 16px;background:#fff;color:var(--ink)}
+.count{font-size:14px;color:var(--soft);font-weight:700;margin:4px 0 14px;font-variant-numeric:tabular-nums}
+.empty{background:var(--card);border:2px dashed var(--line);border-radius:16px;padding:22px;text-align:center;color:var(--soft);font-weight:700}
+label.chk{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px;min-height:40px;cursor:pointer}
+label.chk input{width:19px;height:19px;accent-color:var(--rune)}
+
+/* fichas de juego */
+.games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.game{background:var(--card);border:2px solid var(--line);border-left:8px solid var(--c);border-radius:18px;padding:16px 18px 14px}
+.game h3{font-size:28px}
+.game .studio{font-size:14px;color:var(--soft);font-weight:700;margin:2px 0 8px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+.fam{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;border-radius:999px;padding:2px 10px;color:#fff;background:var(--c)}
+.game dl{margin:0}
+.game dt{font-size:12.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--soft);margin-top:10px}
+.game dd{margin:2px 0 0;font-size:15px}
+.game .take{background:#f4edff;border-radius:12px;padding:2px 12px 10px;margin-top:12px}
+.game .take dt{color:#5b2bd0}
+.game details{margin-top:12px;border-top:2px solid var(--line);padding-top:8px}
+.game summary{cursor:pointer;font-weight:700;font-size:14.5px;min-height:34px;display:flex;align-items:center;gap:8px;list-style:none}
+.game summary::-webkit-details-marker{display:none}
+.game summary::before{content:"+";display:inline-grid;place-items:center;width:22px;height:22px;border:2px solid var(--ink);border-radius:50%;font-size:16px;line-height:1;flex:none}
+.game details[open] summary::before{content:"\2212"}
+.game ol{margin:0;padding-left:20px;font-size:15px}
+.game ol li{margin-bottom:4px}
+.game ul.links{list-style:none;margin:0;padding:0;font-size:14.5px}
+.game ul.links li{padding:3px 0;overflow-wrap:anywhere}
+.game ul.links span{color:var(--soft)}
+.nodata{color:var(--soft);font-style:italic}
+
+/* tablas */
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px 20px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th{text-align:left;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--soft);padding:0 10px 8px 0;vertical-align:bottom}
+td{padding:10px 10px 10px 0;border-top:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:700}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--c);margin-right:7px;vertical-align:-1px}
+.fit{display:inline-block;font-weight:700;border-radius:8px;padding:1px 8px;font-size:13px;margin-bottom:3px}
+.fit.a{background:#dff2e7;color:#17694a}.fit.m{background:#fbeed0;color:#7d5100}.fit.b{background:#fde5df;color:#9c3323}
+.note{font-size:14px;color:var(--soft);margin:12px 0 0}
+
+/* recomendación */
+.reco{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.reco .card h3{font-size:25px;margin-bottom:8px}
+.reco ul{margin:0;padding-left:20px}
+.reco li{margin-bottom:8px}
+.reco .si{border-top:8px solid #23805d}.reco .no{border-top:8px solid #b9482f}
+.verdict{background:var(--ink);color:#fff;border-radius:18px;padding:18px 22px;margin-bottom:18px;font-size:17px}
+.verdict b{color:#d9c3ff}
+.verdict .ev{vertical-align:2px}
+.full{grid-column:1/-1}
+
+/* biblioteca */
+.tops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-bottom:22px}
+.tops ol{margin:0;padding-left:22px}
+.tops li{margin-bottom:8px;font-size:15px}
+.tops .card{border-top:8px solid var(--rune)}
+.tops .card.vet{border-top-color:var(--ink)}
+.grp{margin:0 0 26px}
+.grp h3{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.grp h3 small{font:700 14px "Zen Maru Gothic",system-ui,sans-serif;color:var(--soft)}
+.grp>p{color:var(--soft);font-size:15px;margin-bottom:8px}
+.grp h4{margin:18px 0 2px;color:var(--ink)}
+.res{list-style:none;margin:0;padding:0;background:var(--card);border:2px solid var(--line);border-radius:16px;overflow:hidden}
+.res li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:10px 16px;border-top:1px solid var(--line);align-items:start}
+.res li:first-child{border-top:0}
+.res .nm{font-weight:700;overflow-wrap:anywhere}
+.res .ds{font-size:14.5px;color:#4a4441;grid-column:1}
+.res .meta{grid-row:1/span 2;grid-column:2;display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:12.5px;font-weight:700;text-align:right;max-width:210px}
+.lv{border-radius:8px;padding:1px 8px;white-space:nowrap}
+.lv-P{background:#dff2e7;color:#17694a}.lv-I{background:#e2edfa;color:#1f5796}.lv-E{background:#2e2a2b;color:#fff}
+.pr{color:var(--soft)}
+.pr.free{color:#17694a}
+.star{background:var(--rune);color:#fff;border-radius:8px;padding:1px 8px;white-space:nowrap}
+.star.vet{background:var(--ink)}
+.res li.sub{display:block;background:#f6efe2;font:700 12.5px "Zen Maru Gothic",system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--soft);padding:7px 16px}
+
+/* límites */
+.limits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.limits ul{margin:0;padding-left:20px}
+.limits li{margin-bottom:7px;font-size:15px}
+footer{padding:30px 0 60px;color:var(--soft);font-size:14px}
+
+@media(max-width:980px){.fams{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:820px){.games,.reco,.tops,.limits{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){
+ .fams{grid-template-columns:minmax(0,1fr)}
+ .res li{grid-template-columns:minmax(0,1fr)}
+ .res .meta{grid-row:auto;grid-column:1;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;text-align:left;max-width:none}
+ .stack thead{display:none}
+ .stack tr{display:block;padding:10px 0;border-top:2px solid var(--line)}
+ .stack td{display:block;border:0;padding:3px 0}
+ .stack td::before{content:attr(data-l);display:block;font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--soft)}
+ .stack td:first-child{font-size:17px}
+ .stack td:first-child::before{content:none}
+ .game{padding:14px 14px 12px}
+ .card{padding:16px}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ .map *,.famc figure *{animation:none!important}
+}
+</style>
+</head>
+<body>
+<nav class="idx" aria-label="Índice">
+  <ol>
+    <li><a href="#mapa">1. Mapa de técnicas</a></li>
+    <li><a href="#juegos">2. Juegos</a></li>
+    <li><a href="#comparativa">3. Comparativa</a></li>
+    <li><a href="#recomendacion">4. Qué te recomiendo</a></li>
+    <li><a href="#biblioteca">5. Biblioteca</a></li>
+    <li><a href="#limites">6. Límites</a></li>
+  </ol>
+</nav>
+
+<div class="wrap">
+<header class="top">
+  <p class="kicker">Curso de animación · casos reales</p>
+  <h1>Juegos y cómo están animados</h1>
+  <p class="lead">Cómo animan a sus personajes los roguelikes, los juegos de acción 2D y los juegos de héroes para móvil: qué técnica usa cada uno, con qué herramientas, cuánta gente y por qué. Y, al final, todo el material para aprender, ordenado y con su precio.</p>
+  <p class="lead" style="font-size:15px">Cada dato lleva una etiqueta que dice de dónde sale. Donde las notas de la investigación no tienen un dato de fiar, pone <span class="nodata">sin dato fiable</span> en lugar de rellenarlo.</p>
+  <div class="legend" aria-label="Qué significa cada etiqueta">
+    <div><span class="ev ev-L">leído</span><span>Se leyó la fuente original (código, documentación o transcripción oficial).</span></div>
+    <div><span class="ev ev-M">medido</span><span>Calculado con un script sobre archivos oficiales.</span></div>
+    <div><span class="ev ev-B">fragmento de búsqueda</span><span>Viene del resumen que dio el buscador; la página no se pudo abrir.</span></div>
+    <div><span class="ev ev-C">comunidad</span><span>Wikis, foros y guías de mods. No lo dice el estudio.</span></div>
+    <div><span class="ev ev-S">no verificado</span><span>Recuerdo del investigador o dato sin contrastar. No lo des por cierto.</span></div>
+    <div><span class="ev ev-D">deducción</span><span>Conclusión razonada a partir de los casos, no un dato publicado.</span></div>
+  </div>
+</header>
+
+<!-- 1 -->
+<section class="sec" id="mapa">
+  <h2>1. El mapa: seis maneras de dar vida a un personaje</h2>
+  <p class="lead">Todas las técnicas responden a dos preguntas: de dónde sale la imagen (de un dibujo o de un modelo 3D) y qué guarda el juego (imágenes completas, piezas con sus poses clave, o solo reglas). Toca una técnica para ver sus juegos.</p>
+  <div class="map" id="map"></div>
+  <div class="motion"><button class="btn small" id="motionBtn" aria-pressed="false">Pausar las animaciones</button></div>
+
+  <div class="fams">
+    <article class="famc" style="--c:var(--mano)">
+      <h3>Dibujo a mano, fotograma a fotograma</h3>
+      <p class="sub">Cada imagen es un dibujo entero</p>
+      <figure><svg viewBox="0 0 240 150" data-ill="mano" role="img" aria-label="Un cuaderno animado: cuatro dibujos distintos se suceden"></svg><figcaption>Cuatro dibujos completos que se enseñan uno detrás de otro.</figcaption></figure>
+      <p>Como un cuaderno animado. La libertad es total: cualquier pose, cualquier giro. El precio también: cada fotograma nuevo es un dibujo nuevo.</p>
+      <h4>Cómo se construye un personaje</h4>
+      <ol>
+        <li>Boceto de las poses clave (en Hollow Knight, sobre papel y fotografiado con el móvil <span class="ev ev-B" title="Fragmento del buscador">fragmento de búsqueda</span>).</li>
+        <li>Se limpian y se dibujan los intermedios según la suavidad que se quiera.</li>
+        <li>Cada fotograma se guarda como imagen (PNG) y se reproduce a un ritmo fijo: Cuphead anima a 24 por segundo dentro de un juego a 60 <span class="ev ev-B" title="Fragmento del buscador">fragmento de búsqueda</span>.</li>
+      </ol>
+      <p class="pm"><b>Fuerte:</b> el aspecto más libre y con más carácter.</p>
+      <p class="pm"><b>Flojo:</b> cambiar el diseño obliga a redibujar; las imágenes grandes pesan en memoria <span class="ev ev-D" title="Conclusión de las notas">deducción</span>.</p>
+      <p class="go"><button class="btn small" data-go="mano">Ver juegos dibujados a mano</button></p>
+    </article>
+
+    <article class="famc" style="--c:var(--pixel)">
+      <h3>Píxel, fotograma a fotograma</h3>
+      <p class="sub">Lo mismo, pero en una rejilla diminuta</p>
+      <figure><svg viewBox="0 0 240 150" data-ill="pixel" role="img" aria-label="Una criatura de píxeles alterna dos fotogramas sobre una rejilla"></svg><figcaption>Dos fotogramas de pocos píxeles: basta para que respire.</figcaption></figure>
+      <p>Personajes del orden de 16 a 32 píxeles de alto, pocas animaciones y cortas (reposo de 2 a 4 fotogramas, andar de 4 a 8). Mucha vida se añade por código: escala, destellos, sacudidas <span class="ev ev-D" title="Conclusión de las notas">deducción</span>.</p>
+      <h4>Cómo se construye un personaje</h4>
+      <ol>
+        <li>Primero la silueta: si la acción se lee en silueta, funcionará <span class="ev ev-L" title="Fuente original leída">leído</span>.</li>
+        <li>Poses clave con el mínimo de fotogramas; se ajusta el tiempo.</li>
+        <li>Solo después se añaden intermedios. En sprites pequeños se mueve más la luz que la forma <span class="ev ev-L" title="Fuente original leída">leído</span>.</li>
+        <li>Cada animación se marca con una etiqueta y se exporta una hoja de sprites con su archivo de datos.</li>
+      </ol>
+      <p class="pm"><b>Fuerte:</b> poses fuertes, muy legible en medio del caos, poca memoria.</p>
+      <p class="pm"><b>Flojo:</b> dos estudios lo cuentan: lo eligieron porque parecía fácil y no lo era. El coste está en el número de fotogramas y de direcciones <span class="ev ev-B" title="Fragmento del buscador">fragmento de búsqueda</span>.</p>
+      <p class="go"><button class="btn small" data-go="pixel">Ver juegos de píxel</button></p>
+    </article>
+
+    <article class="famc" style="--c:var(--esq)">
+      <h3>Recortable o esqueleto 2D</h3>
+      <p class="sub">Spine, Flash o Animate, DragonBones</p>
+      <figure><svg viewBox="0 0 240 150" data-ill="esq" role="img" aria-label="Una marioneta con huesos y articulaciones visibles mueve brazo y piernas; a su lado una malla se deforma"></svg><figcaption>Piezas colgadas de huesos que giran sobre sus articulaciones. A la derecha, una malla: la imagen se dobla en vez de girar rígida.</figcaption></figure>
+      <p>Una sola ilustración troceada en piezas. Se animan los huesos, no los dibujos, y el juego calcula las posiciones intermedias.</p>
+      <h4>Cómo se construye un personaje</h4>
+      <ol>
+        <li>Se dibuja montado, en pose neutra, con una capa por cada parte que se mueve. Cada capa incluye lo que queda tapado por la de encima <span class="ev ev-D" title="Conclusión de las notas">deducción</span>.</li>
+        <li>El orden de las capas es el orden de pintado: brazo y pierna lejanos detrás del torso, los cercanos delante <span class="ev ev-M" title="Medido sobre archivos oficiales">medido</span>.</li>
+        <li>Se crea el esqueleto. Un primer personaje razonable: de 18 a 25 huesos y de 20 a 26 piezas, sin mallas <span class="ev ev-M" title="Medido sobre archivos oficiales">medido</span>.</li>
+        <li>Lo que se dobla (torso, capa, pelo) lleva malla; manos, bocas y ojos se cambian por otra imagen en un instante.</li>
+        <li>Animaciones cortas: reposo de 1 a 1,7 s, andar 1 s, ataque 0,4 s, golpe recibido 0,33 s <span class="ev ev-M" title="Medido sobre archivos oficiales">medido</span>.</li>
+      </ol>
+      <p class="pm"><b>Fuerte:</b> poca memoria, cambios rápidos, trajes y armas intercambiables.</p>
+      <p class="pm"><b>Flojo:</b> los giros en profundidad. Sin mallas ni cambios de pieza parece una marioneta de papel.</p>
+      <p class="go"><button class="btn small" data-go="esq">Ver juegos con esqueleto 2D</button></p>
+    </article>
+
+    <article class="famc" style="--c:var(--tresd)">
+      <h3>3D convertido a sprites</h3>
+      <p class="sub">Se anima un modelo y se le hacen fotos</p>
+      <figure><svg viewBox="0 0 240 150" data-ill="tresd" role="img" aria-label="Un modelo con volumen es fotografiado y aparece convertido en píxeles en una rejilla"></svg><figcaption>El modelo gira, la cámara dispara y cada disparo es un fotograma de la hoja.</figcaption></figure>
+      <p>El personaje es un modelo 3D con esqueleto. Se anima en 3D y un programa lo dibuja fotograma a fotograma a baja resolución. El juego sigue siendo 2D.</p>
+      <h4>Cómo se construye un personaje</h4>
+      <ol>
+        <li>Modelo sencillo y esqueleto en un programa 3D.</li>
+        <li>Se anima como en 2D: pocas poses clave, y los intermedios los calcula el programa.</li>
+        <li>Se renderiza muy pequeño y sin suavizar bordes; Dead Cells guarda además un mapa de relieve por fotograma para iluminarlo <span class="ev ev-B" title="Fragmento del buscador">fragmento de búsqueda</span>.</li>
+        <li>Ruta gratuita: Mixamo para las animaciones, Blender con cámara sin perspectiva y sombreado plano, y un empaquetador <span class="ev ev-D" title="Conclusión de las notas">deducción</span>.</li>
+      </ol>
+      <p class="pm"><b>Fuerte:</b> retocar un tiempo o añadir una armadura no obliga a redibujar.</p>
+      <p class="pm"><b>Flojo:</b> hay que saber 3D. Con muchos ángulos, los fotogramas guardados se disparan (Hades).</p>
+      <p class="go"><button class="btn small" data-go="tresd">Ver juegos 3D convertidos a sprites</button></p>
+    </article>
+
+    <article class="famc" style="--c:var(--rt)">
+      <h3>3D en tiempo real con aspecto 2D</h3>
+      <p class="sub">No hay fotogramas guardados</p>
+      <figure><svg viewBox="0 0 240 150" data-ill="rt" role="img" aria-label="Una figura de caras planas con contorno grueso cambia de tono según gira la luz"></svg><figcaption>Caras planas, contorno grueso y una luz que se recalcula en cada instante.</figcaption></figure>
+      <p>El juego dibuja el modelo 3D en directo, con sombreado plano, contornos y texturas pintadas para que parezca una ilustración.</p>
+      <h4>Cómo se construye un personaje</h4>
+      <ol>
+        <li>Dibujo 2D de referencia.</li>
+        <li>Modelo 3D con esqueleto; texturas pintadas a mano (Darkest Dungeon II usa los mismos pinceles que el primero <span class="ev ev-B" title="Fragmento del buscador">fragmento de búsqueda</span>).</li>
+        <li>Animación 3D. Rogue Legacy 2 la hace «a saltos», manteniendo cada pose, para que parezca dibujada <span class="ev ev-B" title="Fragmento del buscador">fragmento de búsqueda</span>.</li>
+      </ol>
+      <p class="pm"><b>Fuerte:</b> volumen, luz y efectos ricos; cambiar algo no cuesta nada.</p>
+      <p class="pm"><b>Flojo:</b> exige un motor 3D y saber de sombreadores. No es un camino para Phaser.</p>
+      <p class="go"><button class="btn small" data-go="rt">Ver juegos 3D en tiempo real</button></p>
+    </article>
+
+    <article class="famc" style="--c:var(--cod)">
+      <h3>Por código: procedural, interpolaciones y sombreadores</h3>
+      <p class="sub">El movimiento sale de reglas, no de dibujos</p>
+      <figure><svg viewBox="0 0 240 150" data-ill="cod" role="img" aria-label="Una bola persigue a un objetivo, se pasa de largo y vuelve, seguida por una cola que llega con retraso"></svg><figcaption>Un valor que persigue a otro como un muelle: se pasa, vuelve y arrastra la cola con retraso.</figcaption></figure>
+      <p>Muelles, cadenas, cinemática inversa, interpolaciones (tweens) y sombreadores (shaders). Sirve para todo el personaje (Rain World) o, lo más habitual, como capa encima de cualquier otra técnica.</p>
+      <h4>Cómo se construye un personaje</h4>
+      <ol>
+        <li>Primero el movimiento jugable; la animación se pone encima.</li>
+        <li>Al ocurrir algo se fija un valor (por ejemplo la escala al saltar) y se deja volver solo a su sitio. Así lo hace Celeste <span class="ev ev-L" title="Fuente original leída">leído</span>.</li>
+        <li>Lo que cuelga (pelo, cola) es una cadena de puntos que sigue al cuerpo.</li>
+        <li>En juegos de cartas, una imagen fija más movimiento del motor y efectos.</li>
+      </ol>
+      <p class="pm"><b>Fuerte:</b> casi gratis por personaje y reacciona a lo que pasa de verdad en el juego.</p>
+      <p class="pm"><b>Flojo:</b> vive en el código: cuesta de ajustar y no hay editor visual.</p>
+      <p class="go"><button class="btn small" data-go="cod">Ver juegos animados por código</button></p>
+    </article>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="sec" id="juegos">
+  <h2>2. Los juegos, uno a uno</h2>
+  <p class="lead">Una ficha por cada juego que aparece en las notas. Arriba, lo esencial; debajo, desplegable, cómo se monta un personaje, por qué eligieron esa técnica y los enlaces a los desgloses.</p>
+  <div class="tools">
+    <div class="chips" id="famChips" role="group" aria-label="Filtrar por técnica"></div>
+  </div>
+  <div class="tools">
+    <div class="search"><input type="search" id="gq" placeholder="Buscar juego, estudio, herramienta…" aria-label="Buscar en las fichas de juegos"></div>
+    <button class="btn small" id="openAll" aria-pressed="false">Desplegar todas las fichas</button>
+  </div>
+  <p class="count" id="gcount" aria-live="polite"></p>
+  <div class="games" id="games"></div>
+  <p class="empty" id="gempty" hidden>Ningún juego coincide. Prueba con otra palabra o quita el filtro.</p>
+  <noscript><p class="empty">Esta página necesita JavaScript para mostrar las fichas y la biblioteca.</p></noscript>
+</section>
+
+<!-- 3 -->
+<section class="sec" id="comparativa">
+  <h2>3. Comparativa de técnicas</h2>
+  <p class="lead">Aviso importante: no existe ninguna comparativa publicada con medidas. Nadie da horas ni dinero por animación. Esta tabla es una deducción a partir de los casos de arriba <span class="ev ev-D" title="Conclusión de las notas">deducción</span>; los precios de herramientas sí vienen de las notas <span class="ev ev-B" title="Fragmento del buscador">fragmento de búsqueda</span>.</p>
+  <div class="card tw">
+  <table class="stack">
+    <thead><tr><th>Técnica</th><th>Coste de cada animación nueva</th><th>Rapidez para cambiar algo</th><th>Memoria</th><th>Aspecto</th><th>Coste de herramientas</th><th>Para una persona con SVG por código y Phaser</th></tr></thead>
+    <tbody>
+      <tr><td><span class="dot" style="--c:var(--mano)"></span>Dibujo a mano</td>
+        <td data-l="Coste de cada animación">El más alto: cada fotograma es un dibujo. Cuphead: unos 1.200 para un personaje jugable.</td>
+        <td data-l="Rapidez para cambiar">Lenta: hay que redibujar todos los fotogramas afectados.</td>
+        <td data-l="Memoria">Alta: una imagen grande por fotograma.</td>
+        <td data-l="Aspecto">Dibujo animado. Cualquier pose y cualquier giro.</td>
+        <td data-l="Herramientas">Krita u OpenToonz, gratis. Adobe Animate, de 22,99 a 34,49 USD al mes y en modo mantenimiento.</td>
+        <td data-l="Para tu caso"><span class="fit b">Baja</span><br>Cada fotograma sería otro dibujo escrito en código. Solo compensa en juegos de fotogramas muy pequeños, como las caras.</td></tr>
+      <tr><td><span class="dot" style="--c:var(--pixel)"></span>Píxel</td>
+        <td data-l="Coste de cada animación">Cada fotograma se dibuja, pero a baja resolución es rápido. Se multiplica por las direcciones: 3 dibujadas para 4 direcciones, 5 para 8.</td>
+        <td data-l="Rapidez para cambiar">Lenta: redibujar.</td>
+        <td data-l="Memoria">Baja: imágenes pequeñas. Crece con el número de fotogramas.</td>
+        <td data-l="Aspecto">Retro y nítido, de poses fuertes.</td>
+        <td data-l="Herramientas">Aseprite, 19,99 USD (o compilado por ti, legal para uso propio). Pixelorama, gratis.</td>
+        <td data-l="Para tu caso"><span class="fit m">Media</span><br>Phaser lee las hojas de Aseprite directamente, pero es otro oficio y otro estilo: abandonarías el dibujo por código.</td></tr>
+      <tr><td><span class="dot" style="--c:var(--esq)"></span>Esqueleto 2D con editor (Spine)</td>
+        <td data-l="Coste de cada animación">Bajo: se mueven huesos, no se dibuja nada nuevo.</td>
+        <td data-l="Rapidez para cambiar">Rápida: se cambia la imagen de una pieza o el traje entero. Ojo: el esqueleto queda congelado cuando hay muchas animaciones encima.</td>
+        <td data-l="Memoria">Baja: una imagen por pieza, no por fotograma. El cálculo lo paga el procesador.</td>
+        <td data-l="Aspecto">Suave e interpolado. Flojo en giros en profundidad.</td>
+        <td data-l="Herramientas">Spine Essential, unos 69 USD (sin mallas ni restricciones); Professional, unos 369 USD. Hace falta licencia para publicar con su código. Alternativas gratis, dudosas.</td>
+        <td data-l="Para tu caso"><span class="fit b">Baja</span><br>Exige editor de pago y arte en PNG hecho fuera del código. Solo compensa si alguien anima con el editor.</td></tr>
+      <tr><td><span class="dot" style="--c:var(--esq)"></span>Recortable hecho por código (contenedores e interpolaciones)</td>
+        <td data-l="Coste de cada animación">Bajo, pero se escribe a mano en código.</td>
+        <td data-l="Rapidez para cambiar">Rápida: se cambian números. Sin editor visual.</td>
+        <td data-l="Memoria">Baja: de 4 a 6 piezas por personaje.</td>
+        <td data-l="Aspecto">Marioneta simple. Sin deformación de malla ni mezcla automática entre animaciones.</td>
+        <td data-l="Herramientas">Ninguno. Sin dependencias ni licencias.</td>
+        <td data-l="Para tu caso"><span class="fit a">Alta</span><br>Es la vía natural para personajes simples por piezas, y la que mejor encaja con arte generado por código.</td></tr>
+      <tr><td><span class="dot" style="--c:var(--tresd)"></span>3D convertido a sprites</td>
+        <td data-l="Coste de cada animación">Bajo cuando ya existen el modelo y su esqueleto.</td>
+        <td data-l="Rapidez para cambiar">Rápida: se edita en 3D y se vuelve a renderizar.</td>
+        <td data-l="Memoria">Moderada en vista lateral (Dead Cells). Muy alta con muchos ángulos: Hades publicó 942.489 fotogramas.</td>
+        <td data-l="Aspecto">Volumen coherente. En píxel puede parpadear entre fotogramas.</td>
+        <td data-l="Herramientas">Blender y Mixamo, gratis.</td>
+        <td data-l="Para tu caso"><span class="fit b">Baja</span><br>Solo compensa si ya sabes modelar y animar en 3D, y cuando hay muchas animaciones o direcciones.</td></tr>
+      <tr><td><span class="dot" style="--c:var(--rt)"></span>3D en tiempo real</td>
+        <td data-l="Coste de cada animación">Bajo cuando ya existen el modelo y su esqueleto.</td>
+        <td data-l="Rapidez para cambiar">La más rápida: no hay que volver a renderizar.</td>
+        <td data-l="Memoria">No guarda fotogramas.</td>
+        <td data-l="Aspecto">Volumen, luz y efectos ricos.</td>
+        <td data-l="Herramientas">Un motor 3D. <span class="nodata">Precios: sin dato fiable.</span></td>
+        <td data-l="Para tu caso"><span class="fit b">No</span><br>Phaser es un motor 2D, y sus objetos de malla desaparecen en Phaser 4.</td></tr>
+      <tr><td><span class="dot" style="--c:var(--cod)"></span>Imagen fija con interpolaciones y sombreadores</td>
+        <td data-l="Coste de cada animación">Casi cero por personaje: se programa una vez y vale para todos.</td>
+        <td data-l="Rapidez para cambiar">Inmediata: una imagen y unos números.</td>
+        <td data-l="Memoria">Mínima.</td>
+        <td data-l="Aspecto">La vida está en la interfaz y en los efectos, no en el personaje.</td>
+        <td data-l="Herramientas">Ninguno.</td>
+        <td data-l="Para tu caso"><span class="fit a">Alta</span><br>La familia más barata. Balatro y Vampire Survivors demuestran que no limita el éxito.</td></tr>
+      <tr><td><span class="dot" style="--c:var(--cod)"></span>Procedural (muelles, cadenas, cinemática inversa)</td>
+        <td data-l="Coste de cada animación">Se paga en programación, una vez por tipo de movimiento.</td>
+        <td data-l="Rapidez para cambiar">Rápida: se ajustan parámetros.</td>
+        <td data-l="Memoria">Mínima.</td>
+        <td data-l="Aspecto">Orgánico: reacciona a la velocidad y a los golpes reales.</td>
+        <td data-l="Herramientas">Ninguno.</td>
+        <td data-l="Para tu caso"><span class="fit a">Alta</span> como capa extra (rebote, arrastre, mirada).<br><span class="fit m">Media</span> como técnica única: es trabajo de experto.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">Lo único medido que hay: un atlas de 4096 × 4096 sin comprimir ocupa unos 67 MB de memoria gráfica, y ese tamaño es el techo seguro en web y móvil <span class="ev ev-B" title="Fragmento del buscador">fragmento de búsqueda</span>; un personaje de ejemplo de Spine usa 26 imágenes para 8 animaciones <span class="ev ev-M" title="Medido sobre archivos oficiales">medido</span>; un usuario contó unos 40 MB de archivos de Spine ocupando alrededor de 1 GB en un iPhone, una sola anécdota <span class="ev ev-C" title="Comunidad">comunidad</span>.</p>
+</section>
+
+<!-- 4 -->
+<section class="sec" id="recomendacion">
+  <h2>4. Qué te recomiendo para tu caso</h2>
+  <p class="lead">Una persona sola, que dibuja sus personajes con código como SVG y programa en Phaser 3 con TypeScript. Sin rodeos.</p>
+  <div class="verdict">
+    <p style="margin:0"><b>Ya estás en la técnica correcta.</b> Un personaje montado por piezas (cuerpo, cara, complementos), movido con interpolaciones y un muelle, es un recortable hecho por código más una capa procedural. Es el mismo reparto que usan Slay the Spire o Darkest Dungeon (poca animación de personaje y mucho movimiento hecho por el motor), sin editor, sin licencias y sin archivos de arte. No cambies de técnica: sube el nivel de la que tienes. <span class="ev ev-D" title="Conclusión de las notas">deducción</span></p>
+  </div>
+  <div class="reco">
+    <div class="card si">
+      <h3>Qué hacer</h3>
+      <ul>
+        <li><b>Un esqueleto propio en datos.</b> Un archivo por animación con pistas del tipo «pieza, propiedad, instante, valor, curva», traducido a la línea de tiempo de Phaser (<code>this.add.timeline</code>). Es gratis, determinista y se puede probar con tests <span class="ev ev-D" title="Conclusión de las notas">deducción</span>.</li>
+        <li><b>Articulaciones con contenedores.</b> Un contenedor siempre gira sobre su punto (0,0): pon el contenedor en la articulación y la imagen dentro, desplazada <span class="ev ev-L" title="Fuente original leída">leído</span>. No los anides más de lo necesario: el propio Phaser avisa de que cada nivel encarece a todos los hijos <span class="ev ev-L" title="Fuente original leída">leído</span>.</li>
+        <li><b>Caras por fotogramas.</b> Varias texturas (parpadeo, mirar, masticar) registradas como animación: Phaser admite una textura distinta por fotograma <span class="ev ev-L" title="Fuente original leída">leído</span>.</li>
+        <li><b>Aplastar y estirar como Celeste.</b> Al saltar, escala 0,6 de ancho por 1,4 de alto; al caer, hasta 1,6 por 0,4 según la velocidad; y vuelta a 1 a razón de 1,75 por segundo. Escalando desde los pies <span class="ev ev-L" title="Fuente original leída">leído</span>.</li>
+        <li><b>Muelles con paso fijo.</b> Phaser usa paso variable con el tiempo suavizado; un muelle escrito sobre ese tiempo se comporta distinto a 60 y a 120 Hz. Usa subpasos fijos con acumulador o la solución exacta de Holden <span class="ev ev-L" title="Fuente original leída">leído</span>.</li>
+        <li><b>La lógica manda.</b> Que la simulación decida cuándo hay daño y la animación se limite a seguirla, como el «fotograma de golpe» de Dead Cells <span class="ev ev-C" title="Comunidad">comunidad</span>. Si una animación se corta, Phaser no avisa de que «terminó»: nada importante debe esperar a ese aviso <span class="ev ev-L" title="Fuente original leída">leído</span>.</li>
+        <li><b>El jugo, por código.</b> Destello blanco, sacudida, pausa de golpe, partículas y número de daño. Reserva la pausa para los golpes importantes; como referencia, un tutorial de terceros habla de 60 a 120 ms <span class="ev ev-B" title="Fragmento del buscador">fragmento de búsqueda</span>.</li>
+        <li><b>Hornea el SVG una sola vez,</b> al arrancar, al tamaño máximo en pantalla multiplicado por la densidad de la pantalla (con tope de 2), y mete todas las piezas de un personaje en una misma textura <span class="ev ev-D" title="Conclusión de las notas">deducción</span>.</li>
+        <li><b>Si haces un juego de héroes o de cartas:</b> un reposo, una pose de ataque y una pose de daño por personaje; todo lo demás lo hace el motor. Monster Train sale adelante con tres animaciones por unidad <span class="ev ev-L" title="Fuente original leída">leído</span>.</li>
+        <li><b>Si haces un juego de acción:</b> nada de anticipación en las acciones del jugador (se nota como retraso) y anticipación larga y clara en los enemigos (es el aviso). Gasta los fotogramas después del golpe <span class="ev ev-L" title="Fuente original leída">leído</span>.</li>
+      </ul>
+    </div>
+    <div class="card no">
+      <h3>Qué no hacer</h3>
+      <ul>
+        <li><b>No compres Spine para este proyecto.</b> Essential cuesta unos 69 USD y no trae mallas ni ninguna restricción (ni cinemática inversa ni física); lo que lo hace especial está en Professional, unos 369 USD <span class="ev ev-B" title="Fragmento del buscador">fragmento de búsqueda</span>. Necesitas licencia para publicar un juego que lleve su código <span class="ev ev-L" title="Fuente original leída">leído</span>. Y trabaja con imágenes PNG hechas fuera: no encaja con dibujar por código <span class="ev ev-D" title="Conclusión de las notas">deducción</span>.</li>
+        <li><b>Si algún día lo usas,</b> el paquete correcto para Phaser 3.60 a 3.90 es <code>@esotericsoftware/spine-phaser-v3</code>, con la versión fijada y la misma numeración mayor y menor que el editor. Trampa: el nombre antiguo sin sufijo instala una versión 4.1 <span class="ev ev-L" title="Fuente original leída">leído</span>.</li>
+        <li><b>No apuestes por DragonBones.</b> Los paquetes para Phaser son de 2022 o están vacíos, y dependen de Phaser 3.19 <span class="ev ev-L" title="Fuente original leída">leído</span>. El editor de escritorio solo aparece en copias de terceros, y la herramienta se ha renombrado a LoongBones según foros <span class="ev ev-C" title="Comunidad">comunidad</span>. Nadie ha comprobado que funcione con el Phaser actual.</li>
+        <li><b>Rive, solo como curiosidad.</b> El plan gratuito exporta con pantalla de marca <span class="ev ev-B" title="Fragmento del buscador">fragmento de búsqueda</span> y no hay integración con Phaser: habría que pintar en un lienzo aparte y subirlo a la tarjeta gráfica en cada fotograma. Aguanta de 1 a 5 personajes, no decenas, y no obedece a la pausa de golpe de Phaser <span class="ev ev-D" title="Conclusión de las notas">deducción</span>.</li>
+        <li><b>No montes una cadena 3D.</b> Para un personaje con 4 a 6 animaciones cortas, hacerlo a mano es más rápido y tiene más carácter <span class="ev ev-D" title="Conclusión de las notas">deducción</span>.</li>
+        <li><b>No dibujes más direcciones de las imprescindibles.</b> De frente o de lado con volteo es una sola. Cuatro direcciones son tres juegos de dibujos; ocho, cinco <span class="ev ev-B" title="Fragmento del buscador">fragmento de búsqueda</span>.</li>
+        <li><b>No te apoyes en lo que Phaser 4 elimina:</b> <code>Mesh</code>, <code>Plane</code>, <code>setTintFill</code> y los efectos <code>preFX</code> y <code>postFX</code> tal como son hoy <span class="ev ev-L" title="Fuente original leída">leído</span>.</li>
+        <li><b>No confundas <code>addMix</code> con una mezcla:</b> es una espera entre dos animaciones, no un fundido <span class="ev ev-S" title="Sin verificar">no verificado</span>.</li>
+        <li><b>No pongas brillos por sombreador en todos los sprites.</b> Cada objeto con efecto se pinta aparte y rompe el lote; en móvil, solo para momentos puntuales <span class="ev ev-D" title="Conclusión de las notas">deducción</span>.</li>
+        <li><b>No fíes a la IA la animación.</b> Sirve para bocetos y variaciones; no hay evaluaciones independientes de animaciones coherentes sin retoque <span class="ev ev-B" title="Fragmento del buscador">fragmento de búsqueda</span>.</li>
+      </ul>
+    </div>
+
+    <div class="card full">
+      <h3>Phaser 3.90 o Phaser 4</h3>
+      <p>Phaser 3.90 salió el 23 de mayo de 2025 y no ha habido ninguna versión 3 posterior. Phaser 4 es estable desde el 10 de abril de 2026 y la 4.2.1 es lo que instala hoy <code>npm i phaser</code> si no indicas versión. Un proyecto con <code>"phaser": "^3.90.0"</code> se queda en la 3 <span class="ev ev-L" title="Fuente original leída">leído</span>.</p>
+      <p>No hay prisa por migrar. El código de personajes hecho con sprites, contenedores, interpolaciones, líneas de tiempo, partículas y cámara debería pasar casi sin cambios <span class="ev ev-D" title="Conclusión de las notas">deducción</span>. Lo que sí cambia:</p>
+      <div class="tw">
+      <table class="stack">
+        <thead><tr><th>Si hoy usas</th><th>En Phaser 4</th><th>Qué hacer ya</th></tr></thead>
+        <tbody>
+          <tr><td><code>setTintFill</code> (el destello blanco)</td><td data-l="En Phaser 4">Eliminado. Se sustituye por <code>setTint(color).setTintMode(Phaser.TintModes.FILL)</code>.</td><td data-l="Qué hacer ya">Envuelve el destello en una función tuya: un solo sitio que cambiar.</td></tr>
+          <tr><td><code>preFX</code> y <code>postFX</code></td><td data-l="En Phaser 4">Unificados con las máscaras en un sistema nuevo llamado Filters.</td><td data-l="Qué hacer ya">Úsalos poco. Para un halo, genera una segunda textura de silueta al hornear el SVG y ponla detrás.</td></tr>
+          <tr><td><code>Mesh</code> y <code>Plane</code></td><td data-l="En Phaser 4">Eliminados. <code>Rope</code> no figura entre los eliminados.</td><td data-l="Qué hacer ya">No empieces nada nuevo con ellos.</td></tr>
+          <tr><td><code>RenderTexture</code> y <code>DynamicTexture</code></td><td data-l="En Phaser 4">Hay que llamar a <code>render()</code> para que dibujen.</td><td data-l="Qué hacer ya">Concentra el horneado en una sola función.</td></tr>
+          <tr><td>Spine con el plugin incluido en Phaser</td><td data-l="En Phaser 4">Ya no se actualiza. Se recomienda el oficial de Esoteric (<code>spine-phaser-v4</code>, que pide Phaser 4.2.1 o superior).</td><td data-l="Qué hacer ya">Nada, si no usas Spine.</td></tr>
+          <tr><td>Muchísimos sprites a la vez</td><td data-l="En Phaser 4">Nuevo objeto <code>SpriteGPULayer</code>, pensado para cantidades muy grandes.</td><td data-l="Qué hacer ya">En la 3: una misma textura para todos y reciclar objetos con grupos.</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p class="note">Detalle útil de la 3.90: por fin respeta la duración propia de cada fotograma, lo que permite sostener el fotograma de impacto más tiempo que los demás <span class="ev ev-L" title="Fuente original leída">leído</span>. Y un aviso para la pausa de golpe: Phaser reparte el tiempo en varios relojes (animaciones, interpolaciones, reloj de escena, física, partículas) y hay que parar cada uno; el de la física va al revés (2 significa mitad de velocidad) <span class="ev ev-L" title="Fuente original leída">leído</span>.</p>
+    </div>
+
+    <div class="card full">
+      <h3>Qué copiar de cada juego</h3>
+      <div class="tw">
+      <table class="stack">
+        <thead><tr><th>De</th><th>La idea</th><th>Cómo se traduce a tu caso</th></tr></thead>
+        <tbody>
+          <tr><td>Celeste</td><td data-l="La idea">La deformación no se dibuja: se fija una escala en el instante del salto y vuelve sola.</td><td data-l="En tu caso">Un valor de escala por personaje que cada evento empuja y un muelle devuelve a 1.</td></tr>
+          <tr><td>Dead Cells</td><td data-l="La idea">Pocas poses clave con buen ritmo; los efectos ponen la velocidad y el impacto.</td><td data-l="En tu caso">Tres poses por ataque y una buena estela antes que diez poses sin efectos.</td></tr>
+          <tr><td>Nuclear Throne</td><td data-l="La idea">Cuatro animaciones de cuerpo: reposo, andar, daño y muerte. El ataque lo hace el arma.</td><td data-l="En tu caso">El arma o la herramienta como pieza aparte que gira por código.</td></tr>
+          <tr><td>Darkest Dungeon</td><td data-l="La idea">Una pose fija por habilidad, con los efectos en una capa aparte.</td><td data-l="En tu caso">Una variante del SVG por habilidad y el motor hace la embestida y la vuelta.</td></tr>
+          <tr><td>The Binding of Isaac: Rebirth</td><td data-l="La idea">Los trajes son capas que se apilan sobre el personaje y siguen sus animaciones.</td><td data-l="En tu caso">Complementos como piezas extra del mismo montaje.</td></tr>
+          <tr><td>Klei</td><td data-l="La idea">La animación va por un lado y el arte intercambiable por otro.</td><td data-l="En tu caso">Mismas animaciones para todos los personajes; cambia solo el dibujo de las piezas.</td></tr>
+          <tr><td>Rogue Legacy 2</td><td data-l="La idea">Mantener cada pose en vez de interpolar da aspecto de dibujo hecho a mano.</td><td data-l="En tu caso">Phaser tiene una curva a saltos, <code>Stepped</code>, para probarlo.</td></tr>
+          <tr><td>Cult of the Lamb</td><td data-l="La idea">Con unas 300 animaciones encima, el esqueleto ya no se pudo rehacer.</td><td data-l="En tu caso">Decide los nombres y la jerarquía de las piezas antes de animar en cantidad.</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="sec" id="biblioteca">
+  <h2>5. Biblioteca de recursos</h2>
+  <p class="lead">Todo lo que aparece en las notas: tutoriales, charlas, artículos, código, herramientas y arte con licencia. Cada entrada dice qué es, para qué nivel y cuánto cuesta. El nivel es criterio editorial de esta página; los precios se comprobaron el 5 de diciembre de 2026 a través del buscador, no en las tiendas.</p>
+  <div class="tops" id="tops"></div>
+  <div class="tools">
+    <div class="search"><input type="search" id="rq" placeholder="Buscar recurso, autor, tema…" aria-label="Buscar en la biblioteca"></div>
+    <div class="chips" id="lvChips" role="group" aria-label="Filtrar por nivel"></div>
+    <label class="chk"><input type="checkbox" id="onlyFree"> Solo gratis</label>
+  </div>
+  <div class="chips" id="grpNav" style="margin-bottom:6px" aria-label="Ir a un grupo"></div>
+  <p class="count" id="rcount" aria-live="polite"></p>
+  <div id="lib"></div>
+  <p class="empty" id="rempty" hidden>Ningún recurso coincide con esos filtros.</p>
+</section>
+
+<!-- 6 -->
+<section class="sec" id="limites">
+  <h2>6. Límites de esta investigación</h2>
+  <p class="lead">Las herramientas con las que se hizo la investigación no pudieron abrir la mayoría de las webs. Conviene saberlo antes de citar nada de aquí.</p>
+  <div class="limits">
+    <div class="card">
+      <h3>Qué se pudo leer y qué no</h3>
+      <ul>
+        <li><b>Leído de verdad:</b> GitHub, el registro de paquetes npm y sus archivos. De ahí salen el código de Celeste, los tutoriales de Pedro Medeiros, los personajes de ejemplo de Spine, los tipos y registros de cambios de Phaser 3.90 y 4, la documentación de Aseprite y de Godot, y las transcripciones de los vídeos de Masahiro Sakurai (copia en GitHub de los subtítulos oficiales).</li>
+        <li><b>Bloqueado:</b> las webs de Esoteric (Spine), Unity, Game Developer, GDC Vault, 80.lv, Steam, Inverse, MCV, Game Informer, Wikipedia, Phaser, Aseprite, Rive, Live2D, CodeAndWeb, YouTube y casi todas las demás.</li>
+        <li><b>Consecuencia:</b> muchas cifras y casi todas las citas de estudios proceden del resumen del buscador, no de la página. Llevan la etiqueta <span class="ev ev-B" title="Fragmento del buscador">fragmento de búsqueda</span>. Probablemente son correctas, pero hay que comprobarlas antes de repetirlas como cita literal.</li>
+        <li>El cupo de búsquedas se agotó en varios temas. Quedaron sin cubrir, entre otros: Brotato, Wizard of Legend, los trajes (skins) de Spine, los sombreadores de estela y charlas de animación 2D de 2024 a 2026.</li>
+        <li>Ningún precio se comprobó en la tienda del fabricante.</li>
+        <li>No se vio ningún vídeo: de las charlas solo constan el título, el autor y lo que cuentan los resúmenes.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Las afirmaciones más débiles</h3>
+      <ul>
+        <li><b>Juegos de héroes para móvil</b> (Top Heroes, Archero, Survivor.io, AFK Arena, Soul Knight): no se encontró ninguna fuente sobre cómo están animados. Su ficha lo dice.</li>
+        <li><b>Hades II en 3D en tiempo real:</b> solo lo dicen fuentes secundarias; no hay declaración del estudio.</li>
+        <li><b>Los 942.489 fotogramas de Hades:</b> una nota los atribuye a la directora de arte en MCV; otra advierte que solo los vio en una fuente secundaria.</li>
+        <li><b>Cuphead:</b> unos 50.000 fotogramas según una fuente y más de 120.000 según otra, sin reconciliar.</li>
+        <li><b>Enter the Gungeon:</b> los «más de 200.000 sprites» los dice el entrevistador, y el tamaño de 22 × 28 píxeles sale de un mensaje de foro.</li>
+        <li><b>Dead Cells:</b> los «8 a 12 fotogramas por ataque» son de un blog sin fuente; los «unos 50 píxeles de alto», de un resumen.</li>
+        <li><b>Overgrowth:</b> los «13 fotogramas clave en total» salen de un foro, no de la charla.</li>
+        <li><b>Cult of the Lamb con Spine:</b> consta por el escaparate de Spine vía buscador; la entrevista habla de «software de animación» sin nombrarlo.</li>
+        <li><b>Darkest Dungeon:</b> la cita sobre Spine se atribuye a una de dos entrevistas sin confirmar cuál; el estilo de «pocas poses y golpe de cámara» no tiene fuente.</li>
+        <li><b>Slay the Spire:</b> que los personajes «se deslizan hacia el enemigo» se atribuye a PC Gamer sin localizar el artículo.</li>
+        <li><b>Hollow Knight:</b> las cifras de invulnerabilidad se contradicen entre wikis, y que el diseño sea simple «para animar fácil» no tiene fuente primaria.</li>
+        <li><b>Celeste:</b> el margen para saltar tras dejar el suelo es de 5 fotogramas según unos y de 0,1 s (unos 6) según otros.</li>
+        <li><b>Pausa de golpe de Vlambeer:</b> los resúmenes dan desde 20 ms hasta 200 ms.</li>
+        <li><b>Precios:</b> Spine aparece a 69, 99, 369 y 379 USD según la fuente y la fecha; Rive tiene dos juegos de precios; Pyxel Edit, 9 o 39 USD.</li>
+        <li><b>LoongBones y Spriter 2:</b> estado real desconocido.</li>
+        <li><b>La tabla comparativa</b> y las duraciones orientativas son deducciones y reglas del oficio, no medidas.</li>
+        <li><b>Valores por defecto de Phaser</b> citados de memoria (sacudida, destello, tamaño de lote) y la fecha de Spine 4.3 (7 de julio de 2026): sin confirmar.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>Página de estudio. Las ilustraciones animadas son originales y no reproducen arte de ningún juego. Los nombres de juegos y herramientas pertenecen a sus dueños. Datos recogidos el 5 de diciembre de 2026.</footer>
+</div>
+
+<script>
+const ND='<span class="nodata">Sin dato fiable.</span>';
+const GAMES=[
+{n:'Dead Cells',est:'Motion Twin · arte de Thomas Vasseur',fam:['tresd'],ev:'B',
+tec:`Modelos 3D con esqueleto, animados y «fotografiados» a sprites muy pequeños sin suavizar bordes. Cada fotograma se guarda con su mapa de relieve (normales) para iluminarlo con un sombreado plano sencillo [B]. Algunas animaciones simples sí están hechas a mano [B].`,
+herr:`3ds Max para modelo, esqueleto y animación; exportación a FBX; un programa propio de render, que los aficionados a los mods documentan como «FBX Cruncher» [B].`,
+cif:`Un único artista durante el primer año, con poca experiencia en píxel [B]. Personajes de unos 50 píxeles de alto [B]. Fotogramas por animación, resolución de render y tiempo ahorrado: sin dato fiable. Un blog de terceros habla de 8 a 12 fotogramas por ataque [S].`,
+pasos:[`Modelo básico y esqueleto en 3ds Max; se exporta a FBX.`,`Se anima como en 2D: pocas poses clave y el tiempo ajustado con el menor número de fotogramas posible.`,`Solo cuando la animación convence se añaden intermedios, antes o después de las claves.`,`El programa propio dibuja la malla a tamaño diminuto, sin suavizado, y saca también el mapa de relieve.`,`En el juego, un sombreado plano da el volumen; las estelas y partículas ponen la velocidad y el impacto.`],
+por:`Un artista, un plazo y muchas correcciones. Cambiar el ritmo de un martillazo es mover claves y volver a renderizar, no redibujar; la animación de un personaje sirve para otro, y añadir una armadura es fácil [B]. Lo distintivo: ataques «pose a pose» y efectos que cargan con la sensación de golpe, con trucos tomados de los juegos de lucha (partículas, fotogramas de parada, ralentizaciones) [B]. Contrapartida que el propio artista admite: los píxeles «parpadean» entre fotogramas y no dieron con el arreglo [B]. Los enemigos tienen un «fotograma de golpe» separado de la animación [C].`,
+llevas:`Primero las poses clave con buen ritmo y pocos fotogramas; intermedios y efectos, después. Y que la lógica decida el instante del daño. La vía 3D solo compensa si ya sabes modelar [D].`,
+links:[['Art Design Deep Dive: el pipeline 3D de Dead Cells (Game Developer)','https://www.gamedeveloper.com/production/art-design-deep-dive-using-a-3d-pipeline-for-2d-animation-in-i-dead-cells-i-'],['Copia del mismo artículo','https://www.jikguard.com/news/art-design-deep-dive-using-a-3d-pipeline-for-2d-animation-in-dead-cells'],['Resumen en Game Anim','https://www.gameanim.com/2018/01/31/dead-cells-3d-pipeline-2d-animation/'],['Caso de estudio con imágenes (80.lv)','https://80.lv/articles/case-study-dead-cells-character-art-pipeline'],['Entrevista a los desarrolladores (80.lv)','https://80.lv/articles/interview-with-the-developers-of-dead-cells'],['Vasseur en el foro de Steam: «Pixel integrity?»','https://steamcommunity.com/app/588650/discussions/0/1291817208492158139/'],['Cómo se diseñó cada una de las 50 armas','https://www.gamedeveloper.com/design/designing-each-of-the-50-weapons-in-i-dead-cells-i-to-feel-distinctive'],['Los trucos ocultos que lo hacen justo (80.lv)','https://80.lv/articles/dead-cells-hidden-tricks-that-make-the-game-feel-fair'],['Wiki: mecánicas y fotograma de golpe','https://deadcells.wiki.gg/wiki/Mechanics']]},
+
+{n:'Hades',est:'Supergiant Games · dirección de arte de Jen Zee',fam:['tresd'],ev:'B',
+tec:`Los personajes se modelan y animan en 3D durante el desarrollo y se convierten en miles de fotogramas 2D vistos desde muchos ángulos. El motor es 2D y los escenarios están pintados a mano [B].`,
+herr:`Programas concretos: sin dato fiable. La captura de movimiento sirvió de base a buena parte de la animación [B].`,
+cif:`942.489 fotogramas de personajes y enemigos, 32.494 de efectos, 1.400 texturas de escenario y 68 modelos [B]. Casi todos los personajes secundarios parten de uno de dos modelos base [B]. Número de ángulos, fotogramas por segundo y resolución: sin dato fiable.`,
+pasos:[`Concepto y retrato en 2D.`,`Modelado, texturas y esqueleto en 3D imitando el dibujo; los secundarios se deforman a partir de dos modelos base.`,`Animación, apoyada en captura de movimiento.`,`Render de cada animación desde muchos ángulos: de ahí salen los fotogramas.`,`En el juego, sprites sobre fondos pintados, con efectos que son animaciones 2D.`],
+por:`Vista isométrica con muchos ángulos: a mano es impracticable, y desde 3D cada animación se multiplica por los ángulos sin dibujar nada. El precio pasa a ser la memoria, no las horas de dibujo [D]. El estilo de tinta se eligió en parte porque se producía más rápido que el pictórico [B]. Detalle de diseño: el impulso (dash) solo es invulnerable unos fotogramas en mitad del movimiento [B], y atacar a mitad anula el resto [C].`,
+llevas:`Casi un millón de fotogramas no es un objetivo para una persona. Lo aprovechable: tratar «duración de la animación», «duración de la inmunidad» y «distancia» como tres números separados.`,
+links:[['Behind the art of Hades (MCV/Develop)','https://mcvuk.com/business-news/behind-the-art-of-hades-we-value-artistic-integrity-and-excellence-in-artistic-craft-at-supergiant-however-were-first-and-foremost-a-game-design-lead-team/'],['Respuesta del estudio en Steam sobre el 3D','https://steamcommunity.com/app/1145360/discussions/0/1738883810796606862'],['Cómo se modelan y montan los personajes (Game Developer)','https://gamedeveloper.com/art/learn-how-supergiant-brought-i-hades-i-hand-painted-characters-to-life'],['Modelos de Paige Carter (ArtStation)','https://www.artstation.com/artwork/aYJLYz'],['Los efectos de Hades por dentro (80.lv)','https://80.lv/articles/a-behind-the-scenes-look-at-the-effects-in-hades'],['Análisis: un inframundo que responde','https://medium.com/@Nat.Rowley/how-hades-creates-a-responsive-underworld-915715a7c2a']]},
+
+{n:'Hades II',est:'Supergiant Games · versión 1.0 el 25 de septiembre de 2025',fam:['rt'],ev:'S',
+tec:`Según fuentes secundarias, pasa de fotogramas prerrenderizados a modelos 3D dibujados en tiempo real [B]. No se recuperó ninguna declaración del propio estudio: tómalo con cautela [S].`,
+herr:ND,cif:ND,pasos:[],
+por:`El motivo del cambio no consta. Lo que sí hay son críticas de legibilidad: jugadores que dicen que «nunca es obvio, mirando la animación del enemigo, el radio de su ataque» [C], y prensa que avisa de que exige fijarse más en los avisos de los enemigos que el primero [B].`,
+llevas:`Más espectáculo no compensa perder legibilidad: el alcance y el momento del golpe tienen que leerse en la animación.`,
+links:[['Fecha de salida (blog de Supergiant)','https://www.supergiantgames.com/blog/hades2-coming-sep25/'],['Vídeo: The Art of Hades II con Jen Zee','https://www.youtube.com/watch?v=4r9vkQ7i3Fg'],['Entrevista en vídeo de Game Informer','https://gameinformer.com/exclusive-video/2024/07/05/supergiant-games-art-director-jen-zee-on-the-making-of-hades-ii'],['Creative Bloq sobre su arte','https://www.creativebloq.com/art/digital-art/hades-ii-artwork'],['Artículo secundario sobre el cambio de técnica','https://www.hyperlific.com/articles/jen-zees-2d-defiance-and-the-hand-that-paints-hades-ii/'],['Crítica: «Hades II Has a Legibility Problem»','https://nex-3.com/blog/hades-ii-has-a-legibility-problem/']]},
+
+{n:'Slay the Spire',est:'Mega Crit · 2019',fam:['esq'],ev:'L',
+tec:`Esqueleto 2D hecho con Spine. Personajes de frente, en una sola dirección [L]. Lo sabemos por la guía de la comunidad de mods, no por el estudio.`,
+herr:`Spine. Quien hace mods usa DragonBones exportando en formato Spine como sustituto gratuito [L].`,
+cif:`Las animaciones corren a 30 fotogramas por segundo; el código de los mods fija una animación llamada «idle» (reposo) [L]. Número de piezas y huesos: sin dato fiable.`,
+pasos:[`El personaje se trocea en texturas separadas para poder mover cada parte.`,`El origen del dibujo se pone en el «suelo»: los pies en el punto (0,0).`,`Se anima a 30 fotogramas por segundo (DragonBones viene a 24: hay que cambiarlo).`,`Curvas simples: el motor del juego no respeta las curvas de varios puntos y las pasa a lineales.`,`En combate, el resto lo hace el motor: el personaje se desliza hacia el enemigo y la pantalla se sacude [B].`],
+por:`Combate de cartas por turnos: cada personaje necesita muy pocas animaciones. Una ilustración de calidad y unos bucles cortos es justo donde un esqueleto sale a cuenta [D].`,
+llevas:`El mínimo para un luchador visto de frente: un reposo, una pose de ataque y una de daño. Lo demás, con interpolaciones [D].`,
+links:[['Guía de animaciones de la comunidad de mods (BaseMod)','https://github.com/daviscook477/BaseMod/wiki/Custom-Character-Animations'],['PC Gamer, al anunciarse la segunda parte','https://pcgamer.com/games/card-games/slay-the-spire-2-announced']]},
+
+{n:'Slay the Spire 2',est:'Mega Crit · acceso anticipado desde el 5 de marzo de 2026',fam:['esq'],ev:'C',
+tec:`Esqueleto 2D con Spine, ahora sobre el motor Godot tras dejar Unity [B]. Consta por las herramientas de mods: cargan archivos de atlas y de esqueleto de Spine con el nombre de cada personaje [C].`,
+herr:`Spine y Godot [B].`,
+cif:`Una herramienta de mods dice exportar «más de 136 esqueletos» del juego [C]. Fecha de la versión 1.0: sin dato fiable.`,
+pasos:[],
+por:`No hay declaración del estudio sobre la animación. El boletín de julio de 2026 incluye el recorrido de un animador por la animación de un jefe [B].`,
+llevas:`Cambiaron de motor y conservaron la técnica: los datos de un esqueleto no atan a un motor concreto [D].`,
+links:[['Herramienta de mods (Nexus Mods)','https://www.nexusmods.com/slaythespire2/mods/505'],['El cambio a Godot (80.lv)','https://80.lv/articles/slay-the-spire-2-is-sticking-with-godot-leaving-unity-behind/'],['Ficha en el escaparate de Godot','https://godotengine.org/showcase/slay-the-spire-2/'],['Boletín con el recorrido del animador','https://op.gg/fi/slay-the-spire2/news/https%3A%2F%2Fstore.steampowered.com%2Fnews%2Fapp%2F2868840%2Fview%2F674000199448790400']]},
+
+{n:'Darkest Dungeon',est:'Red Hook Studios · 2016',fam:['esq'],ev:'B',
+tec:`Dibujo en Photoshop y animación con Spine; su director creativo lo llamó «una de las mejores decisiones que hemos tomado» [B]. Los ataques no se animan: son poses fijas, con los efectos en una carpeta aparte [B].`,
+herr:`Photoshop y Spine (una versión antigua: los mods hablan de la 2.1.27) [C].`,
+cif:`Tres grupos de animación por héroe (reposo, andar y combate) más los ataques, que se hacen desde cero [C]. Cada movimiento tiene sus propios archivos de atlas, imagen y esqueleto [C]. Piezas y huesos: sin dato fiable.`,
+pasos:[`Dibujo en Photoshop, con una imagen PNG por cada parte del cuerpo.`,`Montaje del esqueleto en Spine; sale un archivo de esqueleto, un atlas y una hoja.`,`Se animan reposo, andar y postura de combate.`,`Cada habilidad tiene su propia pose fija, dibujada aparte.`,`Los efectos de la habilidad van en otra capa, y el motor pone el resto.`],
+por:`Con una pose por habilidad en vez de una animación, cada héroe y cada monstruo salen baratos y cada golpe queda como una viñeta. Los aficionados crean héroes nuevos pegando arte nuevo a un esqueleto existente [C]. El estilo de «pocas poses fuertes y golpe de cámara» se describe mucho, pero no hay fuente que citar.`,
+llevas:`Una imagen fija por habilidad, movimiento del motor y efectos en capa aparte: así se hacen muchos personajes con pocas manos.`,
+links:[['Road to the IGF: Darkest Dungeon (Game Developer)','https://www.gamedeveloper.com/audio/road-to-the-igf-red-hook-studios-i-darkest-dungeon-i-'],['Red Hook habla de la creación del juego (80.lv)','https://80.lv/articles/red-hook-studios-talks-about-the-creation-of-darkest-dungeon'],['Guía oficial de mods (Steam)','https://steamcommunity.com/sharedfiles/filedetails/?id=819597757'],['Taller de mods: cómo usan Spine','https://steamcommunity.com/groups/dd-workshop/discussions/0/135511757698227150'],['Taller de mods: reposo, andar y combate','https://steamcommunity.com/groups/dd-workshop/discussions/0/135514800409348324/']]},
+
+{n:'Darkest Dungeon II',est:'Red Hook Studios · 2023',fam:['rt'],ev:'B',
+tec:`Los personajes pasan a ser modelos 3D con esqueleto, dibujados en tiempo real. Las texturas se pintan a mano sobre el modelo con las mismas formas de pincel que en el primer juego [B].`,
+herr:ND,cif:ND,
+pasos:[`Dibujo 2D de referencia.`,`Modelo 3D con esqueleto.`,`Texturas pintadas a mano con los pinceles del primer juego.`,`Los escenarios se dibujan primero en 2D y un modelador construye la geometría que sostiene ese dibujo.`],
+por:`El estudio explica que los personajes 3D con esqueleto abren una cadena más rica de animación, efectos e iluminación, con una regla: usar 3D solo si realza el estilo propio. Su director creativo añade otro motivo, la «frescura»: los jugadores se habían acostumbrado al aspecto del primero [B].`,
+llevas:`Es el techo del esqueleto 2D: cuando hace falta volumen y giro de verdad, los estudios saltan al 3D [D]. No es tu caso.`,
+links:[['Entrevista en Epic Games Store','https://store.epicgames.com/en-US/news/darkest-dungeon-2-early-access-interview'],['Entrevista en PC Gamer','https://www.pcgamer.com/interview-darkest-dungeon-2s-new-3d-look-monsters-the-narrator-and-its-surprising-aspirational-spirit']]},
+
+{n:'Cult of the Lamb',est:'Massive Monster · 2022',fam:['esq'],ev:'B',
+tec:`Esqueleto 2D con Spine, según el testimonio de su director de arte en el escaparate de Spine [B]. Son sprites 2D colocados en un mundo 3D hecho con Unity [B].`,
+herr:`Spine y Unity [B].`,
+cif:`Unas 300 animaciones sobre el esqueleto del Cordero [B]. Piezas y huesos: sin dato fiable.`,
+pasos:[],
+por:`Un protagonista muy expresivo con muchísimas acciones: un solo esqueleto las soporta todas sin redibujar. La lección la da el propio director de arte: rehacer el esqueleto era imposible con 300 animaciones ya hechas, aunque había aprendido a hacerlo mejor [B].`,
+llevas:`Piensa la jerarquía de piezas antes de animar en cantidad. Cuando se acumulan animaciones, el esqueleto queda congelado [D].`,
+links:[['Escaparate de Spine','https://esotericsoftware.com/spine-showcase'],['Entrevista en Inverse','https://www.inverse.com/gaming/cult-of-the-lamb-concept-art-interview-massive-monster'],['La receta del juego (blog de Unity)','https://unity.com/blog/games/recipe-behind-smash-hit-cult-of-the-lamb']]},
+
+{n:'Monster Train y Monster Train 2',est:'Shiny Shoe · 2020 y 2025',fam:['esq'],ev:'L',
+tec:`Esqueleto 2D con Spine dentro de Unity [L]. Fuente: la guía de mods de la comunidad.`,
+herr:`Spine: versión 3.6 en el primero y 4.2 en el segundo [L].`,
+cif:`Tres animaciones por personaje: reposo, reacción al golpe y ataque. Cada una va en sus propios archivos (datos, atlas e imagen) [L].`,
+pasos:[`Arte del personaje separado en piezas.`,`Montaje y animación en Spine.`,`Se exportan tres juegos de archivos: reposo, golpe recibido y ataque.`,`La versión de los datos tiene que coincidir con la del juego: las animaciones del primero no cargan en el segundo.`],
+por:`Batallas por turnos con muchas unidades distintas: tres animaciones cortas por unidad es exactamente lo que hace rentable un esqueleto [D].`,
+llevas:`Con tres animaciones basta. Y fija la versión de tus herramientas: los datos de animación quedan atados a ella.`,
+links:[['Guía de personajes animados (Trainworks-Reloaded)','https://github.com/Monster-Train-2-Modding-Group/Trainworks-Reloaded/wiki/Custom-Animated-Characters']]},
+
+{n:'Don’t Starve y los juegos de Klei',est:'Klei Entertainment · también Mark of the Ninja, Griftlands y Oxygen Not Included',fam:['esq'],ev:'B',
+tec:`Recortable hecho en Flash, sin Spine. El motor trabaja con un «build»: el conjunto de símbolos de las partes del cuerpo, cada uno con varias vistas. En el juego se enseña el símbolo adecuado con su transformación [B].`,
+herr:`Flash, un exportador propio, atlas de texturas y una máquina de estados que dispara las animaciones [B]. Los mods pasan por Spriter [L].`,
+cif:`En Oxygen Not Included cada animación son tres archivos: la hoja con todas las piezas, los datos de las piezas y los fotogramas clave [L]. El equipo que lleva un personaje usa símbolos especiales de intercambio (objeto, cuerpo, sombrero) [B].`,
+pasos:[`Cada parte del cuerpo se dibuja como símbolo de Flash, con varias vistas.`,`Se anima en Flash moviendo esos símbolos.`,`El exportador propio saca el atlas, el «build» y la animación.`,`La máquina de estados del juego decide qué animación suena.`,`Para cambiar de traje o de color se cambia el «build»; la animación se reutiliza entre personajes.`],
+por:`Repartos enormes y mucho equipo que se ve puesto. Como Flash permite inclinar las piezas (cizalla) y otras herramientas no, las animaciones recompiladas por aficionados a veces se ven raras [B].`,
+llevas:`Separa la animación del arte intercambiable. Y guarda varias vistas de una misma pieza: cambiar de vista es más barato que deformar [D].`,
+links:[['Charla GDC 2014: 2D Animation at Klei','https://gdcvault.com/play/1020165/2D-Animation-at-Klei'],['La misma charla en Internet Archive','https://archive.org/details/GDC2014Agala'],['Vídeo GDC 2017: animar a la manera de Klei','https://gamedeveloper.com/art/video-doing-2d-game-animation-the-klei-way'],['Formato de animación de Oxygen Not Included','https://github.com/Cairath/Oxygen-Not-Included-Modding/wiki/Animations'],['Foro de Klei: descompilador de animaciones','https://forums.kleientertainment.com/forums/topic/113396-animation-decompiler-that-uses-animate-flash-instead-of-spriter/'],['Foro de Klei: preguntas de animación a los desarrolladores','https://forums.kleientertainment.com/forums/topic/118899-animation-questions-klei-devs/']]},
+
+{n:'Hollow Knight y Silksong',est:'Team Cherry · arte de Ari Gibson',fam:['mano'],ev:'B',
+tec:`Dibujo y animación tradicional, fotograma a fotograma, hechos en Photoshop y guardados como imágenes PNG sencillas [B]. No hay esqueleto.`,
+herr:`Photoshop y Unity con 2D Toolkit; para los enemigos, las herramientas de Unity y Playmaker [B].`,
+cif:`Fotogramas por segundo y por animación: sin dato fiable. Una parada con el aguijón da 0,25 s de invulnerabilidad según la wiki [C].`,
+pasos:[`Bocetos a mano, fotografiados con el móvil y limpiados en el ordenador.`,`Animación fotograma a fotograma en Photoshop.`,`Cada fotograma se guarda como PNG.`,`Montaje en Unity.`],
+por:`El equipo buscaba sencillez, y eso les llevó al 2D dibujado a mano [B]. Gibson venía de la animación antes de hacer juegos [B]. Que el diseño sea simple «para que sea fácil de animar» se repite mucho, pero no hay fuente primaria. En Silksong, como Hornet es más rápida, los enemigos básicos tuvieron que ser más complejos [B].`,
+llevas:`Dentro de «a mano», el coste lo pone el número de fotogramas y la complejidad del diseño, no el nombre de la técnica. Las hojas de Silksong montadas por aficionados enseñan qué pocos fotogramas usa cada movimiento [D].`,
+links:[['Caso de estudio de Unity','https://unity.com/case-study/hollow-knight'],['The Making of Hollow Knight (Game Informer)','https://www.gameinformer.com/2018/10/16/the-making-of-hollow-knight'],['When We Made… Hollow Knight (MCV)','https://mcvuk.com/when-we-made-hollow-knight/'],['Desglose del estilo de arte (80.lv)','https://80.lv/articles/breakdown-hollow-knights-art-style'],['Hojas de Silksong montadas por aficionados','https://opencritic.com/news/15793/hollow-knight-silksong-fans-turn-new-sprite-sheet-into-hornet-animations-frame-by-frame'],['Por qué los enemigos de Silksong son más complejos (PC Gamer)','https://www.pcgamer.com/games/action/team-cherry-explains-silksong-is-more-lethal-because-players-are-too-hornet-is-inherently-faster-and-more-skillful-than-the-knight-the-base-level-enemy-had-to-be-more-complicated-more-intelligent/']]},
+
+{n:'Cuphead',est:'Studio MDHR · no es roguelike: está aquí como referencia de coste',fam:['mano'],ev:'B',
+tec:`Cada fotograma se dibuja a lápiz y se entinta a mano sobre papel; después se colorea en Photoshop. La animación va a 24 fotogramas por segundo dentro de un juego que corre a 60 [B].`,
+herr:`Papel, lápiz, tinta y Photoshop; motor Unity [B].`,
+cif:`Unos 50.000 fotogramas dibujados y entintados según una fuente; más de 120.000 según otra, sin reconciliar. Cada jefe, entre 800 y 1.400. Cuphead y Mugman, unos 1.200 cada uno [B].`,
+pasos:[`Dibujo a lápiz de cada fotograma.`,`Entintado a mano sobre papel.`,`Escaneado y color digital en Photoshop.`,`Reproducción a 24 por segundo dentro del juego a 60.`],
+por:`El objetivo era el aspecto de los dibujos animados de los años treinta, y eso se paga en fotogramas.`,
+llevas:`Es el extremo caro: unos 1.200 dibujos para un solo personaje jugable. Sirve para saber cuánto cuesta la tradición a plena calidad.`,
+links:[['Made with Unity: Cuphead','https://unity.com/made-with-unity/cuphead'],['The making of Cuphead (GamesRadar)','https://www.gamesradar.com/uk/the-making-of-cuphead/'],['Cuántos fotogramas tiene (Intel Gaming Access)','https://game.info.intel.com/gaming-access/you-wont-believe-how-many-hand-drawn-frames-of-animation-went-into-cuphead'],['La otra cifra (Inverse)','https://www.inverse.com/article/36647-xbox-one-cuphead-animation'],['Cómo hace el equipo sus animaciones (Windows Central)','https://www.windowscentral.com/check-out-how-cuphead-team-makes-its-cool-looking-2d-animations'],['Cómo clavaron el aspecto de 1930 (Game Developer)','https://gamedeveloper.com/art/how-i-cuphead-i-nailed-the-look-and-feel-of-classic-1930s-cartoons']]},
+
+{n:'Have a Nice Death',est:'Magic Design Studios · dirección de Nicolas Léger',fam:['mano'],ev:'B',
+tec:`Animado a mano al estilo del cine de animación [B]. Ninguna fuente dice literalmente «fotograma a fotograma» ni nombra el programa.`,
+herr:`${ND} El otro juego del estudio, Gunner-chan!, aparece en el escaparate de Spine [B].`,
+cif:ND,pasos:[],
+por:`Su director viene del cine de animación y lo explica así: renunció a controlar el ritmo y la puesta en escena a cambio de un conjunto de bucles de animación que se pueden combinar [B].`,
+llevas:`La regla de oro de animar para juegos: todo se corta en bucles cortos que se pueden interrumpir. Se cambia el control del tiempo por la respuesta al jugador [D].`,
+links:[['Inspiraciones del juego (Game Rant)','https://gamerant.com/have-a-nice-death-tim-burton-one-punch-man-anime-game-inspirations/'],['Entrevista al director (Twinfinite)','https://twinfinite.net/features/have-a-nice-death-interview-director-talks-early-access-fast-food-update-more/']]},
+
+{n:'Nine Sols',est:'Datos de la ficha oficial de la tienda',fam:['mano'],ev:'B',
+tec:`Escenarios y animaciones dibujados a mano, con sprites, de inspiración manga, según el texto oficial de la tienda [B]. No consta que sea fotograma a fotograma.`,
+herr:ND,cif:ND,pasos:[],por:ND,
+llevas:`Poco que copiar sin más datos. Sirve de ejemplo de dibujo a mano con estética de manga.`,
+links:[['Ficha en Steam','https://store.steampowered.com/app/1809540/Nine_Sols/'],['Artículo de los desarrolladores (Xbox Wire)','https://news.xbox.com/en-us/2024/09/27/nine-sols-how-we-brought-a-taopunk-world-to-life/']]},
+
+{n:'Rogue Legacy 2',est:'Cellar Door Games',fam:['rt'],ev:'B',
+tec:`«2.5D»: personajes 3D sobre fondos dibujados a mano [B]. Los modelos se animan a saltos, manteniendo cada pose, para que parezcan 2D; el estudio lo comparó con Dragon Ball FighterZ y habló de «trabajar a mano cada fotograma» [B].`,
+herr:ND,cif:ND,
+pasos:[`Modelo 3D del personaje.`,`Animación con claves a saltos: cada pose se mantiene en lugar de interpolarse con suavidad.`,`Se coloca sobre fondos dibujados a mano.`,`Cómo consiguen el contorno de dibujo: sin dato fiable.`],
+por:`Quieren que se lea como 2D hecho a mano sin renunciar a las ventajas del 3D.`,
+llevas:`Mantener las poses en lugar de interpolarlas da aspecto de dibujo. Con interpolaciones se consigue usando una curva a saltos [D].`,
+links:[['Entrevista con Teddy Lee (Shacknews)','https://shacknews.com/article/117448/how-rogue-legacy-2-aims-to-go-from-a-castle-to-a-full-kingdom'],['Ficha en Steam','https://store.steampowered.com/app/1253920/Rogue_Legacy_2/']]},
+
+{n:'Curse of the Dead Gods y Ravenswatch',est:'Passtech Games',fam:['rt'],ev:'B',
+tec:`3D en tiempo real con sombreado plano. Curse of the Dead Gods se inspira en el cómic; Ravenswatch va hacia un acabado de ilustración con contornos gruesos, sobre un motor propio [B].`,
+herr:`Motor propio del estudio [B].`,
+cif:ND,pasos:[],
+por:`Los estudios que eligen esta vía citan una animación, una iluminación y unos efectos más ricos [B].`,
+llevas:`El aspecto de ilustración se puede conseguir con sombreado y contornos, sin dibujar fotogramas. Requiere 3D.`,
+links:[['Desglose de arte de Ravenswatch (blog de Passtech)','https://www.passtechgames.com/ravenswatch-news/ravenswatch-artstation-blast/'],['Avance en Niche Gamer','https://nichegamer.com/ravenswatch-preview']]},
+
+{n:'Donkey Kong Country y Killer Instinct',est:'Rare y Nintendo · 1994 · los antecedentes',fam:['tresd'],ev:'B',
+tec:`Sprites obtenidos de modelos 3D renderizados en estaciones Silicon Graphics, un método que llamaron ACM (modelado avanzado por ordenador). Killer Instinct hizo lo mismo con personajes y fondos [B].`,
+herr:`Estaciones de trabajo Silicon Graphics [B].`,
+cif:`Cada estación costaba unas 80.000 libras [B].`,
+pasos:[`Modelado y animación en 3D.`,`Render de cada fotograma.`,`Reducción a sprites para la consola.`],
+por:`Era la forma de enseñar volumen en máquinas que solo pintaban sprites.`,
+llevas:`La idea de Dead Cells y Hades tiene treinta años. Hoy la herramienta es gratuita; lo caro es saber 3D [D].`,
+links:[['Wikipedia: Donkey Kong Country','https://en.wikipedia.org/wiki/Donkey_Kong_Country'],['Cómo se hizo Killer Instinct (Time Extension)','https://www.timeextension.com/features/the-making-of-killer-instinct-nintendos-street-fighter-and-mortal-kombat-killer'],['La apuesta de Rare (Nintendo Life)','https://www.nintendolife.com/news/2014/02/donkey_kong_countrys_fate_was_determined_by_a_risky_rare_investment']]},
+
+{n:'Celeste',est:'Maddy Thorson y Noel Berry · píxel de Pedro Medeiros',fam:['pixel','cod'],ev:'L',
+tec:`Sprites de píxel con pocos fotogramas, y encima una capa de código: el aplastar y estirar se hace escalando el sprite, y el pelo es un objeto aparte, una cadena de puntos [L].`,
+herr:`El equipo publicó parte del código como material de aprendizaje (la licencia cubre el código, no el arte) [L].`,
+cif:`Al saltar, escala 0,6 × 1,4. En salto de pared, 0,5 × 1,5. Al aterrizar, hasta 1,6 × 0,4 según la velocidad de caída. La escala vuelve a 1 a razón de 1,75 por segundo [L], así que el estirón dura menos de un cuarto de segundo [D]. Las pisadas suenan en los fotogramas 0 y 6 de andar y correr [L]. Tamaño del sprite y resolución interna: sin dato fiable.`,
+pasos:[`Sprite pequeño con pocos fotogramas por animación.`,`Al ocurrir un evento (salto, aterrizaje, impulso) se fija una escala en ese mismo instante.`,`En cada fotograma la escala se acerca sola a 1.`,`El pelo se simula aparte, con parámetros que cambian según el estado (reposo, viento).`,`La estela del impulso son copias teñidas del sprite que se desvanecen.`,`Los sonidos de pisada se atan a fotogramas concretos.`],
+por:`La deformación se aplica en el instante del salto, sin esperar a ninguna animación: el juego responde al momento. Thorson suma una lista de ayudas invisibles a favor del jugador: se puede saltar un instante después de dejar el suelo, la pulsación se guarda un momento antes de aterrizar, o la gravedad baja a la mitad en lo alto del salto [B].`,
+llevas:`Copia directa: fija la escala al ocurrir el evento, déjala volver a 1 y escala desde los pies. Es la receta más barata de todas.`,
+links:[['El código del jugador (Player.cs)','https://github.com/NoelFB/Celeste/blob/master/Source/Player/Player.cs'],['Repositorio con el código publicado','https://github.com/NoelFB/Celeste'],['Celeste y el perdón (artículo de Maddy Thorson)','https://maddymakesgames.com/articles/celeste_and_forgiveness/index.html'],['El mismo hilo, archivado','https://threadreaderapp.com/thread/1238338574220546049.html'],['Vídeo: Why Does Celeste Feel So Good to Play?','https://www.youtube.com/watch?v=yorTG9at90g'],['Consejos de píxel del artista de Celeste','https://itch.io/jam/heartjam/topic/208072/pixel-art-tips-by-celestes-designer']]},
+
+{n:'Nuclear Throne',est:'Vlambeer · arte de Paul Veer',fam:['pixel'],ev:'C',
+tec:`Píxel dibujado a mano con el mínimo: el cuerpo de cada personaje solo tiene reposo, andar, daño y muerte. No existe animación de disparo [C].`,
+herr:ND,
+cif:`Cuatro animaciones de cuerpo [C]. En el ejemplo de la versión con mods: 4 fotogramas de reposo, 6 de andar y 3 de daño [C]. Todos los sprites del juego caben en 6 hojas [C].`,
+pasos:[`Cuatro animaciones de cuerpo, cortas.`,`El arma es un sprite aparte que gira hacia el puntero.`,`El «ataque» lo interpretan el arma y los efectos de código: retroceso, fogonazo, sacudida de pantalla.`],
+por:`Un juego de disparos visto desde arriba no necesita animar el ataque en el cuerpo. Vlambeer construye la sensación con efectos baratos de código; su charla «The art of screenshake» aplica unos 30 ajustes pequeños a un juego soso [B].`,
+llevas:`El mínimo viable de un juego de acción: cuatro animaciones y mucho código alrededor.`,
+links:[['Guía de mods (Steam)','https://steamcommunity.com/sharedfiles/filedetails/?id=501748313'],['Gráficos a medida en Nuclear Throne Together','https://itch.io/t/33311/custom-graphics-faq'],['Guía de sprites de la comunidad','https://idntg.com/editing/sprites'],['Charla: The art of screenshake','https://www.youtube.com/watch?v=AJdEqssNZ-U']]},
+
+{n:'Enter the Gungeon',est:'Dodge Roll · arte de Joe Harty',fam:['pixel'],ev:'C',
+tec:`Píxel dibujado a mano. El arma parece ser un sprite independiente del cuerpo: lo sugieren las guías de mods, no hay declaración del estudio [C]. El contorno negro lo añade el juego solo, con un programa de detección automática [C].`,
+herr:`Las colecciones de sprites son de 2D Toolkit [C].`,
+cif:`«Más de 200.000 sprites» dibujados a mano, cifra dicha por un entrevistador y sin auditar [B]. La guía de mods pide sprites por debajo de 30 × 30 píxeles [C]. Un mensaje de foro da 22 × 28 para el personaje [S]. La voltereta es invulnerable más o menos tres cuartas partes de su duración, según jugadores [C].`,
+pasos:[`Cuerpo pequeño, con sus hojas por personaje.`,`Arma como objeto aparte, anclada al personaje y girada hacia el puntero.`,`El juego añade el contorno negro automáticamente.`],
+por:`Con cientos de armas, separarlas del cuerpo evita multiplicar las animaciones [D]. Hay objetos que cambian el tiempo de inmunidad o la velocidad de la voltereta: animación e inmunidad son parámetros separados [C].`,
+llevas:`Arma aparte, y contorno generado por programa en vez de dibujado. Si dibujas por código, la silueta puede salir del propio dibujo.`,
+links:[['Entrevista a Dave Crooks (Gameranx)','https://gameranx.com/features/id/48447/article/enter-the-gungeon-interview-with-dodge-rolls-dave-crooks-the-past-present-and-future/'],['Guía de mods: lo importante al crear sprites','https://mtgmodders.gitbook.io/etg-modding-guide/all-things-spriting/important-sprite-creation-information.'],['Guía de mods: sprites','https://mtgmodders.gitbook.io/etg-modding-guide/sprites'],['Mod the Gungeon: cambiar el aspecto','https://modthegungeon.eu/tutorials/reskins'],['Wiki: la voltereta','https://enterthegungeon.wiki.gg/wiki/Dodge_Roll_(Move)']]},
+
+{n:'The Binding of Isaac: Rebirth',est:'Edmund McMillen · desarrollado por Nicalis',fam:['pixel','esq'],ev:'C',
+tec:`Píxel, pero no en hojas de fotogramas completos: animación por capas en archivos propios. Los «trajes» de los objetos son capas extra de sprites que se apilan sobre Isaac [C].`,
+herr:`Un editor de animación propio, documentado por la comunidad [C].`,
+cif:`Los sprites de objetos son casi todos de 32 × 32 píxeles [C]. Fotogramas por segundo: sin dato fiable.`,
+pasos:[`Las partes del personaje se dibujan en hojas de piezas.`,`Un archivo de animación mueve capas de varios tipos (imagen, vacía, raíz y avisos).`,`Cada objeto recogido añade una capa de traje, con una animación por cada animación del jugador.`],
+por:`El paso del vectorial de Flash al píxel fue decisión de diseño y de la comunidad: el autor veía «cansado» el arte original y se votó un estilo de 16 bits [B]. Con cientos de objetos que cambian el aspecto, apilar capas evita redibujar al personaje [D].`,
+llevas:`Es justo tu método: cuerpo, cara y complementos como capas. Los trajes son piezas que se suman.`,
+links:[['El editor de animación (Isaac Blueprints)','https://isaacblueprints.com/tutorials/basics/animation_editor/'],['Cómo funcionan los trajes','https://isaacblueprints.com/tutorials/crash_course/costumes/'],['Wiki: historia de Rebirth','https://bindingofisaac.fandom.com/wiki/The_Binding_of_Isaac:_Rebirth']]},
+
+{n:'Vampire Survivors',est:'poncle · Luca Galante',fam:['pixel'],ev:'B',
+tec:`Píxel, y ni siquiera propio al principio: los sprites originales salieron de un paquete comprado. El aspecto «tosco» fue en parte un accidente (no se dibujaban al tamaño correcto) que al autor le gustó [B].`,
+herr:`Hecho con Phaser hasta la versión 1.6; desde entonces, con Unity, por rendimiento [B].`,
+cif:`Unas 1.100 libras gastadas en arte, recursos y música durante el primer año [B]. Fotogramas por sprite: sin dato fiable.`,
+pasos:[],
+por:`Un solo desarrollador y presupuesto mínimo. Los análisis atribuyen su legibilidad, con cientos de enemigos, a formas claras y colores consistentes; no hay declaración del estudio sobre esto [B].`,
+llevas:`Con cientos de enemigos en pantalla manda la silueta y el color por tipo de enemigo, no la animación. Y un juego hecho con Phaser llegó muy lejos antes de cambiar de motor.`,
+links:[['De dónde salió el arte (PC Gamer)','https://www.pcgamer.com/uk/vampire-survivors-didnt-rip-off-castlevania-sprites-after-all/'],['Un desarrollo de fiebre y código abierto (Game Developer)','https://www.gamedeveloper.com/design/vampire-survivors-development-sounds-like-an-open-source-fueled-fever-dream'],['Entrevista a Luca Galante (NME)','https://www.nme.com/features/gaming-features/vampire-survivors-creator-luca-galante-talks-quitting-his-job-to-fulfil-his-promise-3153107'],['Análisis de sus armas y su claridad','https://nowloading.co/vampire-survivors-weapons'],['Hojas extraídas por aficionados (solo para estudiar)','https://www.spriters-resource.com/pc_computer/vampiresurvivors/']]},
+
+{n:'Children of Morta',est:'Dead Mage',fam:['pixel'],ev:'B',
+tec:`Píxel dibujado «a mano, fotograma a fotograma, píxel a píxel», con solo dos artistas [B].`,
+herr:ND,
+cif:`Dos artistas [B]. Fotogramas y tamaños: sin dato fiable.`,
+pasos:[`Se dibujan los fotogramas clave.`,`Se corrige la anatomía comparando con un fotograma de referencia.`,`Se rellenan los intermedios según la suavidad que se busca.`,`Los golpes de combate se prueban primero con unas pocas claves, se juegan y luego se terminan.`],
+por:`Creyeron que el píxel sería más llevadero para un equipo pequeño y «resultó necesitar muchísimo trabajo»: tantos fotogramas son muchos sprites y mucha memoria [B].`,
+llevas:`Prueba el movimiento jugando con las claves antes de terminar nada. Y cuenta los fotogramas antes de prometerlos.`,
+links:[['Cómo se creó su arte (TechRaptor)','https://techraptor.net/content/how-dead-mage-created-the-art-for-children-of-morta'],['Análisis final del proyecto (Game Developer)','https://gamedeveloper.com/design/postmortem-children-of-morta'],['Primer contacto (Engadget)','https://www.engadget.com/2018-03-22-children-of-morta-hands-on-indie-xbox-gdc.html']]},
+
+{n:'Skul: The Hero Slayer',est:'SouthPAW Games',fam:['pixel'],ev:'B',
+tec:`Píxel hecho a mano; fue el primer proyecto de píxel del estudio [B].`,
+herr:`Aseprite y la cámara de píxel perfecto de Unity. Un importador automático de animaciones les ahorró 200 horas en un mes [B].`,
+cif:ND,pasos:[],
+por:`${ND} El dato útil es de producción: automatizar el paso del programa de dibujo al motor.`,
+llevas:`Automatiza la exportación desde el primer día. Phaser crea las animaciones directamente a partir del archivo de Aseprite.`,
+links:[['Caso de estudio de Unity','https://unity.com/resources/skul-the-hero-slayer-case-study']]},
+
+{n:'Shovel Knight',est:'Yacht Club Games · píxel dirigido por Nick Wozniak',fam:['pixel'],ev:'B',
+tec:`Píxel con disciplina de consola antigua: de 4 a 5 colores por sprite además de la transparencia [B].`,
+herr:`Los cambios de paleta se hacen con un sombreador (una textura de índices y otra de paleta) [B].`,
+cif:`Los reposos son, por norma, de 2 fotogramas [B]. Paleta de la NES más 4 o 5 colores, según la fuente [B].`,
+pasos:[`Diseño con muy pocos colores.`,`Reposo de 2 fotogramas, sin animaciones de adorno.`,`Los límites de la consola se rompen a propósito donde molestan: sin parpadeo y con sprites más grandes.`],
+por:`Descartaron un diseño de King Knight por demasiado detallado: «un sprite demasiado detallado también es muy difícil de animar» [B].`,
+llevas:`Menos detalle es menos trabajo en cada fotograma. Diseña el personaje pensando en cuántas veces habrá que redibujarlo.`,
+links:[['Breaking the NES (Yacht Club)','https://www.yachtclubgames.com/blog/breaking-the-nes/'],['El mismo texto en Game Developer','https://www.gamedeveloper.com/design/breaking-the-nes-for-shovel-knight'],['Cómo se crea un sprite de personaje','https://old.yachtclubgames.com/2020/03/creating-a-shovel-knight-character-sprite'],['Su paleta en Lospec','https://lospec.com/palette-list/shovel-knight-nes']]},
+
+{n:'Hyper Light Drifter',est:'Heart Machine · Alx Preston',fam:['pixel'],ev:'B',
+tec:`Píxel a una resolución interna de 480 × 270 [B].`,
+herr:ND,
+cif:`Resolución interna 480 × 270 [B]. Que el sprite del protagonista mida 32 × 32 lo dice una web poco fiable [S]. Qué animaciones van a 30 o a 60 por segundo: sin dato fiable.`,
+pasos:[],por:ND,
+llevas:`Nada que copiar con los datos disponibles. Es una referencia estética frecuente de otros estudios.`,
+links:[['Tutorial de píxel con tabla de resoluciones (Game Developer)','https://www.gamedeveloper.com/art/pixel-art-tutorial-part-1-basics-tools']]},
+
+{n:'Crypt of the NecroDancer',est:'Brace Yourself Games · píxel de Ted Martens',fam:['pixel'],ev:'B',
+tec:`Píxel de baja resolución dibujado y animado por una persona. Todas las criaturas «bailan» al compás de la música [B].`,
+herr:ND,cif:ND,pasos:[],
+por:`La animación es parte de la mecánica: el ritmo del baile es el ritmo del juego [B].`,
+llevas:`Sincronizar los bucles de reposo con el compás de la música cuesta poco y da unidad a toda la pantalla.`,
+links:[['El arte del juego (Engadget)','https://www.engadget.com/2014-02-12-the-sight-of-music-the-art-behind-crypt-of-the-necrodancer.html'],['Animación del mono, publicada por su autor','https://www.deviantart.com/tedmartens/art/Monkey-animation-Crypt-of-the-NecroDancer-433071785']]},
+
+{n:'Blasphemous y Blasphemous II',est:'The Game Kitchen · dirección de arte de Enrique Cabeza',fam:['pixel'],ev:'B',
+tec:`Píxel fotograma a fotograma. El estudio tiene un diario de desarrollo dedicado a la animación [B].`,
+herr:ND,cif:ND,pasos:[],por:ND,
+llevas:`El episodio 7 del diario es de lo poco que hay con artistas de píxel explicando su trabajo en vídeo. No se pudo ver durante la investigación.`,
+links:[['Diario de desarrollo 7: Bringing the pixel to life','https://www.youtube.com/watch?v=v2nMNzCX8o8'],['Diario de desarrollo 3: The Art and the Miracle','https://gonintendo.com/contents/25774-blasphemous-ii-dev-diary-3-the-art-and-the-miracle']]},
+
+{n:'Noita',est:'Nolla Games',fam:['pixel'],ev:'C',
+tec:`Píxel en hojas, con un archivo de datos por sprite que describe cada animación: tamaño, número de fotogramas, velocidad, posición en la hoja y nombre [C].`,
+herr:ND,
+cif:`Valores concretos del jugador: sin dato fiable. El tamaño del fotograma decide también la caja de colisión con los líquidos [C].`,
+pasos:[`Una imagen con todos los fotogramas.`,`Un archivo de datos con una entrada por animación.`,`Cada animación lleva su propia velocidad.`],
+por:ND,
+llevas:`Un formato sencillo y legible: una hoja y una lista de animaciones con su duración. Fácil de imitar con un archivo de datos.`,
+links:[['Wiki: crear una hoja de sprites propia','https://noita.wiki.gg/wiki/Modding:_Making_a_custom_spritesheet'],['Wiki: fundamentos de los mods','https://noita.fandom.com/wiki/Modding:_Basics']]},
+
+{n:'Eastward',est:'Pixpil · artista principal Hong Moran',fam:['pixel'],ev:'B',
+tec:`Píxel 2D dibujado en Aseprite, combinado con un sistema de iluminación 3D y retoque de imagen posterior [B].`,
+herr:`Aseprite. El estudio construyó una cadena que importa los archivos por capas directamente a su motor [B].`,
+cif:`Unos 70.000 fotogramas de animación dibujados a mano, cifra dada durante el desarrollo [B].`,
+pasos:[],por:ND,
+llevas:`Otra vez la misma lección: que el motor lea los archivos del programa de dibujo sin pasos manuales.`,
+links:[['Los creadores sobre hacer aventuras en píxel (Game Developer)','https://www.gamedeveloper.com/art/eastward-s-creators-share-insights-on-making-pixel-art-adventures'],['Road to the IGF: Eastward','https://www.gamedeveloper.com/disciplines/road-to-the-igf-pixpil-s-i-eastward-i-'],['Reportaje en 80.lv','https://80.lv/articles/eastward-charming-chinese-pixel-art-adventure']]},
+
+{n:'Moonlighter',est:'Digital Sun',fam:['pixel'],ev:'B',
+tec:`Píxel fotograma a fotograma, con referencias de la era de 16 bits [B].`,
+herr:ND,cif:ND,pasos:[],
+por:`Eligieron píxel porque les gustaba y parecía más fácil de producir. Después reconocieron que eso «resultó no ser cierto» [B].`,
+llevas:`Segundo estudio que lo dice: el píxel no es el camino fácil.`,
+links:[['Construir el píxel de Moonlighter (80.lv)','https://80.lv/articles/moonlighter-building-pixel-art-preparing-for-switch/'],['When We Made… Moonlighter (MCV)','https://mcvuk.com/development-news/when-we-made-moonlighter/']]},
+
+{n:'Risk of Rain Returns',est:'Hopoo Games',fam:['pixel'],ev:'B',
+tec:`Mantiene el 2D con píxel nuevo, de más resolución, en lugar del 3D de la secuela [B].`,
+herr:ND,cif:ND,pasos:[],por:ND,
+llevas:`Sin datos para copiar. Consta solo la decisión de volver al píxel.`,
+links:[['El anuncio (Game Informer)','https://gameinformer.com/2022/12/20/risk-of-rain-is-getting-a-remake'],['Entrevista (Game Rant)','https://gamerant.com/risk-rain-returns-remake-interview/']]},
+
+{n:'Spelunky',est:'Derek Yu',fam:['pixel'],ev:'S',
+tec:`Píxel en el original. Que las versiones posteriores no lo sean es un recuerdo del investigador [S].`,
+herr:ND,
+cif:`${ND} El tutorial del autor dice que incluso los sprites grandes no suelen pasar de 200 × 200 píxeles [B].`,
+pasos:[],por:ND,
+llevas:`Lo aprovechable es su tutorial de píxel paso a paso, uno de los clásicos.`,
+links:[['Tutorial de píxel de Derek Yu','https://www.derekyu.com/makegames/pixelart.html'],['Reseña del tutorial','https://gamemakerstuff.wordpress.com/2014/06/14/art-pixel-art-tutorial-by-derek-yu-creator-of-spelunky/']]},
+
+{n:'Loop Hero',est:'Arte principal de Dmitry «Deceiver» Karimov',fam:['pixel','cod'],ev:'B',
+tec:`Sprites minimalistas en el mapa y muy poca animación de personaje [B].`,
+herr:ND,
+cif:`El equipo creció desde dos personas sumando un ayudante de arte y un programador [B].`,
+pasos:[],
+por:`Su análisis final describe el pulido como «añadir una pequeña animación aquí, un pequeño movimiento allá, redibujar este panel» [B].`,
+llevas:`El pulido son muchos gestos pequeños, no una gran animación.`,
+links:[['Análisis final del proyecto (Game Developer)','https://gamedeveloper.com/design/postmortem-loop-hero'],['Crítica en Shacknews','https://www.shacknews.com/article/123099/loop-hero-review-happy-death-day']]},
+
+{n:'Balatro',est:'LocalThunk',fam:['cod'],ev:'B',
+tec:`No hay animación de personajes. El aspecto descansa en sombreadores (fondo animado, capa de pantalla antigua) y en el movimiento de las cartas [B].`,
+herr:`LÖVE, con el lenguaje Lua; no Unity [B].`,
+cif:ND,pasos:[],
+por:`Un análisis de diseño lo resume así: «el jugo es el juego» (la animación de la puntuación, la física de las cartas, el sonido). Es opinión de un tercero; no se recuperó ninguna explicación del autor [B].`,
+llevas:`La vida puede estar en la interfaz: cartas que se inclinan, crecen y se deslizan, y números que saltan. Se programa una vez y vale para todo [D].`,
+links:[['Sus cartas y sombreadores, recreados (80.lv)','https://80.lv/articles/balatro-s-card-movements-shaders-recreated-in-unity'],['El sombreador recreado para la web','https://www.cssscript.com/balatro-shader-webgl/'],['Análisis de diseño','https://blakecrosley.com/guides/design/balatro']]},
+
+{n:'Rain World',est:'Joar Jakobsson y James Therrien',fam:['cod'],ev:'B',
+tec:`Animación procedural. Las criaturas son unas pocas piezas que se mueven libremente, unidas entre sí y dibujadas como un cuerpo blando. El protagonista son dos trozos esféricos unidos a distancia fija [B].`,
+herr:ND,
+cif:ND,
+pasos:[`Primero la física: unos pocos puntos unidos que se mueven por el nivel.`,`Patas con cinemática inversa y tentáculos que consultan la rejilla del nivel para no atravesar el terreno.`,`Los sprites se dibujan encima, siguiendo a esos puntos.`],
+por:`Criaturas que tienen que moverse por cualquier terreno y reaccionar entre ellas: no hay forma de dibujar cada caso.`,
+llevas:`La filosofía, no el método entero: primero el movimiento jugable y después la animación encima. Hacer un personaje completo así es trabajo de experto.`,
+links:[['Charla GDC 2016: The Rain World Animation Process','https://www.youtube.com/watch?v=sVntwsrjNe4'],['Resumen en Game Anim','https://www.gameanim.com/2017/07/24/rain-world-animation-process/'],['Vídeo en Game Developer','https://www.gamedeveloper.com/art/video-animating-i-rain-world-i-and-its-many-squishy-stretchy-creatures'],['Archivo del diario de desarrollo','https://candlesign.github.io/Rain-World-Devlog/Full%20devlog'],['Diseño procedural en The Watcher (blog de Unity)','https://unity.com/blog/exploring-procedural-design-rain-world']]},
+
+{n:'Overgrowth y Receiver',est:'David Rosen · Wolfire Games · son 3D',fam:['cod'],ev:'B',
+tec:`Técnicas procedurales sencillas para conseguir animación fluida e interactiva con muy pocas poses clave [B].`,
+herr:ND,
+cif:`Se suele citar que usa «solo 13 fotogramas clave en total», pero la cifra sale de un mensaje de foro [C].`,
+pasos:[],
+por:`Un desarrollador que anima solo: pocas poses y reglas que las conectan.`,
+llevas:`Son juegos 3D, pero la idea vale en 2D: pocas poses y curvas que llevan de una a otra.`,
+links:[['Charla GDC 2014: An Indie Approach to Procedural Animation','https://gdcvault.com/play/1020583'],['Resumen en Game Anim','https://www.gameanim.com/2018/03/04/indie-approach-procedural-animation/'],['Vídeo en Game Developer','https://www.gamedeveloper.com/design/video-an-indie-approach-to-procedural-animation'],['Antecedente de 2008 en el blog de Wolfire','https://www.wolfire.com/blog/2008/11/procedural-animation-redux/']]},
+
+{n:'Blightbound',est:'Ronimo Games · no es roguelike; publicó un buen desglose',fam:['esq','mano'],ev:'B',
+tec:`Mezcla de esqueleto 2D y fotograma a fotograma [B].`,
+herr:`Evaluaron Spine; entonces lo encontraron flojo para cambiar una pieza a mitad de animación (el propio artículo dice que ha mejorado) [B].`,
+cif:ND,pasos:[],
+por:`Su conclusión: con un esqueleto 2D normal, «al estar limitados al plano, hay mucha animación que no se puede hacer». Por eso lo combinaron con fotogramas dibujados [B].`,
+llevas:`El esqueleto y los fotogramas dibujados no son excluyentes. Dibuja aparte lo que el esqueleto no puede girar.`,
+links:[['Cómo eligieron sus herramientas de animación (Game Developer)','https://www.gamedeveloper.com/programming/finding-a-suitable-toolchain-for-animating-blightbound-s-2d-characters']]},
+
+{n:'Top Heroes y los juegos de héroes para móvil',est:'También Archero, Survivor.io, AFK Arena y Soul Knight',fam:['nd'],ev:'S',
+tec:`${ND} No se encontró ninguna fuente de desarrolladores ni de mods sobre la herramienta de animación de ninguno de ellos: las búsquedas solo devolvieron fichas de tienda y paquetes de arte «inspirados en».`,
+herr:`${ND} Recuerdos del investigador, sin contrastar: de AFK Arena se dice que usa Spine, y los personajes de Archero y Survivor.io serían 3D de pocos polígonos [S].`,
+cif:ND,
+pasos:[`Lo que sigue es la costumbre del género, no un dato de estos juegos.`,`Una sola dirección, de frente o de lado, que se voltea para el bando contrario.`,`Animaciones habituales: reposo, ataque básico, habilidad, definitiva (a veces con un corte de cámara o una ilustración), daño, muerte y victoria.`],
+por:ND,
+llevas:`Si quieres hacer un juego de héroes, copia a los que sí están documentados: Slay the Spire, Monster Train y Darkest Dungeon. Tres animaciones cortas o una pose por habilidad, y el motor hace el resto.`,
+links:[]},
+
+{n:'Wildfrost y Brotato',est:'Dos casos que suelen citarse y no tienen fuente',fam:['nd'],ev:'S',
+tec:`Wildfrost: el único texto encontrado dice que su animación es «probablemente» por interpolación, y no es de los desarrolladores [S]. Brotato: no se llegó a buscar; el investigador recuerda sprites fijos movidos por código, sin fuente [S].`,
+herr:ND,cif:ND,pasos:[],por:ND,
+llevas:`No los uses como ejemplo de nada hasta comprobarlo.`,
+links:[['El artículo sobre Wildfrost (especulación)','https://foro3d.com/en/2026/mayo/wildfrost-en-unity-claves-tecnicas-de-su-estetica-limpia-y-legible.html']]}
+];
+
+/* nivel|precio|evidencia|destacado|nombre|descripción|url   ·  #id|Título|Introducción  ·  ## subtítulo */
+const RES=String.raw`
+#principios|Principios de animación para juegos|Qué cambia respecto al cine: el jugador manda, así que la anticipación se recorta en sus acciones y se alarga en los enemigos.
+P|De pago: precio sin dato fiable|B|p5|Game Anim: Video Game Animation Explained (Jonathan Cooper, 2.ª ed., 2021)|El libro de referencia. La segunda edición añade un capítulo de 2D y píxel y propone cinco fundamentos: sensación, fluidez, legibilidad, contexto y elegancia.|https://www.routledge.com/Game-Anim-Video-Game-Animation-Explained/Cooper/p/book/9780367707651
+P|Gratis|B||gameanim.com|La web del autor del libro, con vídeos y resúmenes de charlas de animación de juegos.|https://www.gameanim.com/tag/youtube/
+I|Gratis|B||The 12 principles of animation in video games (Game Developer)|Extracto del libro de Cooper: los doce principios clásicos aplicados a juegos. No se pudo abrir.|https://www.gamedeveloper.com/production/the-12-principles-of-animation-in-video-games
+P|Gratis|B||12 principles for game animation (Game Developer)|Otro repaso de los doce principios pensado para juegos: anticipación mínima en el jugador, larga en los enemigos.|https://www.gamedeveloper.com/game-platforms/12-principles-for-game-animation
+P|Gratis|B||12 Principles for Game Animation (Medium)|Versión accesible del mismo repaso.|https://totter87.medium.com/12-principles-for-game-animation-a9137ef44345
+P|Gratis|B||Los cinco fundamentos de Cooper, resumidos por un estudiante|Resumen del capítulo 4 de Game Anim.|https://yufeizheng.myblog.arts.ac.uk/2021/10/24/thesis-research-week-3-the-five-fundamentals-of-game-animation/
+P|Gratis|B||Game animation fundamentals (Jumbla)|Otro resumen de los cinco fundamentos.|https://www.jumbla.com/news/game-animation-fundamentals
+P|Gratis|B||12 principles of animation in game development (softwarehamilton)|Los principios con ejemplos de juego e interfaz, como un botón que se aplasta al pulsarlo.|https://softwarehamilton.com/2013/12/13/12-principles-of-animation-in-game-development/
+P|Gratis|B|p3|New Frame Plus (Daniel Floyd)|Canal de YouTube que explica por qué una animación de juego se siente bien. El usuario del canal es @DanFloydPlus; el enlace lleva a una entrevista con el autor.|https://agora.community/content/a-conversation-with-daniel-floyd
+I|De pago: precio sin dato fiable|S||The Animator’s Survival Kit (Richard Williams)|El manual clásico de animación tradicional: caminatas, tiempos y espaciado. No reverificado.|https://www.faber.co.uk/
+I|De pago: precio sin dato fiable|S||The Illusion of Life (Thomas y Johnston)|El origen de los doce principios. No reverificado; las notas no dan enlace.|
+I|De pago: precio sin dato fiable|S||Timing for Animation (Whitaker y Halas)|Libro clásico sobre el tiempo en animación. No reverificado.|https://www.routledge.com/
+I|Gratis|S||Charlas de GDC en YouTube|El canal oficial; busca las sesiones de Animation Bootcamp. No reverificado.|https://www.youtube.com/@Gdconf
+I|Gratis y de pago|S||GDC Vault|El archivo de charlas de la conferencia. No reverificado.|https://gdcvault.com/
+I|Gratis|B||Fluid and Powerful Animation within Frame Restrictions (Mariel Cartwright, Skullgirls)|Charla de GDC sobre claves fuertes, anticipación y tiempos con pocos fotogramas.|https://gdcvault.com/play/1020575/Animation-Bootcamp-Fluid-and-Powerful
+##Masahiro Sakurai, «Creating Games»: postura, ataque y tiempos
+P|Gratis|S||Masahiro Sakurai on Creating Games (canal)|Vídeos cortos del director de Smash Bros. y Kirby sobre cómo se hacen los juegos; la serie terminó en 2024. Dirección del canal no reverificada.|https://www.youtube.com/@sora_sakurai_en
+I|Gratis|L||Transcripciones de los vídeos de Sakurai|Copia en GitHub de los subtítulos oficiales, episodio a episodio. Es la fuente que sí se pudo leer.|https://github.com/flossbud/sakurai-game-design
+P|Gratis|L||Sakurai 36: Breaking Down Attack Animations|Un ataque en cuatro partes y cuatro valores que lo definen: pose de reposo, pose de golpe, fotograma en que empieza y total hasta poder cancelar.|https://www.youtube.com/watch?v=LewXWM7HDd8
+P|Gratis|L||Sakurai 49: Making Lead-ins Instant and Impactful|Por qué al pulsar el botón la pose cambia de golpe en vez de interpolarse.|https://www.youtube.com/watch?v=E8DKndKkHw8
+P|Gratis|L||Sakurai 77: Follow-Throughs Make the Impact|El golpe llega entre un cuarto y un tercio de la animación; la recuperación es lo que más tiempo se ve y lo que da el peso.|https://www.youtube.com/watch?v=cIB0BUe6Ihk
+P|Gratis|L||Sakurai 121: Squashing and Scaling|Aplastar y estirar manteniendo la masa.|https://www.youtube.com/watch?v=Sm0LAm4sJKc
+I|Gratis|L||Sakurai 150: The Perils of Interpolation|La interpolación uniforme mata la chispa: hay que llegar rápido a las poses clave y sostenerlas.|https://www.youtube.com/watch?v=oFwamE6Hy04
+P|Gratis|L||Sakurai 28: Too Much is Just Right|Exagerar: «es algo pequeño en una pantalla pequeña». Pasarse del límite y volver.|https://www.youtube.com/watch?v=zNBKzLzDKtM
+P|Gratis|L||Sakurai 91: Exaggerate to Make Up for Information Loss|Cuanto más pequeño o lejano el personaje, más grande el gesto.|https://www.youtube.com/watch?v=Ivwt37x-2EU
+P|Gratis|L||Sakurai 62: Attack Poses|Reglas de pose: silueta clara, sin simetría, torso girado, las cuatro extremidades visibles.|https://www.youtube.com/watch?v=99gdMDF7V2E
+P|Gratis|L||Sakurai 142: Damage Animations|Poses de daño extremas y distintas del reposo, para que se lean de lejos.|https://www.youtube.com/watch?v=0xHE3ypX96U
+P|Gratis|L||Sakurai 76: Learn to Count Frames!|Pensar en fotogramas: 30 son medio segundo, 15 un arranque de ataque corriente.|https://www.youtube.com/watch?v=JZ1Jd0u3b6U
+P|Gratis|L||Sakurai 37: Jump Physics|Cómo cambia la sensación de un salto según suba y caiga: Mario, Metroid, Ghosts ’n Goblins y Smash.|https://www.youtube.com/watch?v=noKsDZ-UPq8
+P|Gratis|L||Sakurai 5: Frame Rates|60 frente a 30 fotogramas por segundo, y la trampa de contar el tiempo en fotogramas.|https://www.youtube.com/watch?v=Rjdmi7628GM
+I|Gratis|B||Sakurai 179: Blade Trails|Estelas de arma. Citado en las notas, sin transcribir.|https://www.youtube.com/watch?v=X0GdWg2Q7z8
+I|Gratis|B||Sakurai 194: Animation Blending|Mezcla de animaciones. Citado en las notas, sin transcribir.|https://www.youtube.com/watch?v=HYHajZ0wBfU
+I|Gratis|B||Sakurai 19: Giving «Weight» to Buttons|El peso de cada pulsación. Citado en las notas, sin transcribir.|https://www.youtube.com/watch?v=9qzUwoKT9T8
+##Anatomía de un ataque y avisos de los enemigos
+I|Gratis|B||Keys to Combat Design: Anatomy of an Attack (GDKeys)|La referencia habitual sobre las tres fases de un golpe: anticipación, ataque y recuperación. No se pudo abrir.|https://gdkeys.com/keys-to-combat-design-1-anatomy-of-an-attack/
+I|Gratis|B||Enemy Attacks and Telegraphing (Mike Stout)|Por qué el enemigo necesita una pequeña espera antes de atacar: para que el daño sea justo.|https://www.gamedeveloper.com/design/enemy-attacks-and-telegraphing
+I|Gratis|B||Telegraphs 2: Post-attack vulnerability (Mike Stout)|Tras atacar, el enemigo se queda en la pose entre 0,25 y 1 segundo: es la ventana para devolver el golpe.|http://www.chaoticstupid.com/telegraphs-2-post-attack-vulnerability/
+I|Gratis|C||Anatomy of an Enemy Attack in Dark Souls 3|Análisis de un aficionado: cinco fases y una caja de golpe activa solo de 2 a 4 fotogramas.|https://www.gamedeveloper.com/blogs/anatomy-of-an-enemy-attack-in-dark-souls-3
+I|Gratis|C||Chuleta de mecánicas de Dark Souls 3|Vocabulario de arranque, activo y recuperación en un juego concreto.|https://github.com/gastevens/dark-souls-3-mechanics-cheat-sheet/blob/master/ds3mechanicscheatsheet.md
+I|Gratis|C||Glosario de datos de fotogramas (Dustloop)|Los términos de los juegos de lucha: activos, recuperación y cancelación.|https://www.dustloop.com/w/Template:FrameDataGlossary-BBTag
+I|Gratis|B||Combat design in video games (blog)|Ejemplo numérico de cuánto debe durar una anticipación para poder bloquearla. Blog personal, autoridad baja.|https://silvasessood.blogspot.com/2021/11/combat-design-in-video-games.html
+##Caminar y correr
+P|Gratis|B||Walk cycle animation (Rusty Animator)|Las cuatro poses del paso (contacto, bajada, paso y subida) y el tiempo como medida del peso: 12 fotogramas por paso es neutro, 8 ligero, 16 pesado.|https://rustyanimator.com/walk-cycle-animation/
+P|Gratis|B||Walk cycle animation (Animation Explainers)|Otra explicación del ciclo de caminar con su tabla de fotogramas.|https://animationexplainers.com/walk-cycle-animation/
+P|Gratis|B||Pixel walk cycle (the-pixel.art)|El ciclo simplificado de 8 fotogramas para juegos.|https://the-pixel.art/articles/pixel-walk-cycle/
+P|Gratis|B||Walk cycle animation for games (islandclass)|Cómo ajustar el ciclo a la velocidad de movimiento para que los pies no patinen.|https://islandclass.org/2026/09/26/walk-cycle-animation-for-games/
+P|Gratis|B||How to animate a walk cycle (Marionette Studio)|Guía del ciclo en el sitio, con el pie apoyado retrocediendo a ritmo constante.|https://marionettestudio.com/how-to-animate-a-walk-cycle/
+E|Gratis|B||Just Put One Foot In Front of the Other (Steve Theodore)|Velocidad igual a cadencia por zancada, y por qué acelerar el ciclo sin más no basta.|https://theodox.github.io/pages/pub/one_foot_in_front
+E|Gratis|B||Controlling the Stride (documentación de Autodesk Softimage)|A poca velocidad hay que acortar la zancada o parecerá que anda bajo el agua.|https://download.autodesk.com/global/docs/softimage2013/en_us/userguide/files/GUID-533150CD-B20F-4E36-9351-9FEC0F91C740.htm
+
+#pixel|Píxel|Fotograma a fotograma en baja resolución: ciclos, golpes, direcciones y hojas de sprites.
+##Pedro Medeiros (saint11), el artista de Celeste
+P|Gratis (CC BY 4.0)|L|p1|Tutoriales en GIF de Pedro Medeiros (repositorio)|Más de 60 tutoriales animados, cada uno una sola imagen que se explica sola. El mejor punto de partida que hay, y sirve aunque no hagas píxel.|https://github.com/saint11/Saint11Tutorials
+P|Gratis|B||saint11.art|La web actual del autor.|https://saint11.art/
+P|Gratis|B||Los tutoriales en su blog|La misma colección, en la web del autor.|https://saint11.org/blog/pixel-art-tutorials/
+P|Pago voluntario|B||Paquete de tutoriales en itch.io|Todos los GIF en una descarga, pagando lo que quieras.|https://studiominiboss.itch.io/pixel-art-tutorials
+P|De pago: precio sin dato fiable|B||Patreon de saint11|Apoyo al autor. Ya no hace tutoriales nuevos.|https://www.patreon.com/saint11
+P|Gratis|L||Medeiros: Fundamentals|Los fundamentos, primer paso de la ruta de estudio.|https://raw.githubusercontent.com/saint11/Saint11Tutorials/master/Fundamentals.gif
+P|Gratis|L||Medeiros: Silhouette|La silueta es lo primero que se ve; se puede bocetar la animación solo con siluetas.|https://raw.githubusercontent.com/saint11/Saint11Tutorials/master/Silhouette.gif
+P|Gratis|L||Medeiros: RunCycleSimple|Correr en 4 poses (salto, caída, contacto y recuperación) que se repiten con la otra pierna.|https://raw.githubusercontent.com/saint11/Saint11Tutorials/master/RunCycleSimple.gif
+P|Gratis|L||Medeiros: Walk|Andar en 12 fotogramas, o en 6 para baja resolución, con el nombre de cada pose.|https://raw.githubusercontent.com/saint11/Saint11Tutorials/master/Walk.gif
+P|Gratis|L||Medeiros: Squash|Aplastar y estirar: «la masa nunca cambia». Recomienda añadirlo también por código.|https://raw.githubusercontent.com/saint11/Saint11Tutorials/master/Squash.gif
+I|Gratis|L||Medeiros: Subpixel|Fingir movimientos de menos de un píxel moviendo la luz y no la forma.|https://raw.githubusercontent.com/saint11/Saint11Tutorials/master/Subpixel.gif
+P|Gratis|L||Medeiros: AttackSheet|Ataque lateral: 3 fotogramas de golpe y 4 de vuelta, sin fotograma de anticipación.|https://raw.githubusercontent.com/saint11/Saint11Tutorials/master/AttackSheet.gif
+I|Gratis|L||Medeiros: TopDownAttack|Ataque visto desde arriba en tres bloques de 3 fotogramas.|https://raw.githubusercontent.com/saint11/Saint11Tutorials/master/TopDownAttack.gif
+P|Gratis|L||Medeiros: Jump|El salto en 5 fases, y por qué evitar la anticipación en el jugador.|https://raw.githubusercontent.com/saint11/Saint11Tutorials/master/Jump.gif
+I|Gratis|L||Medeiros: MotionBlur|Emborronar para unir un fotograma con el anterior: una forma barata de mostrar movimiento rápido.|https://raw.githubusercontent.com/saint11/Saint11Tutorials/master/MotionBlur.gif
+I|Gratis|L||Medeiros: TopDownWalkCycle|Andar visto desde arriba: se dibujan 3 fotogramas y se voltean para la otra pierna.|https://raw.githubusercontent.com/saint11/Saint11Tutorials/master/TopDownWalkCycle.gif
+I|Gratis|L||Medeiros: TopDownRun|Correr visto desde arriba con 4 fotogramas, y cuándo se puede voltear.|https://raw.githubusercontent.com/saint11/Saint11Tutorials/master/TopDownRun.gif
+I|Gratis|L||Medeiros: TopDownTricks|El orden de pintado en vista desde arriba, según la posición vertical.|https://raw.githubusercontent.com/saint11/Saint11Tutorials/master/TopDownTricks.gif
+P|Gratis|L||Medeiros: Death, Defend e Impact|Muerte, defensa e impacto. Enlazados en las notas como ejemplo visual, sin transcribir. El enlace lleva al primero.|https://raw.githubusercontent.com/saint11/Saint11Tutorials/master/Death.GIF
+P|Gratis|L||Medeiros: el resto de la colección|4LegsWalk, Easings, Slide-Roll, WallSlide, Planning, Bullets, Explosion y Smoke, todos en el repositorio.|https://github.com/saint11/Saint11Tutorials
+P|Gratis|B||Consejos de píxel del diseñador de Celeste|En sprites diminutos cambia más el color de los píxeles que la silueta.|https://itch.io/jam/heartjam/topic/208072/pixel-art-tips-by-celestes-designer
+##Slynyrd (Raymond Schlitter)
+P|Gratis|B||Pixelblog: catálogo completo|El índice de todas las entradas del blog de píxel más metódico que hay.|https://www.slynyrd.com/pixelblog-catalogue
+P|Gratis|B|p2|Pixelblog 8: Intro to Animation|Construye el ciclo de 8 fotogramas y enseña a quitarle fotogramas: 80 ms por pose en el de 8, 160 ms en el de 4.|https://www.slynyrd.com/blog/2018/8/19/pixelblog-8-intro-to-animation
+P|Gratis|B||Pixelblog 22: Top Down Character Sprites|Personajes vistos desde arriba: direcciones mínimas y cuándo se puede reflejar.|https://www.slynyrd.com/blog/2019/10/21/pixelblog-22-top-down-character-sprites
+I|Gratis|B||Pixelblog 36: 8-bit Adventure|En estilo de 8 bits, reposo y andar pueden usar los mismos 2 fotogramas cambiando el ritmo.|https://www.slynyrd.com/blog/2022/1/25/pixelblog-36-8-bit-adventure
+I|Gratis|B||Pixelblog 55: Top Down Character Animation|Ocho direcciones con solo cinco animaciones; andar de 4 fotogramas sacado del correr de 8.|https://www.slynyrd.com/blog/2025/3/24/pixelblog-55-top-down-character-animation
+I|Gratis|B||Pixelblog 56: Top Down Character Attack Animation|Ataques vistos desde arriba. No se pudo leer.|https://www.slynyrd.com/blog/2025/5/23/pixelblog-56-top-down-character-attack-animation
+I|Gratis|B||Pixelblog 60: Side View Run ’N Gun|Personaje lateral de disparos sobre una base de 8 × 16 píxeles. No se pudo leer.|https://www.slynyrd.com/blog/2026/1/26/side-view-run-n-gun
+P|Gratis|B||Sobre Slynyrd|Quién es el autor; usa Aseprite y tiene canal de YouTube.|https://slynyrd.com/about
+##Otros tutoriales y libros
+P|Gratis|B||Tutorial de píxel de Derek Yu|El paso a paso clásico del autor de Spelunky.|https://www.derekyu.com/makegames/pixelart.html
+P|Gratis|B||Carrera de 4 fotogramas (lessmilk)|Un ciclo de correr mínimo, basado solo en buenas claves.|http://www.lessmilk.com/tutorial/pixel-art-run-cycle
+P|Gratis|B||Ciclo de caminar en píxel (blog de itch.io)|Andar con 4 fotogramas, reproducidos 1, 2, 3, 4, 3, 2.|https://itch.io/blog/526535/pixel-art-walk-cycle-animation
+P|Gratis|B||Pixel Art Tutorial, Part 1: Basics and Tools (Game Developer)|Fundamentos y herramientas, con una tabla de resoluciones de juegos.|https://www.gamedeveloper.com/art/pixel-art-tutorial-part-1-basics-tools
+P|Gratis|B||Colección de guías de píxel (80.lv)|Recopilación de guías.|https://80.lv/articles/an-ultimate-collection-of-pixel-art-guides
+P|De pago: desde 10 USD en Payhip; en Gumroad, sin dato|B||Pixel Logic (Michael Azzi)|Libro digital de unas 240 páginas, con vista previa gratuita.|https://michafrar.gumroad.com/l/pixel-logic
+P|Gratis|B||Pixel Logic, reseña (80.lv)|Qué contiene el libro.|https://80.lv/articles/pixel-logic-a-pixel-art-tutorial-book/
+P|Gratis|S||AdamCYounis (YouTube)|Canal de píxel muy citado. No reverificado.|https://www.youtube.com/@AdamCYounis
+P|Gratis|S||MortMort (YouTube)|Canal de píxel y Aseprite. No reverificado.|https://www.youtube.com/@MortMort
+P|Gratis|S||Brandon James Greer (YouTube)|Canal de píxel. No reverificado.|https://www.youtube.com/@BJGpixel
+I|Gratis|B||How many sprites do different perspectives need (cxong)|Cuántos juegos de dibujos pide cada punto de vista: 3 para cuatro direcciones, 5 para ocho.|https://cxong.github.io/2022/03/how-many-sprites-do-different-perspectives-need
+##Cómo trabajan los estudios de píxel
+I|Gratis|B||Breaking the NES (Yacht Club Games)|Qué límites de la consola respetó Shovel Knight y cuáles rompió.|https://www.yachtclubgames.com/blog/breaking-the-nes/
+P|Gratis|B||Creating a Shovel Knight character sprite|Cómo nace un sprite de personaje, con sus reposos de 2 fotogramas.|https://old.yachtclubgames.com/2020/03/creating-a-shovel-knight-character-sprite
+I|Gratis|B||Blasphemous II, diario de desarrollo 7|Los artistas explican escenarios y animaciones en vídeo.|https://www.youtube.com/watch?v=v2nMNzCX8o8
+I|Gratis|B||Cómo se creó el arte de Children of Morta (TechRaptor)|El proceso de claves, corrección e intermedios.|https://techraptor.net/content/how-dead-mage-created-the-art-for-children-of-morta
+I|Gratis|B||Análisis final de Children of Morta (Game Developer)|La lección de coste del píxel en un equipo pequeño.|https://gamedeveloper.com/design/postmortem-children-of-morta
+I|Gratis|B||Caso de estudio de Skul (Unity)|Aseprite, cámara de píxel perfecto y un importador que ahorra horas.|https://unity.com/resources/skul-the-hero-slayer-case-study
+I|Gratis|B||Eastward: hacer aventuras en píxel (Game Developer)|Aseprite por capas directo al motor.|https://www.gamedeveloper.com/art/eastward-s-creators-share-insights-on-making-pixel-art-adventures
+I|Gratis|C||Isaac Blueprints: el editor de animación|La animación por capas de The Binding of Isaac: Rebirth.|https://isaacblueprints.com/tutorials/basics/animation_editor/
+I|Gratis|C||Noita: crear una hoja de sprites propia|Una hoja y un archivo de datos con una entrada por animación.|https://noita.wiki.gg/wiki/Modding:_Making_a_custom_spritesheet
+I|Gratis|C||Nuclear Throne Together: gráficos a medida|Tiras horizontales con el número de fotogramas en el nombre del archivo.|https://itch.io/t/33311/custom-graphics-faq
+I|Gratis|C||Guía de mods de Enter the Gungeon: sprites|Reglas de tamaño y contorno automático.|https://mtgmodders.gitbook.io/etg-modding-guide/all-things-spriting/important-sprite-creation-information.
+##Aseprite: documentación oficial
+P|Gratis|L||Aseprite: animación|La línea de tiempo y los fotogramas.|https://www.aseprite.org/docs/animation/
+P|Gratis|L||Aseprite: etiquetas|Marcar cada animación con una etiqueta y su sentido de reproducción.|https://www.aseprite.org/docs/tags/
+P|Gratis|L||Aseprite: papel cebolla|Ver los fotogramas vecinos mientras dibujas.|https://www.aseprite.org/docs/onion-skinning/
+P|Gratis|L||Aseprite: duración de fotograma|Cada fotograma puede durar distinto.|https://www.aseprite.org/docs/frame-duration/
+P|Gratis|L||Aseprite: hojas de sprites|Exportar la hoja eligiendo capas y etiquetas.|https://www.aseprite.org/docs/sprite-sheet/
+I|Gratis|L||Aseprite: línea de comandos|Exportar hoja y datos de forma automática, con márgenes, recorte y etiquetas.|https://www.aseprite.org/docs/cli/
+I|Gratis|C||Aseprite Community: cómo exportar un atlas|La orden que usa la comunidad para empaquetar varios archivos.|https://community.aseprite.org/t/how-to-export-a-texture-atlas/9536
+I|Gratis|C||Aseprite Community: la mejor forma de crear un atlas|Márgenes de 1 píxel entre fotogramas.|https://community.aseprite.org/t/best-way-to-create-a-sprite-atlas/14542
+
+#esqueleto|Esqueleto y recortable|Trocear un dibujo, montarle huesos y animarlo. Casi todo gira alrededor de Spine porque es lo mejor documentado.
+##Personajes de ejemplo para abrir y destripar
+P|Gratis|M||Proyectos de ejemplo de Spine (GitHub)|Diez personajes oficiales con sus piezas, su esqueleto y sus animaciones. De aquí salen todas las medidas de esta página.|https://github.com/EsotericSoftware/spine-runtimes/tree/4.2/examples
+P|Gratis|B||Proyectos de ejemplo de Spine (web)|La página oficial con los archivos de proyecto.|https://en.esotericsoftware.com/spine-examples
+P|Gratis|M||Spineboy (versión completa)|67 huesos y 52 capas: piernas con cinemática inversa y puntería que mueve el código.|https://github.com/EsotericSoftware/spine-runtimes/blob/4.2/examples/spineboy/export/spineboy-pro.json
+P|Gratis|M||Spineboy (versión esencial)|El bípedo completo más sencillo: 18 huesos, 20 capas, 26 imágenes y ninguna malla.|https://github.com/EsotericSoftware/spine-runtimes/blob/4.2/examples/spineboy/export/spineboy-ess.json
+I|Gratis|M||Búho: el giro de cabeza en falso 3D|Una malla, dos huesos de control que se mueven en sentidos opuestos y solo 20 huesos en total.|https://github.com/EsotericSoftware/spine-runtimes/blob/4.2/examples/owl/export/owl-pro.json
+I|Gratis|M||Duendes: cambio de traje|Dos personajes distintos sobre el mismo esqueleto y las mismas animaciones.|https://github.com/EsotericSoftware/spine-runtimes/blob/4.2/examples/goblins/export/goblins-pro.json
+I|Gratis|M||Héroe: capa, cadena y armas intercambiables|44 huesos; la cadena del arma sigue una curva.|https://github.com/EsotericSoftware/spine-runtimes/blob/4.2/examples/hero/export/hero-pro.json
+E|Gratis|M||Mix and match: personaje para vestir|143 huesos y 33 trajes combinables.|https://github.com/EsotericSoftware/spine-runtimes/blob/4.2/examples/mix-and-match/export/mix-and-match-pro.json
+E|Gratis|M||Celestial circus: física en el pelo y la ropa|30 restricciones de física en un reposo de estilo ilustración.|https://github.com/EsotericSoftware/spine-runtimes/blob/4.2/examples/celestial-circus/export/celestial-circus-pro.json
+I|Gratis|M||Alien, raptor, vine y stretchyman|Enemigo con golpe y muerte, criatura grande con jinete, y dos ejemplos de huesos sobre una curva. El enlace lleva al alien.|https://github.com/EsotericSoftware/spine-runtimes/blob/4.2/examples/alien/export/alien-pro.json
+I|Gratis|B||Super Spineboy|Un juego de plataformas de ejemplo con su código.|https://github.com/EsotericSoftware/spine-superspineboy
+##Preparar el dibujo
+P|Gratis|L||Photoshop a Spine: guía del exportador oficial|Las etiquetas en el nombre de cada capa que montan el esqueleto al exportar.|https://github.com/EsotericSoftware/spine-scripts/blob/master/photoshop/README.md
+P|Gratis|B||Spine: importar PSD|Spine abre archivos PSD directamente; vale cualquier programa que los guarde.|https://esotericsoftware.com/spine-import-psd
+P|Gratis|B||Vídeo oficial: de Photoshop a Spine|El tutorial enlazado desde el exportador.|https://youtu.be/p7yZET00GeE
+P|Gratis|B||Krita a Spine|Exportador gratuito para quien no tiene Photoshop.|https://github.com/Savidiy/KritaToSpine
+P|Gratis|B||Krita a Spine, exportador no oficial|Otra opción para lo mismo.|https://github.com/chartinger/krita-unofficial-spine-export
+I|Gratis|B||Spine: personaje en 8 direcciones, parte 1 (gamedev.net)|Preparar en Photoshop un personaje con ocho direcciones. No se pudo abrir.|https://gamedev.net/tutorials/visual-arts/spine-8-direction-character-part-1-photoshop-r5408
+##Documentación de Spine (existe traducida al español)
+P|Gratis|B||Documentación del editor|La puerta de entrada a la guía oficial.|https://esotericsoftware.com/spine-editor-documentation
+P|Gratis|B||Guía de usuario|Imágenes, huesos y todo lo demás.|https://esotericsoftware.com/spine-user-guide
+P|Gratis|B||Qué es Spine, en profundidad|La presentación oficial de la técnica.|https://esotericsoftware.com/spine-in-depth
+I|Gratis|B||Mallas|Cómo se deforma una imagen y por qué cada vértice cuesta.|https://esotericsoftware.com/spine-meshes
+I|Gratis|B||Pesos|Repartir cada vértice entre varios huesos.|http://en.esotericsoftware.com/spine-weights
+I|Gratis|B||Restricciones|La familia entera. Ninguna está en la edición barata.|https://en.esotericsoftware.com/spine-constraints
+I|Gratis|B||Cinemática inversa|Pies plantados y brazos que apuntan.|http://en.esotericsoftware.com/spine-ik-constraints
+I|Gratis|B||Restricciones de transformación|Un hueso copia parte del movimiento de otro.|http://en.esotericsoftware.com/spine-transform-constraints
+I|Gratis|B||Restricciones de física|Pelo y ropa que se mueven solos: inercia, fuerza, amortiguación, viento y gravedad.|http://en.esotericsoftware.com/spine-physics-constraints
+E|Gratis|B||Recortes|Recortar con un polígono se calcula en el procesador y sale caro.|http://en.esotericsoftware.com/spine-clipping
+E|Gratis|B||Vista de métricas|Qué mirar cuando va lento: huesos, líneas de tiempo, vértices, restricciones y recortes.|https://esotericsoftware.com/spine-metrics
+I|Gratis|B||Aplicar animaciones|Pistas, colas, mezclas y avisos: la base para combinar animaciones.|https://esotericsoftware.com/spine-applying-animations
+E|Gratis|B||Formato JSON|Cómo se guardan esqueleto y animaciones.|https://esotericsoftware.com/spine-json-format
+I|Gratis|B||Empaquetador de texturas|Páginas de atlas y memoria.|https://en.esotericsoftware.com/spine-texture-packer
+##Blog y foro de Spine
+I|Gratis|B||Mesh creation tips: vertex placement|Dónde poner los vértices y cuántos.|https://esotericsoftware.com/blog/Mesh-creation-tips-vertex-placement
+I|Gratis|B||Mesh weight workflows|Formas de repartir los pesos.|https://esotericsoftware.com/blog/Mesh-weight-workflows
+E|Gratis|B||Performance metrics|Qué pesa de verdad en el rendimiento.|https://esotericsoftware.com/blog/Performance-metrics
+I|Gratis|B||Spine 4.2: the physics revolution|La llegada de la física.|https://us.esotericsoftware.com/blog/Spine-4.2-The-physics-revolution
+I|Gratis|B||Spine 4.3 released!|Deslizadores, nuevo sistema de poses y escala que conserva el volumen.|https://en.esotericsoftware.com/blog/Spine-4.3-released
+I|Gratis|B||Spine 3.6: tint black|El tinte oscuro por capa, útil para destellos sin sombreador propio.|http://esotericsoftware.com/blog/Spine-3.6-tint-black-clipping-weight-painting-and-more
+I|Gratis|B||Foro: giro de cabeza e inclinación en 2.5D|La técnica del hueso de control explicada por usuarios.|https://esotericsoftware.com/forum/d/14781-editor-video-head-turn--shearing-in-25d
+I|Gratis|B||Foro: cambio de perspectiva en falso 3D|El mismo tema, con los ejemplos de referencia.|https://esotericsoftware.com/forum/d/17890-perspective-change-on-an-entity-fake-3d
+E|Gratis|B||Foro: cuánto pesa Spine|Consejos del equipo: las claves de deformación en mallas densas, muy mal.|https://esotericsoftware.com/forum/d/10938-how-performance-heavy-is-spine
+E|Gratis|B||Foro: consejos de optimización|Más de lo mismo.|https://esotericsoftware.com/forum/d/17794-optimization-tips
+E|Gratis|B||Foro: guía del alfa premultiplicado|Por qué salen bordes oscuros y cómo arreglarlo.|https://de.esotericsoftware.com/forum/d/3132-premultiplied-alpha-guide
+E|Gratis|B||Foro: reducir lotes y llamadas de dibujo|Una sola página de atlas por esqueleto.|https://es.esotericsoftware.com/forum/d/28180-reducing-batches--draw-calls-multiple-textures-materials
+E|Gratis|B||Foro: optimizar muchos esqueletos|Qué hacer cuando hay muchos en pantalla.|https://de.esotericsoftware.com/forum/d/16520-optimizing-many-spines
+P|Gratis|B||Escaparate de Spine|Juegos que lo usan, con testimonios.|https://esotericsoftware.com/spine-showcase
+P|Gratis|B||Tutoriales del foro, en español|La sección de tutoriales de la comunidad.|https://es.esotericsoftware.com/forum/t/Tutorials
+##Tutoriales y cursos
+P|Gratis|B||2D Skeletal Animation with Spine (Kodeco)|Tutorial escrito para empezar.|https://www.kodeco.com/54511/2d-skeletal-animation-with-spine-tutorial
+I|Gratis|B||Montaje de cara en 2.5D, de simple a complejo|Vídeo de terceros sobre el montaje facial con inclinación.|https://classcentral.com/course/youtube-spine-2d-face-rig-2-5d-extended-tutorial-simple-to-complex-133551
+I|Gratis|B||Montaje de cara complejo, proceso completo|Vídeo de unos 21 minutos.|https://classcentral.com/course/youtube-spine-2d-tutorial-face-rig-complex-rig-full-process-133550
+P|De pago: precio sin dato fiable|B||Talleres oficiales de Spine|Formación del fabricante; la página existe en español.|https://es.esotericsoftware.com/spine-workshops
+P|De pago: 495 EUR (folleto de 2021)|B||KSchool: Iniciación a la animación 2D con Spine|Curso en español de 30 horas. El folleto es de 2021 y puede estar desfasado.|https://kschool.com/wp-content/uploads/2021/04/KSchool_Curso_Iniciacion_a_la_animacion_2D_con_Spine_STREAMING.pdf
+I|De pago: precio sin dato fiable|B||Coloso: curso de Spine de Lucas Gallo|Página en español; pide Spine Professional 4.1 o superior. No se sabe si el curso está en español.|https://coloso.global/es/products/2danimator-lucasgallo-us
+I|De pago: precio sin dato fiable|B||Udemy: Spine PRO, A Complete 2D Character Animation Guide|Curso en inglés.|https://comidoc.com/udemy/spine-pro-a-complete-2d-character-animation-guide
+##Otros motores y otras escuelas
+I|Gratis|L||Godot: esqueletos 2D|Huesos, polígonos y pintado de pesos dentro del motor.|https://docs.godotengine.org/en/stable/tutorials/animation/2d_skeletons.html
+I|Gratis|B||Unity: paquete de animación 2D|Huesos, mallas y pesos en el editor de Unity.|https://docs.unity3d.com/Packages/com.unity.2d.animation@7.2/manual/CharacterRig.html
+P|Gratis|B||Unity: primeros pasos con la animación 2D|Entrada del blog oficial.|https://unity.com/blog/engine-platform/getting-started-with-2d-animation-package
+I|Gratis|L||Unity: cinemática inversa 2D|Los tres métodos de resolución y cuándo usar cada uno.|https://raw.githubusercontent.com/Unity-Technologies/2d-animation-samples/master/Documentation/2DIK.md
+I|Gratis|B||Live2D: deformadores|La otra escuela: rejillas que curvan el dibujo según parámetros.|https://docs.live2d.com/en/cubism-editor-manual/deformer/
+I|Gratis|B||Live2D: formas clave en X e Y|Un giro de cabeza son 9 formas mezcladas.|https://docs.live2d.com/en/cubism-editor-manual/keyform-xydirection/
+I|Gratis|B||Live2D: tutorial de movimiento facial|El paso a paso oficial.|https://docs.live2d.com/en/cubism-editor-tutorials/xy/
+I|Gratis|B||Charla GDC 2014: 2D Animation at Klei|Flash, exportador propio y reutilización de animaciones.|https://gdcvault.com/play/1020165/2D-Animation-at-Klei
+I|Gratis|B||Vídeo GDC 2017: animar a la manera de Klei|La continuación.|https://gamedeveloper.com/art/video-doing-2d-game-animation-the-klei-way
+I|Gratis|B||Cómo eligió Ronimo sus herramientas para Blightbound|Los límites del esqueleto 2D y por qué lo mezclaron con fotogramas dibujados.|https://www.gamedeveloper.com/programming/finding-a-suitable-toolchain-for-animating-blightbound-s-2d-characters
+##Guías de mods que enseñan el interior de juegos reales
+P|Gratis|L||BaseMod: animaciones de personaje en Slay the Spire|Cómo se monta un personaje para el juego, con sus trampas.|https://github.com/daviscook477/BaseMod/wiki/Custom-Character-Animations
+P|Gratis|L||Trainworks-Reloaded: personajes animados en Monster Train 2|Tres animaciones por personaje y versiones que deben coincidir.|https://github.com/Monster-Train-2-Modding-Group/Trainworks-Reloaded/wiki/Custom-Animated-Characters
+I|Gratis|L||Animaciones de Oxygen Not Included|El formato de Klei por dentro.|https://github.com/Cairath/Oxygen-Not-Included-Modding/wiki/Animations
+I|Gratis|B||Guía oficial de mods de Darkest Dungeon|La estructura de carpetas de animación y de efectos.|https://steamcommunity.com/sharedfiles/filedetails/?id=819597757
+
+#sensacion|Sensación de juego|Lo que se añade encima de la animación para que cada acción pese: pausas, sacudidas, destellos, partículas y márgenes a favor del jugador.
+##Las charlas de siempre
+P|Gratis|B|p4|The art of screenshake (Jan Willem Nijman, Vlambeer)|Parte de un juego de disparos soso y le aplica unos 30 ajustes pequeños en directo. La lista más concreta que existe.|https://www.youtube.com/watch?v=AJdEqssNZ-U
+P|Gratis|B||The art of screenshake, resumen|La charla por escrito.|https://www.thememorycard.org/p/vlambeer-art-of-screenshake
+P|Gratis|B||The art of screenshake, todos los efectos uno a uno|Una recreación que los enumera en orden.|https://dkliao.itch.io/the-art-of-screenshake-recreation/devlog/451576/quick-breakdown-of-all-the-effects
+I|Gratis|B||The art of screenshake, recreación con código|Para ver cómo se programa cada truco.|https://github.com/colinbellino/screenshake
+P|Gratis|B||The art of screenshake, experimentos|Otro desarrollador probando los ajustes.|https://www.bluetengu.com/2014/12/12/art-of-screenshake-experiments/
+P|Gratis|B||The art of screenshake, notas de Mary Rose Cook|Apuntes de la charla.|http://notebook.maryrosecook.com/Theartofscreenshake,JanWillemNijman.html
+P|Gratis|B||Juice up your game (artificials.ch)|Otro resumen, con cifras de la pausa de golpe.|http://artificials.ch/juice-up-your-game/
+P|Gratis|B||The art of screenshake, notas de Victor Weidar|Otro resumen; da cifras distintas para la pausa.|https://victorweidar.wordpress.com/2016/10/06/the-art-of-screenshake/
+P|Gratis|B||The art of screenshake, lista con tiempos|Índice de la charla minuto a minuto, en los comentarios.|https://theengineeringofconsciousexperience.com/jan-willem-nijman-vlambeer-the-art-of-screenshake/
+P|Gratis|B||Consejos del cofundador de Vlambeer (Game Developer)|La cobertura de prensa de la charla.|https://gamedeveloper.com/design/vlambeer-co-founder-shares-advice-on-building-better-action-games
+P|Gratis|B||Juice it or lose it (Jonasson y Purho, GDC Europe 2012)|La charla que puso de moda el «jugo», sobre un clon de Breakout. Contenido no verificado.|https://www.gdcvault.com/play/1016487/Juice-It-or-Lose
+I|Gratis|B||Don’t Juice It or Lose It (Folmer Kelly, 2014)|La réplica: cuándo el jugo sobra.|https://www.gdcvault.com/play/1020861/Don-t-Juice-It-or
+P|Gratis|B||Game Feel: Why Your Death Animation Sucks (Nicolae Berbece, 2015)|Reconstruye una animación de muerte capa a capa: sonido, sacudida, partículas y pintura que se queda.|https://gdcvault.com/play/1022759/Game-Feel-Why-Your-Death
+P|Gratis|B||Diapositivas de la charla de Berbece|El material de apoyo.|https://www.slideshare.net/codecampiasi/game-feel-why-your-death-animation-sucks-nicolae-berbece
+P|Gratis|B||Vídeo de la charla de Berbece (Game Developer)|La grabación.|https://www.gamedeveloper.com/design/video-understanding-why-your-game-feels-bad-and-how-to-fix-it-
+P|Gratis|B||Secrets of Game Feel and Juice (Game Maker’s Toolkit), resumen|Versión condensada de la charla de Nijman, con la prueba de quitar los adornos y ver si moverse sigue siendo divertido.|https://designoriented.net/blog/2015/05/26/2015526reblog-game-makers-toolkit-secrets-of-game-feel-and-juice/
+P|Gratis|B||Game Maker’s Toolkit|La web del canal.|https://gamemakerstoolkit.com/
+P|Gratis|B||Why Does Celeste Feel So Good to Play?|Vídeo de Game Maker’s Toolkit con aportaciones de los autores del juego.|https://www.youtube.com/watch?v=yorTG9at90g
+P|Gratis|B||Apuntes de clase sobre «jugo»|Notas de un curso universitario con enlaces a todas estas charlas.|https://github.com/dr-jam/GameplayProgramming/blob/master/Juice.md
+##Masahiro Sakurai: pausas, sacudidas y destellos
+P|Gratis|L||Sakurai 47: Eight Hit Stop Techniques|Ocho reglas de la pausa de golpe: el que recibe tiembla más, la caja de golpe no se mueve, el temblor se apaga.|https://www.youtube.com/watch?v=tycbMSjDDLg
+P|Gratis|L||Sakurai 103: Screen Shake|Cuatro tamaños de sacudida con patrones distintos; la pequeña solo sube y baja.|https://www.youtube.com/watch?v=2JXR7IASSog
+P|Gratis|L||Sakurai 3: Stop for Big Moments!|Parar la pantalla en los grandes momentos: «es fácil de programar, ¿por qué no?».|https://www.youtube.com/watch?v=OdVkEOzdCPw
+I|Gratis|L||Sakurai 223: Flashing Effects|Destellos como lenguaje de estado, y por qué un destello blanco puro se pierde sobre fondo claro.|https://www.youtube.com/watch?v=Mmw39T_dBLI
+I|Gratis|L||Sakurai 131: Hit Marks|Siete criterios para la chispa de impacto.|https://www.youtube.com/watch?v=B-P4ysHSjCg
+I|Gratis|L||Sakurai 16: Make It «Pop»|Mezclar formas nítidas y elementos oscuros para que los efectos se vean sobre cualquier fondo.|https://www.youtube.com/watch?v=kcYDrtRvuKg
+P|Gratis|L||Sakurai 73: Say No to Slow!|«Hacer esperar al jugador es un pecado».|https://www.youtube.com/watch?v=3qEKNxp_-Qs
+I|Gratis|B||Sakurai 129: mareo en juegos 3D|El caso límite de los efectos de cámara.|https://www.youtube.com/watch?v=OS4CZkBBbW4
+I|Gratis|B||Columna de Sakurai sobre la pausa de golpe (traducción)|Su artículo de 2015 en Famitsu.|https://sourcegaming.info/2015/11/11/thoughts-on-hitstop-sakurais-famitsu-column-vol-490-1/
+##Márgenes a favor del jugador
+P|Gratis|B||Celeste and Forgiveness (Maddy Thorson)|La lista de ayudas invisibles de Celeste, contada por su autora.|https://maddymakesgames.com/articles/celeste_and_forgiveness/index.html
+P|Gratis|B||El hilo original, archivado|Lo mismo en formato de hilo.|https://threadreaderapp.com/thread/1238338574220546049.html
+P|Gratis|B||La copia en Medium|Otra copia del artículo.|https://maddythorson.medium.com/celeste-forgiveness-31e4a40399f1
+P|Gratis|B||Los trucos ocultos de Dead Cells (80.lv)|Entre 30 y 40 pequeñas ayudas que hacen que parezca justo.|https://80.lv/articles/dead-cells-hidden-tricks-that-make-the-game-feel-fair
+P|Gratis|B||Vídeo de GameSpot: cómo Dead Cells evita que mueras|La fuente de lo anterior.|https://www.gamespot.com/videos/how-dead-cells-secretly-stops-you-from-dying/2300-6449363/
+P|Gratis|C||El margen para saltar tras dejar el suelo (wiki de mecánicas)|La explicación del truco, con la cifra de 5 fotogramas.|https://dgmiwiki.wpi.edu/mechanic/coyote_time
+P|Gratis|C||Qué es el margen de salto (EverGamer)|La otra cifra: 0,1 segundos.|https://evergamer.com/blog/what-is-coyote-time-in-games
+##Teoría y números
+I|Gratis|B||Game Feel, de Steve Swink (Wikipedia)|La definición de partida: control en tiempo real, espacio simulado y pulido. El libro es de pago, sin precio en las notas.|https://en.wikipedia.org/wiki/Game_feel
+I|Gratis|B||Reseña del libro de Swink (Liz England)|Qué aporta el libro.|https://lizengland.com/blog/review-game-feel-by-steve-swink/
+I|Gratis|B||Apuntes de clase sobre Game Feel|Resumen del modelo de Swink.|https://github.com/aefreedman/GameDevFall2017/blob/master/GameFeel.md
+I|Gratis|S||El ciclo de percepción y acción (blog)|Unos 240 ms entre percibir y actuar. La atribución a Swink no está confirmada.|https://kirsturino.github.io/home/blog/gamefeel1.html
+E|Gratis|B||Designing Game Feel: A Survey|Artículo académico que ordena todo lo anterior.|https://arxiv.org/pdf/2011.09201
+E|Gratis|B||What Features Influence Impact Feel?|Estudio académico sobre qué hace que un golpe se sienta.|https://arxiv.org/pdf/2208.06155
+E|Gratis|C||Fórmulas de Smash 4 (Kurogane Hammer)|La fórmula de la pausa de golpe según el daño, sacada de los datos del juego.|https://kuroganehammer.com/Smash4/Formulas
+E|Gratis|C||Hitlag (SmashWiki)|Topes y variantes de la pausa de golpe.|https://www.ssbwiki.com/Hitlag
+E|Gratis|C||Notas del mod HDR|Los multiplicadores que cambia este mod.|https://hdr-development.github.io/hdr-website/print.html
+I|Gratis|B||Pausa de golpe y sacudida en Godot (dev.to)|Tutorial con cifras orientativas (de 60 a 120 ms) y un aviso: mide con tiempo real, no con el tiempo del juego.|https://dev.to/saltmire/godot-4-screen-shake-and-hit-stop-in-one-script-11eh
+P|Gratis|B||Trucos de jugo para combate 2D (freegamesprites)|Cifras de sacudida sin fuente primaria: de 1 a 2 píxeles la ligera, de 4 a 8 la fuerte.|https://freegamesprites.com/es/news/game-feel-2d-combat-juice-tricks
+I|Gratis|B||Game feel on the web (valdemird)|Con un apunte de accesibilidad: ofrece siempre reducir o quitar la sacudida.|https://valdemird.com/blog/game-feel-on-the-web/
+I|Gratis|C||Foro de Godot: efectos que se suman sin pelearse|Sacudida por trauma y pausa de golpe en tiempo real.|https://forum.godotengine.org/t/game-feel-effects-that-stack-without-fighting-your-code-trauma-shake-real-time-hit-stop-and-apply-the-difference/146379
+##Sacudida de cámara bien hecha
+I|Gratis|B||Juicing Your Cameras With Math (Squirrel Eiserloh, GDC 2016), vídeo|El modelo de «trauma»: un valor de 0 a 1 que baja solo y cuyo cuadrado mueve la cámara.|https://www.youtube.com/watch?v=tu-Qe66AvtY
+I|Gratis|B||Las diapositivas de esa charla|Las fórmulas, en PDF.|http://www.mathforgameprogrammers.com/gdc2016/GDC2016_Eiserloh_Squirrel_JuicingYourCameras.pdf
+I|Gratis|B||La charla en GDC Vault|La ficha oficial.|https://gdcvault.com/play/1023146/Math-for-Game-Programmers-Juicing
+I|Gratis|L||Ejemplo de sacudida 2D de Bevy|Código real que aplica el modelo: máximo de 10 grados y 20 píxeles, y bajada de 0,5 por segundo.|https://raw.githubusercontent.com/bevyengine/bevy/main/examples/camera/2d_screen_shake.rs
+I|Gratis|B||Camera shake (Roystan)|Implementación de referencia en Unity.|https://roystan.net/articles/camera-shake/
+I|Gratis|B||Resumen del modelo de trauma (wikidocs)|Cuánto trauma sumar por cada golpe. Fuente secundaria.|https://wikidocs.net/461506
+##Efectos visuales
+I|Gratis|B||Guía de estilo de efectos de League of Legends (Riot)|Cuatro objetivos (claridad, menos ruido, tema y deleite) y cinco áreas (jugabilidad, valor, color, forma y tiempo).|https://nexus.leagueoflegends.com/en-us/2017/10/dev-leagues-vfx-style-guide/
+I|Gratis|B||La misma guía, en PDF|El documento completo. No se pudo abrir.|https://nexus.leagueoflegends.com/wp-content/uploads/2017/10/VFX_Styleguide_final_public_hidpjqwx7lqyx0pjj3ss.pdf
+I|Gratis|B||10 consejos de la guía de Riot (VFX Apprentice)|El resumen: nada de tiempos lineales, y tres etapas muy comprimidas.|https://www.vfxapprentice.com/blog/10-league-of-legends-vfx-design-tips
+I|Gratis|B||VFX staples: shape, color and motion (80.lv)|Aparición, clímax y una disipación que no se queda a molestar.|https://80.lv/articles/vfx-staples-shape-color-and-motion/
+E|Gratis|B||Anatomy of a League of Legends missile (RealtimeVFX)|Qué comunica un proyectil. Solo se vio el título.|https://realtimevfx.com/t/anatomy-of-a-league-of-legends-missile-part-2-what-are-we-communicating-with-our-vfx/13062
+I|Gratis|B||Los efectos de Hades por dentro (80.lv)|Solo se vio el título.|https://80.lv/articles/a-behind-the-scenes-look-at-the-effects-in-hades
+I|Gratis|B||Cómo se diseñó cada arma de Dead Cells (Game Developer)|Partículas, fotogramas de parada y ralentizaciones tomados de los juegos de lucha.|https://www.gamedeveloper.com/design/designing-each-of-the-50-weapons-in-i-dead-cells-i-to-feel-distinctive
+
+#programacion|Programación|Phaser, muelles, movimiento procedural, máquinas de estados y rendimiento.
+##Phaser 3.90 y Phaser 4
+P|Gratis|L||Tipos de Phaser 3.90|El archivo de tipos: de sus comentarios sale la documentación oficial. Es la fuente más fiable de cada función.|https://unpkg.com/phaser@3.90.0/types/phaser.d.ts
+P|Gratis|L||Registro de cambios de Phaser 3.90|Entre otros arreglos, la duración propia de cada fotograma por fin se respeta.|https://raw.githubusercontent.com/phaserjs/phaser/v3.90.0/changelog/3.90/CHANGELOG-v3.90.md
+I|Gratis|L||Registro de cambios de Phaser 4.0|Todo lo que se elimina o cambia al migrar.|https://raw.githubusercontent.com/phaserjs/phaser/HEAD/changelog/v4/4.0/CHANGELOG-v4.0.0.md
+P|Gratis|L||Phaser en npm|Versiones y fechas. Ojo: sin indicar versión se instala la 4.|https://www.npmjs.com/package/phaser
+I|Gratis|L||Código: gestor de animaciones|Cómo crea las animaciones a partir de un archivo de Aseprite.|https://github.com/phaserjs/phaser/blob/v3.90.0/src/animations/AnimationManager.js
+I|Gratis|L||Código: animación y su siguiente fotograma|Dónde se decide cuánto dura cada fotograma.|https://github.com/phaserjs/phaser/blob/v3.90.0/src/animations/Animation.js
+I|Gratis|L||Código: nombres de curvas válidos|La lista completa de curvas de interpolación que se pueden pedir por nombre.|https://github.com/phaserjs/phaser/blob/v3.90.0/src/math/easing/EaseMap.js
+I|Gratis|L||Código: línea de tiempo|Con su trampa: su escala de tiempo no afecta a las interpolaciones que lanza.|https://github.com/phaserjs/phaser/blob/v3.90.0/src/time/Timeline.js
+I|Gratis|L||Código: gestor de interpolaciones|Calcula su propio tiempo, con un tope de 500 ms.|https://github.com/phaserjs/phaser/blob/v3.90.0/src/tweens/TweenManager.js
+E|Gratis|L||Código: paso de tiempo|El suavizado del tiempo entre fotogramas y sus valores por defecto.|https://github.com/phaserjs/phaser/blob/v3.90.0/src/core/TimeStep.js
+P|Gratis|S||Documentación de Phaser|La web oficial. No se pudo abrir.|https://docs.phaser.io/
+I|Gratis|B||Novedades de Phaser 4.2.1 (gamedev.net)|La nota de la última versión.|https://gamedev.net/news/4825-phaser-v421-released/
+##Spine dentro de Phaser
+I|Gratis (el paquete); Spine es de pago|L||spine-phaser-v3 en npm|El paquete oficial para Phaser 3.60 a 3.90.|https://www.npmjs.com/package/@esotericsoftware/spine-phaser-v3
+I|Gratis (el paquete); Spine es de pago|L||spine-phaser-v4 en npm|El paquete oficial para Phaser 4.|https://www.npmjs.com/package/@esotericsoftware/spine-phaser-v4
+I|Gratis|L||spine-phaser, el nombre antiguo|No lo instales: se quedó en la versión 4.1.|https://www.npmjs.com/package/@esotericsoftware/spine-phaser
+I|Gratis|L||Tipos de spine-phaser-v3|Cargadores, creación de objetos y cajas de límites.|https://unpkg.com/@esotericsoftware/spine-phaser-v3@4.3.13/dist/index.d.ts
+I|Gratis|L||Tipos del estado de animación de Spine|Pistas, colas, mezclas y avisos.|https://unpkg.com/@esotericsoftware/spine-core@4.3.13/dist/AnimationState.d.ts
+I|Gratis|L||Ejemplo oficial en TypeScript|Cómo se registra el plugin.|https://github.com/EsotericSoftware/spine-runtimes/blob/4.3/spine-ts/spine-phaser-v3/example/typescript/index.ts
+I|Gratis|L||Léeme de spine-ts|Qué versión de datos acepta cada versión, y qué no hace el modo sin WebGL.|https://github.com/EsotericSoftware/spine-runtimes/blob/4.3/spine-ts/README.md
+P|Gratis|L||Licencia del código de Spine|Cada usuario necesita su propia licencia del editor.|https://unpkg.com/@esotericsoftware/spine-phaser-v3@4.3.13/LICENSE
+E|Gratis|L||Registro de cambios de Spine 4.2|La física y lo que obliga a cambiar en el código.|https://raw.githubusercontent.com/EsotericSoftware/spine-runtimes/4.2/CHANGELOG.md
+E|Gratis|L||Registro de cambios de Spine 4.3|La mezcla aditiva y las poses cambian de nombre y de forma.|https://raw.githubusercontent.com/EsotericSoftware/spine-runtimes/4.3/CHANGELOG.md
+E|Gratis|L||Código: restricción de física de Spine|El muelle por dentro, con paso fijo.|https://raw.githubusercontent.com/EsotericSoftware/spine-runtimes/4.2/spine-ts/spine-core/src/PhysicsConstraint.ts
+E|Gratis|L||Código: estado de animación de Spine 4.2|Mezclas, umbrales y pistas, con sus comentarios.|https://raw.githubusercontent.com/EsotericSoftware/spine-runtimes/4.2/spine-ts/spine-core/src/AnimationState.ts
+I|Gratis|B||Guía oficial de spine-phaser|No se pudo abrir.|https://esotericsoftware.com/spine-phaser
+I|Gratis|B||Noticia: sale el paquete para Phaser 4|Abril de 2025.|https://phaser.io/news/2025/04/spine-phaser-v4-runtime-released
+I|Gratis|B||Foro de Phaser: ¿puedo usar el plugin de Spine en un juego comercial?|La respuesta corta es que hace falta licencia.|https://phaser.discourse.group/t/can-i-use-the-spine-plugin-in-the-example-commercially/13726
+##DragonBones y Rive en la web
+I|Gratis|L||DragonBonesJS|El repositorio oficial. Su propio léeme recomienda pasar a LoongBones.|https://github.com/DragonBones/DragonBonesJS
+I|Gratis|L||dragonbones-phaser en npm|Versión 0.1.0 de 2022, para Phaser 3.19. Abandonado.|https://www.npmjs.com/package/dragonbones-phaser
+I|Gratis|L||phaser-dragonbones en npm|Una única versión que solo remite al repositorio oficial.|https://www.npmjs.com/package/phaser-dragonbones
+I|Gratis|B||Runtime de DragonBones para Pixi, de terceros|Su léeme dice que la empresa abandonó DragonBones hace años.|https://unpkg.com/dragonbones-pixijs@1.0.5/README.md
+I|Gratis|L||Rive para lienzo web, en npm|El reproductor de Rive, de licencia libre. Sin integración con Phaser.|https://www.npmjs.com/package/@rive-app/canvas
+I|Gratis|L||Léeme de rive-wasm|Incluye la interfaz de bajo nivel para llevar tu propio bucle.|https://github.com/rive-app/rive-wasm/blob/master/README.md
+##Código real para estudiar
+I|Gratis|L||Celeste: el código del jugador|Aplastar y estirar, pelo, estela y pisadas, con sus números.|https://github.com/NoelFB/Celeste/blob/master/Source/Player/Player.cs
+I|Gratis|B||Celeste64: el código del jugador|La versión 3D de los mismos autores, con su clase de estela.|https://github.com/ExOK/Celeste64/blob/main/Source/Actors/Player.cs
+##Muelles y movimiento que persigue
+I|Gratis|B|v1|Spring-It-On: The Game Developer’s Spring-Roll-Call (Daniel Holden)|El artículo de referencia sobre muelles: solución exacta, estable con cualquier fotograma y con un solo parámetro fácil de entender.|https://theorangeduck.com/page/spring-roll-call
+I|Gratis|L||El código de Spring-It-On|Las funciones listas para copiar.|https://raw.githubusercontent.com/orangeduck/Spring-It-On/main/common.h
+I|Gratis|B||ressort|Librería de JavaScript y TypeScript con esos mismos muelles.|https://github.com/dmnsgn/ressort
+E|Gratis|B||Precise Control over Numeric Springing (Allen Chou)|Calcular los parámetros del muelle a partir de la oscilación deseada.|https://allenchou.net/2015/04/game-math-precise-control-over-numeric-springing/
+E|Gratis|B||More on Numeric Springing (Allen Chou)|La versión barata del muelle y cuándo se vuelve inestable.|https://allenchou.net/2015/04/game-math-more-on-numeric-springing/
+E|Gratis|S||Damped Springs (Ryan Juckett)|Otro clásico. Contenido no verificado.|https://www.ryanjuckett.com/damped-springs/
+I|Gratis|B|v2|Giving Personality to Procedural Animations using Math (t3ssel8r)|Vídeo: tres parámetros (frecuencia, amortiguación y respuesta inicial) para dar carácter a cualquier valor que persigue a otro.|https://www.youtube.com/watch?v=KPoeNZZ6H4s
+I|Gratis|B||El vídeo de t3ssel8r pasado a Godot|El código, con sus constantes.|https://gist.github.com/Andicraft/ab605dda924a0321e755abf8f573ebd7
+I|Gratis|B||Reseña del vídeo en Hackaday|Una explicación breve.|https://hackaday.com/2022/06/30/a-math-based-personality-for-games
+E|De pago: precio sin dato fiable|B||Notas de t3ssel8r en Patreon|Correcciones del autor sobre la estabilidad del método.|https://www.patreon.com/posts/procedural-video-82487305
+##Animación procedural
+E|Gratis|B|v3|The Rain World Animation Process (GDC 2016)|Criaturas hechas de pocas piezas físicas con los sprites encima.|https://www.youtube.com/watch?v=sVntwsrjNe4
+E|Gratis|B||Rain World, resumen en Game Anim|La charla por escrito.|https://www.gameanim.com/2017/07/24/rain-world-animation-process/
+E|Gratis|B||Archivo del diario de desarrollo de Rain World|Años de notas del autor.|https://candlesign.github.io/Rain-World-Devlog/Full%20devlog
+E|Gratis|B||Diseño procedural en Rain World: The Watcher (Unity)|Artículo de 2025.|https://unity.com/blog/exploring-procedural-design-rain-world
+E|Gratis|B|v4|An Indie Approach to Procedural Animation (David Rosen, GDC 2014)|Media hora: animación fluida con muy pocas poses clave y reglas sencillas.|https://gdcvault.com/play/1020583
+E|Gratis|B||La charla de Rosen, resumen en Game Anim|La charla por escrito.|https://www.gameanim.com/2018/03/04/indie-approach-procedural-animation/
+E|Gratis|B||Procedural animation redux (blog de Wolfire, 2008)|El antecedente escrito.|https://www.wolfire.com/blog/2008/11/procedural-animation-redux/
+I|Gratis|L||Godot: cinemática inversa de dos huesos|La versión más ligera: un triángulo y la ley de los cosenos.|https://raw.githubusercontent.com/godotengine/godot/master/doc/classes/SkeletonModification2DTwoBoneIK.xml
+I|Gratis|L||Godot: FABRIK|Para cadenas largas: una pasada hacia delante y otra hacia atrás.|https://raw.githubusercontent.com/godotengine/godot/master/doc/classes/SkeletonModification2DFABRIK.xml
+I|Gratis|L||Godot: CCDIK|Gira cada hueso hacia el objetivo; puede quedar robótico.|https://raw.githubusercontent.com/godotengine/godot/master/doc/classes/SkeletonModification2DCCDIK.xml
+I|Gratis|L||Godot: mirar a un objetivo|Un hueso que apunta, para cabezas y torretas.|https://raw.githubusercontent.com/godotengine/godot/master/doc/classes/SkeletonModification2DLookAt.xml
+I|Gratis|L||Godot: huesos que se bambolean|Pelo y bordes de ropa con una física muy ligera.|https://raw.githubusercontent.com/godotengine/godot/master/doc/classes/SkeletonModification2DJiggle.xml
+E|Gratis|B||Tutorial de FABRIK (Khronos)|El método explicado, con cuántas pasadas suele necesitar.|https://docs.vulkan.org/tutorial/latest/Advanced_glTF/Procedural_Animation_IK/03_fabrik.html
+##Mezclas y máquinas de estados
+E|Gratis|B|v5|Inertialization: High-Performance Animation Transitions in Gears of War (David Bollo, GDC 2018)|Sustituir el fundido entre dos animaciones por una sola más un desfase que se apaga.|https://gdcvault.com/play/1025165/Inertialization-High-Performance-Animation-Transitions
+E|Gratis|B||Inertialization and Dead Blending (AnimForge)|La explicación con muelles.|https://animforgesystems.com/blog/inertialization-and-dead-blending.html
+E|Gratis|B||Motion Matching and The Road to Next-Gen Animation (Simon Clavet, GDC 2016)|Elegir en cada instante el mejor fotograma de una base de datos. Sobre todo para 3D.|https://www.gdcvault.com/play/1022985/Motion-Matching-and-The-Road
+I|Gratis|B||Unity: transiciones del Animator|Tiempo de salida e interrupciones.|https://docs.unity3d.com/Manual/class-Transition.html
+I|Gratis|B||Unity: capas de animación|Máscaras por parte del cuerpo; sustituir o sumar.|https://docs.unity3d.com/Manual/AnimationLayers.html
+I|Gratis|B||Godot: AnimationTree|Nodos de un solo disparo, mezclas y máquina de estados.|https://docs.godotengine.org/en/stable/tutorials/animation/animation_tree.html
+I|Gratis|B||Unreal: avisos de animación|Avisos de instante y de intervalo en la línea de tiempo.|https://dev.epicgames.com/documentation/en-us/unreal-engine/animation-notifies-in-unreal-engine
+##Rendimiento con muchos personajes
+E|Gratis|L||Godot: animar miles de peces|Por qué los huesos no escalan y cómo animar en la tarjeta gráfica.|https://raw.githubusercontent.com/godotengine/godot-docs/master/tutorials/performance/vertex_animation/animating_thousands_of_fish.rst
+E|Gratis|L||Godot: optimizar con MultiMesh|Dibujar muchísimos objetos de una vez.|https://raw.githubusercontent.com/godotengine/godot-docs/master/tutorials/performance/using_multimesh.rst
+I|Gratis|L||Godot: importar imágenes|Compresión en memoria de vídeo, y por qué no usarla en píxel.|https://raw.githubusercontent.com/godotengine/godot-docs/master/tutorials/assets_pipeline/importing_images.rst
+E|De pago: precio sin dato fiable|B||Spine GPU Animation (tienda de Unity)|Hornea animaciones de Spine para la tarjeta gráfica; pierde trajes, avisos y mezclas. No evaluado.|https://assetstore.unity.com/packages/tools/animation/spine-gpu-animation-422530
+E|Gratis|B||UnityGpuInstancedAnimation|El patrón general: huesos horneados en una textura.|https://github.com/piti6/UnityGpuInstancedAnimation
+E|Gratis|B||GPUSkinningDemo|Otro ejemplo del mismo patrón.|https://github.com/Tricolour1/GPUSkinningDemo
+E|Gratis|B||Skinned Instancing (NVIDIA)|El documento técnico original.|https://developer.download.nvidia.com/SDK/10/direct3d/Source/SkinnedInstancing/doc/SkinnedInstancingWhitePaper.pdf
+I|Gratis|B||Tamaño máximo de textura en WebGL (web3dsurvey)|4096 funciona en todos los dispositivos de la encuesta; 8192, no.|https://web3dsurvey.com/webgl/parameters/MAX_TEXTURE_SIZE
+E|Gratis|B||Compresión de texturas: JPEG, PNG, KTX2 y WebP|Un archivo que se adapta al formato de cada dispositivo.|https://polyforge.xyz/learn/texture-compression-jpeg-png-ktx2-webp
+I|Gratis|B||Caso de estudio: Vampire Survivors en Unity (Medium)|Análisis externo; ve indicios de reciclado de objetos. No es del estudio.|https://medium.com/@simon.nordon/unity-case-study-vampire-survivors-806eed11bebb
+
+#estudios|Desgloses de estudios: 3D y dibujo a mano|Lo que han contado los propios equipos. Los de píxel y esqueleto están en sus grupos.
+I|Gratis|B||Art Design Deep Dive: el pipeline 3D de Dead Cells (Game Developer)|El artículo original de Thomas Vasseur. No se pudo abrir; hay copia abajo.|https://www.gamedeveloper.com/production/art-design-deep-dive-using-a-3d-pipeline-for-2d-animation-in-i-dead-cells-i-
+I|Gratis|B||Copia del artículo de Dead Cells|El mismo texto en otra web.|https://www.jikguard.com/news/art-design-deep-dive-using-a-3d-pipeline-for-2d-animation-in-dead-cells
+P|Gratis|B||Dead Cells en Game Anim|Resumen breve del método.|https://www.gameanim.com/2018/01/31/dead-cells-3d-pipeline-2d-animation/
+I|Gratis|B||Caso de estudio de Dead Cells (80.lv)|Con las imágenes de cada paso.|https://80.lv/articles/case-study-dead-cells-character-art-pipeline
+I|Gratis|B||Entrevista a los desarrolladores de Dead Cells (80.lv)|El artista explica por qué no venir del píxel le ayudó.|https://80.lv/articles/interview-with-the-developers-of-dead-cells
+I|Gratis|B||Dead Cells: devolver el color a mundos crípticos|El segundo artículo, sobre color y fondos.|https://gamedeveloper.com/production/art-design-deep-dive-giving-back-colors-to-cryptic-worlds-in-i-dead-cells-i-
+I|Gratis|B||Dead Cells, resumen de app2top|Otro resumen del método.|https://app2top.com/game_development/the-authors-of-pixel-dead-cells-used-3d-pipeline-to-create-2d-animation-114223.html
+I|Gratis|B||Sprites a partir de un modelo 3D (cursogame.dev)|Resumen en portugués; recoge el problema del parpadeo de píxeles.|https://cursogame.dev/blog/sprites-a-partir-de-modelo-3d
+E|Gratis|C||FBX Cruncher (wiki de CellPacker)|El programa de render de Dead Cells, documentado por aficionados.|https://github-wiki-see.page/m/Felizolinha/CellPacker/wiki/FBX-Cruncher-GUI
+I|Gratis|B||Behind the art of Hades (MCV/Develop)|Las cifras de fotogramas y el uso de captura de movimiento.|https://mcvuk.com/business-news/behind-the-art-of-hades-we-value-artistic-integrity-and-excellence-in-artistic-craft-at-supergiant-however-were-first-and-foremost-a-game-design-lead-team/
+I|Gratis|B||Cómo dio vida Supergiant a los personajes de Hades (Game Developer)|Modelado y montaje a partir de dos modelos base.|https://gamedeveloper.com/art/learn-how-supergiant-brought-i-hades-i-hand-painted-characters-to-life
+P|Gratis|B||Modelos 3D de Hades (ArtStation de Paige Carter)|Para ver los modelos tal como son.|https://www.artstation.com/artwork/aYJLYz
+P|Gratis|B||The Art of Hades II con Jen Zee|Vídeo.|https://www.youtube.com/watch?v=4r9vkQ7i3Fg
+P|Gratis|B||Jen Zee sobre cómo se hizo Hades II (Game Informer)|Entrevista en vídeo.|https://gameinformer.com/exclusive-video/2024/07/05/supergiant-games-art-director-jen-zee-on-the-making-of-hades-ii
+I|Gratis|B||Darkest Dungeon II: entrevista en Epic Games Store|Por qué pasaron al 3D.|https://store.epicgames.com/en-US/news/darkest-dungeon-2-early-access-interview
+I|Gratis|B||Darkest Dungeon II: entrevista en PC Gamer|El nuevo aspecto 3D.|https://www.pcgamer.com/interview-darkest-dungeon-2s-new-3d-look-monsters-the-narrator-and-its-surprising-aspirational-spirit
+I|Gratis|B||Desglose de arte de Ravenswatch (Passtech)|Del sombreado de cómic a la ilustración con contornos gruesos.|https://www.passtechgames.com/ravenswatch-news/ravenswatch-artstation-blast/
+I|Gratis|B||Rogue Legacy 2: entrevista en Shacknews|Modelos 3D animados a saltos para que parezcan 2D.|https://shacknews.com/article/117448/how-rogue-legacy-2-aims-to-go-from-a-castle-to-a-full-kingdom
+P|Gratis|B||Hollow Knight: caso de estudio de Unity|Photoshop, imágenes PNG y poco más.|https://unity.com/case-study/hollow-knight
+P|Gratis|B||The Making of Hollow Knight (Game Informer)|Bocetos fotografiados con el móvil.|https://www.gameinformer.com/2018/10/16/the-making-of-hollow-knight
+P|Gratis|B||When We Made… Hollow Knight (MCV)|La apuesta por la sencillez.|https://mcvuk.com/when-we-made-hollow-knight/
+I|Gratis|B||Desglose del estilo de Hollow Knight (80.lv)|Análisis visual.|https://80.lv/articles/breakdown-hollow-knights-art-style
+P|Gratis|B||Hojas de Silksong montadas por aficionados|Para ver cuántos fotogramas usa cada movimiento.|https://opencritic.com/news/15793/hollow-knight-silksong-fans-turn-new-sprite-sheet-into-hornet-animations-frame-by-frame
+P|Gratis|B||Made with Unity: Cuphead|Lápiz, tinta y 24 fotogramas por segundo.|https://unity.com/made-with-unity/cuphead
+P|Gratis|B||The making of Cuphead (GamesRadar)|El proceso completo.|https://www.gamesradar.com/uk/the-making-of-cuphead/
+P|Gratis|B||Cómo hace Cuphead sus animaciones (Windows Central)|Con imágenes del proceso.|https://www.windowscentral.com/check-out-how-cuphead-team-makes-its-cool-looking-2d-animations
+I|Gratis|B||Cómo clavó Cuphead el aspecto de los años treinta (Game Developer)|El estilo y sus reglas.|https://gamedeveloper.com/art/how-i-cuphead-i-nailed-the-look-and-feel-of-classic-1930s-cartoons
+I|Gratis|B||Have a Nice Death: entrevista al director (Twinfinite)|Del cine de animación al juego.|https://twinfinite.net/features/have-a-nice-death-interview-director-talks-early-access-fast-food-update-more/
+I|Gratis|B||Cómo se hizo Killer Instinct (Time Extension)|El origen de los sprites sacados de 3D.|https://www.timeextension.com/features/the-making-of-killer-instinct-nintendos-street-fighter-and-mortal-kombat-killer
+I|Gratis|B||Balatro: cartas y sombreadores recreados (80.lv)|Cómo se consigue su aspecto.|https://80.lv/articles/balatro-s-card-movements-shaders-recreated-in-unity
+I|Gratis|B||Análisis final de Loop Hero (Game Developer)|El pulido a base de gestos pequeños.|https://gamedeveloper.com/design/postmortem-loop-hero
+
+#herramientas|Herramientas|Programas para animar, dibujar, empaquetar y analizar. Todos los precios vienen del buscador: compruébalos en la tienda antes de pagar.
+##Esqueleto y recortable
+I|De pago: unos 69 USD, pago único (tachado: 99)|B||Spine Essential|El editor de esqueleto 2D de referencia, en su edición barata: sin mallas y sin ninguna restricción. Tiene reproductor oficial para Phaser 3 y 4.|https://esotericsoftware.com/spine-purchase
+I|De pago: unos 369 USD, pago único (tachado: 439)|B||Spine Professional|Con mallas, cinemática inversa y física. Para ingresos anuales de menos de 500.000 USD; por encima, la licencia Enterprise, anual, desde 2.499 USD.|https://en.esotericsoftware.com/spine-purchase
+I|Gratis|C||LoongBones (antes DragonBones)|Herramienta web gratuita que exporta también en formato Spine, según foros. Web oficial no localizada; su uso con Phaser no está verificado.|https://forum.defold.com/t/hope-defold-can-continue-to-support-the-new-loongbones/81757
+I|Gratis|S||DragonBones Pro 5.6.2 (2018)|El editor de escritorio antiguo; solo aparece en copias de terceros. Úsalo con cautela.|https://www.majorgeeks.com/files/details/dragonbones_pro.html
+I|Precio sin dato fiable|B||DB Reborn|Conversor de terceros de DragonBones a Spine.|https://rfm-code-dev.itch.io/db-reborn
+I|Gratis con pantalla de marca; de pago desde 9 USD al mes por puesto|B||Rive|Editor moderno de animación interactiva. Los planes de pago (9, 32 y 120 USD al mes por puesto) exportan sin la marca; otra página oficial da cifras distintas. Sin integración con Phaser.|https://rive.app/pricing
+I|De pago: 59,99 USD|B||Spriter Pro|Editor de recortables; lo usan los mods de Klei. De Spriter 2 solo consta una preventa de 2018.|https://steambase.io/games/spriter-pro/price
+I|De pago: 59,99 USD (Debut) y 399,99 USD (Pro), pago único|B||Moho 14|Animación 2D con huesos; exporta vídeo o secuencias de imágenes, así que con Phaser se usa por hoja de sprites.|https://moho.lostmarble.com/upgrade
+E|Gratis con límites; plan independiente, unos 230 USD por 3 años|B||Live2D Cubism|Deformación de ilustraciones por parámetros. Tiene su propio reproductor web, no el de Phaser.|https://www.live2d.com/en/
+I|De pago: de 22,99 a 34,49 USD al mes|B||Adobe Animate|El heredero de Flash. Adobe anunció su retirada y rectificó: sigue disponible en modo mantenimiento, sin funciones nuevas.|https://helpx.adobe.com/in_hi/animate/kb/end-of-life.html
+I|Gratis|B||Unity 2D Animation|Paquete gratuito del editor de Unity. Solo sirve dentro de Unity.|https://docs.unity3d.com/Packages/com.unity.2d.animation@9.1/manual/index.html
+I|Gratis|L||Godot|Motor libre con animación recortable y esqueletos 2D integrados. Puede servir como editor y exportar fotogramas.|https://docs.godotengine.org/en/stable/tutorials/animation/2d_skeletons.html
+P|Gratis|B||Krita|Dibujo y animación fotograma a fotograma. No exporta hojas de sprites por sí mismo: se saca una secuencia de imágenes.|https://docs.krita.org/Render_Animation
+P|Gratis|B||Gestor de hojas de sprites para Krita|Complemento de la comunidad.|https://gitee.com/themoonbear/kritaSpritesheetManager
+I|Gratis|S||Synfig Studio|Animación vectorial con interpolación y huesos. Solo confirmado por listados secundarios.|https://www.synfig.org/
+I|Gratis|S||OpenToonz|Animación tradicional digital. Solo confirmado por listados secundarios.|https://opentoonz.github.io/e/
+I|Gratis|S||COA Tools para Blender|Recortables dentro de Blender. Compatibilidad actual sin verificar.|https://github.com/ndee85/coa_tools
+I|Gratis|S||COA Tools 2|La continuación del anterior. Sin verificar.|https://github.com/Aodaruma/coa_tools2
+I|Gratis|S||Blender Grease Pencil|Dibujo 2D animado dentro de Blender. No reverificado.|https://www.blender.org/features/story-artist/
+E|Precio sin dato fiable|S||Creature (Kestrel Moon)|Animación 2D con deformación automática. Sin datos de precio ni de estado.|https://creature.kestrelmoon.com/
+##Píxel
+P|De pago: 19,99 USD|B||Aseprite|El editor de píxel más usado, con animación, etiquetas y exportación de hojas.|https://dacap.itch.io/aseprite
+I|Gratis|B||Compilar Aseprite tú mismo|Es legal para uso propio, incluso para juegos comerciales; lo que no se puede es repartir el programa compilado.|https://dev.to/bsymbolic/building-aseprite-from-source-a-paid-pixel-art-editor-free-if-you-compile-it-44h3
+I|Gratis|B||Compilar Aseprite con GitHub Actions|La compilación, automatizada.|https://the0cp.github.io/posts/aseprite
+P|Gratis|B||La licencia de Aseprite, explicada|Qué permite y qué no.|https://dev.aseprite.org/2016/09/01/new-source-code-license/
+P|Gratis|B||Pixelorama|La alternativa libre más completa a Aseprite.|https://store.steampowered.com/app/2779170
+I|De pago: 24,99 USD|B||Pro Motion NG|Editor de píxel veterano.|https://store.steampowered.com/app/671190
+P|De pago: 9 o 39 USD según la fuente|B||Pyxel Edit|Editor de píxel y de mosaicos. Precio contradictorio y desarrollo incierto.|https://pyxeledit.com/
+P|Gratis|B||GraphicsGale|Editor de píxel con animación, solo para Windows.|https://www.pcgamer.com/best-pixel-art-maker-tools/
+I|De pago: 9,99 USD|B||Pixel Composer|Editor por nodos para efectos y píxel procedural.|https://makham.itch.io/pixel-composer
+P|Gratis|S||LibreSprite|Bifurcación libre del último Aseprite libre. No reverificado.|https://libresprite.github.io/
+P|Gratis|S||Piskel|Editor web gratuito. No reverificado.|https://www.piskelapp.com/
+##Empaquetadores de texturas
+I|De pago: 49,99 USD, pago único|B||TexturePacker|El empaquetador más conocido. Su modo gratuito solo vale para proyectos no comerciales, y un juego con anuncios cuenta como comercial.|https://www.codeandweb.com/store/texturepacker-single
+I|Gratis|B||Free Texture Packer|Empaquetador libre, pensado para Phaser y Unity.|https://sourceforge.net/mirror/free-texture-packer/
+##De 3D a sprites
+I|Gratis|B||Mixamo|Personajes y animaciones 3D listos para usar, sin regalías, también en juegos comerciales. No se pueden redistribuir los archivos.|https://helpx.adobe.com/be_en/creative-cloud/faq/mixamo-faq.html
+I|Gratis|B||Mixamo: licencia explicada por Adobe|Qué se puede y qué no.|https://community.adobe.com/t5/mixamo-discussions/mixamo-faq-licensing-royalties-ownership-eula-and-tos/td-p/13234775
+I|Gratis|B||Sprite Sheet Generator para Blender|Renderiza las animaciones a una hoja, con una fila por animación y ángulo.|https://extensions.blender.org/add-ons/sprite-sheet-generator/
+I|Gratis|B||blender-spritesheets|Hoja y datos, pensado para Unity.|https://github.com/smallcoderofme/blender-spritesheets
+I|Gratis|B||blender-sprite-render|Otra opción para lo mismo.|https://github.com/coreway-labs/blender-sprite-render
+I|Gratis|B||Lospec Blender Toolkit|Render pixelado.|https://lospec.com/blender-toolkit
+I|Gratis|B||Píxel 3D en Blender (Blender Studio)|La receta del aspecto: sombreado plano, contornos, baja resolución y paleta reducida.|https://studio.blender.org/blog/3d-pixel-art-in-blender
+I|Gratis|B||Convierte tus modelos de Blender en píxel (80.lv)|Otro tutorial.|https://80.lv/articles/learn-how-to-turn-your-blender-models-into-pixel-art
+I|Gratis|B||Hilo de OpenGameArt sobre render pixelado|Experiencias de la comunidad.|https://opengameart.org/node/44067
+I|Gratis|B||Sprites isométricos de píxel desde un modelo 3D (J. S. Abbott)|Paso a paso: cámara, render y montaje de la hoja.|https://jsabbott.artstation.com/blog/YQaAw/tutorial-creating-2d-pixel-art-style-isometric-sprites-from-a-3d-model-in-blender
+I|De pago: precio sin dato fiable|B||Curso de sprites con Blender (GameDev.tv)|Curso completo.|https://gamedev.tv/courses/blender-sprites
+I|Gratis|B||Un juego de píxel hecho con Blender y Unity|Un aficionado que usó «el mismo método que Dead Cells».|https://blenderartists.org/t/so-i-did-a-pixel-art-game-with-blender-and-unity/1169165
+##Con inteligencia artificial
+I|Precio sin dato fiable|B||PixelLab|Generador de sprites de píxel con esqueleto para posar y giro a 4 y 8 direcciones. La recomendación viene de una guía con interés comercial.|https://www.pixellab.ai/
+I|De pago: unos 20 USD (Lite) o unos 65 USD (completa)|B||Retro Diffusion|Extensión para Aseprite que funciona en tu ordenador; pide una tarjeta gráfica decente.|https://astropulse.itch.io/retrodiffusion
+I|Gratis|B||Guía de generadores de píxel con IA (Cinevva)|Comparativa de un tercero con interés comercial.|https://app.cinevva.com/guides/ai-pixel-art-generators
+##Analizar la animación de un vídeo
+P|Gratis|B||mpv|Reproductor de vídeo: el punto avanza un fotograma y la coma retrocede.|https://manpages.debian.org/unstable/mpv/mpv.1.en.html
+P|Gratis|B||YouTube, fotograma a fotograma|Con el vídeo en pausa, las mismas teclas. Solo en ordenador.|https://vidiq.com/es/blog/post/youtube-frame-by-frame/
+I|Gratis|S||ffmpeg|Extrae los fotogramas de un vídeo como imágenes. No reverificado.|https://ffmpeg.org/ffmpeg.html
+P|Gratis|S||VLC|La tecla E avanza un fotograma; no retrocede. No reverificado.|https://wiki.videolan.org/
+
+#assets|Arte con licencia y material para estudiar|Qué se puede usar en un juego propio y qué solo se puede mirar.
+##Para usar en tus juegos
+P|Gratis (dominio público, CC0)|B||Kenney|Miles de recursos de dominio público; uso comercial permitido y sin obligación de citar.|https://kenney.nl/support
+P|Gratis (CC0)|B||Kenney: Platformer Pack Redux|Un paquete de ejemplo.|https://kenney.nl/assets/platformer-pack-redux
+P|Gratis (CC0)|B||Ninja Adventure|Arte, animaciones, fuentes, sonidos y música.|https://pixel-boy.itch.io/ninja-adventure-asset-pack
+P|Gratis (CC0)|B||0x72 µFantasy|Personajes diminutos de fantasía.|https://0x72.itch.io/microfantasy
+P|Gratis (CC0)|B||Colección de arte CC0 en itch.io|Más paquetes de dominio público.|https://itch.io/c/3305113/cc0
+P|Gratis; enemigos desde 15 USD|B||Tiny Swords (Pixel Frog)|Uso personal y comercial permitido; prohibido redistribuir. No es CC0.|https://pixelfrog-assets.itch.io/tiny-swords
+I|Gratis (hay que citar a los autores)|B||Generador de personajes LPC|Personajes por piezas con licencias abiertas. Descarga el archivo de créditos; algunas piezas obligan a compartir igual.|https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator
+P|Gratis (licencia por recurso)|S||OpenGameArt|Arte libre con licencias variadas: lee la de cada recurso. No reverificado.|https://opengameart.org/content/faq
+P|Gratis y de pago|S||CraftPix, sección gratuita|Licencia propia. No reverificado.|https://craftpix.net/freebies/
+P|Gratis y de pago|S||Ansimuz|Paquetes de píxel. Licencias sin verificar.|https://ansimuz.itch.io/
+##Paquetes que enseñan qué animaciones lleva un personaje
+P|Precio sin dato fiable|B||Villager (kolkh)|El núcleo real que venden los paquetes: reposo, andar, correr, daño, ataque y muerte.|https://kolkh.itch.io/villager
+P|Precio sin dato fiable|B||2D hand-drawn player (forsakenvoid)|El mínimo absoluto dibujado a mano: reposo de 1 fotograma, correr de 3, ataque de 3 y muerte de 5.|https://forsakenvoid.itch.io/2d-hand-drawn-player
+P|Precio sin dato fiable|B||Main character animation kit (pixelatedabyss)|Con esquiva, daño de 6 fotogramas y muerte de 8.|https://pixelatedabyss.itch.io/main-character-animation-kit
+P|Precio sin dato fiable|B||Personajes de Osadam|Reposo, correr, puñetazo, patada, deslizarse, rodar y saltar, a 64 × 64.|https://osadam.itch.io/pixelart-character-assets-from-osadam
+I|Precio sin dato fiable|B||Fighter Pixel Art v2 (pixel-moon-studio)|Un juego de animaciones de combate amplio.|https://pixel-moon-studio.itch.io/fighter-pixel-art
+##Solo para mirar y aprender
+P|Gratis|B||The Spriters Resource|Archivo de sprites extraídos de juegos. Sirve para contar fotogramas y ver poses clave; no para reutilizar: tienen derechos de autor.|https://spriters-resource.com/page/faq
+P|Gratis|B||The Spriters Resource: Vampire Survivors|Un ejemplo para contar fotogramas tú mismo.|https://www.spriters-resource.com/pc_computer/vampiresurvivors/
+`;
+
+/* ---------- utilidades ---------- */
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const norm=t=>String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const EVL={
+ L:['leído','Fuente original leída (código, documentación, transcripción oficial)'],
+ M:['medido','Medido con un script sobre archivos oficiales'],
+ B:['fragmento de búsqueda','Viene del resumen del buscador; la página no se pudo abrir'],
+ C:['comunidad','Wikis, foros y guías de mods: no lo dice el estudio'],
+ S:['no verificado','Recuerdo del investigador o dato sin contrastar'],
+ D:['deducción','Conclusión razonada de las notas, no un dato publicado']
+};
+const bd=c=>EVL[c]?`<span class="ev ev-${c}" title="${EVL[c][1]}">${EVL[c][0]}</span>`:'';
+const inl=t=>String(t).replace(/\s*\[([LMBCSD])\]/g,(m,c)=>' '+bd(c));
+const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const FAM={
+ mano:['Dibujo a mano','var(--mano)'],
+ pixel:['Píxel','var(--pixel)'],
+ esq:['Esqueleto 2D','var(--esq)'],
+ tresd:['3D a sprites','var(--tresd)'],
+ rt:['3D en tiempo real','var(--rt)'],
+ cod:['Por código','var(--cod)'],
+ nd:['Sin dato fiable','var(--nd)']
+};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return ''}};
+
+/* ---------- 1. mapa ---------- */
+(function(){
+ const cnt=f=>GAMES.filter(g=>g.fam.includes(f)).length;
+ const N=(id,x,y,w,h,title,lines)=>{
+  const c=FAM[id][1];
+  let t=`<a role="button" tabindex="0" data-go="${id}" aria-label="${FAM[id][0]}: ver ${cnt(id)} fichas"><rect class="nodebox" x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="#fffdf8" stroke="#2e2a2b" stroke-width="2.5"/><rect x="${x}" y="${y}" width="${w}" height="9" rx="4" fill="${c}" opacity=".95"/>`;
+  t+=`<text x="${x+14}" y="${y+36}" font-size="19" font-weight="900" fill="#2e2a2b">${title}</text>`;
+  lines.forEach((l,i)=>{const ex=l[0]==='~';t+=`<text x="${x+14}" y="${y+60+i*19}" font-size="14.5" font-weight="${ex?700:500}" fill="${ex?c:'#4a4441'}">${ex?l.slice(1):l}</text>`});
+  t+=`<text x="${x+w-14}" y="${y+h-12}" font-size="13" font-weight="700" fill="#6f6660" text-anchor="end">${cnt(id)} fichas →</text></a>`;
+  return t;
+ };
+ const cols=[12,252,492],W=216;
+ let s=`<svg viewBox="0 0 720 590" role="group" aria-label="Mapa de las técnicas: filas según de dónde sale la imagen, columnas según lo que guarda el juego">`;
+ ['Imágenes ya hechas','Piezas con poses clave','Se calcula en directo'].forEach((t,i)=>{
+  s+=`<text x="${cols[i]+W/2}" y="26" font-size="16" font-weight="900" fill="#2e2a2b" text-anchor="middle">${t}</text>`;
+ });
+ s+=`<text x="360" y="44" font-size="12.5" font-weight="700" fill="#6f6660" text-anchor="middle" letter-spacing=".05em">LO QUE GUARDA EL JUEGO</text>`;
+ s+=`<text x="12" y="70" font-size="13" font-weight="900" fill="#6f6660" letter-spacing=".08em">PARTEN DE UN DIBUJO</text><line x1="190" y1="66" x2="708" y2="66" stroke="#e2d7c6" stroke-width="2"/>`;
+ s+=N('mano',cols[0],78,W,118,'Dibujo a mano',['Cada imagen, un dibujo.','~Hollow Knight, Cuphead']);
+ s+=N('pixel',cols[0],206,W,118,'Píxel',['Igual, en rejilla diminuta.','~Celeste, Nuclear Throne']);
+ s+=N('esq',cols[1],78,W,246,'Esqueleto 2D',['Piezas colgadas de huesos.','Spine, Flash, DragonBones.','','~Slay the Spire','~Darkest Dungeon','~Don’t Starve (Klei)']);
+ s+=N('cod',cols[2],78,W,246,'Por código',['Muelles, interpolaciones,','sombreadores, cadenas.','Como capa extra o única.','~Balatro','~Rain World','~Celeste (la capa)']);
+ s+=`<text x="12" y="354" font-size="13" font-weight="900" fill="#6f6660" letter-spacing=".08em">PARTEN DE UN MODELO 3D</text><line x1="205" y1="350" x2="708" y2="350" stroke="#e2d7c6" stroke-width="2"/>`;
+ s+=N('tresd',cols[0],362,W,210,'3D a sprites',['Se anima un modelo y se','le hacen fotos: el juego','sigue siendo 2D.','','~Dead Cells','~Hades']);
+ s+=`<rect x="${cols[1]}" y="362" width="${W}" height="210" rx="16" fill="none" stroke="#cfc3ae" stroke-width="2" stroke-dasharray="7 7"/><text x="${cols[1]+W/2}" y="462" font-size="14" font-weight="700" fill="#8a8077" text-anchor="middle">Hueco del mapa:</text><text x="${cols[1]+W/2}" y="482" font-size="14" font-weight="700" fill="#8a8077" text-anchor="middle">sin familia aquí</text>`;
+ s+=N('rt',cols[2],362,W,210,'3D en tiempo real',['Caras planas y contorno,','dibujado en cada instante.','Sin fotogramas guardados.','~Darkest Dungeon II','~Rogue Legacy 2','~Ravenswatch']);
+ s+='</svg>';
+ $('#map').innerHTML=s;
+})();
+
+/* ---------- ilustraciones originales ---------- */
+const ILL={
+ mano(){
+  const fr=(n,cy,rx,ry,eye)=>`<g class="fr f${n}"><ellipse class="ink" cx="120" cy="${cy}" rx="${rx}" ry="${ry}" fill="#f2b8a6"/><circle cx="${112}" cy="${cy-ry*.2}" r="3" fill="#2e2a2b"/><circle cx="${128}" cy="${cy-ry*.2}" r="3" fill="#2e2a2b"/><path d="M113 ${cy+ry*.25} q7 ${eye} 14 0" fill="none" stroke="#2e2a2b" stroke-width="2.5" stroke-linecap="round"/><text x="34" y="40" font-size="14" font-weight="900" fill="#b9482f">dibujo ${n} de 4</text></g>`;
+  return `<rect x="26" y="20" width="190" height="118" rx="8" fill="#fff" stroke="#e2d7c6" stroke-width="2"/><rect x="18" y="14" width="190" height="118" rx="8" fill="#fffdf8" stroke="#2e2a2b" stroke-width="2.5"/><line x1="40" y1="126" x2="190" y2="126" stroke="#cfc3ae" stroke-width="2" stroke-dasharray="4 5"/>`+
+  fr(1,108,32,17,5)+fr(2,82,22,28,6)+fr(3,52,24,24,-2)+fr(4,86,22,26,6);
+ },
+ pixel(){
+  const A=['............','....####....','..########..','.##########.','.##e####e##.','.##########.','.##oooooo##.','.##########.','..########..','..##....##..','..##....##..','............'];
+  const B=['............','............','....####....','..########..','.##-####-##.','.##########.','.##oooooo##.','.##########.','..########..','.##......##.','.##......##.','............'];
+  const col={'#':'#6fcf9f',e:'#2e2a2b','-':'#2e2a2b',o:'#d6f5e5'};
+  const c=8,ox=72,oy=26;
+  const draw=(m)=>m.map((r,y)=>[...r].map((ch,x)=>col[ch]?`<rect x="${ox+x*c}" y="${oy+y*c}" width="${c}" height="${c}" fill="${col[ch]}"/>`:'').join('')).join('');
+  let g='';for(let i=0;i<=12;i++){g+=`<line x1="${ox+i*c}" y1="${oy}" x2="${ox+i*c}" y2="${oy+12*c}" stroke="#e2d7c6" stroke-width="1"/><line x1="${ox}" y1="${oy+i*c}" x2="${ox+12*c}" y2="${oy+i*c}" stroke="#e2d7c6" stroke-width="1"/>`}
+  return `<rect x="${ox}" y="${oy}" width="${12*c}" height="${12*c}" fill="#fffdf8"/>${g}<g class="fr2 f1">${draw(A)}</g><g class="fr2 f2">${draw(B)}</g><text x="14" y="26" font-size="14" font-weight="900" fill="#23805d">12 × 12 casillas</text>`;
+ },
+ esq(){
+  const bone=(x,y,len)=>`<line x1="${x}" y1="${y}" x2="${x}" y2="${y+len}" stroke="#7a3df0" stroke-width="2"/>`;
+  const joint=(x,y)=>`<circle cx="${x}" cy="${y}" r="4.5" fill="#fff" stroke="#7a3df0" stroke-width="2.5"/>`;
+  let s=`<line x1="14" y1="136" x2="226" y2="136" stroke="#cfc3ae" stroke-width="2" stroke-dasharray="4 5"/>`;
+  s+=`<g class="legB" style="transform-origin:64px 92px"><rect class="ink" x="59" y="92" width="10" height="38" rx="4" fill="#cdb8ff"/>${bone(64,92,34)}${joint(64,92)}</g>`;
+  s+=`<g class="legA" style="transform-origin:76px 92px"><rect class="ink" x="71" y="92" width="10" height="38" rx="4" fill="#b9a0ff"/>${bone(76,92,34)}${joint(76,92)}</g>`;
+  s+=`<g class="bob"><rect class="ink" x="56" y="52" width="28" height="44" rx="8" fill="#cdb8ff"/><circle class="ink" cx="70" cy="36" r="14" fill="#efe6ff"/><circle cx="65" cy="35" r="2.3" fill="#2e2a2b"/><circle cx="75" cy="35" r="2.3" fill="#2e2a2b"/><line x1="70" y1="50" x2="70" y2="94" stroke="#7a3df0" stroke-width="2"/>`;
+  s+=`<g class="sway2" style="transform-origin:70px 60px"><rect class="ink" x="65" y="60" width="10" height="34" rx="4" fill="#b9a0ff"/>${bone(70,60,32)}${joint(70,60)}</g></g>`;
+  s+=`<text x="14" y="22" font-size="13" font-weight="900" fill="#7a3df0">huesos</text>`;
+  const seg=(x,i)=>`<g class="tilt" style="transform-origin:${x}px 60px"><rect class="ink" x="${x}" y="50" width="28" height="20" rx="3" fill="#e9defe"/><line x1="${x+9}" y1="50" x2="${x+9}" y2="70" stroke="#7a3df0" stroke-width="1.2" opacity=".6"/><line x1="${x+19}" y1="50" x2="${x+19}" y2="70" stroke="#7a3df0" stroke-width="1.2" opacity=".6"/><line x1="${x}" y1="60" x2="${x+28}" y2="60" stroke="#7a3df0" stroke-width="1.2" opacity=".6"/>${joint(x,60)}`;
+  s+=`<g>${seg(140)}${seg(168)}${seg(196)}<circle cx="224" cy="60" r="4" fill="#7a3df0"/></g></g></g></g>`;
+  s+=`<text x="118" y="104" font-size="13" font-weight="900" fill="#7a3df0">malla que se dobla</text>`;
+  return s;
+ },
+ tresd(){
+  let s=`<g class="tilt" style="transform-origin:46px 92px"><polygon class="ink" points="46,44 74,58 46,72 18,58" fill="#f6d79a"/><polygon class="ink" points="18,58 46,72 46,106 18,92" fill="#e0a850"/><polygon class="ink" points="74,58 46,72 46,106 74,92" fill="#c98a1d"/></g>`;
+  s+=`<text x="46" y="128" font-size="12.5" font-weight="900" fill="#a86a00" text-anchor="middle">modelo 3D</text>`;
+  s+=`<rect class="ink" x="102" y="52" width="34" height="24" rx="5" fill="#fffdf8"/><circle class="ink" cx="119" cy="64" r="7" fill="#e2edfa"/><rect x="108" y="46" width="12" height="6" rx="2" fill="#2e2a2b"/><circle class="flash" cx="119" cy="64" r="15" fill="#ffe48a" opacity=".9"/>`;
+  s+=`<path d="M82 64 H98" stroke="#2e2a2b" stroke-width="2.5" stroke-dasharray="3 4" fill="none"/><path d="M142 64 H158" stroke="#2e2a2b" stroke-width="2.5" fill="none"/><path d="M154 59 l6 5 -6 5" stroke="#2e2a2b" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const px=(n,x0)=>{const rows=['.ab.','aabb','cccc','cddd'];const col={a:'#f6d79a',b:'#e0a850',c:'#c98a1d',d:'#a86a00'};return `<g class="fr f${n}">`+rows.map((r,y)=>[...r].map((ch,x)=>col[ch]?`<rect x="${170+(x+x0)*8}" y="${50+y*8}" width="8" height="8" fill="${col[ch]}"/>`:'').join('')).join('')+'</g>'};
+  s+=`<rect x="170" y="50" width="48" height="40" fill="none" stroke="#e2d7c6" stroke-width="1.5"/>`+px(1,0)+px(2,1)+px(3,2)+px(4,1);
+  s+=`<text x="194" y="106" font-size="12.5" font-weight="900" fill="#a86a00" text-anchor="middle">fotos en píxel</text>`;
+  s+=[0,1,2,3].map(i=>`<rect x="${166+i*14}" y="116" width="11" height="14" fill="#fffdf8" stroke="#2e2a2b" stroke-width="2"/>`).join('');
+  return s;
+ },
+ rt(){
+  const R=46,cx=120,cy=78;const pts=[...Array(6)].map((_,i)=>{const a=Math.PI/3*i-Math.PI/2;return [cx+R*Math.cos(a),cy+R*Math.sin(a)]});
+  const cls=['fa','fb','fc','fd','fa','fb'];
+  let s=`<g class="tilt" style="transform-origin:${cx}px ${cy}px">`;
+  pts.forEach((p,i)=>{const q=pts[(i+1)%6];s+=`<polygon class="${cls[i]}" points="${cx},${cy} ${p[0].toFixed(1)},${p[1].toFixed(1)} ${q[0].toFixed(1)},${q[1].toFixed(1)}" fill="#d9e8fb" stroke="#2e2a2b" stroke-width="4" stroke-linejoin="round"/>`});
+  s+=`<circle cx="${cx-14}" cy="${cy-4}" r="3.5" fill="#2e2a2b"/><circle cx="${cx+14}" cy="${cy-4}" r="3.5" fill="#2e2a2b"/><path d="M${cx-8} ${cy+14} q8 7 16 0" fill="none" stroke="#2e2a2b" stroke-width="3" stroke-linecap="round"/></g>`;
+  s+=`<g transform="translate(${cx} ${cy})"><g class="orbit"><circle cx="64" cy="0" r="9" fill="#ffe48a" stroke="#2e2a2b" stroke-width="2.5"/></g></g>`;
+  s+=`<text x="14" y="18" font-size="13" font-weight="900" fill="#2466ad">la luz gira</text><text x="14" y="140" font-size="12.5" font-weight="700" fill="#6f6660">y los tonos se recalculan</text>`;
+  return s;
+ },
+ cod(){
+  const y=70,x=34;
+  let s=`<line x1="${x-18}" y1="${y+30}" x2="${x+150}" y2="${y+30}" stroke="#cfc3ae" stroke-width="2" stroke-dasharray="4 5"/>`;
+  s+=`<g class="tgt"><circle cx="${x}" cy="${y}" r="17" fill="none" stroke="#a8327f" stroke-width="3" stroke-dasharray="5 4"/><circle cx="${x}" cy="${y}" r="3" fill="#a8327f"/></g>`;
+  const f=(cl,r,op)=>`<circle class="${cl}" style="transform-box:fill-box;transform-origin:center" cx="${x}" cy="${y}" r="${r}" fill="#a8327f" fill-opacity="${op}" stroke="#2e2a2b" stroke-width="2.5"/>`;
+  s+=f('fol t3',6,.35)+f('fol t2',9,.55)+f('fol t1',12,.8)+f('fol',15,1);
+  s+=`<text x="14" y="22" font-size="13" font-weight="900" fill="#a8327f">el objetivo salta,</text><text x="14" y="38" font-size="13" font-weight="900" fill="#a8327f">la bola lo persigue</text><text x="14" y="136" font-size="12.5" font-weight="700" fill="#6f6660">cada cola llega un poco más tarde</text>`;
+  return s;
+ }
+};
+$$('svg[data-ill]').forEach(sv=>{sv.innerHTML=ILL[sv.dataset.ill]()});
+
+/* pausa de animaciones */
+(function(){
+ const b=$('#motionBtn');
+ if(reduce){b.textContent='Animaciones desactivadas por tu sistema';b.disabled=true;b.setAttribute('aria-pressed','true');return}
+ b.onclick=()=>{const p=document.body.classList.toggle('paused');b.setAttribute('aria-pressed',p);b.textContent=p?'Reanudar las animaciones':'Pausar las animaciones'};
+})();
+
+/* ---------- 2. fichas de juegos ---------- */
+let famSel='all',gq='';
+const gbox=$('#games');
+gbox.innerHTML=GAMES.map((g,i)=>{
+ const c=FAM[g.fam[0]][1];
+ const dd=(l,v)=>v?`<dt>${l}</dt><dd>${v}</dd>`:'';
+ const tags=g.fam.map(f=>`<span class="fam" style="--c:${FAM[f][1]}">${FAM[f][0]}</span>`).join('')+bd(g.ev);
+ const pasos=g.pasos.length?`<details><summary>Cómo se construye un personaje, paso a paso</summary><ol>${g.pasos.map(p=>`<li>${inl(p)}</li>`).join('')}</ol></details>`:'';
+ const links=g.links.length?`<details><summary>Enlaces (${g.links.length})</summary><ul class="links">${g.links.map(l=>`<li><a href="${l[1]}" target="_blank" rel="noopener">${esc(l[0])}</a> <span>${host(l[1])}</span></li>`).join('')}</ul></details>`:'';
+ const txt=[g.n,g.est,g.tec,g.herr,g.cif,g.por,g.llevas,g.pasos.join(' '),g.links.map(l=>l[0]).join(' '),g.fam.map(f=>FAM[f][0]).join(' ')].join(' ').replace(/<[^>]+>/g,' ').replace(/\[[A-Z]\]/g,'');
+ return `<article class="game" style="--c:${c}" data-fam="${g.fam.join(' ')}" data-t="${esc(norm(txt)).replace(/"/g,'&quot;')}" id="g${i}"><h3>${g.n}</h3><p class="studio">${g.est}</p><div class="tags">${tags}</div><dl>${dd('Técnica',inl(g.tec))}${dd('Herramientas',inl(g.herr))}${dd('Equipo y cifras de producción',inl(g.cif))}${dd('Qué lo distingue y por qué le sirvió a ese equipo',inl(g.por))}<div class="take"><dt>Qué llevarte a tu proyecto</dt><dd>${inl(g.llevas)}</dd></div></dl>${pasos}${links}</article>`;
+}).join('');
+const gcards=$$('.game');
+function chipSet(box,items,onpick,sel){
+ box.innerHTML=items.map(([id,label,n,c])=>`<button type="button" class="chip" data-id="${id}" aria-pressed="${id===sel}">${c?`<i style="--c:${c}"></i>`:''}${label}${n!=null?` <small>${n}</small>`:''}</button>`).join('');
+ box.onclick=e=>{const b=e.target.closest('.chip');if(b)onpick(b.dataset.id)};
+}
+function setFam(id){
+ famSel=id;
+ $$('#famChips .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));
+ applyGames();
+}
+function applyGames(){
+ const q=norm(gq).trim().split(/\s+/).filter(Boolean);
+ let n=0;
+ gcards.forEach(c=>{
+  const ok=(famSel==='all'||c.dataset.fam.split(' ').includes(famSel))&&q.every(w=>c.dataset.t.includes(w));
+  c.hidden=!ok;if(ok)n++;
+ });
+ $('#gcount').textContent=`Mostrando ${n} de ${GAMES.length} fichas`+(famSel!=='all'?` · técnica: ${FAM[famSel][0]}`:'');
+ $('#gempty').hidden=n>0;
+}
+chipSet($('#famChips'),[['all','Todas',GAMES.length,null]].concat(Object.keys(FAM).map(f=>[f,FAM[f][0],GAMES.filter(g=>g.fam.includes(f)).length,FAM[f][1]])),setFam,'all');
+$('#gq').addEventListener('input',e=>{gq=e.target.value;applyGames()});
+$('#openAll').onclick=e=>{
+ const b=e.currentTarget,open=b.getAttribute('aria-pressed')!=='true';
+ b.setAttribute('aria-pressed',open);b.textContent=open?'Plegar todas las fichas':'Desplegar todas las fichas';
+ $$('.game details').forEach(d=>d.open=open);
+};
+applyGames();
+function goFam(id){
+ $('#gq').value='';gq='';setFam(id);
+ $('#juegos').scrollIntoView({behavior:reduce?'auto':'smooth'});
+}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(t)goFam(t.dataset.go)});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('a[data-go]')){e.preventDefault();goFam(e.target.dataset.go)}});
+
+/* ---------- 5. biblioteca ---------- */
+const LV={P:['Principiante','lv-P'],I:['Intermedio','lv-I'],E:['Experto','lv-E']};
+const groups=[];let cur=null,sub=null;
+RES.split('\n').forEach(l=>{
+ if(!l.trim())return;
+ if(l.startsWith('##')){sub={title:l.slice(2).trim(),items:[]};cur.subs.push(sub);return}
+ if(l.startsWith('#')){const p=l.slice(1).split('|');cur={id:p[0],title:p[1],intro:p[2],subs:[]};groups.push(cur);sub=null;return}
+ const p=l.split('|');
+ if(p.length<7||!/^[PIE]$/.test(p[0]))return;
+ if(!sub){sub={title:'',items:[]};cur.subs.push(sub)}
+ sub.items.push({lv:p[0],pr:p[1],ev:p[2],star:p[3],nm:p[4],ds:p[5],url:p[6]});
+});
+const all=[];groups.forEach(g=>g.subs.forEach(s=>s.items.forEach(i=>{i.g=g.id;all.push(i)})));
+const isFree=i=>/^Gratis( \(|$)/.test(i.pr);
+const starLabel=s=>s[0]==='p'?`Top ${s[1]} principiante`:`Top ${s[1]} veterano`;
+const link=i=>i.url?`<a href="${i.url}" target="_blank" rel="noopener">${esc(i.nm)}</a>`:esc(i.nm);
+/* tops */
+(function(){
+ const pick=k=>all.filter(i=>i.star&&i.star[0]===k).sort((a,b)=>a.star[1]-b.star[1]);
+ const li=i=>`<li>${link(i)} <span class="pr${isFree(i)?' free':''}">(${i.pr})</span> ${bd(i.ev)}<br><span style="color:var(--soft);font-size:14px">${i.ds}</span></li>`;
+ $('#tops').innerHTML=`<div class="card"><h3>Los cinco mejores para empezar</h3><ol>${pick('p').map(li).join('')}</ol></div><div class="card vet"><h3>Los cinco mejores si ya tienes oficio</h3><ol>${pick('v').map(li).join('')}</ol></div>`;
+})();
+$('#lib').innerHTML=groups.map(g=>{
+ const n=g.subs.reduce((a,s)=>a+s.items.length,0);
+ return `<section class="grp" id="r-${g.id}" data-g="${g.id}"><h3>${g.title} <small class="gn">${n} recursos</small></h3><p>${g.intro}</p>`+
+ g.subs.map(s=>`<div class="sg">${s.title?`<h4>${s.title}</h4>`:''}<ul class="res">${s.items.map(i=>{
+  const gi=all.indexOf(i);
+  return `<li data-i="${gi}"><span class="nm">${link(i)}</span><span class="ds">${i.ds}</span><span class="meta"><span class="lv ${LV[i.lv][1]}">${LV[i.lv][0]}</span><span class="pr${isFree(i)?' free':''}">${i.pr}</span>${bd(i.ev)}${i.star?`<span class="star${i.star[0]==='v'?' vet':''}">${starLabel(i.star)}</span>`:''}</span></li>`}).join('')}</ul></div>`).join('')+`</section>`;
+}).join('');
+all.forEach((i,k)=>{i.t=norm([i.nm,i.ds,i.pr,i.url,LV[i.lv][0]].join(' '))});
+let lvSel='all',rq='',free=false;
+chipSet($('#lvChips'),[['all','Todos los niveles'],['P','Principiante'],['I','Intermedio'],['E','Experto']].map(a=>a.concat([null,null])),id=>{lvSel=id;$$('#lvChips .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));applyLib()},'all');
+$('#grpNav').innerHTML=groups.map(g=>`<a class="chip" href="#r-${g.id}" style="text-decoration:none">${g.title.split(':')[0]}</a>`).join('');
+function applyLib(){
+ const q=norm(rq).trim().split(/\s+/).filter(Boolean);
+ let n=0;const items=$$('#lib li[data-i]');
+ items.forEach(li=>{
+  const i=all[li.dataset.i];
+  const ok=(lvSel==='all'||i.lv===lvSel)&&(!free||isFree(i))&&q.every(w=>i.t.includes(w));
+  li.hidden=!ok;if(ok)n++;
+ });
+ $$('#lib .sg').forEach(s=>{s.hidden=!s.querySelector('li:not([hidden])')});
+ $$('#lib .grp').forEach(g=>{const k=g.querySelectorAll('li[data-i]:not([hidden])').length;g.hidden=k===0;g.querySelector('.gn').textContent=k+' recursos'});
+ $('#rcount').textContent=`Mostrando ${n} de ${all.length} recursos`;
+ $('#rempty').hidden=n>0;
+}
+$('#rq').addEventListener('input',e=>{rq=e.target.value;applyLib()});
+$('#onlyFree').addEventListener('change',e=>{free=e.target.checked;applyLib()});
+applyLib();
+
+/* ---------- índice fijo ---------- */
+(function(){
+ const links=$$('nav.idx a'),secs=links.map(a=>$(a.getAttribute('href')));
+ const upd=()=>{let k=0;secs.forEach((s,i)=>{if(s.getBoundingClientRect().top<120)k=i});links.forEach((a,i)=>a.setAttribute('aria-current',i===k));
+  const a=links[k];if(a&&a.scrollIntoView&&a.parentElement.parentElement.scrollWidth>innerWidth){const ol=a.closest('ol');ol.scrollTo({left:a.offsetLeft-12,behavior:'auto'})}};
+ addEventListener('scroll',upd,{passive:true});upd();
+})();
+
+</script>
+</body>
+</html>

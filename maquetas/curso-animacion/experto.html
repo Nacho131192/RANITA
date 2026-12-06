@@ -570,6 +570,105 @@ export class SecondOrder {
   </div>
   <div class="src"><b>Fuentes.</b> Holden, <a href="https://theorangeduck.com/page/spring-roll-call" target="_blank" rel="noopener">Spring-It-On: The Game Developer's Spring-Roll-Call</a> y <a href="https://raw.githubusercontent.com/orangeduck/Spring-It-On/main/common.h" target="_blank" rel="noopener">common.h</a>. t3ssel8r, <a href="https://www.youtube.com/watch?v=KPoeNZZ6H4s" target="_blank" rel="noopener">Giving Personality to Procedural Animations using Math</a>; <a href="https://gist.github.com/Andicraft/ab605dda924a0321e755abf8f573ebd7" target="_blank" rel="noopener">port a Godot</a>. Chou, <a href="https://allenchou.net/2015/04/game-math-more-on-numeric-springing/" target="_blank" rel="noopener">More on Numeric Springing</a>. Juckett, <a href="https://www.ryanjuckett.com/damped-springs/" target="_blank" rel="noopener">Damped Springs</a> (no contrastado). <a href="https://raw.githubusercontent.com/NoelFB/Celeste/master/Source/Player/Player.cs" target="_blank" rel="noopener">Player.cs de Celeste</a>. Biblioteca TS con estos muelles: <a href="https://github.com/dmnsgn/ressort" target="_blank" rel="noopener">ressort</a>.</div>
 </section>
+<section class="ch" id="c5">
+  <div class="num">Capítulo 5</div>
+  <h2>Cadenas y tela con Verlet</h2>
+  <div class="intro">
+  <p>Cuando un muelle por valor se queda corto —una capa, una cola, una cadena de eslabones, el pelo de Madeline— se pasa de un valor a una <em>cadena de puntos</em>. La integración de Verlet no guarda velocidad: guarda la posición actual y la anterior, y la velocidad es su diferencia. Cada fotograma: <code>nuevo = pos + (pos − anterior)·amortiguación + a·dt²</code>; después se repite N veces una pasada de restricciones de distancia entre vecinos y se fija el primer punto al hueso. Es el método típico para capas, colas y pelo cuando no hay un runtime esquelético con física <span class="ev c">INF</span>.</p>
+  <p>Lo que lo hace atractivo en un juego 2D: las restricciones y las colisiones se resuelven moviendo posiciones directamente, así que el punto agarrado por el puntero arrastra a toda la cadena sin inventar fuerzas, y una colisión con un círculo es una proyección. Lo que lo hace traicionero: la rigidez no es un parámetro, es el <b>número de iteraciones</b>. Con pocas, la cadena se estira como goma; con muchas, se vuelve una barra. En Celeste el pelo es una cadena de nodos gobernada por parámetros por segmento que cambian con el estado (en reposo <code>StepPerSegment = (0, 2)</code>, <code>StepApproach = 64</code>; con viento fuerte <code>StepApproach = 128</code>) <span class="ev a">LEÍDO</span>.</p>
+  </div>
+
+  <div class="demo" id="d5" data-title="Cadena y capa con Verlet: arrastra los nodos, el ancla y el círculo">
+    <canvas class="drag" aria-label="Una cadena colgada y una capa de tela; se pueden arrastrar con el puntero y chocan con un círculo"></canvas>
+    <div class="ctl">
+      <div class="row" style="grid-column:1/-1"><span class="t">Objeto</span>
+        <div class="seg" data-k="mode"><button data-v="chain" aria-pressed="true">Cadena</button><button data-v="cape">Capa (malla 5×10)</button></div>
+        <label class="chk"><input type="checkbox" data-k="col" checked> Colisión con el círculo</label>
+        <button class="btn sm" data-act="reset">Reiniciar</button>
+      </div>
+      <label class="sl"><span>Iteraciones de restricciones</span><input type="range" data-k="it" min="1" max="40" step="1" value="8"><output></output></label>
+      <label class="sl"><span>Gravedad</span><input type="range" data-k="g" min="0" max="2400" step="20" value="1200" data-u=" px/s²"><output></output></label>
+      <label class="sl"><span>Conservación de velocidad por paso</span><input type="range" data-k="damp" min="0.9" max="1" step="0.001" value="0.992"><output></output></label>
+      <label class="sl"><span>Viento</span><input type="range" data-k="wind" min="-1500" max="1500" step="20" value="0" data-u=" px/s²"><output></output></label>
+    </div>
+    <div class="read"><span><b>Estiramiento máximo</b> <span data-o="err"></span></span><span><b>Restricciones por fotograma</b> <span data-o="cost"></span></span><span><b>Nodos</b> <span data-o="n"></span></span></div>
+  </div>
+  <p class="intro">Prueba con 1 o 2 iteraciones y tira del nodo del extremo: la cadena se estira visiblemente (el estiramiento máximo sube). Con 30–40 se comporta como una barra articulada y el coste se multiplica. La capa usa restricciones estructurales (vertical y horizontal) y de cizalla (diagonales); sin las diagonales la malla se pliega sobre sí misma. El ancla de la capa se mueve sola de lado a lado como un personaje que corre, hasta que la agarras tú.</p>
+
+  <h3>Las cuentas</h3>
+  <div class="math">Integración:       x' = x + (x − x_prev)·k + a·dt²           k = conservación de velocidad (≈ 1 − fricción)
+Restricción:       d = |p_j − p_i|    corrección = (d − L)/d · ½ · (p_j − p_i)
+                   p_i += corrección;  p_j −= corrección   (si uno está fijo, el otro absorbe toda)
+Colisión círculo:  si |p − c| &lt; r:  p = c + (p − c)/|p − c| · r        (dentro del bucle de iteraciones)
+Coste:             iteraciones × restricciones   (cadena de n nodos: n−1; malla c×f: c(f−1) + (c−1)f + 2(c−1)(f−1))
+Rigidez:           no es un parámetro: sube con las iteraciones, y con ellas el coste</div>
+  <p class="intro">Todo esto es conocimiento general, sin fuente abierta en estas notas <span class="ev c">INF</span>; la parte citada es el ejemplo de Celeste y la alternativa horneada de Spine (capítulo 12). Un detalle de producción: el orden de resolución importa. Resolver de la raíz a la punta converge más rápido para cadenas colgantes que recorrerlas al azar; resolver las colisiones dentro del bucle de iteraciones en vez de al final evita que el círculo «se clave» en la cadena.</p>
+
+<script type="text/plain" data-cap="TypeScript · cadena y malla con Verlet">
+interface P { x: number; y: number; px: number; py: number; pinned: boolean; }
+interface Link { a: number; b: number; len: number; }
+
+class Verlet {
+  pts: P[] = []; links: Link[] = [];
+  gravity = 1200; keep = 0.992; iterations = 8; wind = 0;
+  circle = { x: 0, y: 0, r: 40, on: true };
+
+  addPoint(x: number, y: number, pinned = false) {
+    this.pts.push({ x, y, px: x, py: y, pinned }); return this.pts.length - 1;
+  }
+  link(a: number, b: number) {
+    const A = this.pts[a], B = this.pts[b];
+    this.links.push({ a, b, len: Math.hypot(B.x - A.x, B.y - A.y) });
+  }
+  /** Paso fijo (p. ej. 1/60). La velocidad es la diferencia de posiciones. */
+  step(dt: number) {
+    const ax = this.wind * dt * dt, ay = this.gravity * dt * dt;
+    for (const p of this.pts) {
+      if (p.pinned) continue;
+      const vx = (p.x - p.px) * this.keep, vy = (p.y - p.py) * this.keep;
+      p.px = p.x; p.py = p.y;
+      p.x += vx + ax; p.y += vy + ay;
+    }
+    for (let i = 0; i < this.iterations; i++) {
+      for (const l of this.links) {
+        const A = this.pts[l.a], B = this.pts[l.b];
+        const dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy) || 1e-6;
+        const k = (d - l.len) / d;
+        const wa = A.pinned ? 0 : B.pinned ? 1 : 0.5, wb = B.pinned ? 0 : A.pinned ? 1 : 0.5;
+        A.x += dx * k * wa; A.y += dy * k * wa;
+        B.x -= dx * k * wb; B.y -= dy * k * wb;
+      }
+      if (this.circle.on) this.collide();           // dentro del bucle, no al final
+    }
+  }
+  private collide() {
+    const c = this.circle;
+    for (const p of this.pts) {
+      if (p.pinned) continue;
+      const dx = p.x - c.x, dy = p.y - c.y, d = Math.hypot(dx, dy);
+      if (d < c.r) { const s = c.r / (d || 1e-6); p.x = c.x + dx * s; p.y = c.y + dy * s; }
+    }
+  }
+}
+// Cada fotograma, antes de step(): fijar el nodo 0 al hueso del hombro:
+//   const p = v.pts[0]; p.x = p.px = shoulder.x; p.y = p.py = shoulder.y;
+// (igualar px/py evita que el teletransporte del ancla se convierta en velocidad)
+</script>
+
+  <div class="when">
+    <div class="y"><h4>Cuándo usarlo</h4><ul>
+      <li>Capas, colas, bufandas, cadenas y cuerdas del jugador y de jefes: pocas instancias y movimiento que depende de la velocidad real (dash, retroceso, giros). Horneado no reproduce esa dependencia <span class="ev c">INF</span>.</li>
+      <li>Cuando necesitas agarrar y arrastrar, o colisionar con círculos y segmentos: es proyectar posiciones.</li>
+      <li>Si el motivo es solo «que cuelgue con retardo», un muelle por valor (capítulo 4) en el ángulo de un hueso suele bastar y cuesta menos.</li>
+    </ul></div>
+    <div class="n"><h4>Cuándo no</h4><ul>
+      <li>Hordas: hornea a fotogramas o no uses física. Con simulación, el resultado difiere entre ejecuciones si el paso de tiempo varía; para repeticiones y red hay que fijar el paso y el orden <span class="ev c">INF</span>.</li>
+      <li>Si ya trabajas con Spine 4.2 o superior con licencia Professional, sus restricciones de física hacen lo mismo dentro del editor (capítulo 12) <span class="ev a">LEÍDO</span>; escribir un Verlet propio duplica trabajo.</li>
+      <li>No pidas rigidez alta con pocas iteraciones: el coste real de una barra rígida está en el número de pasadas, no en un parámetro.</li>
+    </ul></div>
+  </div>
+  <div class="src"><b>Fuentes.</b> Celeste: <a href="https://raw.githubusercontent.com/NoelFB/Celeste/master/Source/Player/Player.cs" target="_blank" rel="noopener">Player.cs</a>. Spine: <a href="https://raw.githubusercontent.com/EsotericSoftware/spine-runtimes/4.2/spine-ts/spine-core/src/PhysicsConstraint.ts" target="_blank" rel="noopener">PhysicsConstraint.ts (4.2)</a>. Godot: <a href="https://raw.githubusercontent.com/godotengine/godot/master/doc/classes/SkeletonModification2DJiggle.xml" target="_blank" rel="noopener">SkeletonModification2DJiggle</a>. La receta de Verlet es conocimiento general, no una cita.</div>
+</section>
 </main>
 <footer>Página de un solo archivo: sin bibliotecas, sin imágenes remotas y sin arte de ningún juego. Todo lo que se mueve está dibujado y calculado con el código que acompaña a cada capítulo. Las cifras llevan la etiqueta de fiabilidad con la que llegaron; donde no había fuente, se dice.</footer>
 </div>
@@ -994,6 +1093,76 @@ demo('d4',{w:760,h:400,
     else if(P.mode==='gen'){const w0=TAU*P.f;info=`rigidez = <b>${(w0*w0).toFixed(0)}</b> · amortiguación = <b>${(2*P.z*w0).toFixed(1)}</b> · régimen: <b>${Math.abs(P.z-1)<.011?'crítico':P.z<1?'subamortiguado (rebota)':'sobreamortiguado'}</b> · vida media crítica para esta f: <b>${Math.round(4*LN2/(2*w0)*1000)} ms</b>`}
     else{const k1=P.z/(Math.PI*P.f),k2=1/((TAU*P.f)**2),k3=P.r*P.z/(TAU*P.f),ks=Math.max(k2,dt*dt/2+dt*k1/2,dt*k1);info=`k1 = <b>${k1.toFixed(4)}</b> · k2 = <b>${k2.toFixed(5)}</b> · k3 = <b>${k3.toFixed(4)}</b> · k2 estable a ${P.fps} fps = <b>${ks.toFixed(5)}</b>${ks>k2*1.001?' <span class="bad">(recortado: el paso es grande y la respuesta se ablanda)</span>':''}`}
     d.show('info',info);
+  }});
+/* ===== 5. Cadenas y tela con Verlet ===== */
+class VerletSim{
+  constructor(){this.pts=[];this.links=[];this.circle={x:560,y:270,r:46}}
+  add(x,y,pin){this.pts.push({x,y,px:x,py:y,pin:!!pin});return this.pts.length-1}
+  link(a,b){const A=this.pts[a],B=this.pts[b];this.links.push({a,b,len:Math.hypot(B.x-A.x,B.y-A.y)})}
+  step(h,P){
+    const ax=P.wind*h*h,ay=P.g*h*h;
+    for(const p of this.pts){if(p.pin||p.held)continue;const vx=(p.x-p.px)*P.damp,vy=(p.y-p.py)*P.damp;p.px=p.x;p.py=p.y;p.x+=vx+ax;p.y+=vy+ay}
+    for(let i=0;i<P.it;i++){
+      for(const l of this.links){const A=this.pts[l.a],B=this.pts[l.b],dx=B.x-A.x,dy=B.y-A.y,dd=Math.hypot(dx,dy)||1e-6,k=(dd-l.len)/dd;
+        const fa=A.pin||A.held,fb=B.pin||B.held,wa=fa?0:fb?1:.5,wb=fb?0:fa?1:.5;
+        A.x+=dx*k*wa;A.y+=dy*k*wa;B.x-=dx*k*wb;B.y-=dy*k*wb}
+      if(P.col){const c=this.circle;for(const p of this.pts){if(p.pin||p.held)continue;const dx=p.x-c.x,dy=p.y-c.y,dd=Math.hypot(dx,dy);if(dd<c.r){const s=c.r/(dd||1e-6);p.x=c.x+dx*s;p.y=c.y+dy*s}}}
+    }
+  }
+  stretch(){let m=0;for(const l of this.links){const A=this.pts[l.a],B=this.pts[l.b];m=Math.max(m,Math.abs(Math.hypot(B.x-A.x,B.y-A.y)-l.len)/l.len)}return m}
+}
+demo('d5',{w:760,h:420,warm:30,
+  build(d){const S=d.sim=new VerletSim(),m=d.P.mode;d.rows=m==='cape'?10:0;
+    if(m==='chain'){d.anchor={x:250,y:56};const n=18,L=17;for(let i=0;i<n;i++)S.add(d.anchor.x+i*L*.12,d.anchor.y+i*L*.99,i===0);for(let i=0;i<n-1;i++)S.link(i,i+1);S.circle.x=330;S.circle.y=300;S.circle.r=46;d.chainEnd=n-1}
+    else{d.anchor={x:380,y:70};const C=5,R=10,s=15;d.C=C;d.R=R;d.cs=s;
+      for(let j=0;j<R;j++)for(let i=0;i<C;i++)S.add(d.anchor.x+(i-(C-1)/2)*s,d.anchor.y+j*s,j===0);
+      const id=(i,j)=>j*C+i;for(let j=0;j<R;j++)for(let i=0;i<C;i++){if(i<C-1)S.link(id(i,j),id(i+1,j));if(j<R-1)S.link(id(i,j),id(i,j+1));if(i<C-1&&j<R-1){S.link(id(i,j),id(i+1,j+1));S.link(id(i+1,j),id(i,j+1))}}
+      S.circle.x=665;S.circle.y=200;S.circle.r=40}
+    d.grab=null;d.auto=true;d.show('n',S.pts.length);
+    const nl=S.links.length;d.show('cost',`${d.P.it} × ${nl} = ${d.P.it*nl}`)},
+  init(d){this.build(d)},
+  change(d,k){if(k==='mode'||k==='reset')this.build(d);const nl=d.sim.links.length;d.show('cost',`${d.P.it} × ${nl} = ${d.P.it*nl}`)},
+  act(d,a){if(a==='reset')this.build(d)},
+  pick(d){const S=d.sim,{x,y}=d.ptr;
+    if(Math.hypot(x-S.circle.x,y-S.circle.y)<S.circle.r&&!S.pts.some(p=>Math.hypot(p.x-x,p.y-y)<16)){d.grab={t:'c',dx:S.circle.x-x,dy:S.circle.y-y};return}
+    if(Math.hypot(x-d.anchor.x,y-d.anchor.y)<26){d.grab={t:'a'};d.auto=false;return}
+    let b=-1,bd=30;S.pts.forEach((p,i)=>{if(p.pin)return;const q=Math.hypot(p.x-x,p.y-y);if(q<bd){bd=q;b=i}});
+    if(b>=0){d.grab={t:'n',i:b};S.pts[b].held=true}},
+  down(d){this.pick(d)},
+  move(d){const g=d.grab;if(!g||!d.ptr.down)return;const S=d.sim,{x,y}=d.ptr;
+    if(g.t==='c'){S.circle.x=clamp(x+g.dx,50,710);S.circle.y=clamp(y+g.dy,50,380)}else if(g.t==='a'){d.at={x:clamp(x,40,720),y:clamp(y,30,300)}}
+    else{const p=S.pts[g.i];p.x=x;p.y=y}},
+  up(d){if(d.grab&&d.grab.t==='n')d.sim.pts[d.grab.i].held=false;d.grab=null},
+  tick(d,h){const S=d.sim,P=d.P;
+    if(d.grab&&d.grab.t==='a'&&d.at){const dx=d.at.x-d.anchor.x,dy=d.at.y-d.anchor.y,dd=Math.hypot(dx,dy),mx=Math.min(dd,10);if(dd>1e-6){d.anchor.x+=dx/dd*mx;d.anchor.y+=dy/dd*mx}}
+    if(P.mode==='cape'&&d.auto){const t=d.time;d.anchor.x=370+160*Math.sin(t*1.15);d.anchor.y=70+10*Math.sin(t*2.3)}
+    if(d.grab&&d.grab.t==='n'&&d.ptr.down){const p=S.pts[d.grab.i];p.x=d.ptr.x;p.y=d.ptr.y;p.px=p.x;p.py=p.y}
+    if(P.mode==='chain'){const p=S.pts[0];p.x=p.px=d.anchor.x;p.y=p.py=d.anchor.y}
+    else for(let i=0;i<d.C;i++){const p=S.pts[i];p.x=p.px=d.anchor.x+(i-(d.C-1)/2)*d.cs;p.y=p.py=d.anchor.y}
+    S.step(h,P);if(d.frame%6===0){const e=S.stretch();d.show('err',e>.15?`<span class="bad">${(e*100).toFixed(0)} %</span>`:`${(e*100).toFixed(1)} %`)}},
+  draw(d,g,w,h){const S=d.sim,P=d.P,c=S.circle;
+    ground(g,w,h-14,K.line);
+    g.beginPath();g.arc(c.x,c.y,c.r,0,TAU);g.fillStyle=P.col?'#ece3d4':'#f4eee3';g.fill();g.setLineDash(P.col?[]:[6,5]);g.strokeStyle=K.ink;g.lineWidth=3;g.stroke();g.setLineDash([]);
+    T(d,g,P.col?'círculo':'sin choque',c.x,c.y+4,11,K.soft,'center');
+    g.lineCap='round';g.lineJoin='round';
+    if(P.mode==='chain'){
+      const pts=S.pts;g.strokeStyle=K.dark;g.lineWidth=9;g.beginPath();g.moveTo(pts[0].x,pts[0].y);for(const p of pts)g.lineTo(p.x,p.y);g.stroke();
+      g.strokeStyle=K.iron;g.lineWidth=5;g.stroke();
+      pts.forEach((p,i)=>{g.beginPath();g.arc(p.x,p.y,i===0?7:5,0,TAU);g.fillStyle=i===0?K.rune:i===d.chainEnd?K.red:K.edge;g.fill();g.strokeStyle=K.dark;g.lineWidth=2;g.stroke()});
+      T(d,g,'ancla (arrastra)',d.anchor.x+12,d.anchor.y-10,11,K.rune);
+    }else{
+      const C=d.C,R=d.R,pt=(i,j)=>S.pts[j*C+i];
+      // hombros y capucha
+      g.fillStyle=K.hood;g.strokeStyle=K.dark;g.lineWidth=3;g.beginPath();g.roundRect(d.anchor.x-(C-1)*d.cs/2-10,d.anchor.y-12,(C-1)*d.cs+20,16,8);g.fill();g.stroke();
+      g.beginPath();g.arc(d.anchor.x,d.anchor.y-24,17,0,TAU);g.fill();g.stroke();
+      for(let j=0;j<R-1;j++)for(let i=0;i<C-1;i++){const a=pt(i,j),b=pt(i+1,j),c2=pt(i+1,j+1),e=pt(i,j+1);
+        const area=(b.x-a.x)*(e.y-a.y)-(b.y-a.y)*(e.x-a.x);g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.lineTo(c2.x,c2.y);g.lineTo(e.x,e.y);g.closePath();
+        g.fillStyle=area>0?(i+j)%2?'#9a2f23':'#a8382a':(i+j)%2?'#7a2219':'#852a1f';g.fill();g.strokeStyle='#5a1a14';g.lineWidth=1;g.stroke()}
+      g.strokeStyle=K.dark;g.lineWidth=3;g.beginPath();for(let j=0;j<R;j++)g.lineTo(pt(0,j).x,pt(0,j).y);g.stroke();g.beginPath();for(let j=0;j<R;j++)g.lineTo(pt(C-1,j).x,pt(C-1,j).y);g.stroke();
+      g.beginPath();for(let i=0;i<C;i++)g.lineTo(pt(i,R-1).x,pt(i,R-1).y);g.stroke();
+      T(d,g,d.auto?'el ancla corre sola; agárrala para llevarla':'ancla en tus manos',24,30,12,K.soft);
+    }
+    if(d.grab&&d.grab.t==='n'){const p=S.pts[d.grab.i];g.beginPath();g.arc(p.x,p.y,13,0,TAU);g.strokeStyle=K.rune;g.lineWidth=3;g.stroke()}
   }});
 /* índice: capítulo actual */
 (()=>{const links=$$('nav.toc a'),map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
