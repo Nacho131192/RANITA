@@ -1281,6 +1281,348 @@ const pages = (bytes: number) => Math.ceil(bytes / textureBytes(1, 4096, 4096));
   </div>
   <div class="src"><b>Fuentes.</b> <a href="https://esotericsoftware.com/spine-purchase" target="_blank" rel="noopener">Compra de Spine</a>, <a href="https://rive.app/pricing" target="_blank" rel="noopener">Rive</a>, <a href="https://moho.lostmarble.com/upgrade" target="_blank" rel="noopener">Moho</a>, <a href="https://www.gamedeveloper.com/production/art-design-deep-dive-using-a-3d-pipeline-for-2d-animation-in-dead-cells" target="_blank" rel="noopener">Art Design Deep Dive: Dead Cells</a>, <a href="https://www.gamedeveloper.com/programming/finding-a-suitable-toolchain-for-animating-blightbound-s-2d-characters" target="_blank" rel="noopener">toolchain de Blightbound (no abierto en las notas)</a>, <a href="https://discussions.unity.com/t/skeletal-vs-sprite-animation/682988" target="_blank" rel="noopener">hilo de memoria esquelético frente a sprites</a>. Precios: se mueven; comprueba las páginas oficiales.</div>
 </section>
+<section class="ch" id="c12">
+  <div class="num">Capítulo 12</div>
+  <h2>Rendimiento y presupuestos</h2>
+  <div class="intro">
+  <p>Un runtime esquelético calcula huesos, vértices y recortes en CPU por cada instancia, así que no escala a miles: para hordas hay que hornear a hojas de sprites (o a texturas de animación con instancing en motores 3D/GPU) y reservar el esqueleto en vivo para el jugador y los jefes <span class="ev b">SEC</span>. En Phaser/WebGL el coste lo dominan los <b>cortes de lote</b> (cambios de textura, de modo de mezcla, de pipeline) y las subidas de textura, no el número bruto de sprites <span class="ev c">INF</span>. No hay cifras oficiales de «cuántos sprites» para 3.90 ni coste medido por esqueleto Spine: <b>esta página no trae benchmarks a propósito</b>; mide en tu juego y tu dispositivo.</p>
+  <p>La escalera de coste por entidad, de más barata a más cara (síntesis de las notas <span class="ev c">INF</span>): sprite de 2–4 fotogramas con bamboleo por escala o shader → hoja de sprites horneada desde el rig → rig en vivo sin mallas ni recorte, actualizado a media o tercio de frecuencia → rig completo con mallas, físicas y pistas.</p>
+  </div>
+
+  <div class="demo" id="d12" data-title="Simulador de lotes: cuántas llamadas de dibujo genera un orden de pintado">
+    <canvas class="drag" aria-label="Fila de entidades coloreadas según su página de atlas; las marcas negras son cortes de lote"></canvas>
+    <div class="ctl">
+      <div class="row" style="grid-column:1/-1"><span class="t">Orden de pintado</span>
+        <div class="seg" data-k="ord"><button data-v="rnd" aria-pressed="true">Por profundidad (mezcla de páginas)</button><button data-v="tex">Agrupado por página</button></div>
+        <label class="chk"><input type="checkbox" data-k="add" checked> Efectos aditivos intercalados</label>
+        <label class="chk"><input type="checkbox" data-k="grp"> Agrupar los Spine contiguos en profundidad</label>
+        <button class="btn sm" data-act="re">Otra mezcla</button>
+      </div>
+      <label class="sl"><span>Entidades</span><input type="range" data-k="n" min="10" max="120" step="1" value="60"><output></output></label>
+      <label class="sl"><span>Páginas de atlas distintas</span><input type="range" data-k="pg" min="1" max="8" step="1" value="3"><output></output></label>
+      <label class="sl"><span>Cada cuántas, una aditiva</span><input type="range" data-k="every" min="3" max="20" step="1" value="7"><output></output></label>
+      <label class="sl"><span>Objetos Spine mezclados</span><input type="range" data-k="sp" min="0" max="12" step="1" value="4"><output></output></label>
+      <label class="sl"><span>Lado de página</span><input type="range" data-k="side" min="1024" max="4096" step="1024" value="2048" data-u=" px"><output></output></label>
+    </div>
+    <div class="read"><span><b>Lotes (llamadas de dibujo)</b> <span data-o="bt"></span></span><span><b>Memoria de las páginas (RGBA8 sin comprimir)</b> <span data-o="mem"></span></span></div>
+  </div>
+  <p class="intro">Una llamada de dibujo solo se une a la anterior si comparten textura (página de atlas) y modo de mezcla; en Spine además el plugin hace <code>pipelines.clear()</code> y <code>rebind()</code> alrededor de cada grupo de objetos, un corte de lote por grupo <span class="ev a">V</span>. Mezcla 8 páginas por profundidad y verás casi un lote por entidad; agrúpalas y bajan a las páginas que haya. Las mezclas aditivas intercaladas parten el lote aunque la textura sea la misma. Con la memoria: 4096² RGBA8 = 67 MB por página; dos páginas de 2048² cuestan lo mismo que media de 4096². El modelo es el de los foros de Esoteric y los principios generales de WebGL; no pretende reproducir el recuento exacto de Phaser <span class="ev c">INF</span>.</p>
+
+  <div class="demo" id="d12b" data-title="Restricción de física de Spine 4.2 (bucle real): paso fijo, rigidez, amortiguación, masa, inercia, viento y gravedad">
+    <canvas class="drag" aria-label="Un mechón colgado de un hueso que se mueve de lado a lado; los controles son los campos de la restricción de física de Spine"></canvas>
+    <div class="ctl">
+      <div class="row" style="grid-column:1/-1"><span class="t">Frecuencia del paso fijo (<code>step</code>)</span>
+        <div class="seg" data-k="stp"><button data-v="120">120 Hz</button><button data-v="60" aria-pressed="true">60 Hz</button><button data-v="30">30 Hz</button><button data-v="15">15 Hz</button></div>
+        <label class="chk"><input type="checkbox" data-k="auto" checked> El hueso va y viene solo (si no, arrástralo)</label>
+      </div>
+      <label class="sl"><span>strength</span><input type="range" data-k="e" min="1" max="900" step="1" value="120"><output></output></label>
+      <label class="sl"><span>damping (por 1/60 s)</span><input type="range" data-k="damp" min="0.7" max="1" step="0.005" value="0.93"><output></output></label>
+      <label class="sl"><span>massInverse</span><input type="range" data-k="mi" min="0.1" max="4" step="0.05" value="1"><output></output></label>
+      <label class="sl"><span>inertia</span><input type="range" data-k="ine" min="0" max="1" step="0.02" value="0.8"><output></output></label>
+      <label class="sl"><span>wind</span><input type="range" data-k="wind" min="-400" max="400" step="5" value="0"><output></output></label>
+      <label class="sl"><span>gravity</span><input type="range" data-k="grav" min="-200" max="1200" step="10" value="300"><output></output></label>
+      <label class="sl"><span>mix</span><input type="range" data-k="mix" min="0" max="1" step="0.05" value="1"><output></output></label>
+    </div>
+    <div class="read"><span><b>t (paso)</b> <span data-o="t"></span></span><span><b>damping efectivo por paso</b> <span data-o="d"></span></span><span><b>ω·t</b> <span data-o="wt"></span></span><span><b>pasos por fotograma a 60 Hz</b> <span data-o="ns"></span></span></div>
+  </div>
+  <p class="intro">El bucle es el de <code>PhysicsConstraint.ts</code> (4.2): acumula tiempo en <code>remaining</code>, y mientras quede un paso entero aplica <code>velocity += (viento − offset·strength)·massInverse·t; offset += velocity·t; velocity *= damping^(60·t)</code> <span class="ev a">LEÍDO</span>. Es Euler semiimplícito, el esquema que Holden y Chou avisan de que puede volverse inestable; Spine lo hace seguro con paso fijo y recorte <span class="ev c">INF</span>. Sube <code>strength</code> a 600 y baja a 15 Hz: ω·t supera 2 y el mechón estalla; con el mismo <code>strength</code> a 120 Hz sigue estable. Bajar la frecuencia ahorra CPU pero cambia el límite de estabilidad. La inercia (movimiento del hueso convertido en desplazamiento físico, recortado por <code>limit</code>) está reconstruida a partir del fragmento de las notas; el signo, el recorte y el factor ×8 que convierte píxeles de hueso en unidades de la demo son míos <span class="ev c">INF</span>. Las unidades de la demo no son las de Spine.</p>
+
+  <h3>Las cuentas</h3>
+  <div class="math">Memoria de una textura sin comprimir:   bytes = ancho × alto × 4                4096² → 67 108 864 B ≈ 64 MiB (≈ 67 MB decimales)
+Estabilidad del Euler semiimplícito:   ω·t &lt; 2   con ω = √(strength·massInverse)        (undamped; el damping ensancha un poco el margen)
+Damping por paso de Spine:             d = damping^(60·t)         (fracción de velocidad que se conserva en cada paso de t s)
+Lotes:                                 nº de cambios de (textura, mezcla, pipeline) en el orden de pintado + 1
+Coste de malla Spine:                  Σ_vértices influencias        (100 vértices × 2 huesos = 200 transformaciones)
+Hornear a hoja de sprites:             fotogramas × lado² × 4 bytes   (sin comprimir); techo seguro 4096² por atlas; 8–12 fps horneados</div>
+  <p class="intro">Cifras de plataforma <span class="ev b">SEC</span>: <code>MAX_TEXTURE_SIZE</code> ≥ 4096 en el 100 % de los dispositivos de una encuesta WebGL, ≥ 8191 solo en ≈ 81 % de Android. La compresión de GPU: KTX2/Basis Universal transcodifica al cargar a BC7 (escritorio), ASTC (móvil moderno) o ETC2; ASTC 4×4 = 8 bits/píxel y 8×8 = 2 bits/píxel; en Godot la VRAM comprimida da 4:1 (6:1 en opacas con S3TC), los modos Lossless/Lossy no reducen la memoria de vídeo y el pixel art mejor sin compresión de VRAM <span class="ev a">LEÍDO</span>. Alfa premultiplicado: bordes oscuros son un atlas empaquetado con PMA leído como alfa normal (o al revés); con PMA la mezcla correcta es <code>GL_ONE, GL_ONE_MINUS_SRC_ALPHA</code> <span class="ev b">SEC</span>. El clipping de Spine se hace en CPU y «puede ser muy caro»: polígono de 3 vértices, convexo, que recorte pocos triángulos <span class="ev b">SEC</span>.</p>
+
+<script type="text/plain" data-cap="TypeScript · restricción de física de Spine 4.2 (traslación), LOD por round-robin y hornear a atlas">
+/** Bucle de traslación de PhysicsConstraint.ts (4.2), reducido a lo que importa.
+ *  Unidades y signo de la inercia son de esta versión, no de Spine. */
+class PhysTranslate {
+  xOff = 0; yOff = 0; xVel = 0; yVel = 0; remaining = 0;
+  step = 1 / 60;          // `step` de Spine, en segundos
+  strength = 100; damping = 0.9; massInverse = 1; wind = 0; gravity = 0; inertia = 1; limit = 5000; mix = 1;
+
+  update(delta: number, boneDx: number, boneDy: number) {
+    const t = this.step, d = Math.pow(this.damping, 60 * t), m = this.massInverse * t, e = this.strength;
+    const cap = this.limit * delta;                                     // inercia recortada por `limit`
+    this.xOff += Math.max(-cap, Math.min(cap, -boneDx * this.inertia));
+    this.yOff += Math.max(-cap, Math.min(cap, -boneDy * this.inertia));
+    let a = this.remaining + delta;
+    while (a >= t) {
+      this.xVel += (this.wind - this.xOff * e) * m;
+      this.xOff += this.xVel * t;
+      this.xVel *= d;
+      this.yVel -= (this.gravity + this.yOff * e) * m;                  // y hacia arriba, como en Spine
+      this.yOff += this.yVel * t;
+      this.yVel *= d;
+      a -= t;
+    }
+    this.remaining = a;                                                 // el sobrante se arrastra al fotograma siguiente
+    return { x: this.xOff * this.mix, y: this.yOff * this.mix };
+  }
+}
+
+/** LOD de animación en round-robin: cada esqueleto se actualiza 1 de cada N fotogramas con delta acumulado. */
+function updateRoundRobin<T extends { acc: number; update(dt: number): void }>(list: T[], frame: number, dt: number, n = 3) {
+  for (let i = 0; i < list.length; i++) {
+    list[i].acc += dt;
+    if ((i + frame) % n === 0) { list[i].update(list[i].acc); list[i].acc = 0; }
+  }
+}
+
+/** Hornear un rig a una hoja de sprites en la carga (lógica, no de Phaser): lado y fotogramas fijan la memoria. */
+function atlasBytes(frames: number, side: number) { return frames * side * side * 4; }
+</script>
+
+  <div class="when">
+    <div class="y"><h4>Cuándo usarlo</h4><ul>
+      <li>Hornear a sprites o directamente no usar física en hordas; reservar el rig en vivo para jugador, jefes y pocos elites. LOD: no actualizar lo que está fuera de cámara (avanzar solo el tiempo), round-robin con delta acumulado, compartir un <code>AnimationState</code> entre enemigos idénticos y sincronizados (<code>apply()</code> no tiene efectos secundarios <span class="ev a">LEÍDO</span>), <code>Physics.none</code> a distancia <span class="ev c">INF</span>.</li>
+      <li>Un solo atlas para todos los enemigos y evitar mezclas aditivas intercaladas; en Phaser 3.90 con pipeline de una textura en móvil, cada cambio de textura corta el lote <span class="ev c">INF</span>. Dibujar todas las piezas de un personaje en un canvas con frames reduce llamadas de dibujo.</li>
+      <li>Spine: pocos esqueletos simultáneos en móvil, exportar binario (<code>.skel</code>), evitar mallas densas y recorte <span class="ev c">INF</span>. Spine 4.2+ tiene restricciones de física (<code>strength</code>, <code>damping</code>, <code>massInverse</code>, <code>inertia</code>, <code>wind</code>, <code>gravity</code>, <code>mix</code>, <code>step</code>, <code>limit</code>) que solo existen en Professional <span class="ev b">SEC</span>.</li>
+    </ul></div>
+    <div class="n"><h4>Cuándo no</h4><ul>
+      <li>No optimices antes de medir: la guía de Spine dice que solo tras un problema de rendimiento debe simplificarse el esqueleto, y que con muchos esqueletos puede bastar actualizar un subconjunto por fotograma <span class="ev b">SEC</span>.</li>
+      <li>Hornear a GPU/instancing (MultiMesh en Godot, paquetes comerciales para Spine en Unity) pierde skins en runtime, eventos, mezcla y transiciones: lo horneado solo reproduce lo horneado <span class="ev b">SEC</span>. Para 2D de Phaser 4, <code>SpriteGPULayer</code> está pensado para cantidades muy grandes de quads <span class="ev a">V</span>.</li>
+      <li>No hay postmortem técnico primario de Poncle ni de otros survivor-likes sobre animación a escala. Vampire Survivors pasó de Phaser (hasta la 1.6) a Unity por rendimiento general; el motivo concreto lo infiere un análisis externo, no Poncle <span class="ev b">SEC</span>.</li>
+    </ul></div>
+  </div>
+  <div class="src"><b>Fuentes.</b> Spine: <a href="https://raw.githubusercontent.com/EsotericSoftware/spine-runtimes/4.2/spine-ts/spine-core/src/PhysicsConstraint.ts" target="_blank" rel="noopener">PhysicsConstraint.ts (4.2)</a>, <a href="https://raw.githubusercontent.com/EsotericSoftware/spine-runtimes/4.2/spine-ts/spine-core/src/PhysicsConstraintData.ts" target="_blank" rel="noopener">PhysicsConstraintData.ts</a>, <a href="http://en.esotericsoftware.com/spine-metrics" target="_blank" rel="noopener">Metrics view</a>, <a href="http://en.esotericsoftware.com/spine-clipping" target="_blank" rel="noopener">Clipping</a>, <a href="https://es.esotericsoftware.com/forum/d/28180-reducing-batches--draw-calls-multiple-textures-materials" target="_blank" rel="noopener">reducir lotes</a>, <a href="https://de.esotericsoftware.com/forum/d/3132-premultiplied-alpha-guide" target="_blank" rel="noopener">guía de alfa premultiplicado</a>. Godot: <a href="https://raw.githubusercontent.com/godotengine/godot-docs/master/tutorials/performance/using_multimesh.rst" target="_blank" rel="noopener">MultiMesh</a>, <a href="https://raw.githubusercontent.com/godotengine/godot-docs/master/tutorials/assets_pipeline/importing_images.rst" target="_blank" rel="noopener">importar imágenes</a>. <a href="https://web3dsurvey.com/webgl/parameters/MAX_TEXTURE_SIZE" target="_blank" rel="noopener">web3dsurvey</a>. Phaser: <a href="https://unpkg.com/@esotericsoftware/spine-phaser-v3@4.3.13/dist/SpineGameObject.js" target="_blank" rel="noopener">SpineGameObject.js 4.3.13</a>.</div>
+</section>
+<section class="ch" id="c13">
+  <div class="num">Capítulo 13</div>
+  <h2>Phaser en concreto</h2>
+  <div class="intro">
+  <p>Estado a diciembre de 2026 según las notas. <b>Phaser 3.90.0 «Tsugumi» (23-may-2025)</b> parece ser la última 3.x: no hay versiones 3.x posteriores en npm en 18 meses, aunque su changelog no lo declara <span class="ev a">V</span>. <b>Phaser 4.0.0 «Caladan»</b> salió el 10-abr-2026; 4.2.1 (9-jul-2026) es la etiqueta <code>latest</code> de npm, de modo que <code>npm i phaser</code> sin versión instala ya Phaser 4; un <code>"phaser": "^3.90.0"</code> se queda en 3.x <span class="ev a">V</span>. Casi toda la API de animación de 3.90 viene de 3.60 (la gran ruptura: partículas, tweens, Timeline, FX); 3.80–3.90 son sobre todo correcciones <span class="ev a">V</span>.</p>
+  <p>Lo que importa para animación de personajes dibujados por código: tweens, Containers, Timeline y muelles propios casi no cambian en 4; lo que se rompe es render. Y hay tres trampas de 3.90 que conviene tener escritas: no hay skew, el tiempo está repartido en relojes que no obedecen a la misma escala, y el delta de Phaser está suavizado.</p>
+  </div>
+
+  <h3>Phaser 3.90 frente a Phaser 4: lo que toca animación</h3>
+  <div class="tw"><table>
+    <thead><tr><th>Área</th><th>Phaser 3.90.0</th><th>Phaser 4 (4.0.0 en adelante)</th><th>Impacto en un proyecto de marionetas con tweens</th></tr></thead>
+    <tbody>
+      <tr><td>Efectos y máscaras</td><td><code>preFX</code> / <code>postFX</code>, <code>BitmapMask</code>, <code>GeometryMask</code></td><td>Unificados en <i>Filters</i> para cualquier objeto o cámara; <code>BitmapMask</code> eliminado (filtro <code>Mask</code>); <code>GeometryMask</code> solo en Canvas</td><td>Encapsula el flash blanco y las máscaras en una función propia: un solo sitio que cambiar <span class="ev c">INF</span></td></tr>
+      <tr><td>Tinte plano</td><td><code>setTintFill</code></td><td>Eliminado: <code>setTintMode</code></td><td>Es el flash de daño más típico</td></tr>
+      <tr><td>Mallas</td><td><code>Mesh</code>, <code>Plane</code> (solo WebGL), <code>Rope</code></td><td><code>Mesh</code> y <code>Plane</code> eliminados; <code>Rope</code> no figura en la lista</td><td>No construyas deformación sobre <code>Mesh</code>/<code>Plane</code>: deuda de migración</td></tr>
+      <tr><td>Pipelines</td><td>Pipelines WebGL</td><td>Sustituidos por <i>render nodes</i></td><td>Solo si tienes pipelines propios</td></tr>
+      <tr><td>Texturas dinámicas</td><td><code>RenderTexture</code> / <code>DynamicTexture</code> dibujan al llamar</td><td>Hay que llamar a <code>render()</code> para dibujar</td><td>Afecta a hornear SVG en <code>RenderTexture</code>; con <code>addCanvas</code> no</td></tr>
+      <tr><td>Píxeles</td><td><code>roundPixels</code> según config</td><td><code>false</code> por defecto</td><td>Pixel art: ponlo explícito</td></tr>
+      <tr><td>Varios</td><td><code>Geom.Point</code>, <code>Math.PI2</code></td><td><code>Vector2</code>; <code>Math.TAU</code></td><td>Cambio mecánico</td></tr>
+      <tr><td>Muchos quads</td><td>—</td><td>Nuevo <code>SpriteGPULayer</code> para cantidades muy grandes</td><td>Opción para hordas en 4</td></tr>
+      <tr><td>Spine</td><td>Plugins <code>plugins/spine</code> y <code>spine4.1</code> incluidos en el paquete</td><td>Esos plugins «ya no se actualizarán»; se recomienda el oficial de Esoteric</td><td>Ver abajo</td></tr>
+      <tr><td>Animaciones, Tweens, Timeline, Partículas, Containers</td><td>—</td><td>Sin cambios descritos (solo correcciones en Tweens/Timeline)</td><td>Debe migrar casi sin tocar <span class="ev c">INF</span></td></tr>
+    </tbody></table></div>
+  <p class="intro">Fuente de la tabla: <a href="https://raw.githubusercontent.com/phaserjs/phaser/HEAD/changelog/v4/4.0/CHANGELOG-v4.0.0.md" target="_blank" rel="noopener">CHANGELOG v4.0.0</a> y las notas del proyecto <span class="ev a">V</span>. Sin leer: el artículo oficial «Phaser 3 vs Phaser 4», las novedades de 4.1 y 4.2 y la política de soporte de 3.x. Fechas de 3.x: 3.60.0 (12-abr-2023), 3.70.0 (10-nov-2023), 3.80.0 (21-feb-2024), 3.85.0 (5-sep-2024), 3.88.0 (11-feb-2025), 3.90.0 (23-may-2025). Arreglos de 3.90 relevantes: duración por fotograma respetada, tweens encadenados que persisten tras <code>stop</code> (#7048) y <code>Phaser.Math.Angle.GetShortestDistance</code> (útil para girar huesos por el camino corto).</p>
+
+  <h3>Sin skew en 3.90: la descomposición que lo sustituye</h3>
+  <p class="intro">En todo <code>phaser.d.ts</code> de 3.90 la palabra «skew» solo aparece en <code>DOMElement</code>; sprites, imágenes y Containers no tienen cizalla <span class="ev a">V</span>. Pero una cizalla 2×2 no es más que una rotación, una escala no uniforme y otra rotación (la descomposición en valores singulares), y eso sí lo expresa un Container que gira, contiene a un hijo con otra rotación y escala no uniforme. La demo calcula el trío de ángulos y escalas, lo aplica con la composición de dos niveles y mide el error contra la matriz exacta.</p>
+
+  <div class="demo" id="d13b" data-title="Cizalla exacta frente a su descomposición en dos Containers anidados (rotación, escala, rotación)">
+    <canvas class="drag" aria-label="Un cuadrado cizallado de forma exacta y el mismo cuadrado obtenido con rotación, escala no uniforme y rotación; se superponen"></canvas>
+    <div class="ctl">
+      <label class="sl"><span>Cizalla en X (skewX ≈ atan k)</span><input type="range" data-k="kx" min="-1.5" max="1.5" step="0.01" value="0.6"><output></output></label>
+      <label class="sl"><span>Cizalla en Y</span><input type="range" data-k="ky" min="-1.5" max="1.5" step="0.01" value="0"><output></output></label>
+      <label class="sl"><span>Escala base</span><input type="range" data-k="sc" min="0.5" max="1.5" step="0.01" value="1"><output></output></label>
+      <label class="chk"><input type="checkbox" data-k="anim" checked> Animar la cizalla (de lado a lado)</label>
+    </div>
+    <div class="read"><span data-o="dec"></span></div>
+  </div>
+
+<script type="text/plain" data-cap="TypeScript · skew sin skew: SVD 2×2 con dos Containers">
+/** M = [[a, b], [c, d]] con x' = a·x + b·y, y' = c·x + d·y. Devuelve φ (Container padre), sx, sy (padre) y θ (hijo):
+ *  M = R(φ) · diag(sx, sy) · R(θ).  sy puede salir negativo (reflexión) y es válido en Phaser. */
+function decompose(a: number, b: number, c: number, d: number) {
+  const E = (a + d) / 2, F = (a - d) / 2, G = (c + b) / 2, H = (c - b) / 2;
+  const Q = Math.hypot(E, H), R = Math.hypot(F, G);
+  const a1 = Math.atan2(G, F), a2 = Math.atan2(H, E);
+  return { phi: (a2 + a1) / 2, sx: Q + R, sy: Q - R, theta: (a2 - a1) / 2 };
+}
+
+// Cizalla horizontal de factor k: M = [[1, k], [0, 1]]
+function shearX(scene: Phaser.Scene, parent: Phaser.GameObjects.Container, art: Phaser.GameObjects.GameObject, k: number) {
+  const { phi, sx, sy, theta } = decompose(1, k, 0, 1);
+  const outer = scene.add.container(0, 0);       // gira φ y escala (sx, sy)
+  const inner = scene.add.container(0, 0);       // gira θ
+  outer.setRotation(phi).setScale(sx, sy);
+  inner.setRotation(theta).add(art);
+  outer.add(inner); parent.add(outer);
+  return { outer, inner };                        // animar k = recalcular decompose y reasignar los 4 valores
+}
+// Coste: dos Containers por pieza cizallada. El JSDoc de Phaser avisa de que cada Container añade
+// procesado a todos sus hijos y de que el coste crece con el anidamiento. Úsalo en pocas piezas.
+// Alternativas: Plane/Rope (solo WebGL; Plane desaparece en Phaser 4) o hornear la pose cizallada.
+</script>
+
+  <h3>Relojes: no todo obedece a la misma escala de tiempo</h3>
+  <div class="tw"><table>
+    <thead><tr><th>Qué avanza</th><th>Escala que lo gobierna en 3.90</th><th>Dato</th><th>Fiabilidad</th></tr></thead>
+    <tbody>
+      <tr><td>Tweens</td><td><code>this.tweens.timeScale</code> (global) y <code>tween.setTimeScale(v)</code> (por tween; se multiplica por la global)</td><td>El TweenManager calcula su propio delta y aplica <code>maxLag</code> de 500 ms</td><td><span class="ev a">V</span></td></tr>
+      <tr><td>Tweens creados por un Timeline</td><td>Cada tween por separado, o el TweenManager</td><td>«<code>timeline.timeScale</code> no afecta a la escala de tiempo de los tweens que crea el Timeline»</td><td><span class="ev a">V</span></td></tr>
+      <tr><td>Animaciones de fotogramas</td><td><code>this.anims.globalTimeScale</code></td><td>Una animación cortada emite <code>ANIMATION_STOP</code>, no <code>ANIMATION_COMPLETE</code></td><td><span class="ev a">V</span></td></tr>
+      <tr><td>Eventos de tiempo</td><td><code>this.time.timeScale</code></td><td>—</td><td><span class="ev a">V</span> / <span class="ev c">M</span> sobre el nombre exacto</td></tr>
+      <tr><td>Objeto Spine</td><td><code>animationState.timeScale</code> (y <code>entry.timeScale</code> por pista)</td><td>Se actualiza en <code>preUpdate(time, delta)</code> con <code>delta/1000</code>: no le afectan <code>tweens.timeScale</code>, <code>anims.globalTimeScale</code> ni <code>time.timeScale</code></td><td><span class="ev a">V</span></td></tr>
+      <tr><td>Arcade Physics</td><td>Config <code>fps</code>, <code>fixedStep</code>, <code>timeScale</code></td><td>Es lo único con paso fijo en el motor</td><td><span class="ev a">V</span></td></tr>
+      <tr><td>Muelles y simulaciones propias</td><td>El que implementes</td><td>Sub-pasos fijos con acumulador (demo siguiente)</td><td>propio</td></tr>
+    </tbody></table></div>
+  <p class="intro">Consecuencia práctica para la pausa de impacto (capítulo 2): una pausa «global» tiene que escribir en varios relojes, y un Spine ajeno a ellos hay que frenarlo por su cuenta. Con <code>game.step(time, delta)</code> a mano, el TweenManager calcula su delta a partir de tiempos propios con tope <code>maxLag</code> (500 ms): en pruebas pasa un <code>time</code> creciente y coherente, no saltes más de 500 ms <span class="ev c">INF</span>.</p>
+
+  <div class="demo" id="d13" data-title="Delta suavizado de Phaser y sub-pasos fijos: un muelle bajo fps variables">
+    <canvas class="drag" aria-label="Tres curvas de un muelle: referencia exacta, Euler con el delta suavizado de Phaser y sub-pasos fijos de 1/120 s, con tiempos de fotograma irregulares"></canvas>
+    <div class="ctl">
+      <label class="sl"><span>Fotogramas por segundo del dispositivo</span><input type="range" data-k="fps" min="12" max="144" step="1" value="45" data-u=" fps"><output></output></label>
+      <label class="sl"><span>Irregularidad del tiempo de fotograma</span><input type="range" data-k="jit" min="0" max="0.8" step="0.02" value="0.3"><output></output></label>
+      <label class="sl"><span>Rigidez del muelle k</span><input type="range" data-k="k" min="50" max="3000" step="10" value="500"><output></output></label>
+      <label class="sl"><span>Amortiguación c</span><input type="range" data-k="c" min="2" max="80" step="1" value="18"><output></output></label>
+      <div class="row"><label class="chk"><input type="checkbox" data-k="smooth" checked> <code>smoothStep</code> (media de 10 deltas)</label><label class="chk"><input type="checkbox" data-k="spike" checked> Tirón de 180 ms cada 2 s</label></div>
+    </div>
+    <div class="read"><span><b>Error (rms)</b> Euler con delta: <span data-o="eA"></span></span><span>sub-pasos fijos: <span data-o="eB"></span></span><span><b>Delta bruto / entregado a update</b> <span data-o="dl"></span></span></div>
+  </div>
+  <p class="intro">Phaser 3.90 usa paso <b>variable</b> con el delta suavizado por defecto (<code>fps.smoothStep = true</code>): si <code>delta &gt; 1000/min</code> (200 ms con <code>min: 5</code>) se sustituye por el valor previo del historial recortado, y se devuelve la <b>media</b> de los últimos <code>deltaHistory</code> (10) valores; no hay paso fijo general, solo Arcade <span class="ev a">V</span>. Un muelle con <code>x += v·dt</code> sobre ese delta cambia de carácter entre 60 y 120 Hz y estalla con deltas grandes; el acumulador de sub-pasos fijos lo evita y hace la animación idéntica en pantallas de 60, 90 y 120 Hz. Para pruebas reproducibles: <code>fps: { smoothStep: false }</code> y <code>game.step(t, 16.666)</code>. Con rigidez alta (≥ 1500) y 12–20 fps el Euler con delta variable diverge, mientras los sub-pasos aguantan; el capítulo 4 da la solución cerrada que ni siquiera necesita sub-pasos.</p>
+
+<script type="text/plain" data-cap="TypeScript · muelle con sub-pasos fijos, Timeline y paso manual en Phaser 3.90">
+class Spring {
+  x = 0; v = 0; target = 0; private acc = 0;
+  constructor(private k = 220, private c = 18) {}                 // rigidez, amortiguación
+  update(deltaMs: number) {
+    const h = 1 / 120;
+    this.acc += Math.min(deltaMs, 100) / 1000;                    // tope anti «espiral de la muerte»
+    while (this.acc >= h) {
+      const a = -this.k * (this.x - this.target) - this.c * this.v;
+      this.v += a * h; this.x += this.v * h; this.acc -= h;       // Euler semiimplícito, estable con h fijo
+    }
+  }
+}
+// En la escena: update(_t, delta) { spring.update(delta); sprite.scaleY = 1 + spring.x; sprite.scaleX = 1 - spring.x * 0.5; }
+
+// Timeline (3.90): claves exactas de cada evento -> at | in | from, run, loop, event, target, once, stop, tween, set, sound.
+const tl = this.add.timeline([
+  { at: 0,     tween: { targets: body, y: 470, duration: 150, ease: 'Quad.easeOut' } },
+  { at: 150,   run: () => this.cameras.main.shake(80, 0.004), sound: 'pum' },
+  { from: 200, target: torso, set: { alpha: 0.6 } },
+  { from: 100, event: 'GOLPE_TERMINADO' },
+]);
+tl.on('GOLPE_TERMINADO', () => { /* lógica */ });
+tl.play();                                  // no arranca solo; en bucle: tl.repeat().play()
+// timeline.timeScale NO escala los tweens que crea: fija this.tweens.timeScale o el de cada tween.
+
+// Avance manual para pruebas / pestaña oculta (window.game expuesto).
+let t = performance.now();
+function advance(game: Phaser.Game, frames: number, dt = 16.666) { for (let i = 0; i < frames; i++) { t += dt; game.step(t, dt); } }
+</script>
+
+  <h3>Spine en Phaser 3.90: paquete, versión y licencia</h3>
+  <div class="tw"><table>
+    <thead><tr><th>Paquete npm</th><th>Versión</th><th>Para qué</th><th>Fiabilidad</th></tr></thead>
+    <tbody>
+      <tr><td><code>@esotericsoftware/spine-phaser-v3</code></td><td class="n">latest 4.3.13 (24-jul-2026); <code>v4.2-latest</code> = 4.2.120</td><td>Phaser 3.60–3.90 (<code>peerDependencies: phaser ^3.60.0</code>); datos exportados con Spine 4.3 (o 4.2 con la etiqueta 4.2)</td><td><span class="ev a">V</span></td></tr>
+      <tr><td><code>@esotericsoftware/spine-phaser-v4</code></td><td class="n">4.3.13</td><td>Phaser 4 (<code>peerDependencies: phaser ^4.2.1</code>)</td><td><span class="ev a">V</span></td></tr>
+      <tr><td><code>@esotericsoftware/spine-phaser</code> (nombre antiguo)</td><td class="n">latest = 4.1.56</td><td><b>Trampa</b>: <code>npm i @esotericsoftware/spine-phaser</code> instala hoy un runtime 4.1</td><td><span class="ev a">V</span></td></tr>
+    </tbody></table></div>
+  <ul class="tight">
+    <li>La versión mayor.menor del runtime debe coincidir con la del editor que exportó los datos: datos 4.3 → runtime 4.3.x; datos 4.2 → <code>spine-phaser-v3@4.2.120</code>; datos 4.1 → <code>spine-phaser@4.1.x</code> <span class="ev a">V</span>.</li>
+    <li><b>Licencia</b> (Spine Runtimes License Agreement, actualizada el 5-abr-2025): se permite integrar los runtimes siempre que cada usuario de los productos obtenga su propia licencia del editor de Spine y se incluya la licencia en cualquier redistribución; en la práctica hace falta licencia de Spine para distribuir software que contenga los runtimes, aunque no uses el editor <span class="ev a">V</span>. Precios en el capítulo 11.</li>
+    <li>Registro y uso: plugin de escena <code>{ key: 'spine.SpinePlugin', plugin: SpinePlugin, mapping: 'spine' }</code>; cargadores <code>load.spineSkeleton/spineJson/spineBinary/spineAtlas</code>; <code>this.add.spine(x, y, dataKey, atlasKey, boundsProvider)</code> <span class="ev a">V</span>. El objeto expone <code>animationState</code>, <code>animationStateData.defaultMix</code>, <code>setMix(a, b, s)</code>, <code>addListener({ start, interrupt, end, dispose, complete, event })</code> y, en 4.3, <code>skeleton.setSkin(...)</code> / <code>setupPose()</code> (4.2 usaba <code>setSkinByName</code> y <code>setToSetupPose</code>: el código de 4.2 se rompe al subir) <span class="ev a">V</span>.</li>
+    <li><b>Render</b>: cada grupo de objetos Spine fuerza <code>pipelines.clear()</code> y <code>rebind()</code>; agrupa los Spine contiguos en profundidad. <code>spine-canvas</code> no soporta mallas, recorte ni tinte de dos colores <span class="ev a">V</span>. En 4.3 las API aditivas cambian (<code>setAdditive</code>) y se añaden <i>sliders</i> <span class="ev a">V</span>.</li>
+    <li><b>Aviso de encaje</b>: Spine no encaja con «personajes dibujados como SVG por código»; exige editor de pago, atlas PNG y flujo de arte externo. Su ventaja real compensa solo si hay un animador usando el editor <span class="ev c">INF</span>.</li>
+  </ul>
+
+  <h3>SVG como textura: hornear una vez, a la resolución real</h3>
+<script type="text/plain" data-cap="TypeScript · hornear un SVG generado por código a textura (Phaser 3.90)">
+// En BootScene, una sola vez. NUNCA por fotograma.
+function bakeSvg(scene: Phaser.Scene, key: string, svg: string, w: number, h: number): Promise<void> {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);          // tope para no disparar la memoria
+  return new Promise(res => {
+    const img = new Image();
+    img.onload = () => {
+      const cv = document.createElement('canvas');
+      cv.width = Math.ceil(w * dpr); cv.height = Math.ceil(h * dpr);
+      cv.getContext('2d')!.drawImage(img, 0, 0, cv.width, cv.height);
+      scene.textures.addCanvas(key, cv);
+      res();
+    };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  });
+}
+// Uso: this.add.image(x, y, key).setScale(1 / dpr)   (o setDisplaySize(w, h))
+// Alternativas: this.load.svg(key, url, { width, height, scale }) (se rasteriza una vez al cargar),
+//               this.textures.addBase64(key, data) (asíncrono; evento 'addtexture'), graphics.generateTexture(key, w, h).
+// Hornea al tamaño MÁXIMO en pantalla × DPR (tope 2): escalar hacia arriba una textura horneada la emborrona.
+// Todas las piezas de un personaje en UN canvas con frames reduce binds en móvil (pipeline de una textura [M]).
+</script>
+
+  <div class="when">
+    <div class="y"><h4>Cuándo usarlo</h4><ul>
+      <li>Tweens + Containers + Timeline + muelles propios para personajes de piezas dibujadas por código: cero dependencias, cero licencia, control total, y casi sin cambios al pasar a Phaser 4 <span class="ev c">INF</span>.</li>
+      <li>Para interrupciones limpias: <code>killTweensOf(pieza)</code> y lanzar el tween nuevo desde el valor actual, que da una «mezcla» natural barata <span class="ev c">INF</span>.</li>
+      <li>Sub-pasos fijos para toda integración propia; <code>fps.smoothStep:false</code> y <code>game.step</code> en los tests.</li>
+    </ul></div>
+    <div class="n"><h4>Cuándo no</h4><ul>
+      <li>Si necesitas mezcla automática entre poses, IK, mallas y editor visual, los tweens se quedan cortos; eso lo dan Spine o un rig propio.</li>
+      <li>No dependas de <code>Mesh</code>/<code>Plane</code> ni de <code>setTintFill</code> sin una capa de aislamiento.</li>
+      <li>Muchos tweens simultáneos sobre muchas piezas multiplican objetos y callbacks: el coste real está en JS y en el recorrido de Containers, no en la GPU <span class="ev c">INF</span>.</li>
+      <li>Datos que no hemos podido verificar: valores por defecto de <code>batchSize</code> y <code>maxTextures</code>, comportamiento exacto de <code>autoMobilePipeline</code> y límites de textura por móvil: de memoria <span class="ev c">M</span>.</li>
+    </ul></div>
+  </div>
+  <div class="src"><b>Fuentes.</b> <a href="https://unpkg.com/phaser@3.90.0/types/phaser.d.ts" target="_blank" rel="noopener">phaser.d.ts 3.90.0</a>, <a href="https://github.com/phaserjs/phaser/blob/v3.90.0/src/core/TimeStep.js" target="_blank" rel="noopener">TimeStep.js</a>, <a href="https://github.com/phaserjs/phaser/blob/v3.90.0/src/time/Timeline.js" target="_blank" rel="noopener">Timeline.js</a>, <a href="https://github.com/phaserjs/phaser/blob/v3.90.0/src/tweens/TweenManager.js" target="_blank" rel="noopener">TweenManager.js</a>, <a href="https://raw.githubusercontent.com/phaserjs/phaser/v3.90.0/changelog/3.90/CHANGELOG-v3.90.md" target="_blank" rel="noopener">CHANGELOG 3.90</a>, <a href="https://raw.githubusercontent.com/phaserjs/phaser/HEAD/changelog/v4/4.0/CHANGELOG-v4.0.0.md" target="_blank" rel="noopener">CHANGELOG 4.0.0</a>, <a href="https://www.npmjs.com/package/phaser" target="_blank" rel="noopener">npm phaser</a>. Spine: <a href="https://www.npmjs.com/package/@esotericsoftware/spine-phaser-v3" target="_blank" rel="noopener">npm spine-phaser-v3</a>, <a href="https://unpkg.com/@esotericsoftware/spine-phaser-v3@4.3.13/LICENSE" target="_blank" rel="noopener">LICENSE</a>, <a href="https://github.com/EsotericSoftware/spine-runtimes/blob/4.3/spine-ts/README.md" target="_blank" rel="noopener">spine-ts README</a>, <a href="https://unpkg.com/@esotericsoftware/spine-phaser-v3@4.3.13/dist/SpineGameObject.js" target="_blank" rel="noopener">SpineGameObject.js</a>.</div>
+</section>
+<section class="ch" id="c14">
+  <div class="num">Capítulo 14</div>
+  <h2>Lista de comprobación de producción y lecturas</h2>
+  <div class="intro">
+  <p>La lista resume lo que los capítulos anteriores dejan como decisión comprobable. Cada casilla se puede verificar con un test, una cifra o una mirada al código; las que dependen de una medida tuya dicen cuál. Marca lo que ya cumple tu proyecto: el contador y el desglose por capítulo se actualizan, y el botón copia la lista pendiente como texto para pegarla en una incidencia.</p>
+  </div>
+
+  <div class="demo" id="d14" data-title="Lista de comprobación: marca lo que ya cumples">
+    <div class="ctl wide" style="padding-bottom:6px">
+      <div class="row"><span class="t">Progreso</span><b data-o="cnt">0 / 0</b>
+        <button class="btn sm" data-act="all">Marcar todo</button><button class="btn sm" data-act="none">Vaciar</button><button class="btn sm main" data-act="copy">Copiar lo pendiente</button>
+        <span data-o="msg" style="font-size:13px;color:var(--soft)"></span></div>
+      <div id="d14bar" style="display:flex;gap:3px;margin-top:6px" aria-label="Progreso por capítulo"></div>
+    </div>
+    <ul class="check" id="d14list" style="padding:6px 12px 12px"></ul>
+  </div>
+
+  <h3>Lecturas y vídeos</h3>
+  <p class="intro">Los enlaces vienen de las notas con su estado: <span class="ev a">LEÍDO</span> el original se abrió; <span class="ev b">SEC</span> solo se vio resumen del buscador; <span class="ev c">M</span> existe casi con seguridad pero no se reverificó. No hay charlas de tecnología de animación 2D de 2024–2026 localizadas, ni charlas de Supergiant, Red Hook o Team Cherry sobre sus pipelines. El orden recomendado por rendimiento por hora, para quien ya tiene oficio, es: Holden → t3ssel8r → Rain World → Rosen → Bollo; las cinco comparten una idea: animar el <em>comportamiento del valor</em> en vez de dibujar cada fotograma <span class="ev c">INF</span>.</p>
+  <div class="reads">
+    <div><h4>Charlas</h4><ul>
+      <li>Joar Jakobsson y James Therrien, <a href="https://www.youtube.com/watch?v=sVntwsrjNe4" target="_blank" rel="noopener">The Rain World Animation Process</a> (GDC 2016) <span class="ev b">SEC</span>. Resumen: <a href="https://www.gameanim.com/2017/07/24/rain-world-animation-process/" target="_blank" rel="noopener">Game Anim</a>.</li>
+      <li>David Rosen, <a href="https://gdcvault.com/play/1020583" target="_blank" rel="noopener">An Indie Approach to Procedural Animation</a> (GDC 2014) <span class="ev b">SEC</span>.</li>
+      <li>Squirrel Eiserloh, <a href="https://www.youtube.com/watch?v=tu-Qe66AvtY" target="_blank" rel="noopener">Juicing Your Cameras With Math</a> (GDC 2016) <span class="ev b">SEC</span>; ejemplo leído: <a href="https://raw.githubusercontent.com/bevyengine/bevy/main/examples/camera/2d_screen_shake.rs" target="_blank" rel="noopener">Bevy 2d_screen_shake.rs</a> <span class="ev a">LEÍDO</span>.</li>
+      <li>David Bollo, <a href="https://gdcvault.com/play/1025165/Inertialization-High-Performance-Animation-Transitions" target="_blank" rel="noopener">Inertialization</a> (GDC 2018) <span class="ev b">SEC</span>.</li>
+      <li>Simon Clavet, <a href="https://www.gdcvault.com/play/1022985/Motion-Matching-and-The-Road" target="_blank" rel="noopener">Motion Matching and The Road to Next-Gen Animation</a> (GDC 2016) <span class="ev b">SEC</span> (sobre todo 3D).</li>
+      <li>Jeff Agala (Klei), <a href="https://gdcvault.com/play/1020165/2D-Animation-at-Klei" target="_blank" rel="noopener">2D Animation at Klei Entertainment</a> (GDC 2014) <span class="ev b">SEC</span>.</li>
+      <li>Mariel Cartwright, <a href="https://gdcvault.com/play/1020575/Animation-Bootcamp-Fluid-and-Powerful" target="_blank" rel="noopener">Fluid and Powerful Animation within Frame Restrictions</a> (Skullgirls) <span class="ev b">SEC</span>.</li>
+      <li>t3ssel8r, <a href="https://www.youtube.com/watch?v=KPoeNZZ6H4s" target="_blank" rel="noopener">Giving Personality to Procedural Animations using Math</a> <span class="ev b">SEC</span>; port a Godot: <a href="https://gist.github.com/Andicraft/ab605dda924a0321e755abf8f573ebd7" target="_blank" rel="noopener">gist</a>.</li>
+      <li>Sakurai: <a href="https://www.youtube.com/watch?v=LewXWM7HDd8" target="_blank" rel="noopener">Breaking Down Attack Animations</a>, <a href="https://www.youtube.com/watch?v=JZ1Jd0u3b6U" target="_blank" rel="noopener">Learn to Count Frames!</a>, <a href="https://www.youtube.com/watch?v=cIB0BUe6Ihk" target="_blank" rel="noopener">Follow-Throughs Make the Impact</a>, <a href="https://www.youtube.com/watch?v=HYHajZ0wBfU" target="_blank" rel="noopener">Animation Blending</a>; transcripciones en <a href="https://github.com/flossbud/sakurai-game-design" target="_blank" rel="noopener">GitHub</a> <span class="ev a">DEV</span>.</li>
+    </ul></div>
+    <div><h4>Código y artículos técnicos</h4><ul>
+      <li>Daniel Holden, <a href="https://theorangeduck.com/page/spring-roll-call" target="_blank" rel="noopener">Spring-It-On</a> y <a href="https://raw.githubusercontent.com/orangeduck/Spring-It-On/main/common.h" target="_blank" rel="noopener">common.h</a> <span class="ev a">LEÍDO</span>.</li>
+      <li>Allen Chou, <a href="https://allenchou.net/2015/04/game-math-precise-control-over-numeric-springing/" target="_blank" rel="noopener">Precise Control over Numeric Springing</a> y <a href="https://allenchou.net/2015/04/game-math-more-on-numeric-springing/" target="_blank" rel="noopener">More on Numeric Springing</a> <span class="ev b">SEC</span>.</li>
+      <li>Ryan Juckett, <a href="https://www.ryanjuckett.com/damped-springs/" target="_blank" rel="noopener">Damped Springs</a> <span class="ev c">M</span> (no contrastado).</li>
+      <li>Spine, <a href="https://raw.githubusercontent.com/EsotericSoftware/spine-runtimes/4.2/spine-ts/spine-core/src/PhysicsConstraint.ts" target="_blank" rel="noopener">PhysicsConstraint.ts</a>, <a href="https://raw.githubusercontent.com/EsotericSoftware/spine-runtimes/4.2/spine-ts/spine-core/src/AnimationState.ts" target="_blank" rel="noopener">AnimationState.ts</a>, <a href="https://raw.githubusercontent.com/EsotericSoftware/spine-runtimes/4.3/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG 4.3</a> <span class="ev a">LEÍDO</span>; <a href="http://en.esotericsoftware.com/spine-physics-constraints" target="_blank" rel="noopener">guía de physics constraints</a> y <a href="http://en.esotericsoftware.com/spine-metrics" target="_blank" rel="noopener">Metrics</a> <span class="ev b">SEC</span>; <a href="https://es.esotericsoftware.com/spine-workshops" target="_blank" rel="noopener">talleres en español</a>.</li>
+      <li>Celeste, <a href="https://raw.githubusercontent.com/NoelFB/Celeste/master/Source/Player/Player.cs" target="_blank" rel="noopener">Player.cs</a> <span class="ev a">LEÍDO</span> (licencia MIT solo para ese código, no para los assets).</li>
+      <li>Godot: <a href="https://raw.githubusercontent.com/godotengine/godot-docs/master/tutorials/animation/2d_skeletons.rst" target="_blank" rel="noopener">2D skeletons</a>, <a href="https://raw.githubusercontent.com/godotengine/godot-docs/master/tutorials/performance/vertex_animation/animating_thousands_of_fish.rst" target="_blank" rel="noopener">miles de peces</a> <span class="ev a">LEÍDO</span>. Biblioteca TS con muelles exactos: <a href="https://github.com/dmnsgn/ressort" target="_blank" rel="noopener">ressort</a>.</li>
+      <li>Phaser: <a href="https://unpkg.com/phaser@3.90.0/types/phaser.d.ts" target="_blank" rel="noopener">phaser.d.ts 3.90.0</a>, <a href="https://raw.githubusercontent.com/phaserjs/phaser/HEAD/changelog/v4/4.0/CHANGELOG-v4.0.0.md" target="_blank" rel="noopener">CHANGELOG v4.0.0</a> <span class="ev a">V</span>.</li>
+    </ul></div>
+    <div><h4>Libros y cursos</h4><ul>
+      <li>Jonathan Cooper, <a href="https://www.routledge.com/Game-Anim-Video-Game-Animation-Explained/Cooper/p/book/9780367707651" target="_blank" rel="noopener"><i>Game Anim</i></a>, 2.ª ed. (2021), con capítulo nuevo de 2D y píxel; web con vídeos: <a href="https://www.gameanim.com/tag/youtube/" target="_blank" rel="noopener">gameanim.com</a> <span class="ev b">SEC</span>.</li>
+      <li>Michael Azzi, <i>Pixel Logic</i> (≈ 240 páginas, ed. 2022), de pago con vista previa gratuita: <a href="https://michafrar.gumroad.com/l/pixel-logic" target="_blank" rel="noopener">Gumroad</a> <span class="ev b">SEC</span>.</li>
+      <li>Richard Williams, <i>The Animator's Survival Kit</i>; Thomas y Johnston, <i>The Illusion of Life</i>; Whitaker y Halas, <i>Timing for Animation</i>: existen casi seguro, sin reverificar <span class="ev c">M</span>. Las convenciones de la marcha (cuatro poses, 12 fotogramas por paso en cine) vienen de guías secundarias que los siguen.</li>
+      <li>Cursos de Spine en español: KSchool (30 h, 495 EUR en un folleto de 2021, puede estar desfasado) y Coloso <span class="ev b">SEC</span>; lo más sólido en español es la documentación oficial traducida.</li>
+    </ul></div>
+    <div><h4>Para estudiar animaciones reales (sin copiarlas)</h4><ul>
+      <li>Proyectos de ejemplo oficiales de Spine (abribles y diseccionables): <a href="https://en.esotericsoftware.com/spine-examples" target="_blank" rel="noopener">ejemplos</a>, <a href="https://github.com/EsotericSoftware/spine-runtimes/tree/4.2/examples" target="_blank" rel="noopener">exportados en el repo</a>.</li>
+      <li>GIF gratuitos de Pedro Medeiros: <a href="https://saint11.org/blog/pixel-art-tutorials/" target="_blank" rel="noopener">saint11.org</a> (más de 40; no hará más) <span class="ev b">SEC</span>; <a href="https://github.com/saint11/Saint11Tutorials" target="_blank" rel="noopener">repositorio</a>.</li>
+      <li>The Spriters Resource y similares alojan material con copyright extraído de juegos: vale para mirar y contar fotogramas, no para reutilizar.</li>
+      <li>Assets que sí se pueden usar: Kenney (CC0), Ninja Adventure (CC0), 0x72 µFantasy (CC0). LPC exige atribución y compartir-igual; Tiny Swords prohíbe redistribuir los archivos; lee la licencia de cada pack <span class="ev b">SEC</span>.</li>
+      <li>Canales (sin reverificar hoy): GDC en YouTube, AdamCYounis, MortMort, Brandon James Greer <span class="ev c">M</span>; <i>New Frame Plus</i> (Daniel Floyd) <span class="ev b">SEC</span>.</li>
+    </ul></div>
+  </div>
+  <div class="src"><b>Cierre.</b> Los capítulos 1 a 4 de este curso son un resumen operativo de las partes que más pesan en la sensación de golpe; los 5 a 10, las técnicas procedurales; del 11 al 13, la elección de cadena, los presupuestos y el motor. Si una cifra no tiene etiqueta de fiabilidad, no la copies a un documento de diseño sin comprobarla.</div>
+</section>
 </main>
 <footer>Página de un solo archivo: sin bibliotecas, sin imágenes remotas y sin arte de ningún juego. Todo lo que se mueve está dibujado y calculado con el código que acompaña a cada capítulo. Las cifras llevan la etiqueta de fiabilidad con la que llegaron; donde no había fuente, se dice.</footer>
 </div>
@@ -2079,6 +2421,158 @@ demo('d11',{w:760,h:250,still:true,
     d.show('nf',nf.toLocaleString('es-ES'));d.show('mf',`${(bf/MB).toFixed(1).replace('.',',')} MB`);d.show('ms',`${(bs/MB).toFixed(1).replace('.',',')} MB`);
     const pg=Math.ceil(bf/PG);d.show('pg',`${pg} (fotograma a fotograma) · ${Math.ceil(bs/PG)} (esqueleto)`);
   }});
+/* ===== 12. Rendimiento ===== */
+demo('d12',{w:760,h:124,still:false,
+  init(d){d.seed=7;this.mk(d)},
+  rnd(d){d.seed=(d.seed*1664525+1013904223)>>>0;return d.seed/4294967296},
+  mk(d){const P=d.P;d.items=[];for(let i=0;i<P.n;i++)d.items.push({tx:Math.floor(this.rnd(d)*P.pg),add:P.add&&(i+1)%P.every===0,sp:false});let c=0,g=0;while(c<Math.min(P.sp,P.n)&&g++<999){const k=Math.floor(this.rnd(d)*P.n);if(!d.items[k].sp){d.items[k].sp=true;c++}}},
+  act(d,a){if(a==='re'){d.seed=(Math.random()*1e9)|0;this.mk(d)}},change(d,k){if(k!=='side'&&k!=='ord'&&k!=='grp')this.mk(d)},
+  tick(){},
+  draw(d,g,w,h){const P=d.P;let L=d.items.slice();
+    if(P.ord==='tex')L.sort((a,b)=>(a.sp-b.sp)||a.tx-b.tx||(a.add-b.add));
+    // clave de lote
+    const key=it=>it.sp?'S':`${it.tx}${it.add?'+':''}`;
+    if(P.grp)L.sort((a,b)=>(a.sp-b.sp));
+    const cols=['#8b4dff','#d48a1c','#3d8b5f','#3b6fb5','#c2452d','#6f6660','#b7a640','#9a5b9a'];
+    const cw=Math.min(26,(w-32)/L.length),x0=16,y0=70,rows=Math.ceil(L.length*cw/(w-32))||1;let batches=0,prev=null,x=x0,y=y0;const perRow=Math.floor((w-32)/cw);
+    L.forEach((it,i)=>{const k=key(it);if(k!==prev){batches++;prev=k}
+      const col=i%perRow,row=Math.floor(i/perRow);x=x0+col*cw;y=y0+row*38;
+      if(it.sp){g.fillStyle='#fff';g.fillRect(x,y,cw-2,28);g.strokeStyle=K.dark;g.lineWidth=2;g.strokeRect(x+1,y+1,cw-4,26);g.fillStyle=K.dark;g.font=`700 ${Math.min(12,cw-4)}px sans-serif`;g.textAlign='center';g.fillText('S',x+cw/2-1,y+19)}
+      else{g.fillStyle=cols[it.tx%8];g.fillRect(x,y,cw-2,28);if(it.add){g.fillStyle='#fff';g.fillRect(x+1,y+1,cw-4,8);g.fillStyle=cols[it.tx%8];g.fillRect(x+3,y+3,cw-8,4)}}
+      if(i>0&&k!==key(L[i-1])&&col>0){g.fillStyle=K.ink;g.fillRect(x-2,y-4,2,36)}});
+    // los Spine cuestan un corte extra por grupo (clear + rebind)
+    let spGroups=0,inSp=false;L.forEach(it=>{if(it.sp){if(!inSp)spGroups++;inSp=true}else inSp=false});
+    const tot=batches+spGroups;
+    T(d,g,'cada color es una página de atlas · cuadro blanco con «S» = objeto Spine · banda blanca = mezcla aditiva · marca negra = corte de lote',16,26,11,K.soft);
+    T(d,g,`entidades: ${L.length} · lotes por textura/mezcla: ${batches} · cortes extra de Spine (clear+rebind por grupo): ${spGroups}`,16,48,12,K.ink);
+    const pages=P.pg,mem=pages*P.side*P.side*4/1048576;
+    d.show('bt',`<b>${tot}</b> (de ${L.length} entidades)`);d.show('mem',`${pages} × ${P.side}² = ${mem.toFixed(0)} MB`);
+  }});
+
+demo('d12b',{w:760,h:300,warm:60,
+  init(d){Object.assign(d,{x:380,px:380,ox:0,oy:0,vx:0,vy:0,rem:0,trail:[],tgx:380,tip:[380,230]})},
+  down(d){d.set('auto',false);d.tgx=d.ptr.x},move(d){if(d.ptr.down)d.tgx=clamp(d.ptr.x,80,680)},
+  tick(d,h){const P=d.P;if(P.auto){d.tgx=380+230*Math.sin(d.time*1.6)}
+    d.px=d.x;d.x+=(d.tgx-d.x)*(1-Math.exp(-h*18));const bdx=d.x-d.px;
+    const t=1/P.stp,dd=Math.pow(P.damp,60*t),m=P.mi*t,e=P.e,cap=1e9*h;
+    d.ox+=clamp(-bdx*8*P.ine,-cap,cap);
+    let a=d.rem+h;while(a>=t-1e-12){d.vx+=(P.wind-d.ox*e)*m;d.ox+=d.vx*t;d.vx*=dd;d.vy-=(P.grav+d.oy*e)*m;d.oy+=d.vy*t;d.vy*=dd;a-=t;if(!isFinite(d.ox)||Math.abs(d.ox)>1e5||Math.abs(d.oy)>1e5){d.ox=d.oy=d.vx=d.vy=0;d.boom=40}}
+    d.rem=a;if(d.boom>0)d.boom--;
+    // la punta: reposo colgando 90 px + desplazamiento (y de Spine hacia arriba)
+    const mx=P.mix,tipx=d.x+d.ox*mx,tipy=140+90-d.oy*mx;d.tip=[tipx,tipy];d.trail.push([tipx,tipy]);if(d.trail.length>50)d.trail.shift();
+    if(d.frame%8===0){d.show('t',`${(t*1000).toFixed(1).replace('.',',')} ms (${P.stp} Hz)`);d.show('d',dd.toFixed(3).replace('.',','));const wt=Math.sqrt(P.e*P.mi)*t;d.show('wt',wt>2?`<span class="bad">${wt.toFixed(2).replace('.',',')} (inestable)</span>`:wt.toFixed(2).replace('.',','));d.show('ns',(P.stp/60).toFixed(2).replace('.',','))}},
+  draw(d,g,w,h){const P=d.P;ground(g,w,40,K.line);T(d,g,'hueso',d.x+12,36,11,K.rune);
+    g.beginPath();g.moveTo(80,230);g.lineTo(680,230);g.strokeStyle=K.line;g.lineWidth=1.5;g.setLineDash([4,5]);g.stroke();g.setLineDash([]);
+    d.trail.forEach((p,i)=>{g.beginPath();g.arc(p[0],p[1],2.2,0,TAU);g.fillStyle=`rgba(139,77,255,${i/60})`;g.fill()});
+    const tip=d.tip;g.lineCap='round';g.beginPath();g.moveTo(d.x,40);g.quadraticCurveTo(d.x+(tip[0]-d.x)*.15,(40+tip[1])*.5,tip[0],tip[1]);g.strokeStyle=K.dark;g.lineWidth=16;g.stroke();g.strokeStyle='#8a5a8f';g.lineWidth=10;g.stroke();
+    g.beginPath();g.arc(tip[0],tip[1],8,0,TAU);g.fillStyle=K.rune;g.fill();g.strokeStyle=K.dark;g.lineWidth=2.5;g.stroke();
+    g.beginPath();g.arc(d.x,40,8,0,TAU);g.fillStyle=K.ink;g.fill();
+    if(d.boom>0)T(d,g,'inestable: se reinicia',380,170,18,K.red,'center');
+    T(d,g,P.auto?'el hueso se mueve solo':'arrastra en horizontal',16,h-14,12,K.soft);
+  }});
+/* ===== 13. Phaser en concreto ===== */
+// --- descomposición de una matriz 2x2 en R(φ)·diag(sx,sy)·R(θ) ---
+function decomp2(a,b,c,d){const E=(a+d)/2,F=(a-d)/2,G=(c+b)/2,H=(c-b)/2,Q=Math.hypot(E,H),R=Math.hypot(F,G),a1=Math.atan2(G,F),a2=Math.atan2(H,E);return{phi:(a2+a1)/2,sx:Q+R,sy:Q-R,theta:(a2-a1)/2}}
+demo('d13b',{w:760,h:300,
+  init(d){d.t=0},tick(d,h){if(d.P.anim){d.t+=h;d.set('kx',+(Math.sin(d.t*.9)*1.1).toFixed(2))}},
+  down(d){d.set('anim',false)},
+  draw(d,g,w,h){const P=d.P,s=P.sc*70,cy=150,a=1,b=P.kx,c=P.ky,dd=1+(P.kx*P.ky>.9?0:0);
+    const M=[[1,P.kx],[P.ky,1]];const dc=decomp2(M[0][0],M[0][1],M[1][0],M[1][1]);
+    const sq=[[-1,-1],[1,-1],[1,1],[-1,1]];
+    const exact=sq.map(([x,y])=>[M[0][0]*x+M[0][1]*y,M[1][0]*x+M[1][1]*y]);
+    // composición tipo Container: ctx.rotate(φ), scale(sx,sy), rotate(θ)
+    const comp=sq.map(([x,y])=>{let X=x,Y=y;const ct=Math.cos(dc.theta),st=Math.sin(dc.theta);[X,Y]=[ct*X-st*Y,st*X+ct*Y];X*=dc.sx;Y*=dc.sy;const cp=Math.cos(dc.phi),sp=Math.sin(dc.phi);return[cp*X-sp*Y,sp*X+cp*Y]});
+    let err=0;for(let i=0;i<4;i++)err=Math.max(err,Math.hypot(exact[i][0]-comp[i][0],exact[i][1]-comp[i][1]))*s;
+    const draw=(cx,pts,col,lab,dash)=>{g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(cx+x*s,cy+y*s):g.moveTo(cx+x*s,cy+y*s));g.closePath();g.fillStyle=col+'33';g.fill();g.setLineDash(dash?[7,5]:[]);g.strokeStyle=col;g.lineWidth=3;g.stroke();g.setLineDash([]);
+      g.beginPath();g.moveTo(cx+pts[0][0]*s,cy+pts[0][1]*s);g.lineTo(cx+pts[1][0]*s,cy+pts[1][1]*s);g.strokeStyle=K.dark;g.lineWidth=5;g.stroke();T(d,g,lab,cx,cy+135,12,K.soft,'center')};
+    draw(190,exact,'#8b4dff','matriz exacta [[1, kx], [ky, 1]]');
+    draw(570,comp,'#3d8b5f','Container(φ, sx, sy) → hijo(θ)');
+    // superposición
+    g.save();g.globalAlpha=.9;g.beginPath();exact.forEach(([x,y],i)=>i?g.lineTo(380+x*s*.6,cy+y*s*.6):g.moveTo(380+x*s*.6,cy+y*s*.6));g.closePath();g.strokeStyle='#8b4dff';g.lineWidth=5;g.stroke();
+    g.beginPath();comp.forEach(([x,y],i)=>i?g.lineTo(380+x*s*.6,cy+y*s*.6):g.moveTo(380+x*s*.6,cy+y*s*.6));g.closePath();g.strokeStyle='#3d8b5f';g.lineWidth=2;g.setLineDash([6,4]);g.stroke();g.setLineDash([]);g.restore();
+    T(d,g,'superpuestas',380,cy+135,12,K.soft,'center');
+    const deg=r=>(r*180/Math.PI).toFixed(1).replace('.',',');
+    d.show('dec',`φ = <b>${deg(dc.phi)}°</b> · sx = <b>${dc.sx.toFixed(3).replace('.',',')}</b> · sy = <b>${dc.sy.toFixed(3).replace('.',',')}</b> · θ = <b>${deg(dc.theta)}°</b> · error máximo de esquina: <b>${err.toExponential(1).replace('.',',')} px</b>`);
+  }});
+
+// --- delta suavizado de Phaser y sub-pasos fijos ---
+demo('d13',{w:760,h:320,hz:60,
+  init(d){d.seed=11;d.wall=0;d.nextF=0;d.hist=[];d.prevD=16.7;d.A={x:0,v:0,tm:0};d.B={x:0,v:0,acc:0};d.C={x:0,v:0};d.sam=[];d.tgt=0;d.tgtT=0;d.eA=0;d.eB=0;d.nE=0;d.rawD=16.7;d.smD=16.7;d.spk=0},
+  rnd(d){d.seed=(d.seed*1664525+1013904223)>>>0;return d.seed/4294967296},
+  change(d,k){if(k==='k'||k==='c'){d.A.x=d.B.x=d.C.x=0;d.A.v=d.B.v=d.C.v=0}},
+  tick(d,h){const P=d.P;d.wall+=h;
+    let guard=0;while(d.nextF<=d.wall&&guard++<20){
+      let raw=1000/P.fps*(1+P.jit*(this.rnd(d)*2-1));d.spk+=raw;if(P.spike&&d.spk>2000){raw=180;d.spk=0}
+      d.nextF+=raw/1000;d.rawD=raw;
+      // smoothDelta de Phaser 3.90 (sin la fase de «cool down» tras recuperar el foco)
+      let dl=raw;if(P.smooth){if(dl>1000/5)dl=Math.min(d.prevD,1000/5);d.hist.push(dl);if(d.hist.length>10)d.hist.shift();dl=d.hist.reduce((a,b)=>a+b,0)/d.hist.length}d.prevD=dl;d.smD=dl;
+      const dts=raw/1000,ds=dl/1000;
+      // objetivo del muelle: escalón cada 1,3 s
+      d.tgtT+=dts;if(d.tgtT>1.3){d.tgtT=0;d.tgt=d.tgt?0:1}
+      const k=P.k,c=P.c;
+      // A: Euler semiimplícito con el delta entregado a update
+      {const a=-k*(d.A.x-d.tgt)-c*d.A.v;d.A.v+=a*ds;d.A.x+=d.A.v*ds;if(!isFinite(d.A.x)||Math.abs(d.A.x)>50){d.A.x=d.A.x>0?50:-50;d.A.v=0}}
+      // B: sub-pasos fijos 1/120 con acumulador y tope 100 ms
+      {d.B.acc+=Math.min(raw,100)/1000;const hh=1/120;while(d.B.acc>=hh){const a=-k*(d.B.x-d.tgt)-c*d.B.v;d.B.v+=a*hh;d.B.x+=d.B.v*hh;d.B.acc-=hh}}
+      // C: referencia exacta (solución cerrada) con el tiempo real
+      springExact(d.C,d.tgt,k,c,dts);
+      d.sam.push([d.wall,d.A.x,d.B.x,d.C.x,d.tgt]);while(d.sam.length&&d.sam[0][0]<d.wall-3)d.sam.shift();
+      d.nE++;d.eA+=(d.A.x-d.C.x)**2;d.eB+=(d.B.x-d.C.x)**2;if(d.nE>600){d.eA*=.5;d.eB*=.5;d.nE=300}
+    }
+    if(d.frame%8===0){const rm=v=>Math.sqrt(v/d.nE);d.show('eA',rm(d.eA).toFixed(3).replace('.',','));d.show('eB',rm(d.eB).toFixed(3).replace('.',','));d.show('dl',`${d.rawD.toFixed(1).replace('.',',')} ms / ${d.smD.toFixed(1).replace('.',',')} ms`)}},
+  draw(d,g,w,h){const x0=50,x1=w-16,y0=24,y1=h-30,Y=v=>y1-(v+.25)/1.75*(y1-y0),X=t=>x0+(t-(d.wall-3))/3*(x1-x0);
+    g.strokeStyle=K.line;g.lineWidth=1.5;[0,1].forEach(v=>{g.beginPath();g.moveTo(x0,Y(v));g.lineTo(x1,Y(v));g.stroke();T(d,g,String(v),x0-8,Y(v)+4,11,K.soft,'right')});
+    const line=(i,col,wd,dash)=>{g.beginPath();let st=false;for(const s of d.sam){const y=clamp(s[i],-.3,1.6);const x=X(s[0]);if(!st){g.moveTo(x,Y(y));st=true}else g.lineTo(x,Y(y))}g.setLineDash(dash||[]);g.strokeStyle=col;g.lineWidth=wd;g.stroke();g.setLineDash([])};
+    line(4,'#2e2a2b44',2,[5,5]);line(3,K.ink,3);line(2,K.green,2.5);line(1,K.red,2.5);
+    // puntos de fotograma
+    g.fillStyle='#2e2a2b66';for(const s of d.sam){g.fillRect(X(s[0])-1,y1+4,2,6)}
+    const leg=[['referencia exacta (tiempo real)',K.ink],['sub-pasos fijos 1/120 s',K.green],['Euler con delta entregado',K.red]];leg.forEach(([t,c],i)=>{g.fillStyle=c;g.fillRect(x0+i*220,6,14,5);T(d,g,t,x0+i*220+20,12,10.5,K.soft)});
+    T(d,g,'marcas inferiores: instantes de fotograma; escalón del objetivo cada 1,3 s',x0,h-6,10.5,K.soft);
+    if(Math.abs(d.A.x)>=49)T(d,g,'Euler diverge',x1-6,y0+16,13,K.red,'right')}});
+/* ===== 14. Lista de comprobación ===== */
+(()=>{
+  const root=$('#d14');if(!root)return;
+  const hd=document.createElement('div');hd.className='dh';hd.innerHTML='<strong>'+root.dataset.title+'</strong>';root.prepend(hd);
+  const L=[
+    [1,'Cada ataque tiene su tabla arranque / activo / recuperación en fotogramas y la lógica decide el instante del golpe; el dibujo lo sigue.'],
+    [1,'Búfer de entrada y tiempo coyote son enteros configurables (fotogramas, no milisegundos), con registro de las pulsaciones que caducan.'],
+    [1,'Enemigos: arranque legible y caja activa corta; tiempos congelados tras el lanzamiento salvo corrección de errores (medir el efecto en muertes).'],
+    [2,'La pausa de impacto es por objetivo y se mide con tiempo real (con la escala de tiempo a 0 nunca termina); la cámara sigue temblando durante la pausa.'],
+    [2,'Los relojes de tweens, animaciones, eventos de tiempo y Spine tienen cada uno su escala y una sola función los gobierna.'],
+    [3,'La sacudida usa trauma elevado (2 o 3), ruido continuo, traslación y rotación, decaimiento propio, y afecta solo al render, no a la lógica.'],
+    [4,'Todo valor que persigue a otro usa un muelle de solución exacta (vida media) o sub-pasos fijos; ningún <code>x += v·dt</code> sobre el delta variable.'],
+    [5,'Las iteraciones de restricciones de cada cadena están elegidas midiendo el estiramiento máximo; las colisiones se resuelven dentro del bucle.'],
+    [5,'Al mover el ancla de golpe (teletransporte, cambio de sala) se igualan posición actual y anterior para no generar velocidad.'],
+    [6,'La IK de dos huesos recorta la distancia al rango alcanzable y tiene el sentido del codo decidido; FABRIK/CCD solo en jefes y con límites de ángulo.'],
+    [6,'Pies plantados: umbral de paso, duración y arco ajustados, y nunca se levantan los dos pies a la vez.'],
+    [7,'Se ha medido el deslizamiento de pies (velocidad del suelo menos zancada × cadencia) a las velocidades que importan; hay mezcla de clips con fases alineadas.'],
+    [7,'Las capas aditivas (respiración, mirada, inclinación) están documentadas y no duplican oscilaciones que ya trae el clip.'],
+    [8,'Presupuesto de mallas: vértices × influencias calculado y podado; no hay dependencia de <code>Mesh</code>/<code>Plane</code> si se piensa migrar a Phaser 4.'],
+    [9,'Prioridad de interrupción + bloqueo + ventana de cancelación + búfer de petición; ninguna tabla de transiciones completa.'],
+    [9,'<code>exit()</code> limpia hitboxes, invulnerabilidad, tweens y listeners; los eventos de animación se disparan por rango de fotogramas.'],
+    [10,'La pose se sostiene N fotogramas pero la posición y las cajas de golpe siguen a 60 Hz; el smear no mueve ningún volumen de juego.'],
+    [11,'El coste de la cadena de producción elegida está calculado (personajes × animaciones × fotogramas × direcciones) y las cifras ajenas llevan su fiabilidad.'],
+    [12,'Presupuesto de memoria: fotogramas × lado² × 4 bytes por atlas, con tope de 4096² por página y SVG horneado a tamaño máximo × DPR (tope 2).'],
+    [12,'Un atlas por familia de enemigos, sin mezclas aditivas intercaladas; Spine agrupado en profundidad; LOD (fuera de cámara, round-robin, sin física a distancia).'],
+    [12,'Los rendimientos se miden en el dispositivo objetivo: no se citan cifras de «sprites a 60 fps» sin medirlas.'],
+    [13,'<code>phaser</code> fijado a <code>^3.90.0</code> (el <code>latest</code> de npm es 4.x) y Spine con versión exacta, coincidente con la del editor (mayor.menor).'],
+    [13,'En los tests: <code>fps.smoothStep:false</code> y <code>game.step(t, 16.666)</code> con tiempo creciente; el flash de daño y las máscaras están encapsulados.'],
+    [14,'Cada cifra de un documento de diseño lleva su etiqueta de fiabilidad y su enlace.']
+  ];
+  const ul=$('#d14list'),bar=$('#d14bar');const items=[];
+  L.forEach(([c,t],i)=>{const li=document.createElement('li');li.innerHTML=`<label><input type="checkbox"><span><b>C${c}.</b> ${t}</span></label>`;ul.appendChild(li);items.push({c,t:t.replace(/<[^>]+>/g,''),cb:$('input',li)})});
+  const chs=[...new Set(L.map(x=>x[0]))];
+  chs.forEach(c=>{const s=document.createElement('span');s.dataset.c=c;s.style.cssText='flex:1;height:10px;border-radius:5px;background:#fff;border:2px solid var(--ink);position:relative;overflow:hidden';s.title='Capítulo '+c;s.innerHTML='<i style="position:absolute;inset:0;width:0;background:var(--rune);display:block"></i>';bar.appendChild(s)});
+  const cnt=$('[data-o=cnt]',root),msg=$('[data-o=msg]',root);
+  const upd=()=>{const n=items.filter(x=>x.cb.checked).length;cnt.textContent=`${n} / ${items.length}`;
+    chs.forEach(c=>{const g=items.filter(x=>x.c===c),k=g.filter(x=>x.cb.checked).length;$(`[data-c="${c}"] i`,bar).style.width=(100*k/g.length)+'%'})};
+  items.forEach(x=>x.cb.addEventListener('change',upd));upd();
+  root.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+    if(a==='all')items.forEach(x=>x.cb.checked=true);else if(a==='none')items.forEach(x=>x.cb.checked=false);
+    else if(a==='copy'){const txt=items.filter(x=>!x.cb.checked).map(x=>`- [ ] C${x.c}. ${x.t}`).join('\n')||'Nada pendiente.';let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch(_){const ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy')}catch(__){}ta.remove()}
+      msg.textContent=ok?'Copiado.':'No se pudo copiar.';setTimeout(()=>msg.textContent='',1600)}
+    upd()});
+})();
 /* índice: capítulo actual */
 (()=>{const links=$$('nav.toc a'),map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
   const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.remove('on'));const a=map.get(e.target.id);if(a){a.classList.add('on');const n=a.parentElement;if(n.scrollWidth>n.clientWidth)n.scrollTo({left:a.offsetLeft-40,behavior:'auto'})}}})},{rootMargin:'-20% 0px -70% 0px'});
