@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Animación de personajes para juegos: curso avanzado</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Grenze+Gotisch:wght@600&display=swap">
+<style>
+:root{color-scheme:light;--bg:#f3ede2;--paper:#fbf7ef;--card:#fffdf8;--ink:#2e2a2b;--soft:#6f6660;--line:#e2d7c6;--rune:#8b4dff;--runeBg:#f1e9ff;--code:#262223}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip}
+a{color:#5b2bd1;text-underline-offset:2px}
+a:hover{color:var(--ink)}
+h1,h2,h3{font-family:"Grenze Gotisch",Georgia,serif;font-weight:600;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,5.4vw,60px)}
+h2{font-size:clamp(28px,3.6vw,38px);margin-bottom:6px}
+h3{font-size:23px;margin:26px 0 8px}
+p{margin:0 0 12px}
+code,pre,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+p code,li code,td code{background:#efe6d6;border-radius:5px;padding:1px 5px;font-size:.86em;overflow-wrap:anywhere}
+.page{max-width:1280px;margin:0 auto;padding:clamp(16px,3vw,34px) max(3vw,12px) 60px;display:grid;grid-template-columns:236px minmax(0,1fr);gap:34px}
+header.top{grid-column:1/-1}
+.kicker{font-weight:900;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--rune)}
+.lead{margin:10px 0 0;color:var(--soft);font-weight:500;max-width:78ch;font-size:17px}
+nav.toc{position:sticky;top:14px;align-self:start;max-height:calc(100vh - 28px);overflow:auto;background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:12px 10px;font-size:14px;font-weight:700}
+nav.toc b{display:block;font-family:"Grenze Gotisch",serif;font-size:21px;font-weight:600;padding:0 8px 6px}
+nav.toc a{display:flex;gap:8px;padding:5px 8px;border-radius:9px;color:var(--ink);text-decoration:none;line-height:1.25}
+nav.toc a i{font-style:normal;color:var(--soft);min-width:1.5em;font-variant-numeric:tabular-nums}
+nav.toc a:hover{background:var(--runeBg)}
+nav.toc a.on{background:var(--ink);color:#fff}
+nav.toc a.on i{color:#cdbcff}
+main{display:grid;gap:54px}
+section.ch{scroll-margin-top:70px}
+.num{font-family:"Grenze Gotisch",serif;font-size:20px;color:var(--rune)}
+.intro{max-width:80ch}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin:14px 0}
+.demo{background:var(--paper);border:3px solid var(--ink);border-radius:18px;box-shadow:0 6px 0 #2e2a2b22;margin:16px 0;overflow:hidden}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;border-bottom:2px solid var(--ink);background:#fff}
+.dh strong{font-size:15px;line-height:1.25}
+.dhb{display:flex;gap:6px;flex:none}
+.demo canvas{display:block;width:100%;height:auto;background:var(--paper)}
+.demo canvas.drag{touch-action:none;cursor:grab}
+.demo canvas.drag:active{cursor:grabbing}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px 22px;padding:12px 14px;border-top:2px solid var(--line);background:var(--card)}
+.ctl.wide{grid-template-columns:minmax(0,1fr)}
+label.sl{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:0 8px;font-size:14px;font-weight:700;padding:3px 0}
+label.sl input{grid-column:1/-1;height:24px}
+label.sl input{width:100%;accent-color:var(--rune);margin:0}
+label.sl output{font-variant-numeric:tabular-nums;text-align:right;color:var(--soft);font-size:13px}
+label.chk{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;min-height:34px;cursor:pointer;line-height:1.25}
+label.chk input{width:18px;height:18px;accent-color:var(--rune);flex:none;margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.row>span.t{font-size:13px;font-weight:700;color:var(--soft)}
+.seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border-radius:14px;background:#fff;border:2px solid var(--ink)}
+.seg button,.btn{font:inherit;font-size:14px;font-weight:700;color:var(--ink);background:none;border:0;border-radius:11px;min-height:34px;padding:0 12px;cursor:pointer}
+.seg button:hover{background:var(--runeBg)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.btn{background:#fff;border:2px solid var(--ink)}
+.btn:hover{background:var(--runeBg)}
+.btn.main{background:var(--rune);color:#fff}
+.btn.main:hover{background:#7436ee}
+.btn.sm{min-height:30px;font-size:13px;padding:0 10px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--rune);outline-offset:2px}
+.read{padding:9px 14px;border-top:2px solid var(--line);background:#fff;font-size:13.5px;font-variant-numeric:tabular-nums;color:var(--ink);display:flex;flex-wrap:wrap;gap:4px 18px}
+.read b{color:var(--soft);font-weight:700}
+.read .bad{color:#b3261e;font-weight:900}
+.log{margin:0;padding:8px 14px 10px 34px;border-top:2px solid var(--line);background:#fff;font-size:13px;font-variant-numeric:tabular-nums;min-height:92px;max-height:140px;overflow:auto}
+.log li.no{color:#b3261e}.log li.ok{color:#22693f}
+.codebox{position:relative;margin:12px 0;border-radius:12px;background:var(--code)}
+.codebox pre{margin:0;overflow-x:auto;color:#efe6da;padding:14px 14px 14px;font-size:12.5px;line-height:1.55;tab-size:2}
+.codebox .cap{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px 0 14px;color:#b9ad9e;font-size:12px;font-weight:700}
+.codebox button{font:inherit;font-size:12px;font-weight:700;color:#efe6da;background:#3a3536;border:1px solid #5a5354;border-radius:8px;min-height:28px;padding:0 10px;cursor:pointer}
+.codebox button:hover{background:#4a4446}
+.tk-c{color:#9c9186;font-style:italic}.tk-k{color:#c9a6ff}.tk-s{color:#e7c27d}.tk-n{color:#8fd0c0}
+.math{background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 14px;margin:12px 0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.7;overflow-x:auto;white-space:pre}
+.when{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:16px 0}
+.when>div{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 16px}
+.when h4{margin:0 0 6px;font-size:14px;letter-spacing:.06em;text-transform:uppercase}
+.when .y h4{color:#22693f}.when .n h4{color:#b3261e}
+.when ul,.src ul,ul.tight{margin:0;padding-left:18px}
+.when li,.src li,ul.tight li{margin:3px 0}
+.src{font-size:13.5px;color:var(--soft);border-left:4px solid var(--line);padding:2px 0 2px 14px;margin:14px 0 0}
+.src b{color:var(--ink)}
+.ev{display:inline-block;font:900 10.5px/1 "Zen Maru Gothic",sans-serif;letter-spacing:.05em;padding:3px 5px 2px;border-radius:5px;border:1.5px solid var(--ink);vertical-align:1px;white-space:nowrap;margin:0 1px}
+.ev.a{background:var(--ink);color:#fff}
+.ev.b{background:#fff;color:var(--ink)}
+.ev.c{background:#fff;color:#7a3fe6;border-color:#7a3fe6;border-style:dashed}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:4px 18px;font-size:13.5px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 16px;margin-top:16px}
+.tw{overflow-x:auto;border:2px solid var(--line);border-radius:14px;background:var(--card);margin:14px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12.5px;color:var(--soft);padding:10px 10px 8px;background:#fff;vertical-align:bottom}
+td{padding:9px 10px;border-top:1px solid var(--line);vertical-align:top}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+.fsm{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);border-top:2px solid var(--line);background:#fff}
+.fsm>div{padding:10px 14px}
+.fsm>div+div{border-left:2px solid var(--line)}
+.st{border:2px solid var(--ink);border-radius:12px;padding:6px 8px;margin:4px;display:inline-block;vertical-align:top;font-size:13px;font-weight:700;background:var(--card)}
+.st>span{display:block;font-size:11px;color:var(--soft);letter-spacing:.06em;text-transform:uppercase}
+.st.leaf{background:#fff;padding:6px 10px}
+.st.on{background:var(--runeBg);border-color:var(--rune)}
+.st.leaf.on{background:var(--rune);color:#fff}
+.st.leaf.on small{color:#e7dcff}
+.st small{font-weight:500;color:var(--soft)}
+.fsm ol{margin:0;padding-left:22px;font-size:13px;font-variant-numeric:tabular-nums}
+.fsm ol li.no{color:#b3261e}.fsm ol li.ev2{color:#5b2bd1}
+.check{list-style:none;margin:10px 0;padding:0;display:grid;gap:2px}
+.check label{display:flex;gap:10px;align-items:flex-start;padding:7px 10px;border-radius:10px;cursor:pointer}
+.check label:hover{background:var(--card)}
+.check input{width:20px;height:20px;accent-color:var(--rune);flex:none;margin:2px 0 0}
+.check input:checked+span{color:var(--soft);text-decoration:line-through;text-decoration-color:#6f666088}
+.reads{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.reads>div{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 16px}
+.reads h4{margin:0 0 6px;font-size:15px}
+.reads ul{margin:0;padding-left:18px;font-size:14px}
+.reads li{margin:5px 0}
+footer{grid-column:1/-1;color:var(--soft);font-size:13.5px;border-top:2px solid var(--line);padding-top:14px}
+@media(max-width:1060px){
+  .page{grid-template-columns:minmax(0,1fr);gap:20px}
+  nav.toc{top:0;z-index:20;display:flex;gap:4px;overflow-x:auto;max-height:none;border-radius:0 0 14px 14px;border-width:0 2px 2px;padding:6px;margin:0 -4px;scrollbar-width:thin}
+  nav.toc b{display:none}
+  nav.toc a{white-space:nowrap;flex:none;padding:7px 10px}
+  nav.toc a i{min-width:0}
+}
+@media(max-width:720px){
+  .two,.when,.fsm{grid-template-columns:minmax(0,1fr)}
+  .fsm>div+div{border-left:0;border-top:2px solid var(--line)}
+  .codebox pre{font-size:11.5px}
+  .math{font-size:12px}
+  table{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <div class="kicker">Curso avanzado · personajes 2D · Phaser 3 + TypeScript</div>
+  <h1>Animación de personajes para juegos, sin las ruedecitas</h1>
+  <p class="lead">Catorce capítulos para quien ya sabe qué es una anticipación y lleva años entregando juegos. Cada uno trae una demo viva con los parámetros de verdad, las matemáticas, código TypeScript que se puede copiar y una nota franca de cuándo no merece la pena. Las demos están escritas en esta misma página: el algoritmo que se explica es el que se está ejecutando.</p>
+  <div class="legend" aria-label="Etiquetas de fiabilidad de cada dato">
+    <div><span class="ev a">LEÍDO</span> código o documento original leído directamente</div>
+    <div><span class="ev a">V</span> verificado contra el paquete npm (<code>phaser@3.90.0</code>, Spine 4.3.13)</div>
+    <div><span class="ev a">DEV</span> lo afirma el propio desarrollador</div>
+    <div><span class="ev a">MED</span> medido sobre los ejemplos oficiales de Spine 4.2</div>
+    <div><span class="ev b">SEC</span> fuente secundaria o resumen del buscador: comprobar antes de citar</div>
+    <div><span class="ev b">COM</span> comunidad: wikis, datos extraídos por jugadores</div>
+    <div><span class="ev b">TUT</span> regla de tutorial de terceros</div>
+    <div><span class="ev c">M</span> de memoria, sin verificar</div>
+    <div><span class="ev c">INF</span> inferencia o cálculo propio de estas notas</div>
+  </div>
+</header>
+<nav class="toc" aria-label="Índice">
+  <b>Índice</b>
+  <a href="#c1"><i>1</i>Datos de fotogramas</a>
+  <a href="#c2"><i>2</i>Pausa de impacto</a>
+  <a href="#c3"><i>3</i>Sacudida por trauma</a>
+  <a href="#c4"><i>4</i>Muelles</a>
+  <a href="#c5"><i>5</i>Cadenas y tela (Verlet)</a>
+  <a href="#c6"><i>6</i>Cinemática inversa</a>
+  <a href="#c7"><i>7</i>Procedural sobre clips</a>
+  <a href="#c8"><i>8</i>Malla y falso 3D</a>
+  <a href="#c9"><i>9</i>Máquinas de estados</a>
+  <a href="#c10"><i>10</i>Manchas y doses</a>
+  <a href="#c11"><i>11</i>Cadenas de producción</a>
+  <a href="#c12"><i>12</i>Rendimiento</a>
+  <a href="#c13"><i>13</i>Phaser en concreto</a>
+  <a href="#c14"><i>14</i>Comprobación y lecturas</a>
+</nav>
+<main>
+<section class="ch" id="c1">
+  <div class="num">Capítulo 1</div>
+  <h2>Datos de fotogramas (frame data)</h2>
+  <div class="intro">
+  <p>Un ataque no es una animación: es una tabla. Sakurai especifica cada movimiento nuevo con cuatro valores —pose de reposo, pose de golpe, fotograma en que empieza el golpe y fotogramas totales hasta poder cancelar— y deja que el arranque (startup) y la recuperación (recovery) rellenen los huecos <span class="ev a">DEV</span>. La animación se dibuja después, para que esa tabla se lea.</p>
+  <p>Las cifras que sí están publicadas, todas a 60 fps: el golpe entra entre un cuarto y un tercio del total (un quinto en los rápidos) y un ataque normal «casi nunca supera el segundo»; 15 fotogramas es el arranque de una patada estándar en Tekken; el más rápido de Smash sale en 1 fotograma <span class="ev a">DEV</span>. En enemigos se invierte: arranque largo y legible, caja activa de solo 2–4 fotogramas (Dark Souls 3 <span class="ev b">COM</span>) y una pose de salida sostenida «entre 0,25 y 1 s» que es la ventana de castigo (Mike Stout <span class="ev a">DEV</span>).</p>
+  </div>
+
+  <div class="demo" id="d1" data-title="Línea de tiempo editable de un ataque (60 fotogramas por segundo)">
+    <canvas class="drag" aria-label="El verdugo repite un ataque; debajo, la línea de tiempo con arranque, fotogramas activos, recuperación, ventana de cancelación y búfer"></canvas>
+    <div class="ctl">
+      <div class="row" style="grid-column:1/-1"><span class="t">Presupuesto</span>
+        <div class="seg" data-k="preset"><button data-v="lig" aria-pressed="true">Jugador, golpe ligero</button><button data-v="pes">Jugador, golpe pesado</button><button data-v="ene">Enemigo con aviso</button></div>
+        <button class="btn main" data-act="press">Atacar</button>
+        <div class="seg" data-k="speed"><button data-v="1" aria-pressed="true">1×</button><button data-v="0.25">¼×</button><button data-v="0.1">⅒×</button></div>
+      </div>
+      <label class="sl"><span>Arranque</span><input type="range" data-k="S" min="0" max="48" step="1" value="3" data-u=" f"><output></output></label>
+      <label class="sl"><span>Activo</span><input type="range" data-k="A" min="1" max="10" step="1" value="3" data-u=" f"><output></output></label>
+      <label class="sl"><span>Recuperación</span><input type="range" data-k="R" min="3" max="60" step="1" value="14" data-u=" f"><output></output></label>
+      <label class="sl"><span>No cancelable</span><input type="range" data-k="NC" min="0" max="60" step="1" value="6" data-u=" f"><output></output></label>
+      <label class="sl"><span>Búfer de entrada</span><input type="range" data-k="B" min="0" max="20" step="1" value="6" data-u=" f"><output></output></label>
+      <label class="chk"><input type="checkbox" data-k="auto" checked> Repetir solo (pulsa a mitad de la recuperación)</label>
+    </div>
+    <div class="read"><span><b>Total</b> <span data-o="tot"></span></span><span><b>Primer activo</b> <span data-o="pct"></span></span><span><b>Castigo tras el golpe</b> <span data-o="pun"></span></span><span><b>Cancelable desde</b> <span data-o="can"></span></span></div>
+    <ol class="log" data-o="log" aria-label="Registro de pulsaciones"></ol>
+  </div>
+  <p class="intro">Pulsa «Atacar» (o toca el lienzo) varias veces durante un golpe. Si la pulsación cae dentro del búfer que precede a la ventana de cancelación, el siguiente ataque sale en el primer fotograma permitido; si llega antes, caduca. Los tres presupuestos son valores de ejemplo coherentes con las reglas citadas, no datos de ningún juego <span class="ev c">INF</span>.</p>
+
+  <h3>Búfer de entrada y tiempo coyote</h3>
+  <p class="intro">La justicia percibida no sale solo de los avisos del enemigo: sale de ensanchar las ventanas del jugador. Maddy Thorson lo describe para Celeste —salto aún válido «un poco después» de dejar la cornisa, salto pulsado «un poco antes» de aterrizar que sale en el fotograma exacto del contacto— y resume: todo se trampea un poco a favor del jugador <span class="ev a">DEV</span>. La cifra del tiempo coyote de Celeste aparece como 5 fotogramas o como 0,1 s ≈ 6 fotogramas según la fuente; discrepan en uno y el hilo de Thorson no da número <span class="ev b">COM</span>. Dead Cells lo tiene «muy pequeño» a propósito <span class="ev b">SEC</span>.</p>
+
+  <div class="demo" id="d1b" data-title="Tiempo coyote y búfer de salto">
+    <canvas class="drag" aria-label="Un corredor deja la cornisa; la pulsación de salto llega unos fotogramas tarde y se acepta o no según la ventana"></canvas>
+    <div class="ctl">
+      <label class="sl"><span>Tiempo coyote</span><input type="range" data-k="coy" min="0" max="12" step="1" value="6" data-u=" f"><output></output></label>
+      <label class="sl"><span>Búfer de salto</span><input type="range" data-k="buf" min="0" max="12" step="1" value="5" data-u=" f"><output></output></label>
+      <label class="sl"><span>Pulsación automática</span><input type="range" data-k="late" min="-6" max="14" step="1" value="4" data-u=" f"><output></output></label>
+      <div class="row"><label class="chk"><input type="checkbox" data-k="auto" checked> Pulsar sola (fotogramas tras dejar la cornisa)</label><button class="btn main" data-act="jump">Saltar</button></div>
+    </div>
+    <div class="read"><span><b>Último intento</b> <span data-o="res">—</span></span></div>
+  </div>
+
+<script type="text/plain" data-cap="TypeScript · tabla de un ataque, búfer y cancelación">
+interface FrameData {
+  startup: number;        // fotogramas antes de la caja de golpe
+  active: number;         // fotogramas con la caja activa
+  recovery: number;       // fotogramas después
+  nonCancelable: number;  // parte de la recuperación que no se puede cortar
+}
+const total = (d: FrameData) => d.startup + d.active + d.recovery;
+const cancelFrom = (d: FrameData) => d.startup + d.active + Math.min(d.nonCancelable, d.recovery);
+
+/** Guarda la última pulsación y la sirve si aún no ha caducado. */
+class InputBuffer {
+  private pressedAt = -Infinity;
+  constructor(private frames: number) {}
+  press(tick: number) { this.pressedAt = tick; }
+  /** true una sola vez si hay una pulsación con antigüedad <= frames */
+  consume(tick: number): boolean {
+    if (tick - this.pressedAt > this.frames) return false;
+    this.pressedAt = -Infinity;
+    return true;
+  }
+}
+
+class Attack {
+  frame = -1;                                  // -1 = no está atacando
+  constructor(private d: FrameData, private buf: InputBuffer) {}
+  get hitboxOn() { return this.frame >= this.d.startup && this.frame < this.d.startup + this.d.active; }
+  /** Un paso lógico de 1/60 s. La lógica manda; el dibujo solo lee `frame`. */
+  step(tick: number) {
+    if (this.frame >= 0 && ++this.frame >= total(this.d)) this.frame = -1;
+    const free = this.frame < 0 || this.frame >= cancelFrom(this.d);
+    if (free && this.buf.consume(tick)) this.frame = 0;
+  }
+}
+
+// Tiempo coyote + búfer de salto: dos contadores, nada más.
+function canJump(framesSinceGrounded: number, coyote: number, alreadyJumped: boolean) {
+  return !alreadyJumped && framesSinceGrounded <= coyote;   // 0 = en el suelo
+}
+</script>
+
+  <div class="when">
+    <div class="y"><h4>Cuándo usarlo</h4><ul>
+      <li>Siempre que el momento del daño importe: que lo decida un contador lógico y que el dibujo lo siga. Dead Cells separa el fotograma de golpe de la animación <span class="ev b">COM</span>.</li>
+      <li>Búfer y coyote en cualquier acción con ventana estrecha: son dos enteros y cambian la sensación entera.</li>
+      <li>Duración de la animación, de la invulnerabilidad y distancia recorrida como tres números distintos (la voltereta de Gungeon protege «unos tres cuartos» <span class="ev b">COM</span>).</li>
+    </ul></div>
+    <div class="n"><h4>Cuándo no</h4><ul>
+      <li>No retoques los tiempos de un enemigo a mitad de juego: Stout cuenta que hacerlo subió las muertes; el jugador ya había aprendido el ritmo <span class="ev a">DEV</span>.</li>
+      <li>Arranque cero no es dogma: sin algo de preparación el golpe pierde peso y, en red, margen frente al retardo <span class="ev a">DEV</span>.</li>
+      <li>No hay datos fiables publicados de Hades, Hollow Knight, Gungeon o Hyper Light Drifter: no copies cifras de páginas sin fuente.</li>
+    </ul></div>
+  </div>
+  <div class="src"><b>Fuentes.</b> Sakurai: <a href="https://www.youtube.com/watch?v=LewXWM7HDd8" target="_blank" rel="noopener">Breaking Down Attack Animations</a>, <a href="https://www.youtube.com/watch?v=JZ1Jd0u3b6U" target="_blank" rel="noopener">Learn to Count Frames!</a>, <a href="https://www.youtube.com/watch?v=cIB0BUe6Ihk" target="_blank" rel="noopener">Follow-Throughs Make the Impact</a>, <a href="https://www.youtube.com/watch?v=E8DKndKkHw8" target="_blank" rel="noopener">Making Lead-ins Instant and Impactful</a> (transcripciones en <a href="https://github.com/flossbud/sakurai-game-design" target="_blank" rel="noopener">GitHub</a>). Mike Stout: <a href="https://www.gamedeveloper.com/design/enemy-attacks-and-telegraphing" target="_blank" rel="noopener">Enemy Attacks and Telegraphing</a>, <a href="http://www.chaoticstupid.com/telegraphs-2-post-attack-vulnerability/" target="_blank" rel="noopener">Telegraphs 2</a>. Maddy Thorson: <a href="https://maddymakesgames.com/articles/celeste_and_forgiveness/index.html" target="_blank" rel="noopener">Celeste &amp; Forgiveness</a>. <a href="https://www.gamedeveloper.com/blogs/anatomy-of-an-enemy-attack-in-dark-souls-3" target="_blank" rel="noopener">Anatomy of an Enemy Attack in Dark Souls 3</a>. <a href="https://deadcells.wiki.gg/wiki/Mechanics" target="_blank" rel="noopener">Dead Cells Wiki: Mechanics</a>.</div>
+</section>
+<section class="ch" id="c2">
+  <div class="num">Capítulo 2</div>
+  <h2>Pausa de impacto (hit stop) a fondo</h2>
+  <div class="intro">
+  <p>La pausa de impacto congela un instante a quien pega y a quien recibe. «Cambia por completo lo que pesa un golpe» y, en palabras de Sakurai, nunca es solo una parada: siempre lleva temblor <span class="ev a">DEV</span>. Lo que separa una implementación de oficio de un <code>timeScale = 0</code> son los detalles, y él enumera ocho. La demo los tiene todos como interruptores.</p>
+  <ol class="tight">
+    <li><b>Quien recibe tiembla más</b> que quien pega.</li>
+    <li><b>La caja de golpe no se mueve</b>: solo tiembla el modelo; si no, el siguiente golpe falla.</li>
+    <li><b>En el suelo, temblor horizontal</b>; en el aire, en todas direcciones (el vertical hunde las piernas en el suelo).</li>
+    <li><b>El temblor se resuelve</b>: empieza grande y acaba pequeño, calculado sobre la duración conocida de la pausa.</li>
+    <li><b>La cantidad se controla</b>: más daño, más pausa, con un multiplicador por movimiento.</li>
+    <li><b>Se interpola a la pose de daño</b> en «unos cuatro fotogramas», ni congelado en la pose anterior ni de golpe.</li>
+    <li><b>Quien pega sigue avanzando muy despacio</b> durante la pausa, para que la hoja parezca cortar.</li>
+    <li><b>Extras</b>: pausa más larga en ataques eléctricos, más corta con muchos combatientes, y temblor proporcional a la distancia de cámara.</li>
+  </ol>
+  <p>Por qué no congelarlo todo: hay tres patrones. Los dos combatientes se paran (lucha clásica); se paran con temblor desigual (Smash); o se para el juego entero, el «sleep» de Nijman o la parada de pantalla de Fantasy Zone. El global es el más simple y vale para un jugador contra pocos enemigos; en cuanto se solapan golpes, cada parada global roba tiempo a todo lo demás, y por eso Smash recorta la pausa con muchos jugadores. Las marcas de impacto siguen animándose durante la pausa <span class="ev a">DEV</span>: eso ya exige al menos dos relojes.</p>
+  </div>
+
+  <div class="demo" id="d2" data-title="Pausa por objetivo, temblor durante la pausa y relojes separados">
+    <canvas class="drag" aria-label="El verdugo golpea a un rival; un tercero sigue caminando al fondo; las chispas siguen vivas durante la pausa"></canvas>
+    <div class="ctl">
+      <div class="row" style="grid-column:1/-1"><span class="t">Qué se para</span>
+        <div class="seg" data-k="scope"><button data-v="ent" aria-pressed="true">Solo los dos combatientes</button><button data-v="all">Todo el juego</button><button data-v="none">Nada</button></div>
+        <button class="btn main" data-act="hit">Golpear</button>
+        <div class="seg" data-k="speed"><button data-v="1" aria-pressed="true">1×</button><button data-v="0.25">¼×</button></div>
+      </div>
+      <label class="sl"><span>Daño del golpe</span><input type="range" data-k="dmg" min="1" max="30" step="1" value="12" data-u=" %"><output></output></label>
+      <label class="sl"><span>Multiplicador (5)</span><input type="range" data-k="mul" min="0.4" max="2" step="0.05" value="1" data-u="×"><output></output></label>
+      <label class="sl"><span>Cámara alejada (8)</span><input type="range" data-k="zoom" min="0.6" max="1" step="0.05" value="1" data-u="×"><output></output></label>
+      <label class="chk"><input type="checkbox" data-k="t1" checked> 1 · Quien recibe tiembla más</label>
+      <label class="chk"><input type="checkbox" data-k="t2" checked> 2 · La caja de golpe no se mueve</label>
+      <label class="chk"><input type="checkbox" data-k="t3" checked> 3 · Temblor solo horizontal en suelo</label>
+      <label class="chk"><input type="checkbox" data-k="t4" checked> 4 · El temblor se resuelve</label>
+      <label class="chk"><input type="checkbox" data-k="t6" checked> 6 · Interpolar a la pose de daño en 4 f</label>
+      <label class="chk"><input type="checkbox" data-k="t7" checked> 7 · Quien pega sigue avanzando un poco</label>
+      <label class="chk"><input type="checkbox" data-k="elec"> 8 · Ataque eléctrico (×1,5)</label>
+      <label class="chk"><input type="checkbox" data-k="fx" checked> Las chispas usan su propio reloj</label>
+    </div>
+    <div class="read"><span><b>Pausa</b> <span data-o="n"></span></span><span><b>Relojes</b> <span data-o="clk"></span></span></div>
+  </div>
+
+  <h3>Cuánto dura</h3>
+  <div class="math">fotogramas = ⌊ (daño / 2,6 + 5) · eléctrico · multiplicador · agachado ⌋ − 1      tope: 30 f (0,5 s)
+
+ 3 %  →  5 f ≈  83 ms        10 % →  7 f ≈ 117 ms        20 % → 11 f ≈ 183 ms</div>
+  <p class="intro">Es la fórmula de Smash 4 extraída por la comunidad, no una cifra de Sakurai <span class="ev b">COM</span>; el 1,5 eléctrico procede de las notas de un mod <span class="ev b">COM</span>. Sirve para calibrar: encaja con la regla de tutorial de 60–120 ms <span class="ev b">TUT</span> y con el «sleep» de Nijman, que los resúmenes sitúan entre unos 20 ms en un impacto corriente y 100–200 ms en uno mortal (las cifras varían de un resumen a otro <span class="ev b">SEC</span>). No hay duraciones publicadas por los estudios de Hades, Dead Cells, Hollow Knight ni los Souls.</p>
+
+<script type="text/plain" data-cap="TypeScript · pausa por entidad con temblor que decae y relojes separados">
+/** Cada entidad lleva su propio reloj. El mundo y los efectos, los suyos. */
+class Clock {
+  scale = 1; frozen = 0;                       // fotogramas de pausa pendientes
+  /** devuelve el dt efectivo de este paso */
+  advance(dt: number, creep = 0): number {
+    if (this.frozen > 0) { this.frozen--; return dt * creep; }   // creep: técnica 7
+    return dt * this.scale;
+  }
+}
+
+function hitlagFrames(damage: number, mult = 1, electric = false): number {
+  const f = Math.floor((damage / 2.6 + 5) * (electric ? 1.5 : 1) * mult) - 1;
+  return Math.max(0, Math.min(30, f));         // fórmula de comunidad (Smash 4), tope 30
+}
+
+interface Fighter { clock: Clock; stopTotal: number; grounded: boolean; model: { ox: number; oy: number }; }
+
+function applyHitStop(attacker: Fighter, victim: Fighter, frames: number) {
+  for (const f of [attacker, victim]) { f.clock.frozen = frames; f.stopTotal = frames; }
+}
+
+/** Solo desplaza el MODELO. La caja de golpe y la posición lógica no se tocan (técnica 2). */
+function shakeModel(f: Fighter, isVictim: boolean, cameraZoom: number) {
+  const left = f.clock.frozen;
+  if (left <= 0) { f.model.ox = f.model.oy = 0; return; }
+  const amp = (isVictim ? 6 : 1.5) / cameraZoom          // 1 y 8: más quien recibe, más de lejos
+            * (left / f.stopTotal);                      // 4: se resuelve
+  const sign = left % 2 ? 1 : -1;
+  f.model.ox = sign * amp;
+  f.model.oy = f.grounded ? 0 : (Math.random() * 2 - 1) * amp;   // 3: en suelo, solo horizontal
+}
+
+// Bucle: lógica a paso fijo; los efectos avanzan con el dt del mundo aunque los combatientes estén parados.
+function step(dt: number, world: Clock, a: Fighter, v: Fighter, updateFx: (dt: number) => void) {
+  const wdt = world.advance(dt);
+  updateFighter(a, a.clock.advance(wdt, 0.06));          // sigue «cortando»
+  updateFighter(v, v.clock.advance(wdt));
+  updateFx(wdt);                                         // las marcas de impacto no se congelan
+}
+declare function updateFighter(f: Fighter, dt: number): void;
+</script>
+
+  <div class="when">
+    <div class="y"><h4>Cuándo usarlo</h4><ul>
+      <li>En el instante del contacto, con la hoja ya «fuera»: si paras antes de que el arma haya barrido, se pierde el golpe <span class="ev a">DEV</span>.</li>
+      <li>Pausa por entidad cuando hay varios combates a la vez; pausa global en los momentos grandes: jefe derrotado, muerte del jugador («en los momentos grandes, ¡para!» <span class="ev a">DEV</span>).</li>
+      <li>La pose que congelas es la que se recuerda: diséñala a propósito.</li>
+    </ul></div>
+    <div class="n"><h4>Cuándo no</h4><ul>
+      <li>Con cientos de impactos por segundo (hordas): pausas muy cortas o ninguna por golpe, y reservarlas para muertes y momentos grandes <span class="ev c">INF</span>.</li>
+      <li>Nunca cronometres el final con un reloj que has parado: si mides con el delta escalado a cero, no termina jamás <span class="ev b">TUT</span>. En Phaser tiene nombre y apellidos: capítulo 13.</li>
+      <li>No muevas la caja con el temblor, y no hundas los pies: horizontal en suelo.</li>
+    </ul></div>
+  </div>
+  <div class="src"><b>Fuentes.</b> Sakurai: <a href="https://www.youtube.com/watch?v=tycbMSjDDLg" target="_blank" rel="noopener">Eight Hit Stop Techniques</a>, <a href="https://www.youtube.com/watch?v=OdVkEOzdCPw" target="_blank" rel="noopener">Stop for Big Moments!</a>, <a href="https://www.youtube.com/watch?v=99gdMDF7V2E" target="_blank" rel="noopener">Attack Poses</a>, <a href="https://www.youtube.com/watch?v=B-P4ysHSjCg" target="_blank" rel="noopener">Hit Marks</a>. <a href="https://kuroganehammer.com/Smash4/Formulas" target="_blank" rel="noopener">Kurogane Hammer: fórmulas de Smash 4</a>, <a href="https://www.ssbwiki.com/Hitlag" target="_blank" rel="noopener">SmashWiki: Hitlag</a>. Nijman: <a href="https://www.youtube.com/watch?v=AJdEqssNZ-U" target="_blank" rel="noopener">The Art of Screenshake</a>. <a href="https://dev.to/saltmire/godot-4-screen-shake-and-hit-stop-in-one-script-11eh" target="_blank" rel="noopener">Tutorial de pausa y sacudida (dev.to)</a>.</div>
+</section>
+<section class="ch" id="c3">
+  <div class="num">Capítulo 3</div>
+  <h2>Sacudida por trauma (trauma shake)</h2>
+  <div class="intro">
+  <p>El modelo de Squirrel Eiserloh (GDC 2016) sustituye «sacude 0,2 s con intensidad 5» por un único valor, el <b>trauma</b>, entre 0 y 1: los golpes lo suman, el tiempo lo resta de forma lineal y la sacudida real es el trauma elevado al cuadrado o al cubo <span class="ev a">DEV</span>. Con el cubo, 0,30 / 0,60 / 0,90 de trauma dan 3 % / 22 % / 73 % de sacudida: los golpes pequeños casi no se notan y los repetidos se apilan por encima de lo lineal. Como el trauma satura en 1, veinte impactos a la vez no revientan la cámara.</p>
+  <p>Cada eje toma su desplazamiento de un ruido continuo (Perlin) con semilla propia, no de un aleatorio por fotograma: se siente mejor, respeta la pausa y la cámara lenta, tiene frecuencia ajustable y es reproducible <span class="ev a">DEV</span>. En 2D, traslación más rotación; en 3D, solo rotación. Y solo afecta al dibujo, nunca a la lógica.</p>
+  </div>
+  <div class="demo" id="d3" data-title="Trauma, exponente, ruido y decaimiento, con su traza">
+    <canvas class="drag" aria-label="Una escena que se sacude y, debajo, la traza de trauma, sacudida, desplazamiento y ángulo"></canvas>
+    <div class="ctl">
+      <div class="row" style="grid-column:1/-1">
+        <button class="btn main" data-act="s">Golpe pequeño +0,2</button><button class="btn main" data-act="b">Golpe grande +0,5</button><button class="btn" data-act="r">Ráfaga de 6</button>
+        <span class="t">Exponente</span><div class="seg" data-k="exp"><button data-v="1">lineal</button><button data-v="2" aria-pressed="true">trauma²</button><button data-v="3">trauma³</button></div>
+        <span class="t">Fuente</span><div class="seg" data-k="src"><button data-v="perlin" aria-pressed="true">Perlin</button><button data-v="rand">Aleatorio</button></div>
+        <span class="t">Tiempo de juego</span><div class="seg" data-k="ts"><button data-v="1" aria-pressed="true">1×</button><button data-v="0.2">⅕×</button><button data-v="0">pausa</button></div>
+      </div>
+      <label class="sl"><span>Decaimiento</span><input type="range" data-k="decay" min="0.1" max="3" step="0.05" value="0.5" data-u=" /s"><output></output></label>
+      <label class="sl"><span>Traslación máx.</span><input type="range" data-k="off" min="0" max="40" step="1" value="20" data-u=" px"><output></output></label>
+      <label class="sl"><span>Rotación máx.</span><input type="range" data-k="ang" min="0" max="15" step="0.5" value="10" data-u="°"><output></output></label>
+      <label class="sl"><span>Frecuencia del ruido</span><input type="range" data-k="freq" min="1" max="30" step="0.5" value="9" data-u=" Hz"><output></output></label>
+      <label class="chk"><input type="checkbox" data-k="auto" checked> Golpes automáticos</label>
+    </div>
+    <div class="read"><span><b>Trauma</b> <span data-o="t"></span></span><span><b>Sacudida</b> <span data-o="s"></span></span><span><b>Desplazamiento</b> <span data-o="o"></span></span></div>
+  </div>
+  <p class="intro">Pon el tiempo de juego a ⅕ o en pausa justo después de un golpe y alterna Perlin con aleatorio: el ruido se ralentiza y se detiene con el juego; el aleatorio sigue vibrando a 60 Hz como si nada. La barra de vida de arriba pertenece a la interfaz y no tiembla: va en otra cámara. Los máximos por defecto (20 px, 10°, 0,5 por segundo, exponente 2) son los del ejemplo de Bevy que sigue la charla <span class="ev a">LEÍDO</span>; los incrementos de +0,2 y +0,5 por golpe vienen de un resumen <span class="ev b">SEC</span>; la frecuencia es elección de esta página.</p>
+
+  <div class="math">trauma ← min(1, trauma + golpe)           trauma ← max(0, trauma − decaimiento · dt)
+sacudida = trauma ^ n                       n = 2 o 3
+ángulo  = ánguloMáx · sacudida · ruido(semilla,     t · f)
+despX   = despMáx   · sacudida · ruido(semilla + 1, t · f)
+despY   = despMáx   · sacudida · ruido(semilla + 2, t · f)</div>
+
+<script type="text/plain" data-cap="TypeScript · sacudida por trauma con ruido de Perlin 1D">
+// Ruido de gradiente 1D en [-1, 1]. Determinista: misma semilla y tiempo, mismo valor.
+const PERM = (() => { const p = [...Array(256).keys()]; let s = 1234567;
+  for (let i = 255; i > 0; i--) { s = (s * 1664525 + 1013904223) >>> 0; const j = s % (i + 1); [p[i], p[j]] = [p[j], p[i]]; }
+  return p.concat(p); })();
+function perlin1(x: number, seed = 0): number {
+  const xi = Math.floor(x), xf = x - xi;
+  const grad = (i: number) => { const h = PERM[(PERM[i & 255] + seed) & 255]; return (h & 1 ? 1 : -1) * (1 + ((h >> 1) & 7)) / 8; };
+  const u = xf * xf * xf * (xf * (xf * 6 - 15) + 10);                 // 6t^5 - 15t^4 + 10t^3
+  return Math.max(-1, Math.min(1, 2 * (grad(xi) * xf * (1 - u) + grad(xi + 1) * (xf - 1) * u)));
+}
+
+class TraumaShake {
+  trauma = 0; private t = 0;
+  constructor(public maxOffset = 20, public maxAngleDeg = 10, public decayPerSec = 0.5,
+              public exponent = 2, public freq = 9, private seed = 7) {}
+  add(amount: number) { this.trauma = Math.min(1, this.trauma + amount); }
+  /** dt = tiempo de JUEGO (ya escalado): así la sacudida respeta pausa y cámara lenta. */
+  update(dt: number) {
+    this.t += dt;
+    this.trauma = Math.max(0, this.trauma - this.decayPerSec * dt);
+    const shake = Math.pow(this.trauma, this.exponent), x = this.t * this.freq;
+    return {
+      x: this.maxOffset * shake * perlin1(x, this.seed + 1),
+      y: this.maxOffset * shake * perlin1(x, this.seed + 2),
+      rotation: this.maxAngleDeg * Math.PI / 180 * shake * perlin1(x, this.seed),
+    };
+  }
+}
+
+// Phaser 3.90: aplicar solo al dibujo, sobre la cámara del juego. La interfaz va en otra cámara.
+// const s = shake.update(delta / 1000 * gameTimeScale);
+// cam.setFollowOffset(-s.x, -s.y);  cam.setRotation(s.rotation);
+</script>
+  <div class="when">
+    <div class="y"><h4>Cuándo usarlo</h4><ul>
+      <li>Siempre que varias fuentes puedan sacudir a la vez: un solo valor que suma y satura sustituye a la gestión de N sacudidas solapadas.</li>
+      <li>Cuando hay cámara lenta, pausa o repeticiones: el ruido muestreado con tiempo de juego se comporta solo.</li>
+      <li>Escalando la amplitud con la distancia de cámara: Sakurai lo hace por escenario <span class="ev a">DEV</span>.</li>
+    </ul></div>
+    <div class="n"><h4>Cuándo no</h4><ul>
+      <li>Cuando la dirección significa algo. Smash usa cuatro patrones distintos, no cuatro tamaños: el pequeño solo vertical, el mediano añade horizontal <span class="ev a">DEV</span>; el retroceso de un arma es un empujón dirigido, no ruido <span class="ev b">SEC</span>.</li>
+      <li>En un puzle con la interfaz en la misma cámara: sacude solo el contenedor del tablero, o usa dos cámaras.</li>
+      <li>Sin interruptor de accesibilidad: puede marear a personas con trastornos vestibulares <span class="ev b">TUT</span>. «No quieras sacudir demasiado: dificulta ver la pantalla» <span class="ev a">DEV</span>.</li>
+    </ul></div>
+  </div>
+  <div class="src"><b>Fuentes.</b> Eiserloh, <a href="https://www.youtube.com/watch?v=tu-Qe66AvtY" target="_blank" rel="noopener">Math for Game Programmers: Juicing Your Cameras With Math</a> (<a href="http://www.mathforgameprogrammers.com/gdc2016/GDC2016_Eiserloh_Squirrel_JuicingYourCameras.pdf" target="_blank" rel="noopener">diapositivas</a>, <a href="https://gdcvault.com/play/1023146/Math-for-Game-Programmers-Juicing" target="_blank" rel="noopener">GDC Vault</a>). <a href="https://raw.githubusercontent.com/bevyengine/bevy/main/examples/camera/2d_screen_shake.rs" target="_blank" rel="noopener">Ejemplo 2d_screen_shake de Bevy</a>. Sakurai, <a href="https://www.youtube.com/watch?v=2JXR7IASSog" target="_blank" rel="noopener">Screen Shake</a>. <a href="https://wikidocs.net/461506" target="_blank" rel="noopener">Resumen con los incrementos por golpe</a>.</div>
+</section>
+<section class="ch" id="c4">
+  <div class="num">Capítulo 4</div>
+  <h2>Muelles (springs)</h2>
+  <div class="intro">
+  <p>Un muelle es la forma barata de animar <em>cómo se comporta un valor</em> en lugar de dibujar cada fotograma: escala que se aplasta y vuelve, cámara que persigue, botón que rebota, coleta que llega tarde. La trampa es la integración. El muelle ingenuo (<code>v += dt·k·(g−x) − dt·c·v; x += dt·v</code>, el que Daniel Holden llama <code>spring_damper_bad</code>) cambia de carácter entre 60 y 120 Hz y explota con pasos grandes o rigidez alta <span class="ev a">LEÍDO</span>. La ecuación tiene solución cerrada: se integra exacta y deja de importar el paso.</p>
+  <p>El caballo de batalla es el <b>muelle críticamente amortiguado</b> con un solo parámetro, la vida media (halflife): sin rebote, estable con cualquier <code>dt</code>. Cuando quieres rebote controlado, el caso general por frecuencia y razón de amortiguación ζ. Y cuando quieres <em>carácter</em> —arrancar tarde, pasarse, anticipar en sentido contrario— la dinámica de segundo orden con <b>f</b>, <b>ζ</b> y <b>r</b> de t3ssel8r.</p>
+  </div>
+  <div class="demo" id="d4" data-title="Respuesta a un escalón: exacto frente a Euler, y los tres parámetros f, ζ, r">
+    <canvas class="drag" aria-label="Gráfica de la respuesta del muelle a un escalón y, debajo, una bola que persigue al puntero con ese mismo muelle"></canvas>
+    <div class="ctl">
+      <div class="row" style="grid-column:1/-1"><span class="t">Modelo</span>
+        <div class="seg" data-k="mode"><button data-v="crit" aria-pressed="true">Crítico por vida media</button><button data-v="gen">Frecuencia + ζ (exacto)</button><button data-v="so">Segundo orden f, ζ, r</button></div>
+        <label class="chk"><input type="checkbox" data-k="euler" checked> Comparar con Euler semiimplícito</label>
+      </div>
+      <label class="sl"><span>Vida media</span><input type="range" data-k="hl" min="0.02" max="0.6" step="0.01" value="0.12" data-u=" s"><output></output></label>
+      <label class="sl"><span>Frecuencia f</span><input type="range" data-k="f" min="0.5" max="8" step="0.1" value="3" data-u=" Hz"><output></output></label>
+      <label class="sl"><span>Amortiguación ζ</span><input type="range" data-k="z" min="0" max="2" step="0.02" value="0.5"><output></output></label>
+      <label class="sl"><span>Respuesta r</span><input type="range" data-k="r" min="-2" max="3" step="0.05" value="1"><output></output></label>
+      <label class="sl"><span>Paso de simulación</span><input type="range" data-k="fps" min="6" max="120" step="1" value="30" data-u=" fps"><output></output></label>
+    </div>
+    <div class="read"><span data-o="info"></span></div>
+  </div>
+  <p class="intro">Baja el paso de simulación a 10 fps con el modelo exacto: los puntos siguen cayendo sobre la curva de referencia (integrada a 1000 Hz). Los de Euler se van, y con frecuencia alta y poca amortiguación divergen. En la franja inferior la bola persigue al puntero con el modelo elegido y se estira según su velocidad.</p>
+
+  <h3>Las cuentas</h3>
+  <div class="math">Ecuación:            x'' = s·(g − x) − d·x'            s = rigidez, d = amortiguación, g = objetivo
+Conversión:          d = 4·ln2 / vidaMedia             s = (2π·f)²             d = 2·ζ·2π·f
+Crítico (d² = 4s):   y = d/2    j0 = x − g    j1 = v + j0·y
+                     x(t) = e^(−y·t)·(j0 + j1·t) + g          v(t) = e^(−y·t)·(v − j1·y·t)
+Subamortiguado:      ω = √(s − y²)   A = x − g   B = (v + y·A)/ω
+                     x(t) = e^(−y·t)·(A·cos ωt + B·sen ωt) + g
+Sobreamortiguado:    y0,1 = (d ± √(d² − 4s))/2
+                     x(t) = j0·e^(−y0·t) + j1·e^(−y1·t) + g
+Retraso siguiendo un objetivo a velocidad constante (crítico):   vidaMedia / ln 2
+Segundo orden:       y + k1·y' + k2·y'' = x + k3·x'
+                     k1 = ζ/(π·f)      k2 = 1/(2π·f)²      k3 = r·ζ/(2π·f)</div>
+  <p class="intro">El crítico es copia literal de <code>simple_spring_damper_exact</code> <span class="ev a">LEÍDO</span>. Las ramas sub y sobreamortiguada están resueltas aquí a partir de la ecuación; el archivo de Holden las contiene (<code>spring_damper_exact_stiffness_damping</code>) pero las notas solo traen literal la crítica <span class="ev c">INF</span>. El retraso <code>vidaMedia / ln 2</code> es de Holden <span class="ev b">SEC</span>. Ojo con el nombre: con <code>d = 4·ln2/vidaMedia</code>, un muelle crítico que parte en reposo aún tiene el 60 % del recorrido por hacer al cumplirse una vida media; es un mando de rapidez, no una mitad exacta <span class="ev c">INF</span>. Las constantes k1, k2, k3 salen de un port a Godot del vídeo de t3ssel8r <span class="ev b">SEC</span>; el bucle de actualización y el <code>k2</code> estable están escritos de memoria en las notas, sin contrastar con el vídeo <span class="ev c">M</span>, aunque la demo demuestra que integra la ecuación de arriba.</p>
+
+<script type="text/plain" data-cap="TypeScript · muelles exactos (Holden) y dinámica de segundo orden (t3ssel8r)">
+const LN2 = Math.LN2;
+export interface Spring { x: number; v: number; }
+
+/** Crítico, exacto, un parámetro. Copia de simple_spring_damper_exact (Spring-It-On). */
+export function springCritical(s: Spring, goal: number, halflife: number, dt: number) {
+  const y = (4 * LN2) / (halflife + 1e-5) / 2;
+  const j0 = s.x - goal, j1 = s.v + j0 * y, e = Math.exp(-y * dt);
+  s.x = e * (j0 + j1 * dt) + goal;
+  s.v = e * (s.v - j1 * y * dt);
+}
+
+/** Decae a cero: la base de la inercialización (capítulo 7). decay_spring_damper_exact. */
+export function springDecay(s: Spring, halflife: number, dt: number) {
+  const y = (4 * LN2) / (halflife + 1e-5) / 2;
+  const j1 = s.v + s.x * y, e = Math.exp(-y * dt);
+  s.x = e * (s.x + j1 * dt);
+  s.v = e * (s.v - j1 * y * dt);
+}
+
+/** General y exacto: frecuencia en Hz y razón de amortiguación (1 = crítico). */
+export function springExact(s: Spring, goal: number, freqHz: number, zeta: number, dt: number) {
+  const w0 = 2 * Math.PI * freqHz, k = w0 * w0, d = 2 * zeta * w0;
+  const y = d / 2, A = s.x - goal, disc = k - y * y;
+  if (Math.abs(disc) < 1e-6) {                                   // crítico
+    const j1 = s.v + A * y, e = Math.exp(-y * dt);
+    s.x = e * (A + j1 * dt) + goal; s.v = e * (s.v - j1 * y * dt);
+  } else if (disc > 0) {                                         // rebota
+    const w = Math.sqrt(disc), B = (s.v + y * A) / w, e = Math.exp(-y * dt);
+    const c = Math.cos(w * dt), sn = Math.sin(w * dt);
+    s.x = e * (A * c + B * sn) + goal;
+    s.v = e * ((B * w - y * A) * c - (A * w + y * B) * sn);
+  } else {                                                       // perezoso, sin rebote
+    const q = Math.sqrt(d * d - 4 * k), y0 = (d + q) / 2, y1 = (d - q) / 2;
+    const j1 = (-A * y0 - s.v) / (y1 - y0), j0 = A - j1;
+    const e0 = Math.exp(-y0 * dt), e1 = Math.exp(-y1 * dt);
+    s.x = j0 * e0 + j1 * e1 + goal; s.v = -y0 * j0 * e0 - y1 * j1 * e1;
+  }
+}
+
+/** f = rapidez (Hz); zeta = amortiguación; r = respuesta inicial (<0 anticipa, 1 inmediata, >1 se pasa). */
+export class SecondOrder {
+  private xp: number; y: number; yd = 0;
+  private k1: number; private k2: number; private k3: number;
+  constructor(f: number, zeta: number, r: number, x0: number) {
+    this.k1 = zeta / (Math.PI * f);
+    this.k2 = 1 / ((2 * Math.PI * f) ** 2);
+    this.k3 = (r * zeta) / (2 * Math.PI * f);
+    this.xp = x0; this.y = x0;
+  }
+  update(T: number, x: number): number {
+    const xd = (x - this.xp) / T; this.xp = x;                   // velocidad de la entrada, estimada
+    const k2 = Math.max(this.k2, T * T / 2 + T * this.k1 / 2, T * this.k1);   // mínimo estable para este paso
+    this.y += T * this.yd;
+    this.yd += T * (x + this.k3 * xd - this.y - this.k1 * this.yd) / k2;
+    return this.y;
+  }
+}
+
+// Uso típico: aplastar al aterrizar (los valores de escala son los de Celeste) y volver con muelle.
+// const sq: Spring = { x: 0, v: 0 };                    // 0 = sin deformar
+// al aterrizar:  sq.x = Math.min(vy / vMaxCaida, 1);    // 0..1
+// cada frame:    springCritical(sq, 0, 0.08, dt);
+//                sprite.setScale(1 + 0.6 * sq.x, 1 - 0.6 * sq.x);   // origen en los pies
+</script>
+  <p class="intro">Los valores de Celeste, leídos de su código: al saltar <code>Scale = (0.6, 1.4)</code>; al aterrizar, de 1 a 1,6 en X y de 1 a 0,4 en Y según la velocidad de caída; la vuelta a 1 es lineal, a 1,75 unidades de escala por segundo <span class="ev a">LEÍDO</span>. No conserva el área de forma estricta (0,6 × 1,4 = 0,84): es gusto. El rango útil de vida media para una respuesta viva son décimas de segundo; no hay rangos publicados, es criterio propio <span class="ev c">INF</span>.</p>
+  <div class="when">
+    <div class="y"><h4>Cuándo usarlo</h4><ul>
+      <li>Cualquier valor que persigue a otro y puede ser interrumpido: el muelle conserva la velocidad, el tween la tira.</li>
+      <li>Crítico para cámara, interfaz y miradas; subamortiguado (ζ 0,3–0,6) para gelatina, orejas, colgantes; r negativa para una anticipación gratis.</li>
+      <li>Movimiento secundario de un personaje con pocas instancias (jugador, jefes).</li>
+    </ul></div>
+    <div class="n"><h4>Cuándo no</h4><ul>
+      <li>Cuando el resultado debe durar un número exacto de fotogramas (ventanas del capítulo 1): un muelle no termina «en» un instante.</li>
+      <li>En hordas: o se hornea a fotogramas o no se usa. Determinismo, repeticiones y red también piden hornear <span class="ev c">INF</span>.</li>
+      <li>Segundo orden sobre ángulos que dan la vuelta o cuaterniones sin cuidado: el propio autor avisa de que no es físicamente correcto <span class="ev b">SEC</span>.</li>
+    </ul></div>
+  </div>
+  <div class="src"><b>Fuentes.</b> Holden, <a href="https://theorangeduck.com/page/spring-roll-call" target="_blank" rel="noopener">Spring-It-On: The Game Developer's Spring-Roll-Call</a> y <a href="https://raw.githubusercontent.com/orangeduck/Spring-It-On/main/common.h" target="_blank" rel="noopener">common.h</a>. t3ssel8r, <a href="https://www.youtube.com/watch?v=KPoeNZZ6H4s" target="_blank" rel="noopener">Giving Personality to Procedural Animations using Math</a>; <a href="https://gist.github.com/Andicraft/ab605dda924a0321e755abf8f573ebd7" target="_blank" rel="noopener">port a Godot</a>. Chou, <a href="https://allenchou.net/2015/04/game-math-more-on-numeric-springing/" target="_blank" rel="noopener">More on Numeric Springing</a>. Juckett, <a href="https://www.ryanjuckett.com/damped-springs/" target="_blank" rel="noopener">Damped Springs</a> (no contrastado). <a href="https://raw.githubusercontent.com/NoelFB/Celeste/master/Source/Player/Player.cs" target="_blank" rel="noopener">Player.cs de Celeste</a>. Biblioteca TS con estos muelles: <a href="https://github.com/dmnsgn/ressort" target="_blank" rel="noopener">ressort</a>.</div>
+</section>
+</main>
+<footer>Página de un solo archivo: sin bibliotecas, sin imágenes remotas y sin arte de ningún juego. Todo lo que se mueve está dibujado y calculado con el código que acompaña a cada capítulo. Las cifras llevan la etiqueta de fiabilidad con la que llegaron; donde no había fuente, se dice.</footer>
+</div>
+<script>
+'use strict';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TAU=Math.PI*2,LN2=Math.LN2,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
+const easeOut=t=>1-(1-t)*(1-t),easeIO=t=>t<.5?2*t*t:1-2*(1-t)*(1-t),sstep=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+const K={paper:'#fbf7ef',card:'#fffdf8',ink:'#2e2a2b',dark:'#1d1a1c',soft:'#6f6660',line:'#e2d7c6',rune:'#8b4dff',runeL:'#a66bff',skin:'#b7c5d8',skinSh:'#8c9db6',cloth:'#77716f',clothSh:'#4f4a4b',hood:'#625d5e',leather:'#7b4a32',iron:'#8a4f33',edge:'#b9b3ab',wood:'#6b3f28',gold:'#c9a73a',red:'#c2452d',green:'#3d8b5f',blue:'#3b6fb5',amber:'#d48a1c',face:'#d2d2d8'};
+
+/* ---------- bloques de código con botón de copiar ---------- */
+function hl(src){
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const re=/(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|('(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`)|\b(const|let|var|function|return|if|else|for|while|do|class|interface|type|new|export|import|from|private|public|readonly|extends|implements|this|true|false|null|undefined|void|number|boolean|string|float|static|of|in|break|continue|switch|case|default)\b|\b(\d+(?:\.\d+)?(?:e-?\d+)?f?)\b/g;
+  let out='',i=0,m;
+  while((m=re.exec(src))){out+=esc(src.slice(i,m.index));const c=m[1]?'c':m[2]?'s':m[3]?'k':'n';out+=`<span class="tk-${c}">${esc(m[0])}</span>`;i=m.index+m[0].length}
+  return out+esc(src.slice(i));
+}
+$$('script[type="text/plain"]').forEach(s=>{
+  const src=s.textContent.replace(/^\n/,'').replace(/\s+$/,'');
+  const box=document.createElement('div');box.className='codebox';
+  box.innerHTML=`<div class="cap"><span>${s.dataset.cap||'TypeScript'}</span><button type="button">Copiar</button></div><pre><code>${hl(src)}</code></pre>`;
+  const b=$('button',box);
+  b.onclick=async()=>{
+    let ok=false;
+    try{await navigator.clipboard.writeText(src);ok=true}catch(e){
+      const ta=document.createElement('textarea');ta.value=src;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();
+      try{ok=document.execCommand('copy')}catch(_){}ta.remove();
+    }
+    b.textContent=ok?'Copiado':'No se pudo copiar';setTimeout(()=>b.textContent='Copiar',1400);
+  };
+  s.replaceWith(box);
+});
+
+/* ---------- motor de demos: paso fijo, pausa fuera de pantalla, movimiento reducido ---------- */
+const demos=[];
+function demo(id,o){
+  const root=$('#'+id);if(!root)return null;
+  const cv=$('canvas',root),g=cv.getContext('2d');
+  const d={id,root,cv,g,o,P:{},W:o.w||760,H:o.h||300,s:1,sc:1,vis:false,play:!RM&&!o.still,acc:0,time:0,frame:0,dirty:true,ptr:{x:0,y:0,down:false,in:false,used:false},_o:{}};
+  cv.width=d.W;cv.height=d.H;cv.style.aspectRatio=d.W+'/'+d.H;
+  const hd=document.createElement('div');hd.className='dh';
+  hd.innerHTML=`<strong>${root.dataset.title||''}</strong><span class="dhb">${o.step?'<button type="button" class="btn sm" data-act="_step" title="Avanzar un fotograma">+1 f</button>':''}${o.still?'':'<button type="button" class="btn sm" data-act="_play"></button>'}</span>`;
+  root.prepend(hd);
+  const pb=$('[data-act=_play]',hd);
+  d.setPlay=v=>{d.play=v;if(pb)pb.textContent=v?'Pausa':'Reproducir'};d.setPlay(d.play);
+  const dec=el=>{const st=String(el.step||'1');return st.includes('.')?st.split('.')[1].length:0};
+  $$('[data-k]',root).forEach(el=>{
+    const k=el.dataset.k;
+    if(el.classList.contains('seg')){
+      const set=v=>{d.P[k]=isNaN(+v)?v:+v;$$('button',el).forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===String(v)))};
+      set(($('button[aria-pressed=true]',el)||$('button',el)).dataset.v);
+      el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.v);o.change&&o.change(d,k);d.dirty=true});
+      el._set=set;
+    }else if(el.type==='checkbox'){
+      d.P[k]=el.checked;el.addEventListener('change',()=>{d.P[k]=el.checked;o.change&&o.change(d,k);d.dirty=true});
+      el._set=v=>{el.checked=v;d.P[k]=v};
+    }else{
+      const out=el.parentElement.querySelector('output'),u=el.dataset.u||'',n=dec(el);
+      const upd=()=>{d.P[k]=+el.value;if(out)out.textContent=(+el.value).toFixed(n).replace('.',',')+u};
+      upd();el.addEventListener('input',()=>{upd();o.change&&o.change(d,k);d.dirty=true});
+      el._set=v=>{el.value=v;upd()};
+    }
+  });
+  d.set=(k,v)=>{const el=$(`[data-k="${k}"]`,root);if(el&&el._set)el._set(v);else d.P[k]=v;d.dirty=true};
+  d.show=(k,v)=>{if(d._o[k]===v)return;d._o[k]=v;v=String(v).replace(/(\d)\.(\d)/g,'$1,$2');const el=$(`[data-o="${k}"]`,root);if(el)el.innerHTML=v};
+  root.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+    if(a==='_play')d.setPlay(!d.play);else if(a==='_step'){d.setPlay(false);stepDemo(d,1)}else o.act&&o.act(d,a,b);d.dirty=true});
+  const pos=e=>{const r=cv.getBoundingClientRect();d.ptr.x=(e.clientX-r.left)/r.width*d.W;d.ptr.y=(e.clientY-r.top)/r.height*d.H};
+  cv.addEventListener('pointerdown',e=>{pos(e);d.ptr.down=true;d.ptr.in=true;d.ptr.used=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}o.down&&o.down(d);d.dirty=true});
+  cv.addEventListener('pointermove',e=>{pos(e);d.ptr.in=true;o.move&&o.move(d);d.dirty=true});
+  const up=()=>{if(d.ptr.down){d.ptr.down=false;o.up&&o.up(d);d.dirty=true}};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  cv.addEventListener('pointerleave',()=>{d.ptr.in=false;d.dirty=true});
+  const fit=()=>{const w=cv.clientWidth||d.W,dpr=Math.min(devicePixelRatio||1,2);cv.width=Math.round(w*dpr);cv.height=Math.round(w*d.H/d.W*dpr);d.s=cv.width/d.W;d.sc=w/d.W;d.dirty=true};
+  new ResizeObserver(fit).observe(cv);fit();
+  new IntersectionObserver(es=>{d.vis=es[0].isIntersecting;d.dirty=true},{rootMargin:'80px'}).observe(root);
+  o.init&&o.init(d);
+  if(o.warm&&!d.play)stepDemo(d,o.warm);
+  demos.push(d);return d;
+}
+function stepDemo(d,n){const h=1/(d.o.hz||60);for(let i=0;i<n;i++){d.o.tick&&d.o.tick(d,h);d.frame++;d.time+=h}d.dirty=true}
+function render(d){const g=d.g;g.setTransform(d.s,0,0,d.s,0,0);g.clearRect(0,0,d.W,d.H);g.globalAlpha=1;d.o.draw(d,g,d.W,d.H)}
+let lastT=0;
+function loop(t){
+  const dt=Math.min(.05,(t-lastT)/1000||0);lastT=t;
+  if(!document.hidden)for(const d of demos){
+    if(!d.vis)continue;
+    if(d.play){const h=1/(d.o.hz||60);d.acc+=dt*(d.P.speed||1);let n=0;while(d.acc>=h&&n<10){d.o.tick&&d.o.tick(d,h);d.frame++;d.time+=h;d.acc-=h;n++}if(n===10)d.acc=0;d.rdt=dt}
+    if(d.play||d.dirty){render(d);d.dirty=false}
+  }
+  requestAnimationFrame(loop);
+}
+/* texto en canvas con tamaño mínimo legible cuando el lienzo encoge */
+function T(d,g,str,x,y,size=12,col=K.soft,al='left',wt=700){
+  g.font=`${wt} ${size*Math.max(1,.86/d.sc)}px "Zen Maru Gothic",system-ui,sans-serif`;g.fillStyle=col;g.textAlign=al;g.textBaseline='alphabetic';g.fillText(str,x,y);
+}
+function ground(g,w,y,col='#2e2a2b'){g.strokeStyle=col;g.lineWidth=3;g.lineCap='round';g.beginPath();g.moveTo(8,y);g.lineTo(w-8,y);g.stroke()}
+
+/* ---------- matemática común (lo mismo que se enseña en los capítulos) ---------- */
+// Muelle críticamente amortiguado, integración exacta (Holden, simple_spring_damper_exact)
+function springCrit(st,goal,halflife,dt){
+  const y=(4*LN2)/(halflife+1e-5)/2,j0=st.x-goal,j1=st.v+j0*y,e=Math.exp(-y*dt);
+  st.x=e*(j0+j1*dt)+goal;st.v=e*(st.v-j1*y*dt);
+}
+// Decaimiento a cero (Holden, decay_spring_damper_exact): la base de la inercialización
+function springDecay(st,halflife,dt){
+  const y=(4*LN2)/(halflife+1e-5)/2,j1=st.v+st.x*y,e=Math.exp(-y*dt);
+  st.x=e*(st.x+j1*dt);st.v=e*(st.v-j1*y*dt);
+}
+// Caso general exacto: x'' = s(g - x) - d·v, tres ramas
+function springExact(st,goal,s,dmp,dt){
+  const y=dmp/2,A=st.x-goal,disc=s-y*y;
+  if(Math.abs(disc)<1e-6){const j1=st.v+A*y,e=Math.exp(-y*dt);st.x=e*(A+j1*dt)+goal;st.v=e*(st.v-j1*y*dt)}
+  else if(disc>0){const w=Math.sqrt(disc),B=(st.v+y*A)/w,e=Math.exp(-y*dt),c=Math.cos(w*dt),sn=Math.sin(w*dt);
+    st.x=e*(A*c+B*sn)+goal;st.v=e*((B*w-y*A)*c-(A*w+y*B)*sn)}
+  else{const q=Math.sqrt(dmp*dmp-4*s),y0=(dmp+q)/2,y1=(dmp-q)/2,j1=(-A*y0-st.v)/(y1-y0),j0=A-j1,e0=Math.exp(-y0*dt),e1=Math.exp(-y1*dt);
+    st.x=j0*e0+j1*e1+goal;st.v=-y0*j0*e0-y1*j1*e1}
+}
+// Ruido de gradiente 1D (Perlin) en [-1, 1]
+const PERM=(()=>{const p=[];let s=1234567;for(let i=0;i<256;i++)p[i]=i;for(let i=255;i>0;i--){s=(s*1664525+1013904223)>>>0;const j=s%(i+1);[p[i],p[j]]=[p[j],p[i]]}return p.concat(p)})();
+function perlin1(x,seed=0){
+  const xi=Math.floor(x),xf=x-xi,gr=i=>{const h=PERM[(PERM[(i&255)]+seed)&255];return (h&1?1:-1)*(1+(h>>1&7))/8};
+  const u=xf*xf*xf*(xf*(xf*6-15)+10);
+  return clamp(2*lerp(gr(xi)*xf,gr(xi+1)*(xf-1),u),-1,1);
+}
+// IK de dos huesos por ley de los cosenos. bend = +1 / -1 elige el lado del codo
+function ik2(ax,ay,tx,ty,l1,l2,bend){
+  const dx=tx-ax,dy=ty-ay,dd=Math.hypot(dx,dy)||1e-6,dc=clamp(dd,Math.abs(l1-l2)+1e-4,l1+l2-1e-4);
+  const alpha=Math.acos(clamp((l1*l1+dc*dc-l2*l2)/(2*l1*dc),-1,1)),beta=Math.acos(clamp((l1*l1+l2*l2-dc*dc)/(2*l1*l2),-1,1));
+  const base=Math.atan2(dy,dx),a1=base+bend*alpha,a2=-bend*(Math.PI-beta);
+  const jx=ax+Math.cos(a1)*l1,jy=ay+Math.sin(a1)*l1;
+  return{jx,jy,ex:jx+Math.cos(a1+a2)*l2,ey:jy+Math.sin(a1+a2)*l2,a1,a2,alpha,beta,d:dc,dd};
+}
+
+/* ---------- el verdugo de perfil: un rig sencillo dibujado con código ---------- */
+const IDLE={hx:0,hip:64,torso:.06,head:0,a1:.5,a2:1.5,w:3.55,b1:-.35,b2:.5,f1x:12,f1y:0,f2x:-12,f2y:0};
+const WIND={hx:-6,hip:62,torso:-.28,head:.12,a1:3.5,a2:.5,w:4.5,b1:.9,b2:.6,f1x:14,f1y:0,f2x:-16,f2y:0};
+const HIT={hx:16,hip:56,torso:.5,head:-.15,a1:1.45,a2:.15,w:1.35,b1:-1,b2:.4,f1x:34,f1y:0,f2x:-20,f2y:0};
+const FOLLOW={hx:20,hip:52,torso:.68,head:-.1,a1:.75,a2:.2,w:.35,b1:-1.3,b2:.3,f1x:36,f1y:0,f2x:-20,f2y:0};
+const HURT={hx:-10,hip:60,torso:-.5,head:.45,a1:2.2,a2:.9,w:3.9,b1:1.4,b2:.9,f1x:16,f1y:0,f2x:-14,f2y:0};
+const GUARD={a1:1.25,a2:1.05,w:2.75};
+function lerpPose(a,b,t){const o={};for(const k in a)o[k]=k in b?a[k]+(b[k]-a[k])*t:a[k];return o}
+function attackPose(f,S,A,R){
+  if(f<0)return{...IDLE};
+  if(f<S){const pop=Math.min(2,S||1),p=lerpPose(IDLE,WIND,easeOut(clamp((f+1)/pop,0,1)));
+    if(f>=pop&&S>pop){const h=(f-pop)/(S-pop);p.torso-=.07*h;p.w+=.14*h;p.hip-=2*h}return p}
+  if(f<S+A)return lerpPose(WIND,HIT,clamp((f-S+1)/Math.min(A,2),0,1));
+  const r=f-S-A;if(r<3)return lerpPose(HIT,FOLLOW,easeOut((r+1)/3));
+  return lerpPose(FOLLOW,IDLE,easeIO(clamp((r-2)/Math.max(1,R-3),0,1)));
+}
+function fighterPts(p){
+  const dir=a=>[Math.sin(a),Math.cos(a)];
+  const hip=[p.hx||0,-(p.hip??64)],tz=p.torso||0,sh=[hip[0]+Math.sin(tz)*44,hip[1]-Math.cos(tz)*44];
+  const ha=tz+(p.head||0),hd=[sh[0]+Math.sin(ha)*17+3,sh[1]-Math.cos(ha)*17];
+  const e1=dir(p.a1),el=[sh[0]+e1[0]*25,sh[1]+e1[1]*25],e2=dir(p.a1+p.a2),hn=[el[0]+e2[0]*23,el[1]+e2[1]*23];
+  const wl=58*(p.wl||1),wd=dir(p.w),tip=[hn[0]+wd[0]*wl,hn[1]+wd[1]*wl],butt=[hn[0]-wd[0]*14,hn[1]-wd[1]*14];
+  const c1=dir(p.b1??-.3),bel=[sh[0]+c1[0]*25,sh[1]+c1[1]*25],c2=dir((p.b1??-.3)+(p.b2??.5)),bhn=[bel[0]+c2[0]*22,bel[1]+c2[1]*22];
+  const k1=ik2(hip[0],hip[1],p.f1x,p.f1y-5,33,33,-1),k2=ik2(hip[0],hip[1],p.f2x,p.f2y-5,33,33,-1);
+  return{hip,sh,hd,ha,el,hn,tip,butt,wd,bel,bhn,k1,k2};
+}
+function drawFighter(g,x,y,p,o={}){
+  const q=fighterPts(p),F=o.face||1,one=o.fill||null,col=c=>one||c,ol=one||(o.ol||K.dark);
+  g.save();g.translate(x,y);g.scale(F*(p.sx||1)*(o.scale||1),(p.sy||1)*(o.scale||1));if(o.alpha!=null)g.globalAlpha=o.alpha;
+  g.lineCap='round';g.lineJoin='round';
+  const poly=(pts,w,c)=>{g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)g.lineTo(pts[i][0],pts[i][1]);if(!one){g.strokeStyle=ol;g.lineWidth=w+5;g.stroke()}g.strokeStyle=col(c);g.lineWidth=one?w+5:w;g.stroke()};
+  const foot=k=>{g.beginPath();g.ellipse(k.ex+5,k.ey+1,11,5,0,0,TAU);g.fillStyle=col(K.skin);g.fill();if(!one){g.strokeStyle=ol;g.lineWidth=2.5;g.stroke()}};
+  if(!o.onlyArm){
+    poly([q.sh,q.bel,q.bhn],9,o.skinSh||K.skinSh);
+    poly([q.hip,[q.k2.jx,q.k2.jy],[q.k2.ex,q.k2.ey]],11,o.skinSh||K.skinSh);foot(q.k2);
+    poly([q.hip,q.sh],27,o.skin||K.skin);
+    // trapo
+    g.beginPath();const hx=q.hip[0],hy=q.hip[1],sw=o.sway||0;g.moveTo(hx-14,hy-6);g.lineTo(hx+14,hy-6);g.lineTo(hx+12-sw*.6,hy+24);g.lineTo(hx+3-sw,hy+16);g.lineTo(hx-4-sw*1.3,hy+32);g.lineTo(hx-12-sw*.8,hy+18);g.closePath();
+    g.fillStyle=col(o.cloth||K.cloth);g.fill();if(!one){g.strokeStyle=ol;g.lineWidth=2.5;g.stroke()}
+    poly([q.hip,[q.k1.jx,q.k1.jy],[q.k1.ex,q.k1.ey]],12,o.skin||K.skin);foot(q.k1);
+    // cinto
+    poly([[q.hip[0]-13,q.hip[1]-6],[q.hip[0]+13,q.hip[1]-6]],5,K.leather);
+    // capucha y cara
+    g.save();g.translate(q.hd[0],q.hd[1]);g.rotate(q.ha);
+    g.beginPath();g.moveTo(-15,10);g.bezierCurveTo(-19,-12,-8,-24,2,-22);g.bezierCurveTo(14,-20,19,-6,15,10);g.closePath();
+    g.fillStyle=col(o.hood||K.hood);g.fill();if(!one){g.strokeStyle=ol;g.lineWidth=3;g.stroke();
+      g.beginPath();g.ellipse(7,-3,7.5,10,0,0,TAU);g.fillStyle=K.dark;g.fill();
+      g.beginPath();g.ellipse(9,-2,4.6,7.4,0,0,TAU);g.fillStyle=o.faceC||K.face;g.fill();
+      g.fillStyle=o.eye||K.rune;g.beginPath();g.ellipse(10.5+(o.lookX||0),-4+(o.lookY||0),1.5,2.2,0,0,TAU);g.fill()}
+    g.restore();
+    // manto
+    g.beginPath();g.ellipse(q.sh[0],q.sh[1]+3,17,9,(p.torso||0),0,TAU);g.fillStyle=col(o.cloth||K.cloth);g.fill();if(!one){g.strokeStyle=ol;g.lineWidth=2.5;g.stroke()}
+  }
+  if(!o.noWeapon){
+    poly([q.butt,q.tip],4.5,K.wood);
+    const n=[-q.wd[1],q.wd[0]],bx=q.tip[0]-q.wd[0]*8,by=q.tip[1]-q.wd[1]*8;
+    g.beginPath();g.moveTo(bx-q.wd[0]*13,by-q.wd[1]*13);g.lineTo(bx-q.wd[0]*17+n[0]*24,by-q.wd[1]*17+n[1]*24);g.lineTo(bx+q.wd[0]*13+n[0]*24,by+q.wd[1]*13+n[1]*24);g.lineTo(bx+q.wd[0]*8,by+q.wd[1]*8);g.closePath();
+    g.fillStyle=col(K.iron);g.fill();if(!one){g.strokeStyle=ol;g.lineWidth=3;g.stroke();
+      g.beginPath();g.moveTo(bx-q.wd[0]*17+n[0]*24,by-q.wd[1]*17+n[1]*24);g.lineTo(bx+q.wd[0]*13+n[0]*24,by+q.wd[1]*13+n[1]*24);g.strokeStyle=K.edge;g.lineWidth=3.5;g.stroke();
+      g.beginPath();g.moveTo(bx+n[0]*7-q.wd[0]*4,by+n[1]*7-q.wd[1]*4);g.lineTo(bx+n[0]*15+q.wd[0]*3,by+n[1]*15+q.wd[1]*3);g.strokeStyle=K.runeL;g.lineWidth=2.5;g.stroke()}
+  }
+  poly([q.sh,q.el,q.hn],10,o.skin||K.skin);
+  if(!one)poly([[lerp(q.el[0],q.hn[0],.35),lerp(q.el[1],q.hn[1],.35)],[lerp(q.el[0],q.hn[0],.85),lerp(q.el[1],q.hn[1],.85)]],11,K.leather);
+  g.restore();
+  const wx=(lx,ly)=>[x+F*(p.sx||1)*(o.scale||1)*lx,y+(p.sy||1)*(o.scale||1)*ly];
+  return{tip:wx(q.tip[0],q.tip[1]),hand:wx(q.hn[0],q.hn[1]),head:wx(q.hd[0],q.hd[1]),sh:wx(q.sh[0],q.sh[1]),f1:wx(q.k1.ex,q.k1.ey),f2:wx(q.k2.ex,q.k2.ey),q};
+}
+/* ciclo de andar/correr procedural: fase 0..1 = dos pasos */
+function gaitPose(ph,c){
+  const leg=p=>{p=((p%1)+1)%1;if(p<.5)return[lerp(c.S/4,-c.S/4,p*2),0];const s=(p-.5)*2;return[lerp(-c.S/4,c.S/4,easeIO(s)),-c.lift*Math.sin(Math.PI*s)]};
+  const f1=leg(ph),f2=leg(ph+.5),sw=Math.sin(TAU*ph);
+  return{hx:0,hip:c.hip-c.bob*(.5+.5*Math.cos(2*TAU*ph)),torso:c.lean,head:-c.lean*.5,a1:.5+c.arm*sw*.25,a2:1.5,w:3.55-c.arm*sw*.12,b1:-.1+c.arm*sw,b2:.5+c.arm*.4,f1x:f1[0],f1y:f1[1],f2x:f2[0],f2y:f2[1]};
+}
+const WALK={S:110,cad:1,lift:9,bob:3,lean:.07,arm:.45,hip:63},RUN={S:200,cad:1.3,lift:20,bob:6,lean:.3,arm:.9,hip:59};
+/* ===== 1. Datos de fotogramas ===== */
+const PH={S:'#d48a1c',A:'#c2452d',R:'#6d7f99',C:'#8b4dff'};
+demo('d1',{w:760,h:400,step:true,warm:20,
+  init(d){d.f=-1;d.tick=0;d.press=-99;d.idle=0;d.hit=0;d.log=[];d.autoAt=-1;
+    d.addLog=(c,t)=>{d.log.unshift(`<li class="${c}">${t}</li>`);d.log.length=Math.min(d.log.length,7);d.show('log',d.log.join(''))};
+    this.change(d,'S')},
+  presets:{lig:{S:3,A:3,R:14,NC:6,B:6},pes:{S:12,A:4,R:30,NC:18,B:8},ene:{S:36,A:3,R:30,NC:30,B:0}},
+  change(d,k){const P=d.P;if(k==='preset'){const p=this.presets[P.preset];for(const q in p)d.set(q,p[q])}
+    if(P.NC>P.R)d.set('NC',P.R);
+    const tot=P.S+P.A+P.R,ms=f=>Math.round(f*1000/60);
+    d.show('tot',`${tot} f · ${ms(tot)} ms`);
+    const pc=Math.round((P.S+1)/tot*100);d.show('pct',`f ${P.S+1} · ${pc} % del total`+(P.preset==='ene'?'':pc<=34?' (dentro de ¼–⅓)':' <span class="bad">(tarde para un jugador)</span>'));
+    d.show('pun',`${P.R} f · ${(P.R/60).toFixed(2)} s`+(P.preset==='ene'?(P.R/60>=.25&&P.R/60<=1?' (rango de Stout)':' <span class="bad">(fuera de 0,25–1 s)</span>'):''));
+    d.show('can',`f ${P.S+P.A+P.NC+1}`+(P.NC>=P.R?' (sin cancelación)':''))},
+  press(d){d.press=d.tick;d.addLog('',`f ${d.f<0?'reposo':d.f+1}: pulsación guardada`)},
+  act(d,a){if(a==='press')this.press(d)},
+  down(d){this.press(d)},
+  tick(d){const P=d.P,tot=P.S+P.A+P.R,can=P.S+P.A+P.NC;d.tick++;
+    if(d.f>=0){d.f++;if(d.f>=tot){d.f=-1;d.idle=0}}else d.idle++;
+    if(P.auto&&!d.ptr.used){if(d.f===Math.min(tot-1,P.S+P.A+Math.max(1,Math.floor(P.NC*.6)))&&d.autoAt!==d.tick-1){d.press=d.tick;d.autoAt=d.tick}
+      if(d.f<0&&d.idle>50)d.press=d.tick}
+    else if(P.auto&&d.f<0&&d.idle>150)d.ptr.used=false;
+    const free=d.f<0||d.f>=can,age=d.tick-d.press;
+    if(d.press>-90){
+      if(free&&age<=P.B){if(d.f>=0)d.addLog('ok',`f ${d.f+1}: sale del búfer tras esperar ${age} f (cancela la recuperación)`);d.f=0;d.press=-99}
+      else if(age>P.B){if(d.f>=0)d.addLog('no',`caducó: faltaban ${Math.max(0,can-d.f)} f para la ventana y el búfer guarda ${P.B}`);d.press=-99}
+    }
+    if(d.f===P.S)d.hit=10;if(d.hit>0)d.hit--},
+  draw(d,g,w,h){const P=d.P,gy=236,tot=P.S+P.A+P.R,can=P.S+P.A+P.NC,f=d.f;
+    ground(g,w,gy);
+    const pose=attackPose(f,P.S,P.A,P.R),act=f>=P.S&&f<P.S+P.A;
+    // muñeco de prácticas
+    const dx=384+(d.hit>0?d.hit*.8:0);
+    g.save();g.translate(dx,gy);g.rotate(d.hit>0?d.hit*.02:0);g.fillStyle=d.hit>6?'#fff':K.wood;g.strokeStyle=K.dark;g.lineWidth=3;
+    g.beginPath();g.roundRect(-9,-96,18,96,5);g.fill();g.stroke();g.beginPath();g.roundRect(-30,-78,60,14,5);g.fill();g.stroke();
+    g.beginPath();g.arc(0,-108,15,0,TAU);g.fillStyle=d.hit>6?'#fff':'#c9b79a';g.fill();g.stroke();g.restore();
+    drawFighter(g,270,gy,pose);
+    // caja de golpe
+    g.setLineDash([6,5]);g.lineWidth=2.5;g.strokeStyle=act?PH.A:'#c2452d44';g.strokeRect(318,gy-92,84,92);g.setLineDash([]);
+    if(act){g.fillStyle='#c2452d22';g.fillRect(318,gy-92,84,92)}
+    T(d,g,act?'caja de golpe activa':'caja de golpe',410,gy-98,11,act?PH.A:'#c2452d99');
+    const ph=f<0?'reposo':f<P.S?'arranque':act?'activo':f<can?'recuperación (bloqueada)':'recuperación (cancelable)';
+    T(d,g,f<0?'reposo':`fotograma ${f+1} / ${tot}`,24,34,15,K.ink);T(d,g,ph,24,54,13,f<0?K.soft:f<P.S?PH.S:act?PH.A:f<can?PH.R:PH.C);
+    // línea de tiempo
+    const x0=24,x1=w-24,cw=(x1-x0)/Math.max(tot,24),ty=270,row=(y,hh,a,b,col,al=1)=>{if(b<=a)return;g.globalAlpha=al;g.fillStyle=col;g.beginPath();g.roundRect(x0+a*cw,y,(b-a)*cw-1,hh,4);g.fill();g.globalAlpha=1};
+    row(ty,30,0,P.S,PH.S);row(ty,30,P.S,P.S+P.A,PH.A);row(ty,30,P.S+P.A,tot,PH.R);
+    g.strokeStyle='#ffffff66';g.lineWidth=1;for(let i=1;i<tot;i++){g.beginPath();g.moveTo(x0+i*cw,ty+(i%5?20:8));g.lineTo(x0+i*cw,ty+30);g.stroke()}
+    row(ty+38,14,P.S,P.S+P.A,PH.A);row(ty+60,14,can,tot,PH.C);
+    // búfer: rayado antes de la ventana
+    const b0=Math.max(0,can-P.B);if(P.B>0&&can>0){g.save();g.beginPath();g.rect(x0+b0*cw,ty+60,(can-b0)*cw,14);g.clip();g.strokeStyle=PH.C;g.lineWidth=2;for(let x=x0+b0*cw-20;x<x0+can*cw+4;x+=7){g.beginPath();g.moveTo(x,ty+76);g.lineTo(x+16,ty+58);g.stroke()}g.restore()}
+    T(d,g,'arranque',x0,ty-7,11,PH.S);T(d,g,'activo',x0+66,ty-7,11,PH.A);T(d,g,'recuperación',x0+112,ty-7,11,PH.R);T(d,g,'caja de golpe',x0,ty+50,10.5,PH.A);T(d,g,'búfer (rayado) y ventana de cancelación',x0,ty+90,10.5,PH.C);
+    if(f>=0){const px=x0+(f+.5)*cw;g.strokeStyle=K.ink;g.lineWidth=3;g.beginPath();g.moveTo(px,ty-4);g.lineTo(px,ty+78);g.stroke();g.fillStyle=K.ink;g.beginPath();g.moveTo(px-6,ty-10);g.lineTo(px+6,ty-10);g.lineTo(px,ty-2);g.fill()}
+    if(d.press>-90&&d.f>=0){const pf=d.f-(d.tick-d.press),px=x0+(pf+.5)*cw;g.fillStyle=K.rune;g.beginPath();g.arc(px,ty+104,5,0,TAU);g.fill();T(d,g,'pulsación en espera',px+10,ty+108,10.5,K.rune)}
+  }});
+demo('d1b',{w:760,h:230,warm:70,
+  init(d){Object.assign(d,{x:90,y:128,vy:0,gr:true,since:0,jumped:false,press:-99,tk:0,autoDone:false,pman:false})},
+  act(d,a){if(a==='jump'){d.press=d.tk;d.pman=true}},down(d){d.press=d.tk;d.pman=true},
+  tick(d){const P=d.P,py=128,fy=196,edge=430,sp=4;d.tk++;d.x+=sp;
+    const surf=d.x<edge?py:fy;
+    if(d.gr&&d.y<surf-.5)d.gr=false;                       // se acabó el suelo
+    if(!d.gr){d.vy+=.55;d.y+=d.vy;if(d.vy>=0&&d.y>=surf){d.y=surf;d.vy=0;d.gr=true;d.jumped=false}}
+    d.since=d.gr?0:d.since+1;
+    if(P.auto&&!d.pman&&!d.autoDone&&d.x>=edge+P.late*sp){d.press=d.tk;d.autoDone=true}
+    if(d.press>0){const age=d.tk-d.press;let m=null;
+      if(!d.jumped&&d.since<=P.coy){
+        m=['',d.since===0?(age>0?`búfer: pulsado ${age} f antes de aterrizar; salta en el fotograma del contacto`:'normal: estaba en el suelo'):`coyote: ${d.since} f después de dejar la cornisa (ventana de ${P.coy} f)`];
+        d.vy=-9;d.gr=false;d.jumped=true;d.press=-99}
+      else if(age>P.buf){m=['bad',d.jumped?`ignorado: ya había saltado y no aterrizó en ${P.buf} f`:`ignorado: ${d.since-age} f tarde para una ventana de ${P.coy} f, y no aterrizó en ${P.buf} f`];d.press=-99}
+      if(m)d.show('res',`<span class="${m[0]}">${m[1]}</span>`)}
+    if(d.x>800)Object.assign(d,{x:60,y:py,vy:0,gr:true,jumped:false,autoDone:false,pman:false,since:0,press:-99})},
+  draw(d,g,w,h){const P=d.P,py=128,fy=196,edge=430;
+    g.fillStyle='#e9dfcf';g.strokeStyle=K.ink;g.lineWidth=3;g.beginPath();g.roundRect(20,py,edge-20,26,6);g.fill();g.stroke();ground(g,w,fy);
+    const cz=P.coy*4;if(cz>0){g.fillStyle='#8b4dff22';g.fillRect(edge,py-60,cz,60);g.setLineDash([5,4]);g.strokeStyle=K.rune;g.lineWidth=2;g.strokeRect(edge,py-60,cz,60);g.setLineDash([])}
+    T(d,g,`coyote: ${P.coy} f = ${cz} px a esta velocidad`,edge+4,py-68,11,K.rune);
+    if(P.auto){const ax=edge+P.late*4;g.strokeStyle=K.ink;g.lineWidth=2;g.beginPath();g.moveTo(ax,py-18);g.lineTo(ax,py+2);g.stroke();T(d,g,'aquí pulsa',ax,py-24,10.5,K.ink,'center')}
+    const pose=d.gr?gaitPose(d.x/75,{...RUN,S:150,lift:14}):{...IDLE,f1x:14,f1y:-10,f2x:-12,f2y:-4,torso:.15,a1:2.4,a2:.6,w:3.9};
+    drawFighter(g,d.x,d.y,pose,{scale:.6});
+    if(d.press>0)T(d,g,'en el búfer',d.x,d.y-84,11,K.rune,'center');
+    T(d,g,d.gr?'en el suelo':`en el aire: ${d.since} f`,24,30,13,K.ink);
+  }});
+/* ===== 2. Pausa de impacto ===== */
+function hitlag(dmg,mul,el){return clamp(Math.floor((dmg/2.6+5)*(el?1.5:1)*mul)-1,0,30)}
+demo('d2',{w:760,h:320,step:true,warm:26,
+  init(d){Object.assign(d,{af:-1,idle:30,stop:0,stopT:1,vt:99,vx:0,vv:0,bx:120,bd:1,bph:0,sparks:[],motes:[],wt:0});
+    for(let i=0;i<14;i++)d.motes.push({x:Math.random()*760,y:40+Math.random()*150,v:8+Math.random()*14});this.change(d)},
+  change(d){const P=d.P,n=P.scope==='none'?0:hitlag(P.dmg,P.mul,P.elec);d.show('n',`${n} f · ${Math.round(n*1000/60)} ms`)},
+  act(d,a){if(a==='hit'&&d.af<0){d.af=0;d.ptr.used=true}},down(d){if(d.af<0)d.af=0},
+  tick(d,h){const P=d.P,S=8,A=3,R=26,fr=d.stop>0;
+    const all=P.scope==='all'&&fr;
+    // reloj de efectos
+    if(!(all&&!P.fx)&&!(fr&&!P.fx)){for(const s of d.sparks){s.x+=s.vx;s.y+=s.vy;s.vy+=.5;s.l--}d.sparks=d.sparks.filter(s=>s.l>0)}
+    // reloj del mundo
+    if(!all){d.wt+=h;d.bx+=d.bd*1.1;d.bph+=h*1.1;if(d.bx>700||d.bx<60)d.bd*=-1;for(const m of d.motes){m.x-=m.v*h*3;if(m.x<0)m.x=760}}
+    // combatientes
+    if(fr){d.stop--;if(P.t7)d.creep=(d.creep||0)+.06}
+    else{
+      if(d.af>=0){d.af++;if(d.af>=S+A+R){d.af=-1;d.idle=0}}else if(++d.idle>46&&!d.ptr.used)d.af=0;else if(d.idle>200)d.ptr.used=false;
+      if(d.vt<99){d.vt++;const st={x:d.vx,v:d.vv};if(d.vt<5)d.vv+=0;springCrit(st,0,.18,h);d.vx=st.x;d.vv=st.v}
+      if(d.af===S+1){const n=P.scope==='none'?0:hitlag(P.dmg,P.mul,P.elec);d.stop=n;d.stopT=Math.max(1,n);d.vt=0;d.creep=0;d.vv=260+P.dmg*14;
+        for(let i=0;i<16;i++){const a=-Math.PI/2+(Math.random()-.5)*2.4,sp=3+Math.random()*6;d.sparks.push({x:348,y:150,vx:Math.cos(a)*sp+2,vy:Math.sin(a)*sp,l:14+Math.random()*14,c:i%3?(P.elec?K.runeL:K.amber):K.dark})}}
+    }
+    d.shk=d.frame;
+    const cl=(n,on)=>`${n} <b>${on?'corre':'parado'}</b>`;
+    d.show('clk',[cl('mundo',!all),cl('combatientes',d.stop<=0),cl('efectos',!(d.stop>0&&!P.fx))].join(' · '))},
+  draw(d,g,w,h){const P=d.P,gy=250,S=8,A=3,R=26,z=P.zoom;
+    g.save();g.translate(w/2,gy);g.scale(z,z);g.translate(-w/2,-gy);
+    for(const m of d.motes){g.fillStyle='#2e2a2b22';g.beginPath();g.arc(m.x,m.y,2.2,0,TAU);g.fill()}
+    ground(g,w+300,gy);
+    drawFighter(g,d.bx,gy-0,gaitPose(d.bph,WALK),{scale:.55,face:d.bd,alpha:.45,noWeapon:true});g.globalAlpha=1;
+    const fr=d.stop>0,k=fr?(P.t4?d.stop/d.stopT:1):0,sg=d.stop%2?1:-1;
+    const aA=(P.t1?1.5:3.5)/z*k,aV=(P.t1?6:3.5)/z*k;
+    const rnd=i=>Math.sin(d.frame*12.9898+i*78.233)*43758.5453%1;
+    const ox=a=>sg*a,oy=(a,i)=>P.t3?0:rnd(i)*a*1.4;
+    // atacante
+    const af=d.af<0?-1:d.af+(fr?Math.min(d.creep||0,.9):0);
+    drawFighter(g,250+ox(aA),gy+oy(aA,1),attackPose(af,S,A,R));
+    // víctima
+    let vp={...IDLE};
+    if(d.vt<99){const t=P.t6?clamp((d.vt+(fr?d.stopT-d.stop:d.stopT))/4,0,1):1,back=clamp((d.vt-(fr?0:0))/30,0,1);
+      const tt=fr||d.vt<14?t:1-easeIO(clamp((d.vt-14)/18,0,1));vp=lerpPose(IDLE,HURT,tt)}
+    const vX=372+d.vx*.12;
+    drawFighter(g,vX+ox(-aV),gy+oy(aV,2),vp,{face:-1,hood:'#7a3d33',cloth:'#5d5148',noWeapon:true,fill:fr&&d.stopT-d.stop<2?'#ffffff':null});
+    // caja de daño de la víctima
+    const bx=vX-22+(P.t2?0:ox(-aV)),by=gy-118+(P.t2?0:oy(aV,2));
+    g.setLineDash([6,5]);g.strokeStyle=P.t2?K.green:K.red;g.lineWidth=2.5;g.strokeRect(bx,by,46,118);g.setLineDash([]);
+    T(d,g,P.t2?'caja quieta':'la caja tiembla: mal',bx+54,by+16,11,P.t2?K.green:K.red);
+    for(const s of d.sparks){g.fillStyle=s.c;g.globalAlpha=clamp(s.l/10,0,1);g.beginPath();g.arc(s.x,s.y,2+s.l*.18,0,TAU);g.fill()}g.globalAlpha=1;
+    g.restore();
+    if(fr){T(d,g,`PAUSA  ${d.stop} f`,24,36,16,K.rune)}
+    T(d,g,'al fondo: un tercero y el polvo, que no tienen por qué pararse',w-20,h-14,11,K.soft,'right');
+  }});
+/* ===== 3. Sacudida por trauma ===== */
+demo('d3',{w:760,h:390,warm:40,
+  init(d){Object.assign(d,{tr:0,gt:0,hist:[],sk:{x:0,y:0,a:0},next:20,burst:0})},
+  act(d,a){if(a==='s')d.tr=Math.min(1,d.tr+.2);if(a==='b')d.tr=Math.min(1,d.tr+.5);if(a==='r')d.burst=6;d.ptr.used=true;d.idleT=0},
+  down(d){this.act(d,'b')},
+  tick(d,h){const P=d.P,dt=h*P.ts;d.gt+=dt;
+    if(d.burst>0&&d.frame%5===0){d.tr=Math.min(1,d.tr+.1);d.burst--}
+    if(P.auto&&!d.ptr.used&&--d.next<=0){d.tr=Math.min(1,d.tr+(d.frame%3?.5:.2));d.next=150}
+    if(d.ptr.used&&(d.idleT=(d.idleT||0)+1)>600)d.ptr.used=false;
+    d.tr=Math.max(0,d.tr-P.decay*dt);
+    const sh=Math.pow(d.tr,P.exp),x=d.gt*P.freq,n=P.src==='perlin'?s=>perlin1(x,s):()=>Math.random()*2-1;
+    d.sk={a:P.ang*sh*n(7),x:P.off*sh*n(8),y:P.off*sh*n(9),sh};
+    d.hist.push([d.tr,sh,P.off?d.sk.x/P.off:0,P.ang?d.sk.a/P.ang:0]);if(d.hist.length>300)d.hist.shift();
+    d.show('t',d.tr.toFixed(2));d.show('s',(sh*100).toFixed(0)+' %');d.show('o',`${d.sk.x.toFixed(1)} px, ${d.sk.y.toFixed(1)} px, ${d.sk.a.toFixed(2)}°`)},
+  draw(d,g,w,h){const sh=220,o=d.sk;
+    g.save();g.beginPath();g.rect(0,0,w,sh);g.clip();
+    g.translate(w/2+o.x,sh/2+o.y);g.rotate(o.a*Math.PI/180);g.translate(-w/2,-sh/2);
+    g.fillStyle='#efe6d6';g.fillRect(-80,-80,w+160,sh+160);
+    g.fillStyle='#e2d7c6';g.beginPath();g.moveTo(-80,170);for(let x=-80;x<=w+80;x+=40)g.lineTo(x,150-30*Math.sin(x/90)-12*Math.sin(x/37));g.lineTo(w+80,300);g.lineTo(-80,300);g.fill();
+    g.fillStyle='#d9ccb6';g.fillRect(-80,186,w+160,140);ground(g,w+160,186);
+    const crate=(x,s)=>{g.fillStyle='#c9a27e';g.strokeStyle=K.dark;g.lineWidth=3;g.beginPath();g.roundRect(x,186-s,s,s,4);g.fill();g.stroke();g.beginPath();g.moveTo(x+4,186-s+4);g.lineTo(x+s-4,182);g.moveTo(x+s-4,186-s+4);g.lineTo(x+4,182);g.lineWidth=2;g.stroke()};
+    crate(90,52);crate(146,36);crate(560,60);crate(626,40);crate(600,-0+30);
+    drawFighter(g,340,186,{...IDLE,hip:64-1.5*Math.sin(d.gt*3)});
+    drawFighter(g,470,186,{...IDLE},{face:-1,hood:'#7a3d33',cloth:'#5d5148',noWeapon:true});
+    g.restore();
+    // interfaz: otra cámara, no tiembla
+    g.fillStyle='#fff';g.strokeStyle=K.ink;g.lineWidth=2.5;g.beginPath();g.roundRect(16,14,170,18,9);g.fill();g.stroke();g.fillStyle=K.red;g.beginPath();g.roundRect(19,17,164*(1-d.tr*.5),12,6);g.fill();
+    T(d,g,'interfaz: otra cámara',194,28,11,K.ink);
+    g.strokeStyle=K.ink;g.lineWidth=3;g.beginPath();g.moveTo(0,sh);g.lineTo(w,sh);g.stroke();
+    // traza
+    const y0=sh+12,ph=h-sh-24,mid=y0+ph/2,H=d.hist,xs=i=>20+(w-40)*(i/299);
+    g.strokeStyle=K.line;g.lineWidth=1.5;g.beginPath();g.moveTo(20,mid);g.lineTo(w-20,mid);g.moveTo(20,y0);g.lineTo(w-20,y0);g.moveTo(20,y0+ph);g.lineTo(w-20,y0+ph);g.stroke();
+    const line=(j,col,lw,bi)=>{g.strokeStyle=col;g.lineWidth=lw;g.lineJoin='round';g.beginPath();H.forEach((v,i)=>{const y=bi?mid-v[j]*ph/2:y0+ph-v[j]*ph;i?g.lineTo(xs(i+300-H.length),y):g.moveTo(xs(i+300-H.length),y)});g.stroke()};
+    line(2,K.amber,1.6,true);line(3,K.blue,1.6,true);line(0,K.ink,2.5,false);line(1,K.rune,2.5,false);
+    T(d,g,'trauma',24,y0+14,11,K.ink);T(d,g,'sacudida = trauma^n',80,y0+14,11,K.rune);T(d,g,'desp. X',214,y0+14,11,K.amber);T(d,g,'ángulo',272,y0+14,11,K.blue);T(d,g,'últimos 5 s',w-24,y0+14,11,K.soft,'right');
+  }});
+/* ===== 4. Muelles ===== */
+function soMake(f,z,r,x0){return{k1:z/(Math.PI*f),k2:1/((TAU*f)**2),k3:r*z/(TAU*f),xp:x0,y:x0,yd:0}}
+function soStep(s,T,x){const xd=(x-s.xp)/T;s.xp=x;const k2=Math.max(s.k2,T*T/2+T*s.k1/2,T*s.k1);s.y+=T*s.yd;s.yd+=T*(x+s.k3*xd-s.y-s.k1*s.yd)/k2;return s.y}
+demo('d4',{w:760,h:400,
+  init(d){d.live={x:380,v:0};d.so=soMake(3,.5,1,380);d.tx=380;d.lt=0},
+  change(d,k){const P=d.P;d.so=soMake(P.f,P.z,P.r,d.live.x);d.so.yd=d.live.v},
+  sim(P,dt,T,kind){ // devuelve muestras [t,x] de la respuesta al escalón 0→1 (t=.15) →0 (t=1.5)
+    const tgt=t=>t>=.15&&t<1.5?1:0,out=[];let st={x:0,v:0},so=soMake(P.f,Math.max(P.z,1e-4),P.r,0);
+    const w0=TAU*P.f,k=kind==='crit'||P.mode==='crit'?null:w0*w0;
+    for(let t=0;t<=T+1e-9;t+=dt){out.push([t,P.mode==='so'&&kind!=='euler'?so.y:st.x]);const g=tgt(t+dt*.999);
+      if(kind==='euler'){let s,dm;if(P.mode==='crit'){dm=4*LN2/(P.hl+1e-5);s=dm*dm/4}else{s=w0*w0;dm=2*P.z*w0}
+        st.v+=dt*s*(g-st.x)-dt*dm*st.v;st.x+=dt*st.v;if(!isFinite(st.x)||Math.abs(st.x)>1e6){st.x=1e6}}
+      else if(P.mode==='crit')springCrit(st,g,P.hl,dt);
+      else if(P.mode==='gen')springExact(st,g,w0*w0,2*P.z*w0,dt);
+      else soStep(so,dt,g)}
+    return out},
+  tick(d,h){const P=d.P,L=d.live;
+    if(d.ptr.in&&d.ptr.y>300)d.tx=clamp(d.ptr.x,40,720);else if(!d.ptr.used){d.lt+=h;d.tx=(Math.floor(d.lt/1.3)%2)?560:200}
+    if(P.mode==='crit')springCrit(L,d.tx,P.hl,h);else if(P.mode==='gen')springExact(L,d.tx,(TAU*P.f)**2,2*P.z*TAU*P.f,h);
+    else{const px=d.so.y;L.x=soStep(d.so,h,d.tx);L.v=(L.x-px)/h}},
+  draw(d,g,w,h){const P=d.P,px=40,pw=w-60,py=20,ph=250,TT=2.6,X=t=>px+t/TT*pw,Y=v=>py+ph*.78-v*ph*.5;
+    g.fillStyle='#fff';g.strokeStyle=K.line;g.lineWidth=2;g.beginPath();g.roundRect(px-18,py-8,pw+30,ph+10,10);g.fill();g.stroke();
+    g.strokeStyle=K.line;g.lineWidth=1;for(let t=0;t<=TT;t+=.5){g.beginPath();g.moveTo(X(t),py);g.lineTo(X(t),py+ph-10);g.stroke();T_(d,g,t.toFixed(1)+' s',X(t)+3,py+ph-12)}
+    function T_(d,g,s,x,y){T(d,g,s,x,y,10,K.soft)}
+    // objetivo
+    g.strokeStyle='#b9ad9e';g.lineWidth=2;g.setLineDash([5,4]);g.beginPath();g.moveTo(X(0),Y(0));g.lineTo(X(.15),Y(0));g.lineTo(X(.15),Y(1));g.lineTo(X(1.5),Y(1));g.lineTo(X(1.5),Y(0));g.lineTo(X(TT),Y(0));g.stroke();g.setLineDash([]);
+    g.save();g.beginPath();g.rect(px-18,py-8,pw+30,ph+10);g.clip();
+    const ref=this.sim(P,1/1000,TT,'ref'),dt=1/P.fps,ex=this.sim(P,dt,TT,'ex');
+    g.strokeStyle=K.rune;g.lineWidth=2.5;g.beginPath();ref.forEach((p,i)=>{if(i%4)return;i?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1]))});g.stroke();
+    if(P.euler){const eu=this.sim(P,dt,TT,'euler');g.strokeStyle=K.red;g.lineWidth=1.5;g.beginPath();eu.forEach((p,i)=>i?g.lineTo(X(p[0]),Y(clamp(p[1],-3,4))):g.moveTo(X(p[0]),Y(p[1])));g.stroke();
+      g.fillStyle=K.red;eu.forEach(p=>{g.beginPath();g.arc(X(p[0]),Y(clamp(p[1],-3,4)),2.6,0,TAU);g.fill()})}
+    g.fillStyle=K.ink;ex.forEach(p=>{g.beginPath();g.arc(X(p[0]),Y(p[1]),3,0,TAU);g.fill()});
+    g.restore();
+    T(d,g,'referencia a 1000 Hz',px,py+10,11,K.rune);T(d,g,`puntos: ${P.mode==='so'?'segundo orden':'exacto'} a ${P.fps} fps`,px+140,py+10,11,K.ink);if(P.euler)T(d,g,'Euler semiimplícito al mismo paso',px+330,py+10,11,K.red);
+    // franja viva
+    const ly=340;g.strokeStyle=K.line;g.lineWidth=2;g.beginPath();g.moveTo(20,ly+26);g.lineTo(w-20,ly+26);g.stroke();
+    g.strokeStyle=K.rune;g.lineWidth=2.5;g.setLineDash([4,4]);g.beginPath();g.arc(d.tx,ly,22,0,TAU);g.stroke();g.setLineDash([]);
+    const L=d.live,st=clamp(Math.abs(L.v)/1400,0,.6);
+    g.save();g.translate(L.x,ly);g.scale(1+st,1/(1+st));g.fillStyle=K.skin;g.strokeStyle=K.dark;g.lineWidth=3;g.beginPath();g.arc(0,0,18,0,TAU);g.fill();g.stroke();
+    g.fillStyle=K.dark;g.beginPath();g.arc(-6,-3,2.4,0,TAU);g.arc(6,-3,2.4,0,TAU);g.fill();g.restore();
+    T(d,g,'mueve el puntero por esta franja',w-24,ly+48,11,K.soft,'right');
+    // lecturas
+    let info;
+    if(P.mode==='crit'){info=`y = 2·ln2 / vida media = <b>${(2*LN2/P.hl).toFixed(1)} 1/s</b> · retraso a velocidad constante = <b>${Math.round(P.hl/LN2*1000)} ms</b> · sin rebote, estable con cualquier dt`}
+    else if(P.mode==='gen'){const w0=TAU*P.f;info=`rigidez = <b>${(w0*w0).toFixed(0)}</b> · amortiguación = <b>${(2*P.z*w0).toFixed(1)}</b> · régimen: <b>${Math.abs(P.z-1)<.011?'crítico':P.z<1?'subamortiguado (rebota)':'sobreamortiguado'}</b> · vida media crítica para esta f: <b>${Math.round(4*LN2/(2*w0)*1000)} ms</b>`}
+    else{const k1=P.z/(Math.PI*P.f),k2=1/((TAU*P.f)**2),k3=P.r*P.z/(TAU*P.f),ks=Math.max(k2,dt*dt/2+dt*k1/2,dt*k1);info=`k1 = <b>${k1.toFixed(4)}</b> · k2 = <b>${k2.toFixed(5)}</b> · k3 = <b>${k3.toFixed(4)}</b> · k2 estable a ${P.fps} fps = <b>${ks.toFixed(5)}</b>${ks>k2*1.001?' <span class="bad">(recortado: el paso es grande y la respuesta se ablanda)</span>':''}`}
+    d.show('info',info);
+  }});
+/* índice: capítulo actual */
+(()=>{const links=$$('nav.toc a'),map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
+  const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.remove('on'));const a=map.get(e.target.id);if(a){a.classList.add('on');const n=a.parentElement;if(n.scrollWidth>n.clientWidth)n.scrollTo({left:a.offsetLeft-40,behavior:'auto'})}}})},{rootMargin:'-20% 0px -70% 0px'});
+  $$('section.ch').forEach(s=>io.observe(s))})();
+requestAnimationFrame(loop);
+</script>
+</body></html>
