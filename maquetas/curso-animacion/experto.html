@@ -887,6 +887,400 @@ function applyLayers(p: Pose, t: number, o: { breath: number; lean: number; vNor
   </div>
   <div class="src"><b>Fuentes.</b> <a href="https://theodox.github.io/pages/pub/one_foot_in_front" target="_blank" rel="noopener">Steve Theodore, Just Put One Foot In Front of the Other</a> (velocidad = cadencia × zancada, zancada ≈ 83 % de la altura). <a href="https://download.autodesk.com/global/docs/softimage2013/en_us/userguide/files/GUID-533150CD-B20F-4E36-9351-9FEC0F91C740.htm" target="_blank" rel="noopener">Autodesk: Controlling the Stride</a>. Rosen: <a href="https://gdcvault.com/play/1020583" target="_blank" rel="noopener">GDC Vault</a>, <a href="https://www.wolfire.com/blog/2008/11/procedural-animation-redux/" target="_blank" rel="noopener">Wolfire 2008</a>. Spine: <a href="https://raw.githubusercontent.com/EsotericSoftware/spine-runtimes/4.2/spine-ts/spine-core/src/AnimationState.ts" target="_blank" rel="noopener">AnimationState.ts (4.2)</a>, <a href="https://raw.githubusercontent.com/EsotericSoftware/spine-runtimes/4.3/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG 4.3</a>. Unity: <a href="https://docs.unity3d.com/Manual/AnimationLayers.html" target="_blank" rel="noopener">Animation Layers</a>.</div>
 </section>
+<section class="ch" id="c8">
+  <div class="num">Capítulo 8</div>
+  <h2>Deformación de malla y falso 3D</h2>
+  <div class="intro">
+  <p>Un hueso rígido dobla una pieza como una tarjeta: el codo se ve como dos cartulinas que se cruzan. Una malla con pesos (skinning) hace que cada vértice siga una mezcla de huesos, y la deformación libre (FFD, free-form deformation) añade un desplazamiento por vértice que se anima encima. El coste en Spine es «vértices × huesos que influyen en cada vértice», todo en CPU: una malla de 100 vértices con un hueso por vértice son 100 transformaciones; con dos huesos, 200 <span class="ev b">SEC</span>. De ahí el consejo oficial de podar pesos y limitar huesos por vértice. La densidad de malla se decide por la silueta, no por el interior <span class="ev c">INF</span>.</p>
+  <p>El falso 3D es la otra mitad del capítulo. La receta oficial de Spine para girar una cabeza (ejemplo del búho) es una sola malla de cabeza con tres huesos de control y una restricción de transformación con mezcla <b>−1</b>: <code>control-back</code> copia el movimiento X de <code>control</code> pero al revés; los vértices del centro pesan hacia <code>control</code>, los del borde hacia <code>control-back</code>, y los rasgos viven en ranuras apiladas. El rig entero del búho tiene 20 huesos y cuatro animaciones de pose de longitud cero (<code>left</code>, <code>right</code>, <code>up</code>, <code>down</code>) que el código mezcla para mirar a un punto <span class="ev a">MED</span>. El ejemplo <code>mix-and-match</code> usa el mismo patrón a mayor escala: cada capa se desplaza una cantidad distinta, es decir, paralaje <span class="ev a">MED</span>.</p>
+  </div>
+
+  <div class="demo" id="d8" data-title="Skinning por pesos y FFD: dobla el codo y mira cuántas transformaciones cuesta">
+    <canvas class="drag" aria-label="Malla de un brazo con dos huesos y mapa de pesos; el codo se dobla con el puntero o se arrastran vértices en modo FFD"></canvas>
+    <div class="ctl">
+      <div class="row" style="grid-column:1/-1"><span class="t">Arrastrar</span>
+        <div class="seg" data-k="drag"><button data-v="bone" aria-pressed="true">Dobla el codo</button><button data-v="ffd">Mueve vértices (FFD)</button></div>
+        <label class="chk"><input type="checkbox" data-k="wire" checked> Rejilla</label>
+        <label class="chk"><input type="checkbox" data-k="heat" checked> Mapa de pesos</label>
+        <button class="btn sm" data-act="clr">Borrar FFD</button>
+      </div>
+      <label class="sl"><span>Ángulo del codo</span><input type="range" data-k="ang" min="-150" max="150" step="1" value="70" data-u="°"><output></output></label>
+      <label class="sl"><span>Anchura de la transición de pesos</span><input type="range" data-k="spread" min="0" max="120" step="1" value="46" data-u=" px"><output></output></label>
+      <label class="sl"><span>Filas de la malla</span><input type="range" data-k="rows" min="4" max="24" step="1" value="12"><output></output></label>
+      <label class="sl"><span>Podar pesos menores que</span><input type="range" data-k="prune" min="0" max="0.5" step="0.01" value="0.05"><output></output></label>
+    </div>
+    <div class="read"><span><b>Vértices</b> <span data-o="vx"></span></span><span><b>Transformaciones por vértice y fotograma</b> <span data-o="tf"></span></span><span><b>Área de la silueta respecto al reposo</b> <span data-o="area"></span></span></div>
+  </div>
+  <p class="intro">Pon la transición en 0 px y el codo en 120°: es el caso de «dos cartulinas», con un pellizco de volumen y un vértice duplicado. Ensancha la transición y el pellizco se suaviza, pero el área de la silueta sigue bajando: es el defecto conocido del skinning lineal («envoltorio de caramelo») y la razón por la que las mallas buenas llevan vértices extra y FFD en el codo. Sube la poda a 0,3 y baja las filas: cada vértice con un solo hueso ahorra una transformación, a costa de un doblez más duro.</p>
+
+  <h3>Las cuentas</h3>
+  <div class="math">Skinning lineal (LBS):   v' = Σ_i  w_i · M_i · v            Σ w_i = 1
+Dos huesos:              v' = (1 − w)·v + w·(J + R(θ)·(v − J))           J = articulación, w = peso del hueso 2
+Peso por posición:       w = smoothstep(Jx − s, Jx + s, x)               s = anchura de la transición
+Poda:                    w_i &lt; ε → w_i = 0, renormalizar               (menos influencias = menos transformaciones)
+Coste (Spine):           Σ_vértices (nº de huesos que lo influyen)       100 vértices × 2 huesos = 200
+FFD:                     v' = Σ w_i · M_i · (v + o_v)                    o_v = desplazamiento animado por vértice
+Giro de cabeza (búho):   pesos (head, control, control-back) = (b, (1−b)(1−r²), (1−b)·r²)
+                         control = +θ·A      control-back = m·θ·A      con m = −1 (mezcla de la restricción)</div>
+  <p class="intro">Todo skinning 2D tiene este núcleo; Godot lo ofrece integrado con <code>Skeleton2D</code> + <code>Polygon2D</code> y pintado de pesos, y avisa de que hay que añadir vértices internos (con peso) para que el polígono se deforme bien al doblar <span class="ev a">LEÍDO</span>. Spine 4.3 añade el modo de escala Y «volumen» (squash and stretch con volumen conservado en physics e IK) <span class="ev a">LEÍDO</span>. Los valores de la demo (peso por <code>smoothstep</code>, ε de poda) son míos <span class="ev c">INF</span>.</p>
+
+  <div class="demo" id="d8b" data-title="Giro de cabeza al estilo del búho: una malla, control y control-back, y rasgos con paralaje">
+    <canvas class="drag" aria-label="Una cabeza que gira de izquierda a derecha con una malla deformada y rasgos que se desplazan por capas"></canvas>
+    <div class="ctl">
+      <label class="sl"><span>Giro (arrastra en el lienzo)</span><input type="range" data-k="yaw" min="-1" max="1" step="0.01" value="0.35"><output></output></label>
+      <label class="sl"><span>Recorrido de los huesos de control</span><input type="range" data-k="amp" min="0" max="70" step="1" value="34" data-u=" px"><output></output></label>
+      <label class="sl"><span>Mezcla de control-back (la restricción)</span><input type="range" data-k="mix" min="-1" max="1" step="0.05" value="-1"><output></output></label>
+      <label class="sl"><span>Paralaje extra de los rasgos</span><input type="range" data-k="par" min="0" max="1.5" step="0.05" value="0.6"><output></output></label>
+      <div class="row"><label class="chk"><input type="checkbox" data-k="wire" checked> Malla</label><label class="chk"><input type="checkbox" data-k="auto" checked> Mirar de lado a lado solo</label></div>
+    </div>
+    <div class="read"><span><b>Celda más estirada</b> <span data-o="cell"></span></span><span><b>Desplazamiento cara/silueta</b> <span data-o="rel"></span></span></div>
+  </div>
+  <p class="intro">Con mezcla −1 el centro de la cara se desliza hacia un lado mientras el borde se queda atrás o retrocede: parece que la cabeza gira dentro de su silueta. Pon la mezcla en +1 y desaparece el efecto, todo viaja junto (un deslizamiento plano). Sube el giro y el recorrido hasta que la «celda más estirada» pase de ×2,2 (se marca en rojo): la cara empieza a deformarse de forma visible. El giro solo funciona dentro de un ángulo limitado, como dicen los hilos del foro de Spine <span class="ev b">SEC</span>; no hay un límite publicado y el umbral de aquí es una medida de mis pesos <span class="ev c">INF</span>.</p>
+
+<script type="text/plain" data-cap="TypeScript · skinning lineal con poda y giro de cabeza por huesos de control">
+interface Vtx { x: number; y: number; w: number[]; bones: number[]; off?: V2 }   // w y bones van emparejados
+
+/** Poda: elimina pesos pequeños y renormaliza; devuelve cuántas influencias quedan. */
+function prune(v: Vtx, eps: number) {
+  const keep = v.w.map((w, i) => (w >= eps ? i : -1)).filter(i => i >= 0);
+  if (keep.length === 0) keep.push(v.w.indexOf(Math.max(...v.w)));
+  const sum = keep.reduce((s, i) => s + v.w[i], 0);
+  v.bones = keep.map(i => v.bones[i]); v.w = keep.map(i => v.w[i] / sum);
+  return v.bones.length;
+}
+
+/** v' = Σ w_i · M_i · (v + offset). M_i: matriz 2×3 [a, b, c, d, tx, ty] del hueso en la pose actual
+ *  respecto a la de reposo (Spine: pose × inversa de reposo). */
+function skin(v: Vtx, M: number[][]): V2 {
+  const px = v.x + (v.off?.x ?? 0), py = v.y + (v.off?.y ?? 0);
+  let x = 0, y = 0;
+  for (let k = 0; k < v.bones.length; k++) {
+    const m = M[v.bones[k]];
+    x += v.w[k] * (m[0] * px + m[2] * py + m[4]);
+    y += v.w[k] * (m[1] * px + m[3] * py + m[5]);
+  }
+  return { x, y };
+}
+
+// Giro de cabeza (receta del búho): la restricción copia el desplazamiento X con mezcla −1.
+function headTurn(yaw: number, amp: number, mix = -1) {
+  const control = yaw * amp, controlBack = mix * control;     // control-back: copia de control × mezcla
+  return { head: 0, control, controlBack };
+}
+// Pesos de un vértice con r = distancia normalizada al centro (0 centro, 1 borde):
+//   w_head = b;  w_control = (1 − b)(1 − r²);  w_controlBack = (1 − b)·r²
+// Los rasgos (ojos, nariz, boca) van en ranuras aparte con su propio desplazamiento: paralaje.
+</script>
+
+  <div class="when">
+    <div class="y"><h4>Cuándo usarlo</h4><ul>
+      <li>Piezas que deben doblarse sin cortes (brazos, colas, torsos) cuando el arte no son piezas rígidas; y giros de cabeza o de cuerpo con pocos fotogramas de vista, a cambio de un rig con mallas.</li>
+      <li>Respiración y tela barata: bucle de escala o traslación en huesos del torso sin malla, o una malla de pocas filas con pesos en degradado hacia 2–3 huesos movidos por restricciones de física <span class="ev c">INF</span>.</li>
+      <li>Mezcla de «dirección de mirada» como parámetros (arriba/abajo, izquierda/derecha): en Spine 4.3 los <i>sliders</i> son el equivalente de los parámetros de Live2D <span class="ev c">INF</span>.</li>
+    </ul></div>
+    <div class="n"><h4>Cuándo no</h4><ul>
+      <li>Si el personaje se dibuja como SVG por código con piezas rígidas: Phaser 3.90 no tiene skew ni deformación de malla en sprites normales; solo <code>Mesh</code>, <code>Plane</code> y <code>Rope</code> (solo WebGL), y <code>Mesh</code> y <code>Plane</code> desaparecen en Phaser 4 <span class="ev a">V</span> (capítulo 13).</li>
+      <li>Giros grandes o miembros que apuntan a cámara: no se arreglan deformando, se dibuja una segunda versión de la pieza y se cambia el adjunto en una clave escalonada en el momento más rápido <span class="ev c">INF</span>. Ronimo (Blightbound) concluyó que con un esqueleto 2D estándar «hay mucha animación que no se puede hacer» y lo combinó con fotogramas dibujados <span class="ev b">SEC</span>.</li>
+      <li>Muchas instancias: el coste de vértices × influencias es CPU y no escala a miles (capítulo 12).</li>
+    </ul></div>
+  </div>
+  <div class="src"><b>Fuentes.</b> Spine: <a href="https://github.com/EsotericSoftware/spine-runtimes/blob/4.2/examples/owl/export/owl-pro.json" target="_blank" rel="noopener">owl-pro.json</a>, <a href="https://github.com/EsotericSoftware/spine-runtimes/blob/4.2/examples/mix-and-match/export/mix-and-match-pro.json" target="_blank" rel="noopener">mix-and-match-pro.json</a>, <a href="https://github.com/EsotericSoftware/spine-runtimes/blob/4.2/examples/hero/export/hero-pro.json" target="_blank" rel="noopener">hero-pro.json</a> (animación <code>head-turn</code> de 2,0 s y hueso <code>look-target</code>), <a href="http://esotericsoftware.com/spine-meshes" target="_blank" rel="noopener">Mesh attachments</a>, <a href="https://esotericsoftware.com/forum/d/14781-editor-video-head-turn--shearing-in-25d" target="_blank" rel="noopener">hilo del foro sobre giro de cabeza</a>. Godot: <a href="https://raw.githubusercontent.com/godotengine/godot-docs/master/tutorials/animation/2d_skeletons.rst" target="_blank" rel="noopener">2D skeletons</a>. Live2D: <a href="https://docs.live2d.com/en/cubism-editor-manual/deformer/" target="_blank" rel="noopener">About Deformers</a> (rejilla de formas clave: 3 claves en X × 3 en Y = 9 formas por objeto <span class="ev b">SEC</span>).</div>
+</section>
+<section class="ch" id="c9">
+  <div class="num">Capítulo 9</div>
+  <h2>Máquinas de estados de animación</h2>
+  <div class="intro">
+  <p>Todos los motores resuelven lo mismo con piezas equivalentes: estados con transiciones y condiciones (Unity Animator, Godot AnimationTree), capas o pistas que se superponen (capas con máscara en Unity, pistas en Spine), mezclas cronometradas, y eventos en la línea de tiempo que avisan al código (eventos de Spine, notifies de Unreal) <span class="ev a">LEÍDO</span>. La regla que se desprende de Dead Cells: el instante del daño lo decide el juego, no el dibujo; el «Hit Frame» está separado de la animación <span class="ev b">COM</span>. En Phaser no hace falta librería: una tabla de estados con <code>enter/update/exit</code> y una prioridad numérica cubren personajes de 5–10 estados <span class="ev a">V</span>.</p>
+  <p>Los tres detalles que diferencian una máquina que aguanta producción de una que no: (1) la <b>prioridad de interrupción</b> y las <b>ventanas de cancelación</b>, no una tabla de transiciones completa; (2) la <b>limpieza en la salida</b>, porque si una animación de Phaser se corta emite <code>ANIMATION_STOP</code> y no <code>ANIMATION_COMPLETE</code> <span class="ev a">V</span>, y cualquier <code>once('animationcomplete…')</code> de un estado interrumpido queda colgado (un «desbloqueo fantasma»); (3) los <b>eventos por rango de fotogramas</b>, no por igualdad: si un tirón salta tres fotogramas, un evento «en el fotograma 8» no puede perderse.</p>
+  </div>
+
+  <div class="demo" id="d9" data-title="Máquina jerárquica con prioridades, cancelación, búfer de petición y eventos por fotograma">
+    <canvas class="drag" aria-label="El verdugo cambia de estado según las órdenes; el estado activo se ilumina en el árbol y los eventos aparecen en el registro"></canvas>
+    <div class="ctl">
+      <div class="row" style="grid-column:1/-1">
+        <button class="btn main" data-act="attack">Atacar</button><button class="btn" data-act="dash">Esquivar</button><button class="btn" data-act="hurt">Recibir golpe</button><button class="btn" data-act="stun">Aturdir</button><button class="btn" data-act="walk">Mover / parar</button><button class="btn" data-act="die">Morir / revivir</button>
+      </div>
+      <div class="row" style="grid-column:1/-1"><span class="t">Distancia del lance</span>
+        <div class="seg" data-k="root"><button data-v="anim" aria-pressed="true">Movimiento raíz (viene del clip)</button><button data-v="code">Por código (número editable)</button></div>
+        <label class="chk"><input type="checkbox" data-k="auto" checked> Pulsar solo</label>
+        <label class="chk"><input type="checkbox" data-k="skip"> Tirón: avanzar de 3 en 3 fotogramas</label>
+      </div>
+      <label class="sl"><span>Búfer de petición</span><input type="range" data-k="buf" min="0" max="15" step="1" value="8" data-u=" f"><output></output></label>
+      <label class="sl"><span>Distancia del lance (solo código)</span><input type="range" data-k="lunge" min="0" max="150" step="1" value="60" data-u=" px"><output></output></label>
+      <label class="sl"><span>Escala de tiempo</span><input type="range" data-k="ts" min="0.1" max="1.5" step="0.05" value="0.6"><output></output></label>
+    </div>
+    <div class="fsm">
+      <div data-o="tree" aria-label="Árbol de estados"></div>
+      <div><ol data-o="log" aria-label="Registro de eventos" style="max-height:170px;overflow:auto"></ol></div>
+    </div>
+    <div class="read"><span><b>Estado</b> <span data-o="st"></span></span><span><b>Fotograma</b> <span data-o="fr"></span></span><span><b>Bloqueado</b> <span data-o="lk"></span></span><span><b>En el búfer</b> <span data-o="q"></span></span></div>
+  </div>
+  <p class="intro">Pulsa «Atacar» y, durante el arranque, «Recibir golpe»: el golpe tiene prioridad 4 frente a 2 y corta el ataque; fíjate en el registro: al salir del ataque se fuerza <code>hitbox_off</code>. Pulsa «Esquivar» antes de que acabe el ataque: hasta la ventana de cancelación se rechaza y, si cae dentro del búfer, sale en cuanto se abre. Con «Tirón» activado la animación salta de 3 en 3 fotogramas y los eventos siguen disparándose. En «Movimiento raíz» el lance mide lo que midió el clip; en «Por código» lo ajustas con el deslizador hasta alcanzar el muñeco sin reexportar nada, que es lo que hacen el 2D de acción y los roguelites casi siempre <span class="ev c">INF</span>.</p>
+
+  <h3>Las cuentas</h3>
+  <div class="math">Prioridades:       muerte 9 &gt; aturdido 5 &gt; herido 4 &gt; esquiva 3 &gt; ataque 2 &gt; mover 1 &gt; reposo 0
+Petición:          cambiar si !bloqueado  ∨  prioridad(nuevo) &gt; prioridad(actual)  ∨  (f ≥ cancelFrom ∧ nuevo ∈ cancela)
+Búfer:             si se rechaza y edad ≤ B fotogramas, se reintenta al liberarse el estado
+Eventos:           al pasar de f0 a f1, disparar todo evento e con  f0 &lt; e ≤ f1       (rango, no igualdad)
+Salida:            exit(): cerrar lo abierto (hitbox, invulnerabilidad, tweens, listeners) aunque el clip no termine
+Raíz vs código:    raíz: Δx = curva_del_clip(f)         código: Δx = distancia · perfil(f)    (el número es editable en vivo)</div>
+  <p class="intro">Las prioridades de interrupción (muerte &gt; aturdido/empuje &gt; herido &gt; esquiva &gt; especial &gt; ataque &gt; mover &gt; reposo) y las ventanas dentro de un ataque (<code>hitbox_on</code> → <code>hitbox_off</code> → <code>combo_window_open</code> → <code>cancel_window_open</code>) son regla práctica de las notas, sin cifras publicadas de ventanas ni de búfer <span class="ev c">INF</span>. En Spine, los eventos de una animación que se está desvaneciendo no se disparan por defecto (<code>eventThreshold = 0</code>) <span class="ev a">LEÍDO</span>: dato clave para sonidos y golpes en QA. Los notifies de Unreal tienen versión por intervalo (Notify State: inicio, actualización, fin) <span class="ev a">LEÍDO</span>; los de fin de montaje con root motion pueden no saltar y los foros recomiendan dispararlos unos fotogramas antes <span class="ev b">COM</span>.</p>
+
+<script type="text/plain" data-cap="TypeScript · máquina de animación con prioridad, cancelación, búfer y eventos por rango">
+type St = 'idle' | 'walk' | 'attack' | 'dash' | 'hurt' | 'stun' | 'dead';
+interface Def {
+  priority: number;
+  duration?: number;                       // fotogramas; sin duración = bucle sin bloqueo
+  cancelFrom?: number; cancels?: St[];     // ventana de cancelación
+  events?: Record<number, string>;         // fotograma -> evento
+  enter?(): void; exit?(): void;           // exit SIEMPRE limpia lo que enter abrió
+}
+
+class AnimFSM {
+  state: St = 'idle'; frame = 0;
+  private queued: { s: St; age: number } | null = null;
+  constructor(private defs: Record<St, Def>, private emit: (e: string) => void, private bufferFrames = 8) {}
+
+  private locked() { const d = this.defs[this.state]; return d.duration !== undefined && this.frame < d.duration; }
+
+  request(next: St): boolean {
+    if (next === this.state) return false;
+    const cur = this.defs[this.state], nd = this.defs[next];
+    const cancel = cur.cancelFrom !== undefined && this.frame >= cur.cancelFrom && !!cur.cancels?.includes(next);
+    if (this.locked() && nd.priority <= cur.priority && !cancel) {
+      if (this.bufferFrames > 0) this.queued = { s: next, age: 0 };   // se recuerda un instante
+      return false;
+    }
+    this.go(next); return true;
+  }
+  private go(next: St) {
+    this.defs[this.state].exit?.();
+    this.state = next; this.frame = 0; this.queued = null;
+    this.defs[next].enter?.();
+  }
+  /** Un paso de n fotogramas (n > 1 tras un tirón). Los eventos se disparan por RANGO. */
+  step(n = 1) {
+    const d = this.defs[this.state], f0 = this.frame, f1 = f0 + n;
+    for (const [fr, ev] of Object.entries(d.events ?? {})) {
+      const e = +fr; if ((e > f0 || (f0 === 0 && e === 0 && this.frame === 0)) && e <= f1) this.emit(ev);
+    }
+    this.frame = f1;
+    if (this.queued && ++this.queued.age > this.bufferFrames) this.queued = null;
+    if (d.duration !== undefined && this.frame >= d.duration) {
+      const q = this.queued?.s; this.go('idle'); if (q) this.request(q);   // al liberarse, sale lo guardado
+    }
+  }
+}
+
+const defs: Record<St, Def> = {
+  idle:   { priority: 0 },
+  walk:   { priority: 1, events: { 0: 'footstep', 30: 'footstep' } },
+  attack: { priority: 2, duration: 30, cancelFrom: 16, cancels: ['dash'],
+            events: { 7: 'sfx_swing', 8: 'hitbox_on', 11: 'hitbox_off' },
+            exit: () => { /* hitbox.disable(); tweens.killTweensOf(piezas); off('animationcomplete') */ } },
+  dash:   { priority: 3, duration: 14, events: { 2: 'iframes_on', 9: 'iframes_off' } },
+  hurt:   { priority: 4, duration: 20, events: { 0: 'camera_shake' } },
+  stun:   { priority: 5, duration: 50 },
+  dead:   { priority: 9 },
+};
+</script>
+
+  <div class="when">
+    <div class="y"><h4>Cuándo usarlo</h4><ul>
+      <li>Siempre que haya más de tres estados con interrupciones: prioridad numérica más una bandera de bloqueo y una ventana de cancelación evitan una tabla de transiciones que crece con el cuadrado de los estados.</li>
+      <li>Dos máquinas pequeñas e independientes (cuerpo y cara) en vez de una con el producto de estados: equivale a las pistas de Spine <span class="ev c">INF</span>.</li>
+      <li>Traducir los eventos del clip a eventos de juego en un único punto, y que la lógica determinista (daño, turnos) nunca espere a que la animación llegue a pintarse <span class="ev c">INF</span>.</li>
+    </ul></div>
+    <div class="n"><h4>Cuándo no</h4><ul>
+      <li>XState u otra librería de estados jerárquicos y paralelos para 5–10 estados por personaje: peso y ceremonia sin beneficio; una clase de unas 40 líneas basta (criterio propio) <span class="ev c">INF</span>.</li>
+      <li>Movimiento raíz en 2D de acción y roguelites: casi siempre mueve el código (velocidad constante o curvas) y la animación es solo visual, para ajustar dash, empuje y retroceso con números <span class="ev c">INF</span>. El raíz encaja mejor en 3D realista.</li>
+      <li>Si los pies patinan, ajusta la velocidad de reproducción del ciclo a la del movimiento (capítulo 7), no hagas que la animación empuje al personaje.</li>
+    </ul></div>
+  </div>
+  <div class="src"><b>Fuentes.</b> <a href="https://eu.esotericsoftware.com/spine-applying-animations" target="_blank" rel="noopener">Spine: Applying Animations</a>, <a href="https://raw.githubusercontent.com/EsotericSoftware/spine-runtimes/4.2/spine-ts/spine-core/src/AnimationState.ts" target="_blank" rel="noopener">AnimationState.ts (4.2)</a>. <a href="https://docs.unity3d.com/Manual/class-Transition.html" target="_blank" rel="noopener">Unity: Transitions</a>, <a href="https://docs.unity3d.com/Manual/AnimationLayers.html" target="_blank" rel="noopener">Layers</a>. <a href="https://docs.godotengine.org/en/stable/tutorials/animation/animation_tree.html" target="_blank" rel="noopener">Godot: AnimationTree</a>. <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/animation-notifies-in-unreal-engine" target="_blank" rel="noopener">Unreal: Animation Notifies</a>. <a href="https://deadcells.wiki.gg/wiki/Mechanics" target="_blank" rel="noopener">Dead Cells Wiki</a>. <a href="https://www.gamedeveloper.com/game-platforms/anatomy-of-an-enemy-attack-in-dark-souls-3" target="_blank" rel="noopener">Anatomy of an Enemy Attack in Dark Souls 3</a>. Phaser 3.90: <a href="https://unpkg.com/phaser@3.90.0/types/phaser.d.ts" target="_blank" rel="noopener">phaser.d.ts</a>.</div>
+</section>
+<section class="ch" id="c10">
+  <div class="num">Capítulo 10</div>
+  <h2>Smear, multiplicado y animar a doses sobre física a 60</h2>
+  <div class="intro">
+  <p>A 60 fps la unidad de diseño es el fotograma (16,7 ms). Lo que hace «nervioso» un golpe no es la cantidad de dibujos sino cómo se gasta el tiempo: Sakurai reparte los fotogramas en poses clave sostenidas (la preparación, la pose de impacto, la recuperación) y casi ninguno en intermedios, y deja que la pausa de impacto haga que cada pose se registre; una pose clave puede durar un solo fotograma <span class="ev a">DEV</span>. Con interpolación uniforme las mismas poses se sienten lentas. Dead Cells hace lo mismo: pocas poses, pocos intermedios, y las estelas de VFX cargan con la velocidad y el impacto <span class="ev b">SEC</span>.</p>
+  <p>«Animar a doses» en un juego a 60 fps es, en rigor, <em>sostener una pose N fotogramas de juego</em>; el reparto se decide por pose, no con una cadencia fija <span class="ev c">INF</span>. Y el error clásico al hacerlo es cuantizar de más: si se congela también la <em>posición</em>, el movimiento del personaje (que la física integra a 60) se vuelve a tirones. Lo correcto es cuantizar la pose y dejar la posición continua. El smear y el multiplicado (multiples) tapan el hueco entre poses sostenidas: Medeiros (saint11) describe el motion blur como «emborronar la imagen como intentando conectarla con el fotograma anterior» y como «una forma barata de transmitir movimiento complicado» <span class="ev a">LEÍDO</span>.</p>
+  </div>
+
+  <div class="demo" id="d10" data-title="Cuantizar la pose, no la posición: dos carriles con el mismo ataque, y estirar por velocidad">
+    <canvas class="drag" aria-label="Dos carriles con el mismo ataque; arriba se congela pose y posición, abajo solo la pose; a la derecha una bola que se estira según su velocidad"></canvas>
+    <div class="ctl">
+      <div class="row" style="grid-column:1/-1"><span class="t">Hueco entre poses</span>
+        <div class="seg" data-k="sm"><button data-v="none">Nada</button><button data-v="poly" aria-pressed="true">Smear (polígono)</button><button data-v="mult">Multiplicado</button></div>
+        <label class="chk"><input type="checkbox" data-k="trace" checked> Rastro de posición cada fotograma</label>
+      </div>
+      <label class="sl"><span>Mantener cada pose</span><input type="range" data-k="H" min="1" max="8" step="1" value="3" data-u=" f"><output></output></label>
+      <label class="sl"><span>Copias del multiplicado</span><input type="range" data-k="n" min="1" max="6" step="1" value="3"><output></output></label>
+      <label class="sl"><span>Estiramiento de la bola por velocidad</span><input type="range" data-k="k" min="0" max="0.8" step="0.02" value="0.4"><output></output></label>
+    </div>
+    <div class="read"><span><b>Pose nueva cada</b> <span data-o="ms"></span></span><span><b>Equivale a</b> <span data-o="eq"></span></span><span><b>Posición</b> cada 16,7 ms en el carril inferior</span></div>
+  </div>
+  <p class="intro">El carril superior cuantiza pose y posición juntas; el inferior, solo la pose. Con 3–5 fotogramas de sostén el rastro de puntos del superior se agrupa en escalones (la cadera avanza a saltos) mientras el inferior avanza uniforme: es el mismo tiempo de dibujo con un movimiento de cuerpo mucho más limpio. Los pocos fotogramas de la pose de golpe se leen mejor con el smear o el multiplicado encima. La bola de la derecha aplica el estirado por velocidad: a lo largo del vector velocidad <code>1 + k·|v|</code>, y el eje perpendicular con el inverso para conservar el área (regla de Medeiros: «la masa nunca cambia») <span class="ev a">LEÍDO</span>.</p>
+
+  <h3>Las cuentas</h3>
+  <div class="math">Pose sostenida:     f_pose = ⌊f / H⌋·H           posición: x(f) continua a 60 Hz           (H = 1 es «a unos»)
+Equivalencias:      a 60 fps, 1 fotograma = 16,7 ms;  80 ms ≈ 5 fotogramas;  100 ms = 6;  160 ms ≈ 10
+En película (24 fps):  a unos / a doses / a treses = 42 / 83 / 125 ms por dibujo
+Smear:              polígono (punta₀, punta₁, base₁, base₀) con alfa que decae durante el sostén
+Multiplicado:       k copias pose(lerp(p₀, p₁, i/(k+1))), alfa decreciente
+Estirado:           s = 1 + k·|v|/v_máx   a lo largo de v;   1/s en el eje perpendicular   (área ≈ constante)
+Celeste:            aterrizaje (x,y) = (lerp(1; 1,6; q), lerp(1; 0,4; q)),  q = min(vy / vcaída_rápida, 1);  vuelve a 1 a 1,75 unidades/s</div>
+  <p class="intro">Las duraciones de 80 ms (5 fotogramas) y 100 ms (6) son las de los GIF de los tutoriales de Medeiros, medidas con una herramienta (no son una recomendación escrita del autor) <span class="ev a">LEÍDO</span>; la equivalencia con «a doses o treses» es aritmética propia <span class="ev c">INF</span>. No hay cifras publicadas de smear en juegos concretos ni de cuántos fotogramas de smear usar: no las afirmes. En Celeste el squash and stretch no se dibuja, se escala el sprite por código: <code>(0,6; 1,4)</code> al saltar, hasta <code>(1,6; 0,4)</code> al aterrizar según la velocidad de caída <span class="ev a">LEÍDO</span> (el área no se conserva estrictamente: 0,84 y 0,75 en dos de los valores, «es gusto» <span class="ev c">INF</span>).</p>
+
+<script type="text/plain" data-cap="TypeScript · pose sostenida con posición continua, smear y estirado por velocidad">
+interface PoseSampler { (frame: number): Pose; }       // clip evaluado en un fotograma (0, 1, 2 ...)
+
+class HeldPose {
+  /** hold: fotogramas que se sostiene cada pose. La posición NO pasa por aquí. */
+  constructor(private clip: PoseSampler, public hold = 3) {}
+  sample(frame: number) {
+    const f = Math.floor(frame / this.hold) * this.hold;
+    return { pose: this.clip(f), prev: this.clip(Math.max(f - this.hold, 0)), age: frame - f };
+  }
+}
+
+// Smear: un polígono entre la punta/base del arma en la pose anterior y en la nueva.
+function smearQuad(prev: { tip: V2; butt: V2 }, cur: { tip: V2; butt: V2 }): V2[] {
+  return [prev.tip, cur.tip, cur.butt, prev.butt];
+}
+// alfa: 0.55 * (1 - age / hold) durante el sostén de la pose nueva (el hueco se tapa al principio)
+
+// Multiplicado: copias intermedias entre dos poses, de más a menos opacas.
+function multiples(prev: Pose, cur: Pose, k: number, draw: (p: Pose, alpha: number) => void) {
+  for (let i = 1; i <= k; i++) draw(lerpPose(prev, cur, i / (k + 1)), 0.45 * (i / (k + 1)));
+  draw(cur, 1);
+}
+
+// Estirado por velocidad (área ≈ constante). v en px/s; vmax sin estirar más.
+function stretchBy(vx: number, vy: number, k: number, vmax: number) {
+  const sp = Math.hypot(vx, vy), s = 1 + k * Math.min(sp / vmax, 1);
+  return { angle: Math.atan2(vy, vx), along: s, across: 1 / s };       // ctx.rotate(angle); scale(along, across)
+}
+</script>
+
+  <div class="when">
+    <div class="y"><h4>Cuándo usarlo</h4><ul>
+      <li>Sprites o rigs que se mueven con física a 60: congela la pose si quieres «dibujado a mano» y deja la posición continua; el control sigue siendo a 60 Hz.</li>
+      <li>Ataques rápidos con 1–3 fotogramas activos: el smear o el multiplicado en la pose de golpe cuesta casi nada y el golpe se lee <span class="ev b">SEC</span>.</li>
+      <li>Squash y stretch por código con vuelta lineal a 1 (<code>Approach</code>) o con el muelle del capítulo 4 si se quiere rebote.</li>
+    </ul></div>
+    <div class="n"><h4>Cuándo no</h4><ul>
+      <li>No cuantices el tiempo de la lógica: la caja de golpe sigue a la posición y a la ventana de daño (capítulo 1), no a la pose congelada. «No muevas la caja de golpe» para exagerar visualmente: la exageración va sobre el modelo, nunca sobre los volúmenes de juego <span class="ev a">DEV</span>.</li>
+      <li>En 3D prerrenderizado a píxel (Dead Cells) el vibrar de píxeles entre fotogramas es un defecto conocido que el equipo no resolvió <span class="ev b">SEC</span>: sostener poses lo agrava.</li>
+      <li>No existe fuente de este curso que dé fotogramas de smear por juego; si no tienes arte de referencia, empieza por 1–2 fotogramas y mira el resultado a velocidad real <span class="ev c">INF</span>.</li>
+    </ul></div>
+  </div>
+  <div class="src"><b>Fuentes.</b> Sakurai: <a href="https://www.youtube.com/watch?v=oFwamE6Hy04" target="_blank" rel="noopener">ep. 150, snappy frente a floaty</a>, <a href="https://www.youtube.com/watch?v=JZ1Jd0u3b6U" target="_blank" rel="noopener">Learn to Count Frames!</a>. Medeiros: <a href="https://github.com/saint11/Saint11Tutorials" target="_blank" rel="noopener">repositorio de tutoriales</a>, <a href="https://raw.githubusercontent.com/saint11/Saint11Tutorials/master/MotionBlur.gif" target="_blank" rel="noopener">MotionBlur.gif</a>. Celeste: <a href="https://raw.githubusercontent.com/NoelFB/Celeste/master/Source/Player/Player.cs" target="_blank" rel="noopener">Player.cs</a>. Dead Cells: <a href="https://www.gameanim.com/2018/01/31/dead-cells-3d-pipeline-2d-animation/" target="_blank" rel="noopener">resumen de Game Anim</a>.</div>
+</section>
+<section class="ch" id="c11">
+  <div class="num">Capítulo 11</div>
+  <h2>Cadenas de producción: qué cuesta cada familia</h2>
+  <div class="intro">
+  <p>La primera conclusión de las notas es incómoda: <b>no existe ningún estudio comparativo publicado</b> entre píxel fotograma a fotograma, dibujo a mano, esqueleto 2D y 3D a sprites; solo cifras sueltas (los fotogramas de Cuphead y Hades, el precio de Spine, anécdotas de memoria). Las filas de la primera tabla son <b>inferencia</b> a partir de esos casos y deben leerse como ayuda para razonar, no como medición. Ninguna fuente da horas ni euros por animación en ninguna familia.</p>
+  <p>Lo que sí se puede calcular con rigor es la parte aritmética: cuántos fotogramas pide cada familia y cuánta memoria de textura ocupan sin comprimir. La calculadora de abajo es esa aritmética (<code>ancho × alto × 4 bytes</code> por fotograma, sin recorte de transparencias ni margen entre piezas), así que da una cota alta para fotograma a fotograma y baja para esqueleto.</p>
+  </div>
+
+  <div class="tw"><table>
+    <thead><tr><th>Familia</th><th>Coste de una animación nueva</th><th>Cambiar diseño o equipo</th><th>Memoria</th><th>Habilidades</th><th>Casos</th><th>Evidencia</th></tr></thead>
+    <tbody>
+      <tr><td><b>Píxel fotograma a fotograma</b></td><td>Cada fotograma se dibuja; la baja resolución lo hace rápido</td><td>Rehacer todos los fotogramas afectados</td><td>Baja</td><td>Pixel art + animación</td><td>Children of Morta (dos artistas, todo a mano), Skul</td><td><span class="ev c">INF</span></td></tr>
+      <tr><td><b>Dibujo a mano (HD)</b></td><td>El más alto por fotograma</td><td>Rehacer todos los fotogramas afectados</td><td>Alta</td><td>Animación clásica</td><td>Cuphead (≈1.200 fotogramas por personaje jugable; 800–1.400 por jefe), Hollow Knight</td><td><span class="ev c">INF</span> + cifras <span class="ev b">SEC</span></td></tr>
+      <tr><td><b>Esquelético 2D</b></td><td>Bajo: se mueven huesos, no hay dibujos nuevos</td><td>Bajo: se cambian imágenes de piezas o skins</td><td>Baja en arte; importa cómo se gestiona el atlas</td><td>Rigging; flojo en giros en profundidad</td><td>Slay the Spire 1 y 2</td><td><span class="ev c">INF</span></td></tr>
+      <tr><td><b>3D prerrenderizado a sprites</b></td><td>Bajo una vez hecho el modelo y el esqueleto</td><td>Bajo: se edita el 3D y se vuelve a renderizar</td><td>Muy alta con muchos ángulos (Hades); moderada en vista lateral (Dead Cells)</td><td>Modelado, rig, animación 3D y herramienta de render</td><td>Dead Cells, Hades, Donkey Kong Country</td><td><span class="ev c">INF</span></td></tr>
+      <tr><td><b>3D estilizado en tiempo real</b></td><td>Bajo una vez hecho el rig</td><td>El más bajo: sin re-renderizar</td><td>Sin fotogramas almacenados</td><td>3D más shaders y motor 3D</td><td>Darkest Dungeon II, Ravenswatch, Hades II</td><td><span class="ev c">INF</span></td></tr>
+      <tr><td><b>Arte estático + tweens y shaders</b></td><td>Casi cero por personaje</td><td>Una imagen</td><td>Mínima</td><td>Programar «jugo»</td><td>Balatro y roguelikes de cartas</td><td><span class="ev c">INF</span></td></tr>
+    </tbody></table></div>
+
+  <div class="demo" id="d11" data-title="Calculadora de fotogramas y memoria de textura sin comprimir (RGBA8, 4 bytes por píxel)">
+    <canvas aria-label="Barras en escala logarítmica con la memoria de textura de fotograma a fotograma, de esqueleto y la de una página de atlas de 4096 por 4096"></canvas>
+    <div class="ctl">
+      <div class="row" style="grid-column:1/-1"><span class="t">Direcciones</span>
+        <div class="seg" data-k="dirs"><button data-v="1" aria-pressed="true">1 (lateral)</button><button data-v="2">2</button><button data-v="4">4</button><button data-v="8">8</button></div>
+        <label class="chk"><input type="checkbox" data-k="mirror" checked> Espejar izquierda/derecha (aprovecha la simetría)</label>
+        <button class="btn sm" data-act="cuphead">Dato: Cuphead, 1.200 fotogramas</button>
+      </div>
+      <label class="sl"><span>Personajes distintos</span><input type="range" data-k="chars" min="1" max="60" step="1" value="12"><output></output></label>
+      <label class="sl"><span>Animaciones por personaje</span><input type="range" data-k="anims" min="3" max="40" step="1" value="8"><output></output></label>
+      <label class="sl"><span>Fotogramas por animación (media)</span><input type="range" data-k="fr" min="2" max="40" step="1" value="8"><output></output></label>
+      <label class="sl"><span>Tamaño del fotograma</span><input type="range" data-k="px" min="16" max="512" step="8" value="96" data-u=" px"><output></output></label>
+      <label class="sl"><span>Piezas del esqueleto por personaje</span><input type="range" data-k="parts" min="6" max="80" step="1" value="24"><output></output></label>
+      <label class="sl"><span>Lado medio de una pieza</span><input type="range" data-k="pp" min="8" max="256" step="2" value="48" data-u=" px"><output></output></label>
+    </div>
+    <div class="read"><span><b>Fotogramas</b> <span data-o="nf"></span></span><span><b>Fotograma a fotograma</b> <span data-o="mf"></span></span><span><b>Esquelético (solo piezas)</b> <span data-o="ms"></span></span><span><b>Páginas de 4096²</b> <span data-o="pg"></span></span></div>
+  </div>
+  <p class="intro">La página de 4096 × 4096 RGBA8 sin comprimir ocupa ≈ 67 MB (4096 × 4096 × 4 bytes) <span class="ev b">SEC</span>, y 4096 es lo que cumple el 100 % de los dispositivos de una encuesta WebGL (8191 solo ≈ 81 % en Android) <span class="ev b">SEC</span>. Aumenta las direcciones a 8 sin espejar: es lo que hizo que Hades prerrenderizado desde muchos ángulos acabara en 942.489 fotogramas de personajes y enemigos y 32.494 de efectos, de 68 modelos <span class="ev b">SEC</span> (13.860 fotogramas por modelo de media: aritmética de las notas <span class="ev c">INF</span>). El esquelético no crece con las animaciones, crece con las piezas; lo que sí crece con ellas es la CPU en tiempo de ejecución (capítulo 12) y los datos de claves, que aquí no cuento.</p>
+
+  <h3>Cifras con fuente y su fiabilidad</h3>
+  <div class="tw"><table>
+    <thead><tr><th>Dato</th><th>Valor</th><th>Fiabilidad</th><th>Fuente</th></tr></thead>
+    <tbody>
+      <tr><td>Hades: fotogramas de personajes y enemigos / de efectos / texturas de entorno / modelos</td><td class="n">942.489 / 32.494 / 1.400 / 68</td><td><span class="ev b">SEC</span> declarado por la directora de arte a la prensa</td><td><a href="https://mcvuk.com/business-news/behind-the-art-of-hades-we-value-artistic-integrity-and-excellence-in-artistic-craft-at-supergiant-however-were-first-and-foremost-a-game-design-lead-team/" target="_blank" rel="noopener">MCV/DEVELOP</a></td></tr>
+      <tr><td>Cuphead: fotogramas por personaje jugable / por jefe</td><td class="n">≈ 1.200 / 800–1.400</td><td><span class="ev b">SEC</span></td><td><a href="https://game.info.intel.com/gaming-access/you-wont-believe-how-many-hand-drawn-frames-of-animation-went-into-cuphead" target="_blank" rel="noopener">Intel Gaming Access</a></td></tr>
+      <tr><td>Dead Cells: artistas el primer año; elección de 3D para no «redibujar cada retoque»</td><td class="n">1 artista</td><td><span class="ev a">DEV</span> (foro oficial) y <span class="ev b">SEC</span></td><td><a href="https://steamcommunity.com/app/588650/discussions/0/1291817208492158139/" target="_blank" rel="noopener">hilo Steam «Pixel integrity?»</a>, <a href="https://www.gameanim.com/2018/01/31/dead-cells-3d-pipeline-2d-animation/" target="_blank" rel="noopener">Game Anim</a></td></tr>
+      <tr><td>Dead Cells: defecto admitido del método</td><td>los píxeles «parpadean» entre fotogramas; sin arreglo</td><td><span class="ev b">SEC</span> (artículo portugués)</td><td><a href="https://cursogame.dev/blog/sprites-a-partir-de-modelo-3d" target="_blank" rel="noopener">cursogame.dev</a></td></tr>
+      <tr><td>Enter the Gungeon: sprites dibujados</td><td class="n">«más de 200.000»</td><td><span class="ev b">SEC</span> dicho por el entrevistador, no auditado</td><td><a href="https://gameranx.com/features/id/48447/article/enter-the-gungeon-interview-with-dodge-rolls-dave-crooks-the-past-present-and-future/" target="_blank" rel="noopener">Gameranx</a></td></tr>
+      <tr><td>Enter the Gungeon: tamaño máximo de sprite en la guía de mods</td><td class="n">&lt; 30 × 30 px</td><td><span class="ev b">COM</span></td><td><a href="https://mtgmodders.gitbook.io/etg-modding-guide/all-things-spriting/important-sprite-creation-information." target="_blank" rel="noopener">guía de mods</a></td></tr>
+      <tr><td>Nuclear Throne Together: animaciones de cuerpo del ejemplo de mod</td><td class="n">Idle[4], Walk[6], Hurt[3]</td><td><span class="ev b">COM</span></td><td><a href="https://itch.io/t/33311/custom-graphics-faq" target="_blank" rel="noopener">FAQ de gráficos</a></td></tr>
+      <tr><td>Slay the Spire: fotogramas por segundo de las animaciones (DragonBones: 24 por defecto)</td><td class="n">30</td><td><span class="ev b">COM</span> wiki de modding, leída</td><td><a href="https://github.com/daviscook477/BaseMod/wiki/Custom-Character-Animations" target="_blank" rel="noopener">BaseMod wiki</a></td></tr>
+      <tr><td>Animaciones por personaje: Monster Train / Cult of the Lamb (jugador)</td><td class="n">3 / ≈ 300</td><td><span class="ev b">COM</span> / <span class="ev b">SEC</span></td><td><a href="https://github.com/Monster-Train-2-Modding-Group/Trainworks-Reloaded/wiki/Custom-Animated-Characters" target="_blank" rel="noopener">Trainworks wiki</a>, <a href="https://www.inverse.com/gaming/cult-of-the-lamb-concept-art-interview-massive-monster" target="_blank" rel="noopener">Inverse</a></td></tr>
+      <tr><td>Duración de animaciones en los ejemplos oficiales de Spine: marcha / carrera / ataque / golpe recibido (s)</td><td class="n">≈ 1,0 / 0,4–0,7 / 0,4 / 0,33</td><td><span class="ev a">MED</span> sobre los ejemplos 4.2</td><td><a href="https://github.com/EsotericSoftware/spine-runtimes/tree/4.2/examples" target="_blank" rel="noopener">spine-runtimes/examples</a></td></tr>
+      <tr><td>Memoria de una página de atlas 4096² RGBA8 sin comprimir</td><td class="n">≈ 67 MB</td><td><span class="ev b">SEC</span>, y aritmética exacta (4096 × 4096 × 4)</td><td><a href="https://github.com/labelle-toolkit/labelle-bgfx/issues/134" target="_blank" rel="noopener">labelle-bgfx #134</a></td></tr>
+      <tr><td>Un usuario de Spine en iOS: 40 MB de assets, ≈ 1 GB de memoria de aplicación</td><td class="n">anécdota única</td><td><span class="ev b">COM</span></td><td><a href="https://ru.esotericsoftware.com/forum/d/28169-ios-sdk-spineview-using-up-a-lot-of-memory" target="_blank" rel="noopener">foro Esoteric</a></td></tr>
+    </tbody></table></div>
+
+  <h3>Herramientas y precios (comprobado el 5-dic-2026)</h3>
+  <div class="tw"><table>
+    <thead><tr><th>Herramienta</th><th>Precio</th><th>Qué hay que saber</th><th>Fiabilidad</th></tr></thead>
+    <tbody>
+      <tr><td><b>Spine Essential</b></td><td class="n">≈ 69 USD, pago único</td><td>Sin mallas ni ninguna restricción (IK, transformación, trayectoria, física)</td><td><span class="ev b">SEC</span></td></tr>
+      <tr><td><b>Spine Professional</b></td><td class="n">≈ 369 USD, pago único</td><td>Mallas, IK, física (llegó en 4.2); Essential y Professional son para menos de 500.000 USD de ingresos anuales; por encima, Enterprise (anual, base 2.499 USD)</td><td><span class="ev b">SEC</span></td></tr>
+      <tr><td>Rive</td><td class="n">Free con pantalla de marca; Cadet 9 USD/mes (probable facturación anual)</td><td>Sin integración oficial con Phaser</td><td><span class="ev b">SEC</span></td></tr>
+      <tr><td>Spriter Pro / Moho Pro 14</td><td class="n">59,99 USD (Steam) / 399,99 USD</td><td>Spriter 2 solo consta como preventa de 2018; sin runtime mantenido localizado</td><td><span class="ev b">SEC</span></td></tr>
+      <tr><td>DragonBones (LoongBones)</td><td class="n">gratis (web)</td><td>Estado incierto: un README de runtime dice que la empresa «parece haberlo abandonado»</td><td><span class="ev b">COM</span></td></tr>
+      <tr><td>Adobe Animate</td><td class="n">22,99–34,49 USD/mes</td><td>«Modo mantenimiento»: sigue disponible, sin funciones nuevas</td><td><span class="ev b">SEC</span></td></tr>
+      <tr><td>Godot, Krita, Blender, Synfig, OpenToonz</td><td class="n">gratis</td><td>Exportar secuencia PNG y empaquetar hoja de sprites, que Phaser lee de forma nativa</td><td><span class="ev b">SEC</span></td></tr>
+    </tbody></table></div>
+
+<script type="text/plain" data-cap="TypeScript · memoria de textura y fotogramas (la aritmética de la calculadora)">
+const BYTES_RGBA8 = 4;
+const MB = 1024 * 1024;
+
+/** Memoria sin comprimir de n imágenes de w×h. Cota alta: no recorta transparencias. */
+const textureBytes = (n: number, w: number, h: number) => n * w * h * BYTES_RGBA8;
+
+function framesByFrame(chars: number, anims: number, framesPerAnim: number, dirs: number, mirror: boolean) {
+  const stored = mirror && dirs >= 2 ? dirs / 2 : dirs;           // el espejado ahorra la mitad de direcciones
+  return chars * anims * framesPerAnim * stored;
+}
+function skeletalBytes(chars: number, parts: number, side: number) {
+  return textureBytes(chars * parts, side, side);                 // las piezas, no las animaciones
+}
+// Páginas de atlas de 4096²: 4096 * 4096 * 4 = 67 108 864 bytes (≈ 64 MiB).
+const pages = (bytes: number) => Math.ceil(bytes / textureBytes(1, 4096, 4096));
+
+// Compresión de GPU (cita secundaria): ASTC 4×4 = 8 bits/píxel; 8×8 = 2 bits/píxel.
+// Godot: VRAM comprimida da 4:1 (6:1 en opacas con S3TC); NO la recomienda para pixel art.
+</script>
+
+  <div class="when">
+    <div class="y"><h4>Cuándo usarlo</h4><ul>
+      <li>Esquelético o arte estático con tweens si trabajas solo y ya sabes programar: dan el mejor resultado por hora (criterio de las notas) <span class="ev c">INF</span>. Un 3D con modelado y rig solo compensa si ya sabes modelar y rigear.</li>
+      <li>Fotograma a fotograma en píxel si el tamaño es minúsculo (los casos documentados andan por 16–32 px de alto, idle de 2–4 fotogramas y marcha de 4–8) y el «jugo» va por código <span class="ev b">SEC</span>.</li>
+      <li>Calcular antes de comprometerse: personajes × animaciones × fotogramas × direcciones es un producto, y las direcciones multiplican.</li>
+    </ul></div>
+    <div class="n"><h4>Cuándo no</h4><ul>
+      <li>No copies cifras de producción de un juego a otro: no hay datos fiables publicados de Hades, Hollow Knight, Hyper Light Drifter ni Gungeon más allá de los de la tabla, y varios son dichos de prensa.</li>
+      <li>No tomes las filas de la primera tabla como medidas: son inferencia. Nadie ha publicado horas por animación.</li>
+      <li>Spine no encaja con «personajes dibujados como SVG por código»: exige editor de pago, atlas PNG y flujo de arte externo; su ventaja (mezcla, IK, mallas, eventos de autor) solo compensa si hay un animador usando el editor <span class="ev c">INF</span>.</li>
+    </ul></div>
+  </div>
+  <div class="src"><b>Fuentes.</b> <a href="https://esotericsoftware.com/spine-purchase" target="_blank" rel="noopener">Compra de Spine</a>, <a href="https://rive.app/pricing" target="_blank" rel="noopener">Rive</a>, <a href="https://moho.lostmarble.com/upgrade" target="_blank" rel="noopener">Moho</a>, <a href="https://www.gamedeveloper.com/production/art-design-deep-dive-using-a-3d-pipeline-for-2d-animation-in-dead-cells" target="_blank" rel="noopener">Art Design Deep Dive: Dead Cells</a>, <a href="https://www.gamedeveloper.com/programming/finding-a-suitable-toolchain-for-animating-blightbound-s-2d-characters" target="_blank" rel="noopener">toolchain de Blightbound (no abierto en las notas)</a>, <a href="https://discussions.unity.com/t/skeletal-vs-sprite-animation/682988" target="_blank" rel="noopener">hilo de memoria esquelético frente a sprites</a>. Precios: se mueven; comprueba las páginas oficiales.</div>
+</section>
 </main>
 <footer>Página de un solo archivo: sin bibliotecas, sin imágenes remotas y sin arte de ningún juego. Todo lo que se mueve está dibujado y calculado con el código que acompaña a cada capítulo. Las cifras llevan la etiqueta de fiabilidad con la que llegaron; donde no había fuente, se dice.</footer>
 </div>
@@ -1493,6 +1887,198 @@ demo('d7',{w:760,h:330,
   }});
 // muelle de segundo orden simple (exacto) para capas: persigue 'goal' con f Hz y ζ
 function st2(st,goal,f,z,dt){const w=TAU*f;springExact(st,goal,w*w,2*z*w,dt)}
+/* ===== 8. Malla y falso 3D ===== */
+demo('d8',{w:760,h:360,
+  init(d){d.off={};d.sel=null;d.th=70*Math.PI/180;this.build(d);d.restArea=this.area(d,true)},
+  build(d){const P=d.P,J={x:380,y:180},len=220,hw=34,nx=5,m=P.rows,V=[];d.J=J;
+    for(let j=0;j<=m;j++){const x=J.x-len+(2*len)*j/m;for(let i=0;i<nx;i++){const y=J.y-hw+2*hw*i/(nx-1);V.push({x,y,i,j,w:sstep(J.x-P.spread,J.x+P.spread,x)+0})}}
+    V.forEach(v=>{if(P.spread===0)v.w=v.x>=J.x?1:0;v.w2=v.w;
+      let w1=1-v.w,w2=v.w;const e=P.prune;if(w1<e){w1=0}if(w2<e){w2=0}const s=w1+w2||1;v.wa=w1/s;v.wb=w2/s;v.inf=(v.wa>0)+(v.wb>0)});
+    d.V=V;d.nx=nx;d.m=m;if(!d.keyOff)d.keyOff=[]},
+  change(d,k){if(k==='spread'||k==='rows'||k==='prune'){if(k==='rows')d.off={};this.build(d)}if(k==='ang')d.th=d.P.ang*Math.PI/180},
+  act(d,a){if(a==='clr')d.off={}},
+  skinPos(d,v,useOff){const J=d.J,th=d.th,c=Math.cos(th),s=Math.sin(th),o=useOff&&d.off[v.j*d.nx+v.i]||[0,0];const px=v.x+o[0],py=v.y+o[1];
+    const rx=J.x+c*(px-J.x)-s*(py-J.y),ry=J.y+s*(px-J.x)+c*(py-J.y);return[px*v.wa+rx*v.wb,py*v.wa+ry*v.wb]},
+  area(d,rest){const nx=d.nx,m=d.m,V=d.V,pts=[];const at=(j,i)=>{const v=V[j*nx+i];return rest?[v.x,v.y]:this.skinPos(d,v,true)};
+    for(let j=0;j<=m;j++)pts.push(at(j,0));for(let i=1;i<nx;i++)pts.push(at(m,i));for(let j=m-1;j>=0;j--)pts.push(at(j,nx-1));for(let i=nx-2;i>0;i--)pts.push(at(0,i));
+    let a=0;for(let k=0;k<pts.length;k++){const p=pts[k],q=pts[(k+1)%pts.length];a+=p[0]*q[1]-q[0]*p[1]}return Math.abs(a)/2},
+  down(d){this.move(d,true)},
+  move(d,first){if(!d.ptr.down)return;const {x,y}=d.ptr;
+    if(d.P.drag==='ffd'){if(first===true){let b=null,bd=16;for(const v of d.V){const p=this.skinPos(d,v,true),q=Math.hypot(p[0]-x,p[1]-y);if(q<bd){bd=q;b=v}}d.sel=b}
+      if(d.sel){const v=d.sel,p0=this.skinPos(d,{...v,x:v.x,y:v.y},false),k=v.j*d.nx+v.i,ang=-d.th*v.wb,c=Math.cos(ang),s=Math.sin(ang),dx=x-p0[0],dy=y-p0[1];d.off[k]=[c*dx-s*dy,s*dx+c*dy]}}
+    else{const a=Math.atan2(y-d.J.y,x-d.J.x);d.set('ang',Math.round(clamp(a*180/Math.PI,-150,150)))}},
+  up(d){d.sel=null},
+  tick(d){},
+  draw(d,g,w,h){const P=d.P,V=d.V,nx=d.nx,m=d.m;d.th=P.ang*Math.PI/180;
+    const pos=V.map(v=>this.skinPos(d,v,true));
+    g.lineJoin='round';g.lineCap='round';
+    const col=wv=>{const a=[139,77,255],b=[212,138,28];return`rgb(${Math.round(lerp(a[0],b[0],wv))},${Math.round(lerp(a[1],b[1],wv))},${Math.round(lerp(a[2],b[2],wv))})`};
+    for(let j=0;j<m;j++)for(let i=0;i<nx-1;i++){const a=pos[j*nx+i],b=pos[(j+1)*nx+i],c=pos[(j+1)*nx+i+1],e=pos[j*nx+i+1];const wv=(V[j*nx+i].wb+V[(j+1)*nx+i].wb)/2;
+      g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(c[0],c[1]);g.lineTo(e[0],e[1]);g.closePath();
+      g.fillStyle=P.heat?col(wv):K.skin;g.globalAlpha=P.heat?.75:1;g.fill();g.globalAlpha=1;if(P.wire){g.strokeStyle='#2e2a2b55';g.lineWidth=1;g.stroke()}}
+    // silueta
+    g.beginPath();for(let j=0;j<=m;j++){const p=pos[j*nx];j?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])}for(let i=1;i<nx;i++){const p=pos[m*nx+i];g.lineTo(p[0],p[1])}for(let j=m-1;j>=0;j--){const p=pos[j*nx+nx-1];g.lineTo(p[0],p[1])}for(let i=nx-2;i>=0;i--){const p=pos[i];g.lineTo(p[0],p[1])}g.closePath();g.strokeStyle=K.dark;g.lineWidth=3;g.stroke();
+    // huesos
+    const J=d.J,e2=[J.x+Math.cos(d.th)*220,J.y+Math.sin(d.th)*220];g.strokeStyle='#fff';g.lineWidth=5;g.beginPath();g.moveTo(J.x-220,J.y);g.lineTo(J.x,J.y);g.lineTo(e2[0],e2[1]);g.stroke();g.strokeStyle=K.ink;g.lineWidth=2;g.stroke();
+    [[J.x-220,J.y],[J.x,J.y],e2].forEach(p=>{g.beginPath();g.arc(p[0],p[1],5,0,TAU);g.fillStyle=K.ink;g.fill()});
+    if(P.wire)for(const [k,v] of V.entries()){const p=pos[k];g.beginPath();g.arc(p[0],p[1],d.sel===v?5:2.4,0,TAU);g.fillStyle=d.off[v.j*nx+v.i]?K.red:K.dark;g.fill()}
+    T(d,g,'hueso 1 (violeta)',24,30,12,K.rune);T(d,g,'hueso 2 (ámbar)',24,48,12,K.amber);T(d,g,P.drag==='ffd'?'FFD: arrastra un vértice; el desplazamiento viaja con los huesos':'arrastra para girar el codo',24,h-14,12,K.soft);
+    const inf=V.reduce((s,v)=>s+v.inf,0),area=this.area(d,false)/d.restArea*(P.rows===d.rowsAtRest?1:1);
+    d.show('vx',V.length);d.show('tf',`${inf} (${(inf/V.length).toFixed(2)} por vértice)`);
+    d.show('area',`${(this.area(d,false)/this.area(d,true)*100).toFixed(0)} %`);
+  }});
+
+demo('d8b',{w:760,h:360,
+  init(d){d.t=0;d.N=11;d.cx=380;d.cy=190},
+  down(d){this.move(d)},move(d){if(d.ptr.down){d.set('yaw',clamp((d.ptr.x-d.cx)/180,-1,1));d.set('auto',false)}},
+  tick(d,h){if(d.P.auto){d.t+=h;d.set('yaw',+(Math.sin(d.t*.9)*.9).toFixed(2))}},
+  grid(d){const P=d.P,N=d.N,rx=118,ry=132,b=.12,yaw=P.yaw,A=P.amp,ctrl=yaw*A,back=P.mix*ctrl,G=[];let maxC=0;
+    for(let j=0;j<N;j++){G.push([]);for(let i=0;i<N;i++){const u=i/(N-1)*2-1,v=j/(N-1)*2-1,x=u*Math.sqrt(1-v*v/2),y=v*Math.sqrt(1-u*u/2),r2=clamp(x*x+y*y,0,1);
+      const wh=b,wc=(1-b)*(1-r2),wb=(1-b)*r2;G[j].push([d.cx+x*rx+wc*ctrl+wb*back,d.cy+y*ry,d.cx+x*rx])}}
+    for(let j=0;j<N-1;j++)for(let i=0;i<N-1;i++){const cw=Math.hypot(G[j][i+1][0]-G[j][i][0],G[j][i+1][1]-G[j][i][1]),rw=Math.max(Math.abs(G[j][i+1][2]-G[j][i][2]),1e-3);maxC=Math.max(maxC,cw/rw,rw/Math.max(cw,1e-3))}
+    return{G,maxC,ctrl,back}},
+  sample(G,N,u,v){const fi=(u+1)/2*(N-1),fj=(v+1)/2*(N-1),i=clamp(Math.floor(fi),0,N-2),j=clamp(Math.floor(fj),0,N-2),a=fi-i,b=fj-j;
+    const p=(jj,ii)=>G[jj][ii],x=lerp(lerp(p(j,i)[0],p(j,i+1)[0],a),lerp(p(j+1,i)[0],p(j+1,i+1)[0],a),b),y=lerp(lerp(p(j,i)[1],p(j,i+1)[1],a),lerp(p(j+1,i)[1],p(j+1,i+1)[1],a),b);return[x,y]},
+  draw(d,g,w,h){const P=d.P,N=d.N,{G,maxC,ctrl,back}=this.grid(d),shift=ctrl*P.par,yaw=P.yaw;
+    g.lineJoin='round';g.lineCap='round';
+    // cabello trasero: se mueve al contrario (capa más lejana)
+    g.beginPath();g.ellipse(d.cx+back*.5-ctrl*.1,d.cy-6,132,146,0,0,TAU);g.fillStyle='#5a4a52';g.fill();g.strokeStyle=K.dark;g.lineWidth=3;g.stroke();
+    // cabeza: celdas
+    for(let j=0;j<N-1;j++)for(let i=0;i<N-1;i++){g.beginPath();g.moveTo(G[j][i][0],G[j][i][1]);g.lineTo(G[j][i+1][0],G[j][i+1][1]);g.lineTo(G[j+1][i+1][0],G[j+1][i+1][1]);g.lineTo(G[j+1][i][0],G[j+1][i][1]);g.closePath();g.fillStyle=(i+j)%2?'#f0d9c2':'#f3dec8';g.fill();if(P.wire){g.strokeStyle='#2e2a2b44';g.lineWidth=1;g.stroke()}}
+    g.beginPath();for(let i=0;i<N;i++)g.lineTo(G[0][i][0],G[0][i][1]);for(let j=1;j<N;j++)g.lineTo(G[j][N-1][0],G[j][N-1][1]);for(let i=N-2;i>=0;i--)g.lineTo(G[N-1][i][0],G[N-1][i][1]);for(let j=N-2;j>=0;j--)g.lineTo(G[j][0][0],G[j][0][1]);g.closePath();g.strokeStyle=K.dark;g.lineWidth=4;g.stroke();
+    // rasgos: posición muestreada de la malla + paralaje propio
+    const F=(u,v)=>{const p=this.sample(G,N,u,v);return[p[0]+shift,p[1]]};
+    const eye=(u)=>{const [x,y]=F(u,-.1),sq=1-.22*Math.abs(yaw);g.beginPath();g.ellipse(x,y,13*sq,18,0,0,TAU);g.fillStyle='#fff';g.fill();g.strokeStyle=K.dark;g.lineWidth=2.5;g.stroke();g.beginPath();g.ellipse(x+yaw*5*(1+P.par),y+1,6*sq,9,0,0,TAU);g.fillStyle=K.dark;g.fill()};
+    eye(-.42);eye(.42);
+    const nz=F(0,.18);g.beginPath();g.moveTo(nz[0]-3,nz[1]-14);g.quadraticCurveTo(nz[0]+10*Math.sign(yaw||1)*Math.min(1,Math.abs(yaw)*2+.3),nz[1]+2,nz[0]-3,nz[1]+8);g.strokeStyle=K.dark;g.lineWidth=3;g.stroke();
+    const m1=F(-.25,.52),m2=F(.25,.52);g.beginPath();g.moveTo(m1[0],m1[1]);g.quadraticCurveTo((m1[0]+m2[0])/2,m1[1]+10,m2[0],m2[1]);g.stroke();
+    // flequillo, capa delantera con más paralaje
+    const fr=F(0,-.78);g.beginPath();g.ellipse(fr[0]+shift*.3,fr[1]-4,92,34,0,Math.PI,TAU);g.fillStyle='#5a4a52';g.fill();g.strokeStyle=K.dark;g.lineWidth=3;g.stroke();
+    const hasEar=Math.abs(yaw)>.15;if(hasEar){const s=yaw>0?-1:1,e=this.sample(G,N,s*.98,0);g.beginPath();g.ellipse(e[0]+s*6,e[1],11,16,0,0,TAU);g.fillStyle='#ecd0b8';g.fill();g.strokeStyle=K.dark;g.lineWidth=2.5;g.stroke()}
+    T(d,g,'cabello trasero · malla de la cara · rasgos · flequillo',24,28,12,K.soft);
+    T(d,g,`control ${ctrl>=0?'+':''}${ctrl.toFixed(0)} px   control-back ${back>=0?'+':''}${back.toFixed(0)} px`,24,h-14,12,K.rune);
+    d.show('cell',maxC>2.2?`<span class="bad">×${maxC.toFixed(1)} (distorsión visible)</span>`:`×${maxC.toFixed(2)}`);d.show('rel',`${(ctrl-back).toFixed(0)} px de cara sobre la silueta`);
+  }});
+/* ===== 9. Máquinas de estados ===== */
+const FS={S:8,A:3,R:19};
+const FDEF={
+  idle:{pri:0,name:'reposo',grp:'Locomoción'},
+  walk:{pri:1,name:'mover',grp:'Locomoción',ev:{0:'footstep',30:'footstep'}},
+  attack:{pri:2,name:'ataque',grp:'Acción',dur:FS.S+FS.A+FS.R,cancelFrom:FS.S+FS.A+5,cancels:['dash'],ev:{[FS.S-1]:'sfx_swing',[FS.S]:'hitbox_on',[FS.S+FS.A]:'hitbox_off',[FS.S+FS.A+5]:'can_cancel'}},
+  dash:{pri:3,name:'esquiva',grp:'Acción',dur:14,ev:{2:'iframes_on',9:'iframes_off'}},
+  hurt:{pri:4,name:'herido',grp:'Reacción',dur:22,ev:{0:'camera_shake',1:'iframes_on',16:'iframes_off'}},
+  stun:{pri:5,name:'aturdido',grp:'Reacción',dur:56},
+  dead:{pri:9,name:'muerto',grp:'Muerte'}
+};
+demo('d9',{w:760,h:300,
+  init(d){Object.assign(d,{st:'idle',f:0,fa:0,q:null,moving:false,x:300,dir:1,lg:[],hb:false,inv:false,dum:0,idle:0,aut:90,lunged:0,hits:0});
+    const groups=['Locomoción','Acción','Reacción','Muerte'];let html='';
+    groups.forEach(gp=>{html+=`<div class="st"><span>${gp}</span>`+Object.keys(FDEF).filter(k=>FDEF[k].grp===gp).map(k=>`<div class="st leaf" data-s="${k}">${FDEF[k].name} <small>prio ${FDEF[k].pri}</small></div>`).join('')+'</div>'});
+    d.show('tree',`<div class="st"><span>Raíz (máquina jerárquica)</span>${html}</div>`);this.tickLog(d,'Listo: pulsa una orden.')},
+  tickLog(d,msg,c){d.lg.unshift(`<li class="${c||''}">${msg}</li>`);d.lg.length=Math.min(d.lg.length,12);d.show('log',d.lg.join(''))},
+  act(d,a){d.set('auto',false);d.aut=999;const R={attack:'attack',dash:'dash',hurt:'hurt',stun:'stun'};
+    if(a==='walk'){d.moving=!d.moving;this.tickLog(d,d.moving?'orden: mover':'orden: parar');if(d.st==='idle'&&d.moving)this.request(d,'walk');else if(d.st==='walk'&&!d.moving)this.request(d,'idle',true)}
+    else if(a==='die'){if(d.st==='dead'){this.go(d,'idle');this.tickLog(d,'revive','ok')}else this.request(d,'dead')}
+    else this.request(d,R[a])},
+  go(d,n){const o=FDEF[d.st];
+    if(d.st==='attack'&&d.hb){d.hb=false;this.tickLog(d,`exit ${o.name}: <b>hitbox_off forzado</b> (limpieza)`,'ev2')}
+    if(d.st==='dash'&&d.inv){d.inv=false;this.tickLog(d,`exit ${o.name}: iframes_off forzado`,'ev2')}
+    d.st=n;d.f=0;d.q=null;d.lunged=0;d.evz=false},
+  request(d,n,soft){if(n===d.st)return false;const cur=FDEF[d.st],nd=FDEF[n];
+    if(d.st==='dead'){return false}
+    const locked=cur.dur!==undefined&&d.f<cur.dur,can=cur.cancelFrom!==undefined&&d.f>=cur.cancelFrom&&cur.cancels&&cur.cancels.includes(n);
+    if(locked&&nd.pri<=cur.pri&&!can){if(d.P.buf>0){d.q={s:n,age:0};this.tickLog(d,`${nd.name}: rechazado (${cur.name} bloquea, prio ${cur.pri} ≥ ${nd.pri}); guardado ${d.P.buf} f`,'no')}else this.tickLog(d,`${nd.name}: rechazado`,'no');return false}
+    this.tickLog(d,`${cur.name} → <b>${nd.name}</b>${can?' (por ventana de cancelación)':nd.pri>cur.pri&&locked?' (interrumpe, prio '+nd.pri+' > '+cur.pri+')':''}`,'ok');this.go(d,n);return true},
+  fire(d,e){const f=d.f;if(e==='hitbox_on'){d.hb=true;if(Math.abs(d.x+d.dir*84-d.dumx)<44){d.dum=12;d.hits++}}if(e==='hitbox_off')d.hb=false;if(e==='iframes_on')d.inv=true;if(e==='iframes_off')d.inv=false;if(e==='camera_shake')d.shake=8;
+    this.tickLog(d,`f ${f}: evento <b>${e}</b>`,'ev2')},
+  advance(d,n){const D=FDEF[d.st];const f0=d.f,f1=f0+n;
+    if(D.ev)for(const k in D.ev){const e=+k;if((e>f0||(f0===0&&e===0&&!d.evz))&&e<=f1){d.f=e;this.fire(d,D.ev[k])}}
+    d.evz=true;d.f=f1;
+    // desplazamiento del lance
+    if(d.st==='attack'){const w0=FS.S-3,w1=FS.S+FS.A,prof=f=>clamp((f-w0)/(w1-w0),0,1),dist=d.P.root==='anim'?60:d.P.lunge,gain=dist*(prof(f1)-prof(f0));d.x+=d.dir*gain}
+    if(d.st==='dash'){d.x+=d.dir*(14-Math.abs(d.f-7)*.6)*(n)}
+    if(d.st==='walk'){d.x+=d.dir*1.6*n;if(d.x>470){d.dir=-1}else if(d.x<150){d.dir=1}}
+    if(D.dur!==undefined&&d.f>=D.dur){const q=d.q&&d.q.age<=d.P.buf?d.q.s:null;this.tickLog(d,`${D.name} termina`,'');d.hb=false;d.inv=false;this.go(d,d.moving?'walk':'idle');d.evz=false;if(q){this.tickLog(d,`sale lo guardado: ${FDEF[q].name}`,'ok');this.request(d,q)}}},
+  tick(d,h){const P=d.P;d.dumx=560;if(d.dum>0)d.dum--;if(d.shake>0)d.shake--;
+    if(P.auto&&d.aut<999){d.aut--;if(d.aut<=0){d.aut=70+((d.time*37)%50|0);const seq=['attack','attack','hurt','dash','attack','stun','dash','hurt'];d.si=((d.si||0)+1)%seq.length;if(d.st==='dead')this.go(d,'idle');this.request(d,seq[d.si])}}
+    else if(P.auto&&d.aut>=999)d.aut=60;
+    if(d.q){d.q.age++;if(d.q.age>P.buf)d.q=null}
+    d.fa+=P.ts;let n=0;while(d.fa>=1&&n<4){d.fa-=1;const step=P.skip?3:1;this.advance(d,step);n++}
+    if(d.st==='idle'){d.idle++;if(d.idle>90||d.x>420){d.x+=(300-d.x)*.03}}else d.idle=0;
+    // la demo recoloca al verdugo si se aleja: solo cosmético
+    if(d.frame%6===0){d.show('st',FDEF[d.st].name);d.show('fr',FDEF[d.st].dur?`${Math.floor(d.f)} / ${FDEF[d.st].dur}`:'—');
+      const cur=FDEF[d.st];d.show('lk',cur.dur!==undefined&&d.f<cur.dur?(cur.cancelFrom!==undefined&&d.f>=cur.cancelFrom?'ventana de cancelación abierta':'sí'):'no');d.show('q',d.q?`${FDEF[d.q.s].name} (edad ${d.q.age} f)`:'—');
+      $$('[data-s]',d.root).forEach(e=>{const on=e.dataset.s===d.st;e.classList.toggle('on',on);e.parentElement.classList.toggle('on',on)})}},
+  draw(d,g,w,h){const gy=240,f=d.f;ground(g,w,gy);
+    // muñeco
+    const dx=d.dumx+(d.dum>0?d.dum*.6:0);g.save();g.translate(dx,gy);g.fillStyle=d.dum>6?'#fff':K.wood;g.strokeStyle=K.dark;g.lineWidth=3;
+    g.beginPath();g.roundRect(-9,-96,18,96,5);g.fill();g.stroke();g.beginPath();g.roundRect(-30,-78,60,14,5);g.fill();g.stroke();g.beginPath();g.arc(0,-108,15,0,TAU);g.fillStyle=d.dum>6?'#fff':'#c9b79a';g.fill();g.stroke();g.restore();
+    let pose;
+    switch(d.st){case'walk':pose=gaitPose(d.f/60,WALK);break;case'attack':pose=attackPose(f,FS.S,FS.A,FS.R);break;
+      case'dash':pose=lerpPose(FOLLOW,HIT,.5);pose.f1x=40;pose.f2x=-34;break;case'hurt':pose=lerpPose(IDLE,HURT,easeOut(clamp(f/5,0,1)));break;
+      case'stun':pose={...HURT,torso:-.35+.12*Math.sin(f*.3),head:.3+.2*Math.sin(f*.25)};break;case'dead':pose={...HURT};break;default:pose={...IDLE,hip:IDLE.hip+Math.sin(d.time*1.7)*1.2}}
+    let alpha=d.inv?.5:1;g.save();if(d.shake>0)g.translate((Math.random()-.5)*d.shake,(Math.random()-.5)*d.shake);
+    if(d.st==='dead'){g.translate(d.x,gy);g.rotate(-1.45*(d.dir));g.translate(-d.x,-gy)}
+    drawFighter(g,d.x,gy,pose,{face:d.dir,alpha});g.restore();
+    // caja de golpe
+    g.setLineDash([6,5]);g.strokeStyle=d.hb?K.red:'#c2452d44';g.lineWidth=2.5;const bx=d.dir>0?d.x+30:d.x-30-108;g.strokeRect(bx,gy-92,108,92);g.setLineDash([]);if(d.hb){g.fillStyle='#c2452d22';g.fillRect(bx,gy-92,108,92)}
+    T(d,g,d.hb?'hitbox activa':'hitbox',bx,gy-98,11,d.hb?K.red:'#c2452d99');
+    T(d,g,`${FDEF[d.st].name}${d.inv?' · invulnerable':''}`,16,28,15,K.ink);T(d,g,d.P.root==='anim'?'lance: del clip (60 px, fijo)':`lance: ${d.P.lunge} px (editable)`,16,48,12,K.soft);
+    if(Math.abs(d.x+d.dir*84-d.dumx)<44||d.dum>0)T(d,g,'toca el muñeco',dx,gy-134,11,K.red,'center');
+    T(d,g,`golpes al muñeco: ${d.hits}`,w-16,28,12,K.soft,'right')}});
+/* ===== 10. Smear, multiplicado, doses ===== */
+demo('d10',{w:760,h:380,
+  init(d){d.tr=[[],[]];d.bv={x:640,y:60,vx:150,vy:0};d.bs={sx:1,sy:1}},
+  S:5,A:3,R:22,LOOP:64,
+  lunge(f){const S=this.S,A=this.A,R=this.R;return 70*(sstep(S-3,S+A,f)-sstep(S+A+6,S+A+R,f))},
+  tick(d,h){const f=d.frame%this.LOOP;
+    // bola: física a 60
+    const b=d.bv;b.vy+=1500*h;b.x+=b.vx*h;b.y+=b.vy*h;if(b.y>330){b.y=330;b.vy=-Math.abs(b.vy)*.88;if(Math.abs(b.vy)<300)b.vy=-900}if(b.x>700){b.x=700;b.vx=-Math.abs(b.vx)}if(b.x<560){b.x=560;b.vx=Math.abs(b.vx)}
+    if(f===0)d.tr=[[],[]];
+    const H=d.P.H;[0,1].forEach(l=>{const fh=l===0?Math.floor(f/H)*H:f;if(f<this.S+this.A+this.R+8)d.tr[l].push([this.lunge(l===0?fh:f),f])});
+    if(d.frame%6===0){const H2=d.P.H;d.show('ms',`${(H2*1000/60).toFixed(1).replace('.',',')} ms (${(60/H2).toFixed(0)} poses/s)`);const e=H2*1000/60;d.show('eq',e<30?'a unos en 24 fps (42 ms) o más rápido':e<=62?'entre unos y doses de película (42–83 ms)':e<=104?'a doses de película (83 ms) o a treses (125 ms) según el ajuste':e<=150?'a treses de película (125 ms)':'más lento que a treses')}},
+  draw(d,g,w,h){const P=d.P,f=d.frame%this.LOOP,H=P.H,S=this.S,A=this.A,R=this.R,sc=.66;
+    g.fillStyle='#fff';g.fillRect(528,6,226,h-12);g.strokeStyle=K.line;g.lineWidth=2;g.strokeRect(528,6,226,h-12);
+    const lanes=[{gy:204,lab:'Pose y posición cuantizadas cada '+H+' f',q:true},{gy:362,lab:'Solo la pose cuantizada; posición a 60 Hz',q:false}];
+    lanes.forEach((L,li)=>{const gy=L.gy;ground(g,520,gy,K.line);T(d,g,L.lab,14,gy-134,12,li?K.green:K.red);
+      const fh=Math.floor(f/H)*H,fp=Math.max(fh-H,0),fPose=fh,x0=120,x=x0+this.lunge(L.q?fh:f);
+      const pose=attackPose(fPose-0,S,A,R),prevP=attackPose(fp,S,A,R);
+      if(P.trace){d.tr[li].forEach(([lx,ff])=>{g.beginPath();g.arc(120+lx,gy+8,1.8,0,TAU);g.fillStyle=li?'#3d8b5f99':'#c2452d99';g.fill()})}
+      // smear / multiplicado
+      const age=f-fh,changed=fh>0&&fh<=S+A+R&&fp!==fh;
+      if(changed&&P.sm!=='none'){
+        const q1=fighterPts(pose),q0=fighterPts(prevP);
+        if(P.sm==='poly'&&age<H){g.save();g.translate(x,gy);g.scale(sc,sc);const a=.5*(1-age/H);g.beginPath();g.moveTo(q0.tip[0],q0.tip[1]);g.lineTo(q1.tip[0],q1.tip[1]);g.lineTo(q1.butt[0],q1.butt[1]);g.lineTo(q0.butt[0],q0.butt[1]);g.closePath();g.fillStyle=`rgba(139,77,255,${a})`;g.fill();
+          g.beginPath();g.moveTo(q0.tip[0],q0.tip[1]);g.lineTo(q1.tip[0],q1.tip[1]);g.strokeStyle=`rgba(139,77,255,${a+.2})`;g.lineWidth=3;g.stroke();g.restore()}
+        if(P.sm==='mult'){for(let i=1;i<=P.n;i++){const t=i/(P.n+1);drawFighter(g,x,gy,lerpPose(prevP,pose,t),{scale:sc,alpha:.32*t*(1-age/H),fill:'#8b4dff',noWeapon:false})}}
+      }
+      drawFighter(g,x,gy,pose,{scale:sc});
+      // tira de sostén
+      const ty=gy-148+4;});
+    // regla de fotogramas
+    g.fillStyle=K.soft;for(let i=0;i<this.LOOP;i+=1){const xx=14+i*(500/this.LOOP);g.fillStyle=i%H===0?K.ink:'#d9cfbd';g.fillRect(xx,8,2,i%H===0?10:5);g.fillStyle=i===f?K.rune:'#00000000';if(i===f)g.fillRect(xx-1,22,4,6)}
+    T(d,g,'poses nuevas (negro) y fotograma actual (violeta)',14,44,10.5,K.soft);
+    // bola
+    const b=d.bv,sp=Math.hypot(b.vx,b.vy),s=1+P.k*Math.min(sp/1100,1),ang=Math.atan2(b.vy,b.vx);
+    g.save();g.translate(b.x,b.y);g.rotate(ang);g.scale(s,1/s);g.beginPath();g.arc(0,0,22,0,TAU);g.fillStyle='#ffd8b0';g.fill();g.strokeStyle=K.dark;g.lineWidth=3/s;g.stroke();g.restore();
+    g.beginPath();g.ellipse(b.x,352,22*(1+(1-clamp((352-b.y)/200,0,1))*.3),4,0,0,TAU);g.fillStyle='#2e2a2b22';g.fill();
+    T(d,g,`estirado ×${s.toFixed(2).replace('.',',')} sobre la velocidad`,540,28,11,K.soft);
+  }});
+/* ===== 11. Calculadora de producción ===== */
+demo('d11',{w:760,h:250,still:true,
+  init(d){},
+  act(d,a){if(a==='cuphead'){d.set('chars',1);d.set('anims',20);d.set('fr',60);d.set('dirs',1)}},
+  draw(d,g,w,h){const P=d.P,dirs=+P.dirs,stored=P.mirror&&dirs>=2?dirs/2:dirs;
+    const nf=P.chars*P.anims*P.fr*stored,bf=nf*P.px*P.px*4,bs=P.chars*P.parts*P.pp*P.pp*4,PG=4096*4096*4,MB=1048576;
+    const rows=[['Fotograma a fotograma',bf,K.red],['Esqueleto (piezas)',bs,K.green],['1 página de atlas 4096²',PG,K.soft]];
+    const lo=Math.log10(.05),hi=Math.log10(20000),x0=210,x1=w-26,X=mb=>x0+(Math.log10(Math.max(mb,.05))-lo)/(hi-lo)*(x1-x0);
+    [.1,1,10,100,1000,10000].forEach(t=>{const x=X(t);g.beginPath();g.moveTo(x,34);g.lineTo(x,h-30);g.strokeStyle=K.line;g.lineWidth=1.5;g.stroke();T(d,g,t>=1000?`${t/1000} GB`:`${t<1?'0,1':t} MB`,x,h-12,11,K.soft,'center')});
+    T(d,g,'escala logarítmica de memoria sin comprimir',x0,22,11,K.soft);
+    rows.forEach(([lab,b,c],i)=>{const y=52+i*52,mb=b/MB,x=X(mb);T(d,g,lab,16,y+18,12.5,K.ink);g.fillStyle=c;g.beginPath();g.roundRect(x0,y,Math.max(4,x-x0),30,6);g.fill();g.strokeStyle=K.dark;g.lineWidth=2;g.stroke();
+      const txt=mb>=1024?`${(mb/1024).toFixed(2).replace('.',',')} GB`:mb>=1?`${mb.toFixed(1).replace('.',',')} MB`:`${(mb*1024).toFixed(0)} KB`;T(d,g,txt,Math.min(x+8,w-90),y+20,12.5,K.ink)});
+    d.show('nf',nf.toLocaleString('es-ES'));d.show('mf',`${(bf/MB).toFixed(1).replace('.',',')} MB`);d.show('ms',`${(bs/MB).toFixed(1).replace('.',',')} MB`);
+    const pg=Math.ceil(bf/PG);d.show('pg',`${pg} (fotograma a fotograma) · ${Math.ceil(bs/PG)} (esqueleto)`);
+  }});
 /* índice: capítulo actual */
 (()=>{const links=$$('nav.toc a'),map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
   const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.remove('on'));const a=map.get(e.target.id);if(a){a.classList.add('on');const n=a.parentElement;if(n.scrollWidth>n.clientWidth)n.scrollTo({left:a.offsetLeft-40,behavior:'auto'})}}})},{rootMargin:'-20% 0px -70% 0px'});
